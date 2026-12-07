@@ -35,6 +35,9 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | ConX plan cost per branch, per week, from the price book | Is ConX paying off? | Finance |
 | When managers look at money (Monday, month end, bank statement) | Decides the default period and whether a weekly email is worth building | Research with 5 managers |
 | National averages (all pharmacies on ConX) for leak rates, income per consultation and share kept | Pharmacy manager Home: Money lost, Against your group | Data team |
+| Patient sources ConX can record (PMR system, GP referral, repeat prescription, walk-in, NHS 111, online booking) | Pharmacy manager Home: Patients | Product / data team |
+| Rules for when a patient is due a follow-up, per service | Pharmacy manager Home: Patients to contact | Clinical lead |
+| Team member names, goals and rewards | Pharmacy manager Home: Team goals | Made up; real ones come from the manager |
 | Days before a setup counts as stalled | Super Admin Home, Clients in their first 4 weeks | Customer support |
 | Client health thresholds for setup, usage, payment and support | Super Admin Home, Client health | Product |
 
@@ -42,6 +45,8 @@ Each one now shows a sample value on screen until someone supplies the real one.
 
 - **Milestones stay on pharmacy manager Home**, reframed around money (first £500 week, every service priced, 12 weeks with nothing left to recover, first online booking). The v2 brief moved the clinical milestones to the ConX dashboard.
 - **Compare with** on pharmacy manager Home offers previous period only; group averages live in Where money leaks and Against your group.
+- **Team goals and rewards** (7 Dec 2026) reverse the brief's "no rewards, managers only" rule. Rewards are free text the manager chooses; ConX only tracks progress. Goals tied to individual sales need a check against GPhC guidance on targets and incentives before this ships.
+- **Patients to contact is not added to Untapped.** Its £ sits on its own card so the summary total does not change; decide whether it should count.
 - **No seats.** ConX is priced per branch with unlimited users, so "Is ConX paying off?" drops the brief's seats paid, seats used and unused-seat cost (removed from `conxValue` in `contract.ts`). It shows income minus plan cost instead. Super Admin Home still has a "Seats used" tile from the brief; it needs rethinking when Super Admin work resumes.
 
 - **One Super Admin Home with a team filter**, as the doc says, until it's decided whether each team gets its own.

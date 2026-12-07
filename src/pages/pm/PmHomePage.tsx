@@ -23,6 +23,7 @@ import { formatGbp } from '../../lib/format';
 import { fade, springFill, STAGGER } from '../../lib/motion';
 import { sampleBranches } from '../../lib/sample';
 import type { PmContext } from './PmLayout';
+import { Patients, RecallDue, TeamGoals } from './PmPeople';
 import './pmhome.css';
 
 /* ---------------- Sample data helpers ----------------
@@ -53,6 +54,16 @@ function forBranch(data: PmHome, branchId: string): PmHome {
     opportunities: data.opportunities.map((o) => ({ ...o, valueGbp: n(o.valueGbp) })),
     incomeByService: data.incomeByService.map((s) => ({ ...s, thisWeek: n(s.thisWeek), lastWeek: n(s.lastWeek) })),
     goals: data.goals.map((g) => ({ ...g, targetGbp: n(g.targetGbp), doneGbp: Math.min(n(g.doneGbp), n(g.targetGbp)) })),
+    patients: {
+      ...data.patients,
+      newCount: n(data.patients.newCount),
+      returningCount: n(data.patients.returningCount),
+      compareNewCount: data.patients.compareNewCount === null ? null : n(data.patients.compareNewCount),
+      compareReturningCount: data.patients.compareReturningCount === null ? null : n(data.patients.compareReturningCount),
+      sources: data.patients.sources.map((s) => ({ ...s, patients: n(s.patients), incomeGbp: n(s.incomeGbp) })),
+    },
+    recall: data.recall.map((r) => ({ ...r, due: n(r.due), valueGbp: n(r.valueGbp) })),
+    teamGoals: data.teamGoals.map((g) => ({ ...g, targetGbp: n(g.targetGbp), doneGbp: n(g.doneGbp) })),
   };
 }
 
@@ -80,7 +91,7 @@ export function PmHomePage() {
   const header = (
     <PageHeader
       title="Home"
-      subtitle={`${data && !loading ? data.branch.name : 'This branch'}: what it earned, what it lost and how it could earn more.`}
+      subtitle={`${data && !loading ? data.branch.name : 'This branch'}: what it earned, what it lost, who came in and how it could earn more.`}
       period={<PeriodControl value={period} onChange={setPeriod} compareOptions={['previous-period']} />}
     />
   );
@@ -136,6 +147,22 @@ export function PmHomePage() {
           <MoneySummary money={data?.money ?? null} periodLabel={periodLabel} state={cardState} onRetry={retry} />
         </Cell>
 
+        <Cell span="5" i={i++}>
+          <Patients
+            loading={loading}
+            patients={data && state === 'empty' ? { ...data.patients, newCount: 0, returningCount: 0, sources: [] } : data?.patients}
+            periodLabel={periodLabel}
+          />
+        </Cell>
+
+        <Cell span="7" i={i++}>
+          <RecallDue
+            loading={loading}
+            items={state === 'empty' ? [] : (data?.recall ?? [])}
+            product={data?.products.find((p) => p.id === 'recall')?.state}
+          />
+        </Cell>
+
         <Cell span="7" i={i++}>
           <NeedsActionList
             id="recover"
@@ -180,6 +207,10 @@ export function PmHomePage() {
             weeks={weeks}
             state={loading ? 'loading' : 'ready'}
           />
+        </Cell>
+
+        <Cell span="12" i={i++}>
+          <TeamGoals loading={loading} goals={state === 'empty' ? [] : (data?.teamGoals ?? [])} periodLabel={periodLabel} />
         </Cell>
 
         <Cell span="12" i={i++}>

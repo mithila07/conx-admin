@@ -314,3 +314,350 @@
   height: 0.875rem;
   border-left: 2px solid var(--conx-text);
 }
+
+/* ---------------- Patients ---------------- */
+
+.cx-pm .cx-patients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-300);
+}
+
+.cx-patients__split {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--conx-space-300);
+}
+
+.cx-patients__kind {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--conx-space-200);
+}
+.cx-patients__kind strong,
+.cx-patients__diff {
+  grid-column: 2;
+}
+.cx-patients__kind strong {
+  font-size: var(--conx-text-2xl, 1.5rem);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.cx-patients__dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 3px;
+  background: var(--conx-soft-violet-ink);
+}
+.cx-patients__kind.is-returning .cx-patients__dot { background: var(--conx-chart-compare); }
+.cx-patients__kind-label,
+.cx-patients__diff {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+/* One bar: new in violet, returning in grey, with a surface gap between them */
+.cx-patients__bar {
+  display: flex;
+  height: 0.75rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-chart-compare);
+  overflow: hidden;
+}
+.cx-patients__bar-new {
+  background: var(--conx-soft-violet-ink);
+  box-shadow: 2px 0 0 var(--conx-surface);
+}
+
+.cx-patients__verdict {
+  display: flex;
+  align-items: baseline;
+  gap: var(--conx-space-100);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-patients__verdict.is-better { color: var(--conx-success-text); }
+.cx-patients__verdict .cx-basis {
+  text-align: left;
+  color: inherit;
+  font-weight: var(--conx-weight-medium);
+}
+
+.cx-patients__sub {
+  margin: var(--conx-space-200) 0 0;
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-patients__sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-200);
+}
+
+.cx-source {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 3.25rem;
+  grid-template-areas:
+    'icon name count gbp'
+    'icon track track gbp';
+  align-items: center;
+  column-gap: var(--conx-space-200);
+  row-gap: 0.25rem;
+}
+.cx-source__icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-soft-violet);
+  color: var(--conx-soft-violet-text);
+}
+.cx-source__name {
+  grid-area: name;
+  font-weight: var(--conx-weight-medium);
+}
+.cx-source__count {
+  grid-area: count;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-source__track {
+  grid-area: track;
+  height: 0.375rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-surface-tertiary);
+  overflow: hidden;
+}
+.cx-source__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--conx-soft-violet-ink);
+  transform-origin: left center;
+}
+.cx-source__gbp {
+  grid-area: gbp;
+  justify-self: end;
+  font-weight: var(--conx-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.cx-source.is-none .cx-source__icon {
+  background: var(--conx-surface-tertiary);
+  color: var(--conx-text-secondary);
+}
+.cx-source.is-none .cx-source__track {
+  background: var(--conx-hatch), var(--conx-surface-tertiary);
+}
+
+.cx-patients__more {
+  margin-top: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+}
+
+/* ---------------- Recall: patients to contact ---------------- */
+
+.cx-pm .cx-recall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-400);
+  background:
+    radial-gradient(28rem 12rem at 100% 0%, var(--conx-soft-sky), transparent 70%),
+    var(--conx-glass-strong);
+}
+
+.cx-recall__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-200);
+}
+
+.cx-recall__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-300);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-glass-strong);
+  box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
+}
+
+.cx-recall__count {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 var(--conx-space-200);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-soft-sky);
+  color: var(--conx-soft-sky-text);
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-bold);
+}
+
+.cx-recall__main {
+  display: grid;
+  gap: 0.0625rem;
+  min-width: 0;
+}
+.cx-recall__name { font-weight: var(--conx-weight-semibold); }
+.cx-recall__reason {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-recall__value {
+  display: grid;
+  justify-items: end;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.cx-recall__floor {
+  font-size: var(--conx-text-xs, 0.75rem);
+  color: var(--conx-text-secondary);
+}
+.cx-recall__gbp {
+  font-size: var(--conx-text-xl);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.cx-recall__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  white-space: nowrap;
+}
+
+.cx-recall__note {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-glass-strong);
+  box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-recall__none {
+  display: flex;
+  gap: var(--conx-space-200);
+  color: var(--conx-text-secondary);
+}
+
+/* ---------------- Team goals ---------------- */
+
+.cx-pm .cx-team {
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-400);
+}
+.cx-team .cx-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--conx-space-400);
+}
+
+.cx-team__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.cx-member {
+  display: grid;
+  grid-template-columns: auto minmax(9rem, 12rem) minmax(0, 1fr) 7.5rem minmax(13rem, auto);
+  align-items: center;
+  gap: var(--conx-space-400);
+  padding: var(--conx-space-300) var(--conx-space-200);
+  border-top: 1px solid var(--conx-border-secondary);
+}
+.cx-member:first-child { border-top: 0; }
+
+.cx-member__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-soft-violet);
+  color: var(--conx-soft-violet-text);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-member__who,
+.cx-member__goal {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.cx-member__name { font-weight: var(--conx-weight-semibold); }
+.cx-member__role {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-member__label { font-weight: var(--conx-weight-medium); }
+
+.cx-member__gbp {
+  justify-self: end;
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cx-member__reward {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+  padding: 0.125rem var(--conx-space-300);
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-soft-sun);
+  color: var(--conx-soft-sun-text);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+}
+/* Reward earned is success: a tick and a label in the success tone */
+.cx-member__reward.is-earned {
+  background: var(--conx-success-bg);
+  color: var(--conx-success-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-team__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--conx-space-300);
+  color: var(--conx-text-secondary);
+}
+
+@media (max-width: 1280px) {
+  .cx-member {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  }
+  .cx-member__reward {
+    grid-column: 3 / -1;
+  }
+}

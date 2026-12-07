@@ -63,6 +63,7 @@ export type PmProductId = 'conx' | 'ilm' | 'webx' | 'recall' | 'mypharmacy';
 export type PmProductState = 'in-use' | 'not-in-use' | 'requested';
 
 export type LeakCause = 'no-show' | 'late-cancel' | 'unsaved' | 'unpaid' | 'refund';
+export type PatientSource = 'pmr' | 'gp-referral' | 'repeat-prescription' | 'walk-in' | 'nhs-111' | 'online-booking';
 export type OpportunityKind = 'idle-service' | 'trending-service' | 'price-below-average' | 'free-capacity' | 'product';
 
 // Pharmacy manager Home: /mocks/pm-home.json (v2: a money page)
@@ -109,6 +110,21 @@ export type PmHome = {
   };
   goals: { id: string; label: string; targetGbp: number; doneGbp: number }[];
   streakWeeks: number; // weeks with nothing left to recover
+  // ADDED 7 Dec 2026: who came in, and where from. Counts and £ only; no patient is named on Home
+  patients: {
+    newCount: number;
+    returningCount: number;
+    compareNewCount: number | null;
+    compareReturningCount: number | null;
+    compareLabel: string; // 'last week'
+    groupNewShare: number; // % of patients who were new: group average
+    nationalNewShare: number; // the same, across every pharmacy on ConX
+    sources: { source: PatientSource; patients: number; incomeGbp: number }[];
+  };
+  // ADDED 7 Dec 2026: patients due a follow-up or a reach-out, by service. A minimum, never a promise
+  recall: { id: string; service: string; reason: string; due: number; valueGbp: number; basis: string; href: string }[];
+  // ADDED 7 Dec 2026: one goal per team member, set by the manager, with the reward the manager chose
+  teamGoals: { id: string; user: string; role: string; label: string; targetGbp: number; doneGbp: number; reward: string; basis: string }[];
   // EXTENSIONS
   weeks?: ('clean' | 'paused' | 'not-clean' | 'current')[]; // last 12 weeks, oldest first; clean = nothing left to recover
   milestones?: { id: string; label: string; icon: string; earnedOn: string | null; progress?: string }[];

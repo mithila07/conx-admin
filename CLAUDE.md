@@ -24,7 +24,10 @@ Taken from the handoff doc (3 Dec 2026, updated 4 Dec for the v2 pharmacy manage
 - No clinical tasks, charts or rates on pharmacy manager Home. Today, the consultations chart, the appointment journey, DNA and outcome rates move to the ConX dashboard.
 - Untapped and Earn more figures are a minimum ("at least"), never a promise.
 - Home leaves out the NHS gateway band until ConX records the gateway outcome.
-- Gamification is for pharmacy managers only: up to 3 weekly money goals, a streak of weeks with nothing left to recover, and money milestones. No rewards, always on, never volume or speed.
+- Gamification: up to 3 weekly branch money goals, a streak of weeks with nothing left to recover, and money milestones. Always on, never speed.
+- Team goals (added 7 Dec 2026): the manager sets one goal in pounds per team member and chooses the reward. Home shows each person's progress and whether the reward is earned, so the manager can assess the team. Only the manager sees it.
+- Patients on Home (added 7 Dec 2026): new and returning patients, and where they came from (PMR system, GP referral, repeat prescription, walk-in, NHS 111, online booking), each source with its £. Counts and £ only; Home names no patient.
+- Patients to contact (added 7 Dec 2026): patients due a follow-up by service (blood pressure recheck, weight management review and so on), with the count, an "at least" £ and a link to the list of who to contact. This is the one exception to "no clinical tasks" below.
 - The look stays as built (soft palette, glass cards). The brief's "no extra shadows or gradients" line doesn't apply here.
 - Super Admin work is parked until the pharmacy manager side is signed off.
 - `/dev/components` is a review-only screen. It is in no menu and is removed before porting to ConX.
