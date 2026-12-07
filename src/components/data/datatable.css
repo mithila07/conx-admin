@@ -1,0 +1,35 @@
+.cx-table {
+  min-width: 0;
+}
+
+.cx-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cx-table__sort .cx-icon {
+  color: var(--conx-icon-secondary);
+  opacity: 0.6;
+  transition: opacity var(--conx-duration-fast) var(--conx-ease-out);
+}
+
+.cx-table__sort:hover .cx-icon,
+.cx-table__sort.is-sorted .cx-icon {
+  opacity: 1;
+}
+
+.cx-table__sort.is-sorted {
+  color: var(--conx-text);
+}
+
+.cx-table__action {
+  white-space: nowrap;
+}

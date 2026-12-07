@@ -1,0 +1,91 @@
+.cx-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  height: var(--conx-topbar-height);
+  padding: 0 var(--conx-space-600);
+  background: var(--conx-surface);
+  border-bottom: 1px solid var(--conx-border);
+}
+
+.cx-topbar__menu {
+  display: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: var(--conx-radius-md);
+  background: transparent;
+  color: var(--conx-icon);
+  cursor: pointer;
+}
+.cx-topbar__menu:hover {
+  background: var(--conx-surface-hover);
+}
+
+.cx-topbar__switcher {
+  min-width: 0;
+}
+
+.cx-topbar__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+}
+
+.cx-topbar__account {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-100) var(--conx-space-200) var(--conx-space-100) var(--conx-space-100);
+  border: 0;
+  border-radius: var(--conx-radius-md);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--conx-duration-fast) var(--conx-ease-out);
+}
+.cx-topbar__account:hover {
+  background: var(--conx-surface-hover);
+}
+.cx-topbar__account:active {
+  transform: scale(0.98);
+}
+
+.cx-topbar__account-text {
+  display: grid;
+  line-height: 1.25;
+}
+
+.cx-topbar__account-name {
+  font-weight: var(--conx-weight-semibold);
+  font-size: var(--conx-text-md);
+}
+
+.cx-topbar__account-role {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-topbar__chevron {
+  color: var(--conx-icon-secondary);
+}
+
+@media (max-width: 1100px) {
+  .cx-topbar__account-text {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .cx-topbar {
+    padding: 0 var(--conx-space-300);
+  }
+  .cx-topbar__menu {
+    display: grid;
+  }
+}

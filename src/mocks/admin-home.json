@@ -1,0 +1,57 @@
+{
+  "clients": [
+    { "id": "oakwell", "name": "Oakwell Group", "branches": 41, "branchesLive": 29, "seatsUsedPct": 17 },
+    { "id": "meadow", "name": "Meadow Health", "branches": 3, "branchesLive": 3, "seatsUsedPct": 54 },
+    { "id": "riverside", "name": "Riverside Pharmacy", "branches": 1, "branchesLive": 1, "seatsUsedPct": 80 },
+    { "id": "client-d", "name": "Client D (sample)", "branches": 12, "branchesLive": 9, "seatsUsedPct": 38 },
+    { "id": "client-e", "name": "Client E (sample)", "branches": 6, "branchesLive": 4, "seatsUsedPct": 45 },
+    { "id": "client-f", "name": "Client F (sample)", "branches": 2, "branchesLive": 1, "seatsUsedPct": 25 }
+  ],
+  "needsAction": [
+    { "id": "s1", "title": "3 failed payments", "count": 3, "severity": "critical", "team": "finance", "href": "/admin/finance?filter=failed", "ageDays": 4 },
+    { "id": "s2", "title": "2 safety alerts waiting", "count": 2, "severity": "critical", "team": "clinical", "href": "/admin/clinical-team?filter=alerts", "ageDays": 1 },
+    { "id": "s3", "title": "1 setup stalled", "count": 1, "severity": "warning", "team": "support", "href": "/admin/support-setup?filter=stalled", "ageDays": 9 },
+    { "id": "s4", "title": "4 product requests waiting", "count": 4, "severity": "warning", "team": "support", "href": "/admin/support-help-desk?filter=requests", "ageDays": 2 },
+    { "id": "s5", "title": "12 branches with no activity for 2 weeks", "count": 12, "severity": "info", "team": "support", "href": "/admin/clients?filter=inactive", "ageDays": 14 }
+  ],
+  "support": {
+    "openIssues": 14,
+    "oldestOpenDays": 6,
+    "contactsThisWeek": 37,
+    "contactsLastWeek": 42,
+    "byAge": [
+      { "label": "Under 1 day", "count": 5 },
+      { "label": "1 to 3 days", "count": 6 },
+      { "label": "4 days or more", "count": 3 }
+    ]
+  },
+  "metrics": [
+    { "id": "active-clients", "label": "Active clients", "value": 6, "unit": "count", "higherIsBetter": true, "compareValue": 5, "compareLabel": "last month", "history": [3, 3, 4, 4, 5, 6] },
+    { "id": "branches-live", "label": "Branches live", "value": 47, "unit": "count", "higherIsBetter": true, "compareValue": 41, "compareLabel": "last month", "history": [22, 27, 31, 36, 41, 47] },
+    { "id": "seats-used", "label": "Seats used", "value": 31.6, "unit": "percent", "higherIsBetter": true, "compareValue": 28.9, "compareLabel": "last month", "history": [21.0, 23.4, 25.1, 27.2, 28.9, 31.6] },
+    { "id": "consultations", "label": "Consultations", "value": 642, "unit": "count", "higherIsBetter": true, "compareValue": 588, "compareLabel": "last month's weekly average", "history": [402, 455, 498, 530, 588, 642] }
+  ],
+  "newClients": [
+    { "id": "client-f", "name": "Client F (sample)", "daysLive": 9, "setupStep": "Set up rota and rooms", "supportContacts": 3, "stalled": false },
+    { "id": "client-e", "name": "Client E (sample)", "daysLive": 23, "setupStep": "Sign PGDs in iLM", "supportContacts": 5, "stalled": true }
+  ],
+  "finance": {
+    "failedPayments": 3,
+    "invoicesDueThisWeek": 7,
+    "invoicesDueGbp": 4380,
+    "failed": [
+      { "id": "f1", "clientId": "oakwell", "client": "Oakwell Group", "amountGbp": 1860, "retry": "used-up" },
+      { "id": "f2", "clientId": "client-d", "client": "Client D (sample)", "amountGbp": 420, "retry": "scheduled", "nextRetryOn": "2026-12-05" },
+      { "id": "f3", "clientId": "client-f", "client": "Client F (sample)", "amountGbp": 96, "retry": "scheduled", "nextRetryOn": "2026-12-04" }
+    ]
+  },
+  "health": [
+    { "clientId": "oakwell", "name": "Oakwell Group", "setup": "warning", "usage": "critical", "payment": "critical", "support": "warning" },
+    { "clientId": "meadow", "name": "Meadow Health", "setup": "success", "usage": "success", "payment": "success", "support": "success" },
+    { "clientId": "riverside", "name": "Riverside Pharmacy", "setup": "success", "usage": "success", "payment": "success", "support": "success" },
+    { "clientId": "client-d", "name": "Client D (sample)", "setup": "warning", "usage": "warning", "payment": "warning", "support": "success" },
+    { "clientId": "client-e", "name": "Client E (sample)", "setup": "critical", "usage": "success", "payment": "success", "support": "warning" },
+    { "clientId": "client-f", "name": "Client F (sample)", "setup": "info", "usage": "neutral", "payment": "warning", "support": "success" }
+  ],
+  "dataHealth": { "recordingGaps": 4, "testAccounts": 3 }
+}

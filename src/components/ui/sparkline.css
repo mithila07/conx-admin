@@ -1,0 +1,71 @@
+.cx-spark {
+  position: relative;
+  height: 3.5rem;
+  margin-top: var(--conx-space-100);
+  cursor: crosshair;
+  touch-action: none;
+  border-radius: var(--conx-radius-sm);
+  /* colour comes from the tile's tint */
+  color: var(--cx-ink, var(--conx-chart-series-1));
+}
+
+.cx-spark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cx-spark:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 4px;
+}
+
+.cx-spark__dot {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--conx-surface);
+  border: 2px solid currentColor;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.cx-spark__dot.is-end {
+  background: currentColor;
+  box-shadow: 0 0 0 4px var(--conx-glass);
+}
+
+.cx-spark__rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--conx-border-strong);
+  pointer-events: none;
+}
+
+.cx-spark__tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-pill);
+  color: var(--conx-on-pill);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.cx-spark__tip-label {
+  font-weight: var(--conx-weight-medium);
+  font-size: var(--conx-text-xs);
+  color: var(--conx-on-pill-muted);
+}

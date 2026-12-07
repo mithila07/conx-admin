@@ -1,0 +1,189 @@
+.cx-chart__toggle {
+  display: flex;
+  gap: var(--conx-space-100);
+  flex-shrink: 0;
+}
+
+.cx-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-100) var(--conx-space-400);
+  list-style: none;
+  margin: 0 0 var(--conx-space-300);
+  padding: 0;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-chart__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+}
+
+.cx-chart__key {
+  display: inline-block;
+  width: 0.75rem;
+}
+.cx-chart__key.is-series {
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--conx-chart-series-1);
+}
+.cx-chart__key.is-compare {
+  height: 0;
+  width: 1rem;
+  border-top: 2px dashed var(--conx-chart-compare);
+}
+
+.cx-chart__plot {
+  width: 100%;
+  min-width: 0;
+}
+
+.cx-chart__skeleton {
+  display: grid;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-200) 0;
+}
+
+.cx-chart__table-wrap {
+  overflow-x: auto;
+}
+
+.cx-chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--conx-text-md);
+}
+
+.cx-chart__table th,
+.cx-chart__table td {
+  padding: var(--conx-space-200) var(--conx-space-300);
+  border-bottom: 1px solid var(--conx-border-secondary);
+  text-align: left;
+}
+
+.cx-chart__table thead th {
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+  background: var(--conx-surface-secondary);
+}
+
+.cx-chart__table tbody th {
+  font-weight: var(--conx-weight-medium);
+}
+
+.cx-chart__table .is-num {
+  text-align: right;
+}
+
+.cx-chart__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--conx-space-200);
+  margin-top: var(--conx-space-300);
+  padding-top: var(--conx-space-300);
+  border-top: 1px solid var(--conx-border-secondary);
+}
+
+.cx-chart__source {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-tertiary);
+}
+
+/* Recharts tooltip, styled as a Polaris popover */
+.cx-tooltip {
+  display: grid;
+  gap: var(--conx-space-100);
+  min-width: 9rem;
+  padding: var(--conx-space-200) var(--conx-space-300);
+  background: var(--conx-surface);
+  border-radius: var(--conx-radius-md);
+  box-shadow: var(--conx-shadow-popover);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text);
+}
+
+.cx-tooltip__title {
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-tooltip__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-300);
+  color: var(--conx-text-secondary);
+}
+
+.cx-tooltip__row .cx-num {
+  color: var(--conx-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-tooltip__row > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+}
+
+/* Soft-palette inks for the legend key */
+.cx-chart.is-ink-violet { --cx-ink: var(--conx-soft-violet-ink); }
+.cx-chart.is-ink-sky { --cx-ink: var(--conx-soft-sky-ink); }
+.cx-chart.is-ink-lime { --cx-ink: var(--conx-soft-lime-ink); }
+.cx-chart.is-ink-rose { --cx-ink: var(--conx-soft-rose-ink); }
+.cx-chart[class*='is-ink-'] .cx-chart__key.is-series {
+  background: var(--cx-ink);
+}
+
+/* Dark pill tooltip for the curve chart */
+.cx-pill-tip {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 9.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-pill);
+  color: var(--conx-on-pill);
+  font-size: var(--conx-text-sm);
+  box-shadow: var(--conx-shadow-lift);
+}
+
+.cx-pill-tip__title {
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-on-pill-muted);
+}
+
+.cx-pill-tip__row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.cx-pill-tip__row strong {
+  margin-left: auto;
+  padding-left: 0.75rem;
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-pill-tip__key.is-series {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cx-ink, var(--conx-chart-series-1));
+}
+
+.cx-pill-tip__key.is-compare {
+  width: 0.75rem;
+  border-top: 2px dashed var(--conx-on-pill-muted);
+}
+
+.cx-pill-tip__diff {
+  margin-top: 0.125rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--conx-divider, var(--conx-on-pill-muted));
+  font-weight: var(--conx-weight-semibold);
+}

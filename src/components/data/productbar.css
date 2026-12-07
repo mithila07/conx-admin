@@ -1,0 +1,318 @@
+/* Healthya products bar: one chip per product, above the page header on Home only. */
+
+.cx-pbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200) var(--conx-space-600, 1.5rem);
+  margin-bottom: var(--conx-space-400);
+}
+
+.cx-pbar__label {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+
+.cx-pbar__note {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-pbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+}
+.cx-pbar__group-label {
+  font-size: var(--conx-text-xs, 0.75rem);
+  font-weight: var(--conx-weight-semibold);
+  letter-spacing: 0.02em;
+  color: var(--conx-text-secondary);
+}
+
+.cx-pbar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-200);
+}
+
+/* ---------------- Chip ---------------- */
+
+.cx-pchip {
+  --tint: var(--conx-soft-violet);
+  --ink: var(--conx-soft-violet-ink); --ink-text: var(--conx-soft-violet-text);
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  height: 2.25rem;
+  padding: 0 var(--conx-space-300) 0 0.3125rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-glass-strong);
+  box-shadow: var(--conx-shadow-soft), inset 0 0 0 1px var(--conx-glass-edge);
+  backdrop-filter: blur(10px);
+  color: var(--conx-text);
+  font-size: var(--conx-text-sm);
+  cursor: pointer;
+  transition:
+    box-shadow var(--conx-duration-base) var(--conx-ease-out),
+    background-color var(--conx-duration-base) var(--conx-ease-out);
+}
+.cx-pchip.is-sky { --tint: var(--conx-soft-sky); --ink: var(--conx-soft-sky-ink); --ink-text: var(--conx-soft-sky-text); }
+.cx-pchip.is-lime { --tint: var(--conx-soft-lime); --ink: var(--conx-soft-lime-ink); --ink-text: var(--conx-soft-lime-text); }
+.cx-pchip.is-sun { --tint: var(--conx-soft-sun); --ink: var(--conx-soft-sun-ink); --ink-text: var(--conx-soft-sun-text); }
+.cx-pchip.is-rose { --tint: var(--conx-soft-rose); --ink: var(--conx-soft-rose-ink); --ink-text: var(--conx-soft-rose-text); }
+
+.cx-pchip:hover,
+.cx-pchip[aria-expanded='true'] {
+  box-shadow: var(--conx-shadow-lift), inset 0 0 0 1px var(--conx-glass-edge);
+}
+
+.cx-pchip:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}
+
+.cx-pchip__icon {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--ink-text);
+  transition: transform 300ms var(--conx-ease-out);
+}
+.cx-pchip:hover .cx-pchip__icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.cx-pchip__name {
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-pchip__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  color: var(--conx-text-secondary);
+}
+
+/* In use: solid white pill, the product's own colour on the icon, and a green tick with the words */
+.cx-pchip.is-in-use .cx-pchip__state {
+  padding: 0.0625rem 0.4375rem 0.0625rem 0.3125rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-success-bg);
+  color: var(--conx-success-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+/* Not in use or requested: an empty, dashed outline with a grey icon, so it reads as a slot to fill */
+.cx-pchip.is-not-in-use,
+.cx-pchip.is-requested {
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  outline: 1.5px dashed var(--conx-border-hover);
+  outline-offset: -1.5px;
+}
+.cx-pchip.is-not-in-use:hover,
+.cx-pchip.is-requested:hover,
+.cx-pchip.is-not-in-use[aria-expanded='true'],
+.cx-pchip.is-requested[aria-expanded='true'] {
+  background: var(--conx-glass-strong);
+  box-shadow: none;
+}
+.cx-pchip.is-not-in-use:focus-visible,
+.cx-pchip.is-requested:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}
+.cx-pchip.is-not-in-use .cx-pchip__icon,
+.cx-pchip.is-requested .cx-pchip__icon {
+  background: var(--conx-surface-tertiary);
+  color: var(--conx-text-secondary);
+}
+.cx-pchip.is-not-in-use .cx-pchip__name,
+.cx-pchip.is-requested .cx-pchip__name {
+  color: var(--conx-text-secondary);
+}
+.cx-pchip.is-not-in-use .cx-pchip__state {
+  color: var(--conx-emphasis);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-pchip.is-requested .cx-pchip__state {
+  color: var(--conx-info-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-pchip__chev {
+  color: var(--conx-text-secondary);
+  transition: transform var(--conx-duration-base) var(--conx-ease-out);
+}
+.cx-pchip[aria-expanded='true'] .cx-pchip__chev {
+  transform: rotate(180deg);
+}
+
+/* ---------------- Panel (opens on hover or focus) ---------------- */
+
+.cx-pbar__item {
+  position: relative;
+}
+
+/* The wrapper's top padding bridges the gap under the chip, so the pointer can travel
+   into the panel without leaving the hover area */
+.cx-ppanel-wrap {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 40;
+  width: 22rem;
+  padding-top: var(--conx-space-200);
+  transform-origin: top left;
+}
+.cx-ppanel-wrap.is-end {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+
+.cx-ppanel {
+  --tint: var(--conx-soft-violet);
+  --ink: var(--conx-soft-violet-ink); --ink-text: var(--conx-soft-violet-text);
+  display: grid;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-400);
+  border-radius: var(--conx-radius-xl);
+  background: linear-gradient(180deg, var(--tint) 0%, var(--conx-surface) 42%);
+  box-shadow: var(--conx-shadow-lift), 0 0 0 1px var(--conx-border-secondary);
+}
+.cx-ppanel.is-sky { --tint: var(--conx-soft-sky); --ink: var(--conx-soft-sky-ink); --ink-text: var(--conx-soft-sky-text); }
+.cx-ppanel.is-lime { --tint: var(--conx-soft-lime); --ink: var(--conx-soft-lime-ink); --ink-text: var(--conx-soft-lime-text); }
+.cx-ppanel.is-sun { --tint: var(--conx-soft-sun); --ink: var(--conx-soft-sun-ink); --ink-text: var(--conx-soft-sun-text); }
+.cx-ppanel.is-rose { --tint: var(--conx-soft-rose); --ink: var(--conx-soft-rose-ink); --ink-text: var(--conx-soft-rose-text); }
+
+.cx-ppanel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+}
+
+.cx-ppanel__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface);
+  color: var(--ink-text);
+  box-shadow: var(--conx-shadow-soft);
+}
+
+.cx-ppanel__name {
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.01em;
+}
+
+.cx-ppanel__state {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-ppanel__caps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-150);
+}
+
+/* Replays every time the panel opens, because the popover goes from display none to shown */
+.cx-ppanel__caps li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--conx-space-200);
+}
+.cx-ppanel__caps .cx-icon {
+  flex-shrink: 0;
+  color: var(--ink-text);
+}
+
+
+.cx-ppanel__value {
+  padding: var(--conx-space-300);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface-secondary);
+  font-weight: var(--conx-weight-medium);
+}
+
+.cx-ppanel__team {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-200);
+  font-size: var(--conx-text-sm);
+}
+
+.cx-ppanel__team li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem auto;
+  align-items: center;
+  gap: var(--conx-space-200);
+}
+
+.cx-ppanel__who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cx-ppanel__bar {
+  height: 0.375rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-hatch), var(--conx-surface-tertiary);
+  overflow: hidden;
+}
+.cx-ppanel__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--conx-soft-violet-ink);
+  transform-origin: left center;
+}
+
+.cx-ppanel__count {
+  color: var(--conx-text-secondary);
+}
+
+.cx-ppanel__action {
+  display: grid;
+  justify-items: start;
+  gap: var(--conx-space-200);
+  padding-top: var(--conx-space-300);
+  border-top: 1px solid var(--conx-border);
+}
+
+.cx-ppanel__note {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-ppanel__fail {
+  display: grid;
+  justify-items: start;
+  gap: var(--conx-space-150);
+  font-size: var(--conx-text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-pchip:hover .cx-pchip__icon { transform: none; }
+}

@@ -1,0 +1,203 @@
+.cx-nav {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--conx-shell-bg);
+  color: var(--conx-shell-text-muted);
+  padding: var(--conx-space-400) var(--conx-space-300);
+  gap: var(--conx-space-200);
+}
+
+.cx-nav__brand {
+  display: flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 var(--conx-space-200);
+  margin-bottom: var(--conx-space-200);
+  overflow: hidden;
+}
+
+.cx-nav__logo {
+  height: 2.1rem;
+  width: auto;
+  /* The logo SVG has padding baked in; nudge it to the text line */
+  margin-left: -0.35rem;
+}
+
+.cx-nav.is-collapsed .cx-nav__brand {
+  justify-content: center;
+  padding: 0;
+}
+
+.cx-nav.is-collapsed .cx-nav__logo {
+  /* Collapsed: the X mark on its own */
+  height: 1.75rem;
+  margin: 0;
+}
+
+.cx-nav__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-400);
+  scrollbar-width: thin;
+  scrollbar-color: var(--conx-shell-divider) transparent;
+}
+
+.cx-nav__group-label {
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--conx-shell-text-muted);
+  padding: 0 var(--conx-space-300) var(--conx-space-150);
+}
+
+.cx-nav__divider {
+  border: 0;
+  border-top: 1px solid var(--conx-shell-divider);
+  margin: 0 var(--conx-space-200) var(--conx-space-200);
+}
+
+.cx-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-050);
+}
+
+.cx-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--conx-space-150) var(--conx-space-300);
+  border: 0;
+  border-radius: var(--conx-radius-md);
+  background: transparent;
+  color: var(--conx-shell-text-muted);
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-medium);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--conx-duration-fast) var(--conx-ease-out),
+    color var(--conx-duration-fast) var(--conx-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cx-nav__item:hover {
+  background: var(--conx-shell-hover);
+  color: var(--conx-shell-text);
+}
+
+/* Instant press response on pointer-down */
+.cx-nav__item:active {
+  transform: scale(0.98);
+  transition: transform 80ms var(--conx-ease-out);
+}
+
+.cx-nav__item.is-active {
+  color: var(--conx-shell-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-nav__item:focus-visible {
+  outline: 2px solid var(--conx-shell-accent, var(--conx-primary));
+  outline-offset: 2px;
+}
+
+/* Selected background and violet marker travel together between items */
+.cx-nav__selected {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-shell-selected);
+  z-index: 0;
+}
+
+.cx-nav__marker {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 1.25rem;
+  transform: translateY(-50%);
+  border-radius: 0 var(--conx-radius-full) var(--conx-radius-full) 0;
+  background: var(--conx-shell-accent, var(--conx-primary));
+}
+
+.cx-nav__icon,
+.cx-nav__label,
+.cx-nav__badge {
+  position: relative;
+  z-index: 1;
+}
+
+.cx-nav__label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cx-nav__badge {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 var(--conx-space-150);
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-shell-badge-bg);
+  color: var(--conx-shell-text);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.cx-nav__badge.is-critical {
+  background: var(--conx-critical-fill);
+  color: var(--conx-surface);
+}
+
+.cx-nav__footer {
+  border-top: 1px solid var(--conx-shell-divider);
+  padding-top: var(--conx-space-200);
+  display: grid;
+  gap: var(--conx-space-050);
+}
+
+.cx-nav__collapse {
+  font-weight: var(--conx-weight-regular);
+}
+
+/* Collapsed: icons only, centred, badge becomes a dot on the icon */
+.cx-nav.is-collapsed {
+  padding-inline: var(--conx-space-200);
+}
+
+.cx-nav.is-collapsed .cx-nav__item {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.cx-nav.is-collapsed .cx-nav__label {
+  display: none;
+}
+
+.cx-nav.is-collapsed .cx-nav__badge {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.5rem;
+  min-width: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  font-size: 0;
+}

@@ -1,0 +1,99 @@
+.cx-funnel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-100);
+}
+
+.cx-funnel__row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) 4.75rem;
+  grid-template-areas:
+    'label track value'
+    '. drop drop';
+  align-items: center;
+  column-gap: var(--conx-space-300);
+  padding: var(--conx-space-100) 0;
+}
+
+.cx-funnel__label {
+  grid-area: label;
+  font-weight: var(--conx-weight-medium);
+}
+
+.cx-funnel__track {
+  grid-area: track;
+  position: relative;
+  height: 1.25rem;
+  border-radius: var(--conx-radius-sm);
+  background: var(--conx-surface-tertiary);
+}
+
+.cx-funnel__bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--conx-radius-sm);
+  background: var(--conx-chart-series-1);
+  transform-origin: left center;
+}
+
+/* Group average: a grey dashed tick, so it differs by shape and not just colour */
+.cx-funnel__compare {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 0;
+  border-left: 2px dashed var(--conx-chart-compare);
+  transform: translateX(-1px);
+}
+
+.cx-funnel__value {
+  grid-area: value;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: var(--conx-space-150);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-funnel__pct {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-regular);
+  color: var(--conx-text-secondary);
+}
+
+.cx-funnel__drop {
+  grid-area: drop;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-100);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+  padding-top: var(--conx-space-050);
+}
+
+.cx-funnel__drop.is-weakest {
+  color: var(--conx-warning-text);
+}
+
+.cx-funnel__row.is-missing .cx-funnel__track {
+  background: transparent;
+  border: 1px dashed var(--conx-border-strong);
+}
+
+.cx-funnel__missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: var(--conx-space-200);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-funnel__row.is-missing .cx-funnel__label,
+.cx-funnel__row.is-missing .cx-funnel__value {
+  color: var(--conx-text-secondary);
+}

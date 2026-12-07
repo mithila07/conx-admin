@@ -1,0 +1,89 @@
+/* Shared dashboard layout: pharmacy manager Home and Super Admin Home read as one system. */
+
+.cx-dash {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Soft wash behind the top of the page: three blurred colour fields across the whole main
+   column (not just the content box), so wide screens never show a hard edge. */
+.cx-shell__main:has(.cx-dash) {
+  background:
+    radial-gradient(44rem 24rem at 6% 0%, var(--conx-wash-1), transparent 70%),
+    radial-gradient(48rem 26rem at 52% 4%, var(--conx-wash-2), transparent 70%),
+    radial-gradient(44rem 24rem at 96% 0%, var(--conx-wash-3), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+.cx-dash__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--conx-space-500, 1.25rem);
+  align-items: stretch;
+}
+
+.cx-dash__cell {
+  min-width: 0;
+  display: grid;
+}
+.cx-dash__cell > * {
+  min-width: 0;
+}
+.cx-dash__cell--12 { grid-column: span 12; }
+.cx-dash__cell--8 { grid-column: span 8; }
+.cx-dash__cell--7 { grid-column: span 7; }
+.cx-dash__cell--5 { grid-column: span 5; }
+.cx-dash__cell--4 { grid-column: span 4; }
+.cx-dash__cell--3 { grid-column: span 3; }
+
+/* Cards: rounder, glassy, soft shadow */
+.cx-dash .cx-card {
+  border-radius: var(--conx-radius-xl);
+  background: var(--conx-glass-strong);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--conx-shadow-soft), inset 0 0 0 1px var(--conx-glass-edge);
+  padding: var(--conx-space-500, 1.25rem);
+}
+
+.cx-dash .cx-card__title {
+  font-size: var(--conx-text-lg);
+  letter-spacing: -0.01em;
+}
+
+.cx-dash__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--conx-space-300);
+  margin-top: var(--conx-space-600);
+  padding-top: var(--conx-space-400);
+  border-top: 1px solid var(--conx-border);
+}
+
+.cx-dash__review {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+@media (max-width: 1180px) {
+  .cx-dash__cell--3 { grid-column: span 6; }
+  .cx-dash__cell--8,
+  .cx-dash__cell--4 { grid-column: span 12; }
+}
+
+@media (max-width: 1100px) {
+  .cx-dash__cell--7,
+  .cx-dash__cell--5 { grid-column: span 12; }
+}
+
+@media (max-width: 640px) {
+  .cx-dash__cell--3 { grid-column: span 12; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cx-dash .cx-card { backdrop-filter: none; background: var(--conx-surface); }
+}

@@ -1,0 +1,29 @@
+.cx-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--conx-space-400);
+  margin-bottom: var(--conx-section-gap);
+}
+
+.cx-page-header__title {
+  font-size: var(--conx-text-2xl);
+  font-weight: var(--conx-weight-bold);
+  line-height: 1.33;
+  letter-spacing: -0.01em;
+  color: var(--conx-text);
+}
+
+.cx-page-header__subtitle {
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-lg);
+  margin-top: var(--conx-space-050);
+}
+
+.cx-page-header__controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--conx-space-300);
+}

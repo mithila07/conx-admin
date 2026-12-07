@@ -1,0 +1,452 @@
+/* Super Admin Home. Shares the grid, glass cards and wash with the pharmacy manager Home
+   (components/layout/dashboard.css). No gamification here. Tints are identity only; status
+   colours appear only beside their words. */
+
+/* ---------------- Support load: sky ---------------- */
+
+.cx-admin .cx-support {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-400);
+  background: linear-gradient(180deg, var(--conx-soft-sky-2) 0%, var(--conx-soft-sky) 38%, var(--conx-glass-strong) 85%);
+}
+
+.cx-support__badge,
+.cx-datah__badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-pill);
+  color: var(--conx-on-pill);
+}
+
+.cx-support__loading {
+  display: grid;
+  gap: var(--conx-space-300);
+}
+
+.cx-support__figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--conx-space-300);
+}
+
+.cx-support__figure {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-glass-strong);
+  box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
+}
+
+.cx-support__value {
+  font-size: 2.25rem;
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.cx-support__label {
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-sm);
+}
+
+.cx-support__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  margin-top: var(--conx-space-100);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+}
+.cx-support__delta.is-success { color: var(--conx-success-text); }
+.cx-support__delta.is-critical { color: var(--conx-critical-text); }
+.cx-support__delta.is-neutral { color: var(--conx-text-secondary); }
+
+.cx-support__ages {
+  display: grid;
+  gap: var(--conx-space-200);
+}
+
+.cx-support__ages-title {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+}
+
+/* One hue, light to dark: older issues are darker */
+.cx-support__bar {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+}
+
+.cx-support__seg {
+  min-width: 0.5rem;
+  border-radius: var(--conx-radius-sm);
+  transform-origin: left center;
+}
+
+.cx-support__seg.is-0,
+.cx-support__dot.is-0 { background: color-mix(in oklab, var(--conx-soft-sky-ink) 35%, var(--conx-soft-sky-2)); }
+.cx-support__seg.is-1,
+.cx-support__dot.is-1 { background: color-mix(in oklab, var(--conx-soft-sky-ink) 68%, var(--conx-soft-sky-2)); }
+.cx-support__seg.is-2,
+.cx-support__dot.is-2 { background: var(--conx-soft-sky-ink); }
+
+.cx-support__key {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-100) var(--conx-space-400);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-support__key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+}
+
+.cx-support__key strong {
+  color: var(--conx-text);
+}
+
+.cx-support__dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 3px;
+}
+
+/* The queue link sits on the card's bottom edge, level with the list beside it */
+.cx-support__go {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* ---------------- Clients in their first 4 weeks: violet ---------------- */
+
+.cx-admin .cx-newc {
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-400);
+  background: linear-gradient(180deg, var(--conx-soft-violet-2) 0%, var(--conx-soft-violet) 35%, var(--conx-glass-strong) 85%);
+}
+
+.cx-newc__empty {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-400);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-glass-strong);
+  color: var(--conx-text-secondary);
+}
+.cx-newc__empty .cx-icon {
+  color: var(--conx-soft-violet-text);
+}
+
+.cx-newc__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-300);
+}
+
+.cx-newc__row {
+  display: grid;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-glass-strong);
+  box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
+  color: var(--conx-text);
+  text-decoration: none;
+  transition:
+    transform var(--conx-duration-fast) var(--conx-ease-out),
+    box-shadow var(--conx-duration-base) var(--conx-ease-out);
+}
+
+.cx-newc__row:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--conx-shadow-lift), inset 0 0 0 1px var(--conx-glass-edge);
+}
+
+.cx-newc__row:active {
+  transform: scale(0.99);
+  transition-duration: 80ms;
+}
+
+.cx-newc__row:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}
+
+.cx-newc__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--conx-space-300);
+}
+
+.cx-newc__name {
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-newc__steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.cx-newc__step {
+  height: 0.4375rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-soft-violet);
+  transform-origin: left center;
+}
+.cx-newc__step.is-done {
+  background: var(--conx-soft-violet-ink);
+}
+.cx-newc__step.is-current {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--conx-soft-violet-ink);
+}
+/* Stalled: the step it's stuck on uses the warning tone, beside the "Stalled" badge */
+.cx-newc__row.is-stalled .cx-newc__step.is-current {
+  box-shadow: inset 0 0 0 1.5px var(--conx-warning-icon);
+  background: var(--conx-warning-bg);
+}
+
+.cx-newc__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--conx-space-100) var(--conx-space-300);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-newc__meta strong {
+  color: var(--conx-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+/* ---------------- Finance ---------------- */
+
+.cx-admin .cx-finance {
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-400);
+}
+
+.cx-finance__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-200);
+}
+
+.cx-finance__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-200) var(--conx-space-300);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface-secondary);
+}
+
+.cx-finance__client {
+  font-weight: var(--conx-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cx-finance__amount {
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-finance__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+  color: var(--conx-success-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-finance__due {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-soft-rose);
+  color: var(--conx-text);
+}
+.cx-finance__due .cx-icon {
+  color: var(--conx-soft-rose-text);
+}
+
+/* ---------------- Client health ---------------- */
+
+.cx-admin .cx-health {
+  display: grid;
+  gap: var(--conx-space-400);
+}
+
+.cx-health__summary {
+  display: grid;
+  gap: var(--conx-space-300);
+}
+
+.cx-health__bar {
+  display: flex;
+  gap: 2px;
+  height: 0.625rem;
+}
+
+.cx-health__seg {
+  min-width: 0.5rem;
+  border-radius: var(--conx-radius-sm);
+  transform-origin: left center;
+}
+.cx-health__seg.is-critical { background: var(--conx-critical-fill); }
+.cx-health__seg.is-warning { background: var(--conx-warning-fill); }
+.cx-health__seg.is-success { background: var(--conx-success-fill); }
+.cx-health__seg.is-info { background: var(--conx-info-fill); }
+
+.cx-health__key {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-200) var(--conx-space-500, 1.25rem);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-health__key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+}
+
+.cx-health__key strong {
+  color: var(--conx-text);
+}
+
+.cx-health__client {
+  display: grid;
+}
+
+.cx-health__name {
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-health__sub {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+/* ---------------- Data health strip ---------------- */
+
+.cx-admin .cx-datah {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--conx-space-500, 1.25rem);
+  background: linear-gradient(100deg, var(--conx-soft-violet) 0%, var(--conx-glass-strong) 60%);
+}
+
+.cx-datah__intro {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+}
+
+.cx-datah__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--conx-space-300);
+}
+
+.cx-datah__item {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-glass-strong);
+  box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
+  color: var(--conx-text);
+  text-decoration: none;
+  transition: box-shadow var(--conx-duration-base) var(--conx-ease-out);
+}
+
+.cx-datah__item:hover {
+  box-shadow: var(--conx-shadow-lift), inset 0 0 0 1px var(--conx-glass-edge);
+}
+
+.cx-datah__item:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}
+
+.cx-datah__value {
+  font-size: var(--conx-text-2xl);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.cx-datah__label {
+  display: grid;
+  color: var(--conx-text-secondary);
+}
+
+.cx-datah__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-emphasis);
+}
+
+/* ---------------- Narrower screens ---------------- */
+
+@media (max-width: 1100px) {
+  .cx-admin .cx-datah {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .cx-support__figures,
+  .cx-datah__items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-finance__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-newc__row:hover {
+    transform: none;
+  }
+}

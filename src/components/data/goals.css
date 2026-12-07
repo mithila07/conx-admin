@@ -1,0 +1,192 @@
+.cx-goals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.cx-goals__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-400);
+}
+
+.cx-goal {
+  display: grid;
+}
+
+.cx-goal__body {
+  display: grid;
+  gap: var(--conx-space-150);
+  flex: 1;
+  min-width: 0;
+}
+
+.cx-goal__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--conx-space-200);
+}
+
+.cx-goal__label {
+  font-weight: var(--conx-weight-medium);
+  line-height: 1.35;
+}
+
+.cx-goal__count {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+  white-space: nowrap;
+}
+
+/* Goal met is success: tick and a "Done" label in the success tone */
+.cx-goal__done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  padding: 0 var(--conx-space-200);
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-success-bg);
+  color: var(--conx-success-text);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  white-space: nowrap;
+}
+
+.cx-goal__track {
+  height: 0.5rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-hatch), var(--conx-surface-tertiary);
+  overflow: hidden;
+}
+
+.cx-goal__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--conx-soft-violet-ink);
+  transform-origin: left center;
+}
+
+.cx-goals__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--conx-space-300);
+  color: var(--conx-text-secondary);
+}
+
+/* Streak */
+/* The streak is the one gamified moment in this card: a soft panel and a 3D flame */
+.cx-streak {
+  margin-top: var(--conx-space-500, 1.25rem);
+  padding: var(--conx-space-300) var(--conx-space-400) var(--conx-space-400);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface-secondary);
+  box-shadow: inset 0 0 0 1px var(--conx-border-secondary);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--conx-space-300);
+}
+
+.cx-streak__head {
+  display: flex;
+  gap: var(--conx-space-200);
+  align-items: flex-start;
+}
+
+.cx-streak__art {
+  margin: calc(var(--conx-space-200) * -1) 0 0 calc(var(--conx-space-200) * -1);
+}
+
+.cx-streak__title {
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-streak__title .cx-num {
+  font-size: var(--conx-text-2xl, 1.75rem);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.01em;
+}
+
+.cx-streak__note {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-streak__weeks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--conx-space-100);
+}
+
+.cx-streak__week {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 3px;
+  /* Like a GitHub contribution graph: flat grey when empty, green when the week was clean */
+  background: var(--conx-streak-empty);
+  box-shadow: inset 0 0 0 1px var(--conx-border-secondary);
+  flex-shrink: 0;
+}
+
+.cx-streak__week.is-clean {
+  background: var(--conx-streak-on);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--conx-streak-on) 80%, var(--conx-text));
+}
+
+/* Paused: hollow, so a holiday never reads as a failure */
+.cx-streak__week.is-paused {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--conx-streak-paused);
+}
+
+.cx-streak__week.is-current {
+  background: transparent;
+  outline: 1.5px dashed var(--conx-emphasis);
+  outline-offset: -1.5px;
+}
+
+.cx-streak__key {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-100) var(--conx-space-400);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-streak__key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+}
+
+.cx-streak__key .cx-streak__week {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.cx-streak__head > div {
+  min-width: 0;
+}
+
+/* Week squares share the row, so twelve always fit a narrow card */
+.cx-streak__weeks .cx-streak__week {
+  flex: 1 1 0;
+  max-width: 1.125rem;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* The flame art is peach by default; shift it to the streak's rose */
+.cx-streak__art img {
+  filter: hue-rotate(-34deg) saturate(1.6);
+}

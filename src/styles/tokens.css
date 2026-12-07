@@ -1,0 +1,229 @@
+/*
+ * ConX design tokens. The only file in the repo allowed to hold colour values.
+ *
+ * Two layers:
+ *  1. Shared: Polaris neutrals, status tones, type, space, radius, motion.
+ *     Identical in ConX clinical and ConX admin, so a red "overdue" means the same in both.
+ *  2. Workspace: the "where am I" colours. Clinical is the default; admin overrides
+ *     them under :root[data-workspace="admin"].
+ *
+ * Polaris web components keep their own copies of these values inside shadow DOM.
+ * src/styles/polaris-bridge.ts maps our workspace tokens onto them at runtime.
+ *
+ * [REPLACE] Confirm where ConX sets its custom palette today, and apply this layer at the same point.
+ */
+
+:root {
+  /* ---------- Shared neutrals ----------
+     A cool, crisp set (after the reference dashboards), replacing Polaris's flat warm greys.
+     Text on white: secondary 6.3:1 (5.7:1 on the page canvas), tertiary 3.4:1 (large or decorative only). */
+  --conx-bg: #f3f3f6;                    /* page canvas */
+  --conx-surface: #ffffff;               /* cards */
+  --conx-surface-hover: #f6f6f9;
+  --conx-surface-secondary: #f6f6f9;
+  --conx-surface-tertiary: #efeff3;
+  --conx-border: #e6e6ec;
+  --conx-border-secondary: #eeeef2;
+  --conx-border-strong: #cfcfd8;
+  --conx-border-hover: #b4b4c0;
+  --conx-text: #18181b;
+  --conx-text-secondary: #5f5f6b;
+  --conx-text-tertiary: #8b8b97;
+  --conx-text-disabled: #b4b4c0;
+  --conx-icon: #3f3f4a;
+  --conx-icon-secondary: #8b8b97;
+  --conx-skeleton: #ececf1;
+  --conx-skeleton-shine: #f6f6f9;
+  --conx-overlay: rgba(26, 26, 26, 0.04);
+  --conx-scrim: rgba(11, 29, 26, 0.36);
+  --conx-shadow-card: 0 1px 0 0 rgba(26, 26, 26, 0.07), inset 0 -1px 0 0 rgba(0, 0, 0, 0.13),
+    inset 1px 0 0 0 rgba(0, 0, 0, 0.13), inset -1px 0 0 0 rgba(0, 0, 0, 0.13), inset 0 1px 0 0 rgba(204, 204, 204, 0.5);
+  --conx-shadow-popover: 0 4px 6px -2px rgba(26, 26, 26, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.08);
+
+  /* ---------- Shared status tones. Never overridden by a workspace. ----------
+     Bright chips with dark text, like the reference dashboards: the colour is loud, the words stay
+     readable. Text on its own bg passes AA (4.5:1 or more). Icons and fills are 3:1 on white or sit on a label.
+     Status hues are reserved: none of them is a categorical or identity colour below. */
+  --conx-success-text: #00792b;      /* 4.7:1 on success-bg, 5.6:1 on white */
+  --conx-success-bg: #bdfac8;
+  --conx-success-icon: #00a33a;
+  --conx-success-fill: #2ccb5b;
+  --conx-warning-text: #6c4300;      /* 6.9:1 on warning-bg */
+  --conx-warning-bg: #fce67a;
+  --conx-warning-icon: #dfad00;
+  --conx-warning-fill: #f4ce23;
+  --conx-critical-text: #c90f1a;     /* 4.6:1 on critical-bg, 5.9:1 on white */
+  --conx-critical-bg: #ffdad9;
+  --conx-critical-icon: #df2225;
+  --conx-critical-fill: #f22c2d;
+  --conx-info-text: #1e3a8a;         /* 7.4:1 on info-bg */
+  --conx-info-bg: #c7dbfe;
+  --conx-info-icon: #3b82f6;
+  --conx-info-fill: #60a5fa;
+  --conx-neutral-text: #3f3f4a;
+  --conx-neutral-bg: #ececf1;
+  --conx-neutral-icon: #8b8b97;
+
+  /* ---------- Charts ----------
+     One family: all five inks are equally vivid, so they read as one palette. Validated with the dataviz checker (light surface): lightness
+     band, chroma floor, adjacent colour-blind separation and the normal-vision floor pass. All-pairs does not,
+     so a pharmacy manager chart uses violet for money in, rose for money lost, grey for comparison and
+     the hatch for potential, and nothing else. All five sit under 3:1 on white, so every chart ships direct
+     value labels and a table view (the relief rule). Never cycle; a 6th series folds to "Other". */
+  --conx-chart-1: #dfad00;               /* sunflower */
+  --conx-chart-2: #9270f4;               /* violet */
+  --conx-chart-3: #71cc37;               /* lime */
+  --conx-chart-4: #12b2f4;               /* sky */
+  --conx-chart-5: #ed537c;               /* rose */
+  --conx-chart-series-1: var(--conx-chart-2);
+  --conx-chart-compare: #8b8b97;         /* group average, previous period: grey dashed */
+  --conx-chart-grid: #ededf2;
+  --conx-chart-axis: #8b8b97;
+  --conx-chart-muted: #dcdce3;           /* a bar or stage that is not the focus */
+  /* Hatched texture: empty tracks and "potential" fills, as in the reference dashboards.
+     It also gives a second encoding besides colour. */
+  --conx-hatch-line: rgba(24, 24, 27, 0.07);
+  --conx-hatch: repeating-linear-gradient(135deg, var(--conx-hatch-line) 0 1.5px, transparent 1.5px 6px);
+
+  /* ---------- Gamification (pharmacy manager only) ---------- */
+  --conx-streak-on: #2ccb5b;             /* GitHub-style contribution green: a week with nothing left to recover */
+  --conx-streak-paused: #dcdce3;
+  --conx-streak-empty: #ececf1;
+
+  /* ---------- Type ---------- */
+  --conx-font: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --conx-text-xs: 0.6875rem;   /* 11 */
+  --conx-text-sm: 0.75rem;     /* 12 */
+  --conx-text-md: 0.8125rem;   /* 13, Polaris body */
+  --conx-text-lg: 0.875rem;    /* 14 */
+  --conx-text-xl: 1.25rem;     /* 20 */
+  --conx-text-2xl: 1.5rem;     /* 24 */
+  --conx-text-3xl: 1.875rem;   /* 30, stat values */
+  --conx-weight-regular: 450;
+  --conx-weight-medium: 550;
+  --conx-weight-semibold: 650;
+  --conx-weight-bold: 700;
+
+  /* ---------- Space (4 px base, Polaris scale) ---------- */
+  --conx-space-050: 0.125rem;
+  --conx-space-100: 0.25rem;
+  --conx-space-150: 0.375rem;
+  --conx-space-200: 0.5rem;
+  --conx-space-300: 0.75rem;
+  --conx-space-400: 1rem;
+  --conx-space-500: 1.25rem;
+  --conx-space-600: 1.5rem;
+  --conx-space-800: 2rem;
+  --conx-card-padding: var(--conx-space-400);
+  --conx-card-gap: var(--conx-space-400);
+  --conx-section-gap: var(--conx-space-600);
+
+  /* ---------- Radius ---------- */
+  --conx-radius-sm: 0.25rem;
+  --conx-radius-md: 0.5rem;
+  --conx-radius-lg: 0.75rem;
+  --conx-radius-full: 999px;
+
+  /* ---------- Shell geometry ---------- */
+  --conx-sidebar-width: 15rem;
+  --conx-sidebar-collapsed: 4rem;
+  --conx-topbar-height: 3.5rem;
+  --conx-content-max: 90rem;
+
+  /* ---------- Motion ---------- */
+  --conx-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --conx-duration-fast: 120ms;
+  --conx-duration-base: 200ms;
+  --conx-duration-slow: 300ms;
+
+  /* ---------- Workspace: ConX clinical (default) ---------- */
+  --conx-shell-bg: #040f2b;
+  --conx-shell-text: #ffffff;
+  --conx-shell-text-muted: #b5b5b5;
+  --conx-shell-selected: rgba(255, 255, 255, 0.12);
+  --conx-shell-hover: rgba(255, 255, 255, 0.06);
+  --conx-shell-divider: rgba(255, 255, 255, 0.08);
+  --conx-shell-badge-bg: rgba(255, 255, 255, 0.14);
+  --conx-primary: #005bd3;
+  --conx-on-primary: #ffffff;
+  --conx-primary-hover: #0350b8;
+  --conx-primary-pressed: #034299;
+  --conx-emphasis: #005bd3;
+  --conx-primary-tint: #eafaff;
+  /* Secondary buttons, pressed toggles and other selected states */
+  --conx-secondary-text: var(--conx-text);
+  --conx-secondary-border: var(--conx-border-hover);
+  --conx-secondary-hover: var(--conx-surface-hover);
+  --conx-selected-bg: var(--conx-surface-tertiary);
+  --conx-selected-text: var(--conx-text);
+  /* Primary button finish: soft top sheen, outer shadow only (no inset), hover shine */
+  --conx-primary-sheen: rgba(255, 255, 255, 0.2);
+  --conx-focus-ring: var(--conx-emphasis);
+
+  /*
+   * Identity palette: five bright hues, the same five as the chart slots.
+   * Each family has a tint (card washes), a stronger tint, the ink (fills, bars, dots; the chart hue)
+   * and a text step that passes AA (6.4:1 or more) on white and on its own tint, for words and small icons.
+   * A widget's hue is fixed and never marks status; good and bad stay in the status tones, with words.
+   */
+  --conx-soft-violet: #f5f2ff;
+  --conx-soft-violet-2: #e5deff;
+  --conx-soft-violet-ink: #9270f4;
+  --conx-soft-violet-text: #5b21b6;      /* 9.0:1 on white */
+  --conx-soft-sun: #fef7e1;
+  --conx-soft-sun-2: #ffeaa5;
+  --conx-soft-sun-ink: #dfad00;
+  --conx-soft-sun-text: #6c4300;         /* 6.9:1 on white */
+  --conx-soft-lime: #e8fbeb;
+  --conx-soft-lime-2: #c2f8cc;
+  --conx-soft-lime-ink: #71cc37;
+  --conx-soft-lime-text: #006527;        /* 7.4:1 on white */
+  --conx-soft-sky: #e9faff;
+  --conx-soft-sky-2: #c5efff;
+  --conx-soft-sky-ink: #12b2f4;
+  --conx-soft-sky-text: #075985;         /* 7.5:1 on white */
+  --conx-soft-rose: #fff2f4;
+  --conx-soft-rose-2: #ffd8e0;
+  --conx-soft-rose-ink: #ed537c;
+  --conx-soft-rose-text: #90294b;   /* 8.1:1 on white */
+  /* Page wash behind the top of the dashboard */
+  --conx-wash-1: #fff3d6;
+  --conx-wash-2: #ede6ff;
+  --conx-wash-3: #ddf3fd;
+  /* Glass surfaces and the dark tooltip pill */
+  --conx-glass: rgba(255, 255, 255, 0.72);
+  --conx-glass-strong: rgba(255, 255, 255, 0.88);
+  --conx-glass-edge: rgba(255, 255, 255, 0.9);
+  --conx-pill: #18181b;
+  --conx-on-pill: #ffffff;
+  --conx-on-pill-muted: rgba(255, 255, 255, 0.64);
+  --conx-radius-xl: 1.25rem;
+  --conx-shadow-soft: 0 1px 2px rgba(23, 33, 31, 0.04), 0 16px 32px -20px rgba(23, 33, 31, 0.18);
+  --conx-shadow-lift: 0 2px 4px rgba(23, 33, 31, 0.05), 0 22px 40px -22px rgba(23, 33, 31, 0.26);
+}
+
+:root[data-workspace='admin'] {
+  /* Shell */
+  --conx-shell-bg: #141120;          /* sidebar, violet-black */
+  --conx-shell-text: #ffffff;        /* 18.6:1 on shell */
+  --conx-shell-text-muted: #cac6e3;  /* 11.1:1 on shell */
+  --conx-shell-selected: #221e33;    /* selected nav item; white text 16.1:1 */
+  --conx-shell-hover: #191527;
+  --conx-shell-divider: #262138;
+  --conx-shell-badge-bg: #2e2843;
+
+  /* Action: violet, the same hue as the chart ink, deep enough for white text */
+  --conx-primary: #6e4fc1;           /* primary button, progress ring; white text 5.9:1 */
+  --conx-on-primary: #ffffff;
+  --conx-primary-hover: #6343b3;     /* white text 7.0:1 */
+  --conx-primary-pressed: #5839a1;   /* white text 8.4:1 */
+  --conx-shell-accent: #b9a9fe;      /* light violet for the selected marker and focus ring on the dark shell; 8.9:1 */
+  --conx-emphasis: #6343b3;          /* links, active tab, focus ring; 6.4:1 on the page background */
+  --conx-primary-tint: #f5f3ff;      /* selected row, soft highlight */
+  --conx-secondary-text: #6343b3;    /* secondary button text and icon; 7.0:1 on white */
+  --conx-secondary-border: #c9bcf2;  /* secondary button outline */
+  --conx-secondary-hover: #f5f3ff;   /* secondary hover fill; text 6.4:1 */
+  --conx-selected-bg: #ece6ff;       /* pressed toggle, selected tab or option; text 5.8:1 */
+  --conx-selected-text: #6343b3;
+  --conx-primary-sheen: rgba(255, 255, 255, 0.16);
+}

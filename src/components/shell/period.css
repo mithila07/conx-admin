@@ -1,0 +1,56 @@
+.cx-period {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--conx-space-200);
+}
+
+.cx-period__field {
+  min-width: 9.5rem;
+}
+
+.cx-period__dates {
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-md);
+  white-space: nowrap;
+}
+
+.cx-period__range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+  height: 2rem;
+  padding: 0 var(--conx-space-300);
+  border: 1px solid var(--conx-border-strong);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface);
+  color: var(--conx-text);
+  font-size: var(--conx-text-md);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cx-period__range:hover {
+  background: var(--conx-surface-hover);
+}
+
+.cx-period__picker {
+  padding: var(--conx-space-300);
+}
+
+.cx-period__compare {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  padding-left: var(--conx-space-300);
+  border-left: 1px solid var(--conx-border);
+  min-width: 0;
+}
+
+.cx-period__compare-label {
+  color: var(--conx-text-secondary);
+  white-space: nowrap;
+}
+
+.cx-period__compare s-select {
+  min-width: 10rem;
+}

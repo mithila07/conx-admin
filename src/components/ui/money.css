@@ -1,0 +1,34 @@
+/* £ figures and their "how it was worked out" trigger. */
+
+.cx-gbp {
+  font-variant-numeric: tabular-nums;
+  /* NumberFlow masks rolling digits; keep them crisp on the glass cards */
+  --number-flow-mask-height: 0.2em;
+}
+
+/* The figure is the trigger: a dotted underline says "there's more here" without a chip */
+.cx-basis {
+  all: unset;
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  cursor: help;
+  border-radius: var(--conx-radius-sm);
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  transition:
+    text-decoration-color var(--conx-duration-fast) var(--conx-ease-out),
+    background-color var(--conx-duration-fast) var(--conx-ease-out);
+}
+
+.cx-basis:hover {
+  text-decoration-color: currentColor;
+}
+
+.cx-basis:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}

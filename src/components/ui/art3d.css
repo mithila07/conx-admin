@@ -1,0 +1,75 @@
+/* 3D art and the "trophy card" finish shared by milestones, stat tiles, Today and goals. */
+
+.cx-art {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cx-art.has-halo::before {
+  content: '';
+  position: absolute;
+  inset: 14% 6% -4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--conx-glass-strong), transparent);
+}
+
+.cx-art__img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  transition: transform 500ms var(--conx-ease-out);
+}
+
+.cx-art__fallback {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  background: var(--conx-glass-strong);
+  color: var(--cx-ink, var(--conx-icon));
+  box-shadow: var(--conx-shadow-soft);
+}
+
+/* Object rises a little when its card is hovered */
+.cx-lift:hover .cx-art__img,
+.cx-lift:focus-visible .cx-art__img {
+  transform: translateY(-3px) scale(1.06);
+}
+
+/* Shine: one soft band sweeps across the card on hover. The card needs overflow: hidden. */
+.cx-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cx-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(105deg, transparent 35%, var(--conx-glass-strong) 50%, transparent 65%);
+  opacity: 0.7;
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.cx-shine:hover::after,
+.cx-shine:focus-visible::after {
+  transform: translateX(120%);
+  transition: transform 900ms var(--conx-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-shine::after {
+    display: none;
+  }
+  .cx-lift:hover .cx-art__img,
+  .cx-lift:focus-visible .cx-art__img {
+    transform: none;
+  }
+}

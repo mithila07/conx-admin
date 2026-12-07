@@ -1,0 +1,178 @@
+.cx-needs__count {
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 var(--conx-space-200);
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-surface-tertiary);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+  line-height: 1.75rem;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cx-needs__count .cx-num {
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text);
+}
+
+.cx-needs__filter {
+  margin-bottom: var(--conx-space-300);
+}
+
+.cx-needs__list {
+  list-style: none;
+  margin: 0 calc(var(--conx-space-200) * -1);
+  padding: 0;
+  display: grid;
+}
+
+.cx-needs__row {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-200);
+  border-radius: var(--conx-radius-md);
+  color: var(--conx-text);
+  text-decoration: none;
+  transition: background-color var(--conx-duration-fast) var(--conx-ease-out);
+}
+
+.cx-needs__row:hover {
+  background: var(--conx-surface-hover);
+}
+
+.cx-needs__row:active {
+  background: var(--conx-surface-tertiary);
+}
+
+.cx-needs__sev {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--conx-radius-md);
+  flex-shrink: 0;
+}
+
+.is-critical > .cx-needs__sev {
+  background: var(--conx-critical-bg);
+  color: var(--conx-critical-text);
+}
+.is-warning > .cx-needs__sev {
+  background: var(--conx-warning-bg);
+  color: var(--conx-warning-text);
+}
+.is-info > .cx-needs__sev {
+  background: var(--conx-info-bg);
+  color: var(--conx-info-text);
+}
+.is-neutral > .cx-needs__sev,
+.is-success > .cx-needs__sev {
+  background: var(--conx-neutral-bg);
+  color: var(--conx-neutral-text);
+}
+
+.cx-needs__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--conx-space-050);
+}
+
+.cx-needs__title {
+  font-weight: var(--conx-weight-medium);
+}
+
+.cx-needs__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-100) var(--conx-space-300);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-needs__sev-word {
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-needs__sev-word.is-critical {
+  color: var(--conx-critical-text);
+}
+.cx-needs__sev-word.is-warning {
+  color: var(--conx-warning-text);
+}
+.cx-needs__sev-word.is-info {
+  color: var(--conx-info-text);
+}
+
+.cx-needs__go {
+  color: var(--conx-icon-secondary);
+  transition: transform var(--conx-duration-base) var(--conx-ease-out);
+}
+.cx-needs__row:hover .cx-needs__go {
+  transform: translateX(2px);
+  color: var(--conx-icon);
+}
+
+.cx-needs__skeleton {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-200) 0;
+}
+
+.cx-needs__clear {
+  display: flex;
+  gap: var(--conx-space-300);
+  align-items: center;
+  padding: var(--conx-space-300) 0;
+}
+
+/* All clear is success: green with a tick and a label. Never the primary violet. */
+.cx-needs__clear-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-success-bg);
+  color: var(--conx-success-text);
+}
+
+.cx-needs__clear-title {
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-success-text);
+}
+
+.cx-needs__clear-body {
+  color: var(--conx-text-secondary);
+}
+
+.cx-needs__none {
+  color: var(--conx-text-secondary);
+  padding: var(--conx-space-300) 0;
+}
+
+.cx-needs__more {
+  margin-top: var(--conx-space-200);
+}
+
+.cx-needs__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-150);
+}
+
+/* Money lists (Recover this week): each row's £ and how it was worked out */
+.cx-needs__basis {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-needs__gbp {
+  margin-left: auto;
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}

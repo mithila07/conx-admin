@@ -1,0 +1,123 @@
+.cx-setup__top {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-400);
+  flex-wrap: wrap;
+}
+
+.cx-setup__intro {
+  flex: 1;
+  min-width: 16rem;
+}
+
+.cx-setup__ring-text {
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-setup__next {
+  display: grid;
+  justify-items: end;
+  gap: var(--conx-space-100);
+}
+
+.cx-setup__next-label {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-setup__steps {
+  list-style: none;
+  margin: var(--conx-space-400) 0 0;
+  padding: var(--conx-space-400) 0 0;
+  border-top: 1px solid var(--conx-border-secondary);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--conx-space-300) var(--conx-space-400);
+}
+
+.cx-setup__step {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  min-width: 0;
+}
+
+.cx-setup__mark {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--conx-radius-full);
+  border: 1.5px solid var(--conx-border-strong);
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  flex-shrink: 0;
+}
+
+/* Done is success: green tick with a "Done" label */
+.cx-setup__step.is-done .cx-setup__mark {
+  border-color: var(--conx-success-fill);
+  background: var(--conx-success-fill);
+  color: var(--conx-surface);
+}
+
+.cx-setup__step.is-next .cx-setup__mark {
+  border-color: var(--conx-emphasis);
+  color: var(--conx-emphasis);
+  box-shadow: 0 0 0 3px var(--conx-primary-tint);
+}
+
+.cx-setup__step-text {
+  display: grid;
+  min-width: 0;
+}
+
+.cx-setup__step-name {
+  font-weight: var(--conx-weight-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cx-setup__step.is-done .cx-setup__step-name {
+  color: var(--conx-text-secondary);
+}
+
+.cx-setup__step-meta {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-setup__step.is-done .cx-setup__step-meta {
+  color: var(--conx-success-text);
+}
+
+.cx-setup__step.is-next .cx-setup__step-meta {
+  color: var(--conx-emphasis);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-setup--complete {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+}
+
+.cx-setup__ready-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-success-bg);
+  color: var(--conx-success-text);
+  flex-shrink: 0;
+}
+
+@media (max-width: 1100px) {
+  .cx-setup__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
