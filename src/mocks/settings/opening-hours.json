@@ -1,0 +1,190 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-12-03T10:14:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-12-03T10:14:00",
+      "what": "Changed Saturday hours"
+    },
+    {
+      "by": "Aisha Patel",
+      "at": "2026-11-18T16:20:00",
+      "what": "Added a closure on 24 Dec"
+    },
+    {
+      "by": "Martin Hale",
+      "at": "2026-08-21T08:55:00",
+      "what": "Set bank holiday hours"
+    }
+  ],
+  "value": {
+    "week": [
+      {
+        "day": "mon",
+        "open": true,
+        "start": "09:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "13:00",
+            "end": "13:30"
+          }
+        ]
+      },
+      {
+        "day": "tue",
+        "open": true,
+        "start": "09:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "13:00",
+            "end": "13:30"
+          }
+        ]
+      },
+      {
+        "day": "wed",
+        "open": true,
+        "start": "09:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "13:00",
+            "end": "13:30"
+          }
+        ]
+      },
+      {
+        "day": "thu",
+        "open": true,
+        "start": "09:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "13:00",
+            "end": "13:30"
+          }
+        ]
+      },
+      {
+        "day": "fri",
+        "open": true,
+        "start": "09:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "13:00",
+            "end": "13:30"
+          }
+        ]
+      },
+      {
+        "day": "sat",
+        "open": true,
+        "start": "09:00",
+        "end": "17:00",
+        "breaks": []
+      },
+      {
+        "day": "sun",
+        "open": false,
+        "start": "10:00",
+        "end": "16:00",
+        "breaks": []
+      }
+    ],
+    "bankHolidays": [
+      {
+        "date": "2026-12-25",
+        "name": "Christmas Day",
+        "open": false
+      },
+      {
+        "date": "2026-12-28",
+        "name": "Boxing Day (substitute day)",
+        "open": true,
+        "start": "10:00",
+        "end": "14:00"
+      },
+      {
+        "date": "2027-01-01",
+        "name": "New Year's Day",
+        "open": false
+      },
+      {
+        "date": "2027-03-26",
+        "name": "Good Friday",
+        "open": true,
+        "start": "10:00",
+        "end": "16:00"
+      },
+      {
+        "date": "2027-03-29",
+        "name": "Easter Monday",
+        "open": false
+      },
+      {
+        "date": "2027-05-03",
+        "name": "Early May bank holiday",
+        "open": false
+      },
+      {
+        "date": "2027-05-31",
+        "name": "Spring bank holiday",
+        "open": false
+      },
+      {
+        "date": "2027-08-30",
+        "name": "Summer bank holiday",
+        "open": false
+      }
+    ],
+    "closures": [
+      {
+        "date": "2026-12-24",
+        "reason": "Stocktake"
+      }
+    ],
+    "booked": [
+      {
+        "date": "2026-12-09",
+        "time": "17:30",
+        "service": "Blood pressure check"
+      },
+      {
+        "date": "2026-12-10",
+        "time": "14:15",
+        "service": "Weight management"
+      },
+      {
+        "date": "2026-12-11",
+        "time": "17:45",
+        "service": "Travel vaccination"
+      },
+      {
+        "date": "2026-12-12",
+        "time": "16:30",
+        "service": "Ear wax removal"
+      },
+      {
+        "date": "2026-12-12",
+        "time": "10:00",
+        "service": "Flu vaccination"
+      },
+      {
+        "date": "2026-12-14",
+        "time": "09:15",
+        "service": "Sore throat"
+      },
+      {
+        "date": "2026-12-15",
+        "time": "11:30",
+        "service": "Contraception"
+      }
+    ]
+  }
+}

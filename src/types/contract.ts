@@ -162,5 +162,190 @@ export type AdminHome = {
   dataHealth: { recordingGaps: number; testAccounts: number };
 };
 
+// Patients (pharmacy manager, phase 2): /mocks/patients.json and /mocks/patient-16326.json
+export type AccountStatus = 'active' | 'invited' | 'deactivated';
+export type PatientViewId = 'all' | 'new' | 'due-back' | 'lapsed' | 'owes' | 'duplicates';
+export type PayChannel = 'online' | 'in-pharmacy';
+
+/** Where a patient's details came from. PDS is the NHS Personal Demographics Service.
+ *  The brief calls this PatientSource; that name is taken by Home's "where patients came from". */
+export type RecordSource = { kind: 'pds' | 'manual'; checkedAt: string | null; restricted: boolean };
+
+export type PatientRow = {
+  id: string;
+  name: string;
+  age: number;
+  sex: string;
+  mobile: string | null;
+  mobileVerified: boolean;
+  email: string | null;
+  lastVisit: { date: string; service: string } | null;
+  visits: number;
+  lifetimeSpendGbp: number;
+  periodSpendGbp: number;
+  owesGbp: number;
+  account: AccountStatus;
+  isTest: boolean; // excluded from counts and lists
+  // EXTENSIONS: the views, filters and search need these
+  dob: string;
+  postcode: string;
+  nhsNumber: string | null;
+  added: string;
+  services: string[];
+  paid: PayChannel[];
+  nextDue: { service: string; date: string } | null;
+  duplicate: { withId: string; name: string; reason: string; strength: number } | null;
+  source?: RecordSource; // set by Add patient (9 Dec 2026 brief); the record badge and list filter are still to build
+};
+
+export type PatientsPage = {
+  branch: { id: string; name: string };
+  total: number;
+  summary: Metric[];
+  dueBackValueGbp: number; // EXTENSION: £ if everyone due back rebooks
+  views: { id: PatientViewId; count: number }[];
+  rows: PatientRow[];
+  page: { number: number; size: number; totalPages: number };
+  services: string[]; // EXTENSION: services switched on at this branch, for the filter
+};
+
+export type PatientActivity = { date: string; who: string; kind: 'view' | 'change' | 'call'; detail: string };
+export type PatientConsent = { channel: 'sms' | 'email' | 'whatsapp'; purpose: 'care' | 'offers'; given: boolean; date: string | null };
+
+export type PatientRecord = {
+  id: string;
+  name: string;
+  dob: string;
+  sex: string;
+  patientSince: string;
+  addedBy: string;
+  branch: string;
+  account: AccountStatus;
+  contact: { mobile: string | null; mobileVerified: boolean; email: string | null; address: string; postcode: string };
+  health: { nhsNumber: string | null; gp: { name: string; address: string; phone: string } | null };
+  securityQuestionSet: boolean; // never the answer
+  preferences: { channel: string; language: string }; // EXTENSION: sample fields, to confirm
+  summary: { lifetimeSpendGbp: number; visits: number; lastVisit: string | null; owesGbp: number; nextDue: { service: string; date: string } | null };
+  history: { date: string; type: 'appointment' | 'order'; item: string; status: string; priceGbp: number; paid: PayChannel | null; conxUrl: string }[];
+  payments: { date: string; amountGbp: number; channel: PayChannel; refundableGbp: number }[];
+  consent: PatientConsent[];
+  messages: { date: string; channel: 'sms' | 'email'; summary: string; delivered: boolean }[];
+  activity: PatientActivity[];
+  duplicates: { id: string; name: string; reason: string }[];
+  conxRecordUrl: string;
+};
+
 /** Every data component renders one of these. */
 export type LoadState = 'loading' | 'ready' | 'empty' | 'error';
+
+/* ---------------- Settings (pharmacy manager), from settings-design.md ---------------- */
+
+export type SettingGroup = 'pharmacy' | 'team' | 'services' | 'prices' | 'payments' | 'messages' | 'alerts' | 'plan';
+export type SettingChange = { by: string; at: string; what?: string };
+
+export type SettingMeta = {
+  id: string; // 'opening-hours'
+  group: SettingGroup;
+  title: string;
+  keywords: string[]; // includes the old names: 'business hours', 'rota management'
+  scope: 'branch' | 'account';
+  canEdit: boolean;
+  lastChanged: SettingChange | null;
+};
+
+/** One mock file per setting: the value, and who changed it. */
+export type SettingFile<T> = { lastChanged: SettingChange | null; history: SettingChange[]; value: T };
+
+export type PharmacyDetails = {
+  tradingName: string; legalName: string; gphcNumber: string;
+  address1: string; address2: string; town: string; postcode: string;
+  phone: string; email: string; website: string;
+  logoName: string | null;
+};
+
+export type DayId = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+export type HoursDay = { day: DayId; open: boolean; start: string; end: string; breaks: { start: string; end: string }[] };
+export type OpeningHours = {
+  week: HoursDay[];
+  bankHolidays: { date: string; name: string; open: boolean; start?: string; end?: string }[];
+  closures: { date: string; reason: string }[];
+  /** Booked appointments, so a change of hours can say which ones it leaves outside. */
+  booked: { date: string; time: string; service: string }[];
+};
+
+export type SettingsUser = {
+  id: string; name: string; email: string; mobile: string;
+  role: string; status: 'active' | 'invited' | 'deactivated';
+  lastSignedIn: string | null; healthyaSupport: boolean;
+  ilm: { done: number; total: number } | null;
+};
+
+export type RotaSetup = {
+  mode: 'clinician' | 'pharmacy' | 'rooms';
+  rooms: { id: string; name: string; services: string; capacity: number }[];
+  shift: { start: string; end: string; breakStart: string; breakEnd: string };
+};
+
+export type ServiceSetting = {
+  id: string; name: string; category: string; funding: 'nhs' | 'private';
+  ageMin: number; ageMax: number; sex: 'any' | 'female' | 'male';
+  priceGbp: number | null; groupAverageGbp: number | null;
+  on: boolean;
+  readiness: { pgdSigned: boolean; teamTrained: boolean; priceSet: boolean };
+  journey: ('signup-pds' | 'questionnaire' | 'book')[];
+  similarBranchesWeekly: number | null;
+  description: string;
+  upcomingBookings: number;
+};
+
+export type ShopProduct = { id: string; name: string; category: string; priceGbp: number; published: boolean; doses: string };
+export type PrivatePom = { id: string; name: string; category: string; available: boolean };
+export type ShopProducts = { shop: ShopProduct[]; poms: PrivatePom[] };
+
+export type ConsultationPrices = {
+  rows: { id: string; service: string; priceGbp: number; groupAverageGbp: number; nationalAverageGbp: number; nhsFeeGbp: number | null }[];
+  deposit: { on: boolean; amountGbp: number };
+};
+
+export type MarkupBand = { fromGbp: number; toGbp: number | null; markupPct: number };
+export type MedicinePricing = { bands: MarkupBand[]; minimumGbp: number };
+
+export type DocumentFees = { rows: { id: string; label: string; feeGbp: number; groupAverageGbp: number; nationalAverageGbp: number }[] };
+
+export type RefundBand = { moreThanHours: number; refundPct: number };
+export type RefundRules = {
+  /** Longest notice first. Empty means no rules are set. */
+  bands: RefundBand[];
+  /** Refund when the notice is shorter than the last band. */
+  otherwisePct: number;
+  dna: { depositPct: number; fullPct: number };
+};
+
+export type PaymentMethods = {
+  online: { provider: string; status: 'connected' | 'not-connected'; payoutEnding: string; payoutSchedule: string };
+  inPharmacy: { on: boolean; methods: string[] };
+};
+
+export type DiscountCode = {
+  id: string; code: string; kind: 'percent' | 'fixed'; amount: number;
+  services: string[]; // empty means every service
+  start: string; end: string; used: number; limit: number | null; ended: boolean;
+};
+
+export type NotificationSettings = {
+  rows: { id: string; moment: string; email: boolean; sms: boolean; preview: string }[];
+  smsPricePence: number;
+};
+
+export type MessageTemplate = { id: string; name: string; channel: 'email' | 'sms'; services: string[]; subject: string; body: string; edited: string };
+export type MessageTemplates = { own: MessageTemplate[]; shared: MessageTemplate[] };
+
+export type TeamAlerts = {
+  alerts: { id: string; label: string; help: string }[];
+  people: { id: string; name: string; role: string; on: string[] }[];
+};
+
+export type PlanAndProducts = {
+  plan: string; nextInvoice: string; accountOwner: string;
+  products: { id: string; name: string; state: 'in-use' | 'not-in-use' | 'requested'; line: string }[];
+};

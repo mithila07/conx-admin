@@ -13,7 +13,7 @@ import { Icon } from '../../components/ui/Icon';
 import { CountUp } from '../../components/ui/CountUp';
 import { ErrorView, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { useMock } from '../../lib/useMock';
-import { PRESET_LABELS, formatRange, presetRange } from '../../lib/period';
+import { PRESET_LABELS, formatRange, presetRange, inSentence } from '../../lib/period';
 import { formatCount, formatGbp, getDelta } from '../../lib/format';
 import { fade, springFill, STAGGER } from '../../lib/motion';
 import type { AdminContext } from './AdminLayout';
@@ -302,7 +302,7 @@ function SupportLoad({ loading, support, periodLabel }: { loading: boolean; supp
               <span className="cx-support__value cx-num">
                 <CountUp value={support.contactsThisWeek} format={formatCount} />
               </span>
-              <span className="cx-support__label">contacts, {periodLabel.toLowerCase()}</span>
+              <span className="cx-support__label">contacts, {inSentence(periodLabel)}</span>
               {delta && (
                 <span className={`cx-support__delta is-${delta.tone}`}>
                   <Icon name={delta.direction === 'up' ? 'arrow-small-up' : delta.direction === 'down' ? 'arrow-small-down' : 'minus-small'} size={12} />

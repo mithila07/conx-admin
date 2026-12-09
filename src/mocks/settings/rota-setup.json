@@ -1,0 +1,36 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-10-06T11:45:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-10-06T11:45:00",
+      "what": "Changed"
+    }
+  ],
+  "value": {
+    "mode": "pharmacy",
+    "rooms": [
+      {
+        "id": "r1",
+        "name": "Consultation room 1",
+        "services": "All services",
+        "capacity": 1
+      },
+      {
+        "id": "r2",
+        "name": "Vaccination room",
+        "services": "Flu and travel vaccinations",
+        "capacity": 2
+      }
+    ],
+    "shift": {
+      "start": "09:00",
+      "end": "17:30",
+      "breakStart": "13:00",
+      "breakEnd": "13:30"
+    }
+  }
+}

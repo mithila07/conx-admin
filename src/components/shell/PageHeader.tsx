@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
+import { Icon } from '../ui/Icon';
 import './pageheader.css';
 
 type Props = {
@@ -13,15 +15,11 @@ type Props = {
 
 export function ExportMenu() {
   return (
-    <>
-      <s-button icon="export" commandFor="cx-export-menu">
-        Export
-      </s-button>
-      <s-menu id="cx-export-menu" accessibilityLabel="Export">
-        <s-button>Download as CSV</s-button>
-        <s-button>Download as PDF</s-button>
-      </s-menu>
-    </>
+    <DropdownMenu
+      hasChevron
+      button={{ label: 'Export', variant: 'secondary', icon: <Icon name="download" size={14} /> }}
+      items={[{ label: 'Download as CSV' }, { label: 'Download as PDF' }]}
+    />
   );
 }
 

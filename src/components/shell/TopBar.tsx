@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Avatar } from '@astryxdesign/core/Avatar';
+import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Icon } from '../ui/Icon';
 import './topbar.css';
 
@@ -22,25 +24,33 @@ export function TopBar({ switcher, user, onOpenMenu }: Props) {
 
       <div className="cx-topbar__actions">
         <div className="cx-topbar__switcher">{switcher}</div>
-        <s-button variant="tertiary" icon="question-circle" accessibilityLabel="Help and support" commandFor="cx-help-menu" />
-        <s-menu id="cx-help-menu" accessibilityLabel="Help">
-          <s-button icon="question-circle">Help and FAQ</s-button>
-          <s-button icon="chat">Report an issue</s-button>
-          <s-button icon="lightbulb">Request a feature</s-button>
-        </s-menu>
+        <DropdownMenu
+          button={{ label: 'Help and support', variant: 'ghost', isIconOnly: true, icon: <Icon name="interrogation" size={16} /> }}
+          items={[
+            { label: 'Help and FAQ', icon: <Icon name="interrogation" size={14} /> },
+            { label: 'Report an issue', icon: <Icon name="comment" size={14} /> },
+            { label: 'Request a feature', icon: <Icon name="bulb" size={14} /> },
+          ]}
+        />
 
-        <button type="button" className="cx-topbar__account" {...{ commandfor: 'cx-account-menu' }} aria-haspopup="menu">
-          <s-avatar initials={user.initials} size="small" alt="" />
-          <span className="cx-topbar__account-text">
-            <span className="cx-topbar__account-name">{user.name}</span>
-            <span className="cx-topbar__account-role">{user.role}</span>
-          </span>
-          <Icon name="angle-small-down" size={14} className="cx-topbar__chevron" />
-        </button>
-        <s-menu id="cx-account-menu" accessibilityLabel="Account">
-          <s-button icon="profile">Your profile</s-button>
-          <s-button icon="exit">Sign out</s-button>
-        </s-menu>
+        <DropdownMenu
+          renderTrigger={(trigger) => (
+            <button type="button" className="cx-topbar__account" {...trigger} aria-label={`Account: ${user.name}, ${user.role}`}>
+              <span aria-hidden="true">
+                <Avatar name={user.name} size="sm" alt="" />
+              </span>
+              <span className="cx-topbar__account-text">
+                <span className="cx-topbar__account-name">{user.name}</span>
+                <span className="cx-topbar__account-role">{user.role}</span>
+              </span>
+              <Icon name="angle-small-down" size={14} className="cx-topbar__chevron" />
+            </button>
+          )}
+          items={[
+            { label: 'Your profile', icon: <Icon name="user" size={14} /> },
+            { label: 'Sign out', icon: <Icon name="exit" size={14} /> },
+          ]}
+        />
       </div>
     </header>
   );

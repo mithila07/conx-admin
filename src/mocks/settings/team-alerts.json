@@ -1,0 +1,81 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-10-15T09:12:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-10-15T09:12:00",
+      "what": "Changed"
+    }
+  ],
+  "value": {
+    "alerts": [
+      {
+        "id": "safety",
+        "label": "Safety alerts",
+        "help": "Drug recalls and patient safety notices."
+      },
+      {
+        "id": "failed-payment",
+        "label": "Failed payments",
+        "help": "An online payment did not go through."
+      },
+      {
+        "id": "new-booking",
+        "label": "New online booking",
+        "help": "A patient booked on your website."
+      },
+      {
+        "id": "questionnaire",
+        "label": "Questionnaire submitted",
+        "help": "A patient finished their questionnaire."
+      },
+      {
+        "id": "issue",
+        "label": "Issue updates",
+        "help": "Replies to issues you reported to Healthya."
+      }
+    ],
+    "people": [
+      {
+        "id": "u1",
+        "name": "Aisha Patel",
+        "role": "Manager",
+        "on": [
+          "safety",
+          "failed-payment",
+          "issue"
+        ]
+      },
+      {
+        "id": "u2",
+        "name": "Priya Shah",
+        "role": "Pharmacist prescriber",
+        "on": [
+          "safety",
+          "questionnaire"
+        ]
+      },
+      {
+        "id": "u3",
+        "name": "Daniel Okoye",
+        "role": "Pharmacist",
+        "on": [
+          "safety",
+          "questionnaire"
+        ]
+      },
+      {
+        "id": "u4",
+        "name": "Megan Lloyd",
+        "role": "Counter and support staff",
+        "on": [
+          "new-booking",
+          "failed-payment"
+        ]
+      }
+    ]
+  }
+}

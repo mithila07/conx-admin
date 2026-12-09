@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import { useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { LoadState, ProductState } from '../../types/contract';
@@ -83,9 +84,7 @@ export function ProductList({ products, state = 'ready', onRetry, onRequest }: P
             <Group title="In use">
               {inUse.map((p) => (
                 <Row key={p.id} p={p}>
-                  <s-button variant="tertiary" icon="external" accessibilityLabel={p.openLabel ?? `Open ${p.name}`}>
-                    Open
-                  </s-button>
+                  <Button label="Open" variant="ghost" icon={<Icon name="arrow-up-right-from-square" size={14} />} tooltip={p.openLabel ?? `Open ${p.name}`} />
                 </Row>
               ))}
             </Group>
@@ -151,9 +150,7 @@ function RequestAction({ state, busy, name, onRequest }: { state: ProductState; 
         </motion.span>
       ) : (
         <motion.span key="request" exit={{ opacity: 0 }} transition={fade}>
-          <s-button onClick={onRequest} loading={busy} accessibilityLabel={`Request ${name}`}>
-            Request
-          </s-button>
+          <Button label="Request" variant="secondary" onClick={onRequest} isLoading={busy} tooltip={`Request ${name}`} />
         </motion.span>
       )}
     </AnimatePresence>

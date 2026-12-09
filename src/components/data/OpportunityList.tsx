@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { LoadState, OpportunityKind, PmHome } from '../../types/contract';
@@ -117,9 +118,7 @@ export function OpportunityList({ title = 'Earn more', subtitle, items, state = 
                 )}
               </span>
               <span className="cx-opp__action">
-                <s-button href={o.action.href} variant={i === 0 ? 'primary' : 'secondary'}>
-                  {o.action.label}
-                </s-button>
+                <Button label={o.action.label} href={o.action.href} variant={i === 0 ? 'primary' : 'secondary'} />
               </span>
             </motion.li>
           );

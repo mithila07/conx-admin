@@ -1,0 +1,71 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-11-12T11:20:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-11-12T11:20:00",
+      "what": "Changed"
+    }
+  ],
+  "value": {
+    "own": [
+      {
+        "id": "t1",
+        "name": "Flu season invite",
+        "channel": "sms",
+        "services": [
+          "Flu vaccination (NHS)",
+          "Flu vaccination (private)"
+        ],
+        "subject": "",
+        "body": "Hi {{patient first name}}, flu vaccinations are now available at {{pharmacy name}}. Book here: {{booking link}}",
+        "edited": "2026-10-01"
+      },
+      {
+        "id": "t2",
+        "name": "Weight management review due",
+        "channel": "email",
+        "services": [
+          "Weight management"
+        ],
+        "subject": "Your review is due",
+        "body": "Hi {{patient first name}},\n\nYour next weight management review at {{pharmacy name}} is due. Book a time that suits you: {{booking link}}",
+        "edited": "2026-11-12"
+      }
+    ],
+    "shared": [
+      {
+        "id": "h1",
+        "name": "Blood pressure recheck",
+        "channel": "sms",
+        "services": [
+          "Blood pressure check"
+        ],
+        "subject": "",
+        "body": "Hi {{patient first name}}, it's time for your blood pressure recheck at {{pharmacy name}}. Book: {{booking link}}",
+        "edited": "2026-08-04"
+      },
+      {
+        "id": "h2",
+        "name": "Thanks for visiting",
+        "channel": "email",
+        "services": [],
+        "subject": "Thanks for visiting {{pharmacy name}}",
+        "body": "Hi {{patient first name}},\n\nThanks for coming in on {{booking date}}. If you need anything else, book again here: {{booking link}}",
+        "edited": "2026-08-04"
+      },
+      {
+        "id": "h3",
+        "name": "Missed appointment",
+        "channel": "sms",
+        "services": [],
+        "subject": "",
+        "body": "Hi {{patient first name}}, we missed you at {{pharmacy name}} on {{booking date}}. Rebook here: {{booking link}}",
+        "edited": "2026-08-04"
+      }
+    ]
+  }
+}

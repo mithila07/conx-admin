@@ -1,3 +1,4 @@
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -127,15 +128,13 @@ export function NeedsActionList({
       {header}
 
       {teamFilter && !allClear && (
-        <div className="cx-needs__filter" role="group" aria-label="Filter by team">
-            <s-press-button pressed={team === 'all'} data-pressed={team === 'all' ? '' : undefined} onClick={() => setTeam('all')}>
-              All {ranked.length}
-            </s-press-button>
+        <div className="cx-needs__filter">
+          <SegmentedControl label="Filter by team" value={team} onChange={(t) => setTeam(t as typeof team)}>
+            <SegmentedControlItem value="all" label={`All ${ranked.length}`} />
             {(['support', 'clinical', 'finance'] as Team[]).map((t) => (
-              <s-press-button key={t} pressed={team === t} data-pressed={team === t ? '' : undefined} onClick={() => setTeam(t)}>
-                {TEAM_LABEL[t]} {teamCount(t)}
-              </s-press-button>
+              <SegmentedControlItem key={t} value={t} label={`${TEAM_LABEL[t]} ${teamCount(t)}`} />
             ))}
+          </SegmentedControl>
         </div>
       )}
 

@@ -1,0 +1,105 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-11-10T13:22:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-11-10T13:22:00",
+      "what": "Changed"
+    }
+  ],
+  "value": {
+    "shop": [
+      {
+        "id": "p1",
+        "name": "Paracetamol 500mg tablets, 16",
+        "category": "Pain relief",
+        "priceGbp": 0.89,
+        "published": true,
+        "doses": "1 pack size"
+      },
+      {
+        "id": "p2",
+        "name": "Ibuprofen 200mg tablets, 16",
+        "category": "Pain relief",
+        "priceGbp": 1.19,
+        "published": true,
+        "doses": "1 pack size"
+      },
+      {
+        "id": "p3",
+        "name": "Cetirizine 10mg tablets, 30",
+        "category": "Allergy",
+        "priceGbp": 3.49,
+        "published": true,
+        "doses": "2 pack sizes"
+      },
+      {
+        "id": "p4",
+        "name": "Chloramphenicol 0.5% eye drops",
+        "category": "Eye care",
+        "priceGbp": 5.99,
+        "published": true,
+        "doses": "1 pack size"
+      },
+      {
+        "id": "p5",
+        "name": "Hydrocortisone 1% cream, 15g",
+        "category": "Skin",
+        "priceGbp": 4.25,
+        "published": false,
+        "doses": "1 pack size"
+      },
+      {
+        "id": "p6",
+        "name": "Omeprazole 10mg tablets, 14",
+        "category": "Digestion",
+        "priceGbp": 6.5,
+        "published": true,
+        "doses": "2 pack sizes"
+      },
+      {
+        "id": "p7",
+        "name": "Nicotine patches 21mg, 7",
+        "category": "Stop smoking",
+        "priceGbp": 11.99,
+        "published": false,
+        "doses": "3 strengths"
+      }
+    ],
+    "poms": [
+      {
+        "id": "m1",
+        "name": "Sildenafil 50mg tablets",
+        "category": "Erectile dysfunction",
+        "available": true
+      },
+      {
+        "id": "m2",
+        "name": "Finasteride 1mg tablets",
+        "category": "Hair loss",
+        "available": true
+      },
+      {
+        "id": "m3",
+        "name": "Norethisterone 5mg tablets",
+        "category": "Period delay",
+        "available": true
+      },
+      {
+        "id": "m4",
+        "name": "Semaglutide injection",
+        "category": "Weight management",
+        "available": false
+      },
+      {
+        "id": "m5",
+        "name": "Levonorgestrel 1.5mg tablet",
+        "category": "Emergency contraception",
+        "available": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-12-01T09:30:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-12-01T09:30:00",
+      "what": "Invited Sofia Marques"
+    },
+    {
+      "by": "Aisha Patel",
+      "at": "2026-08-31T09:00:00",
+      "what": "Deactivated Ben Whitaker"
+    }
+  ],
+  "value": [
+    {
+      "id": "u1",
+      "name": "Aisha Patel",
+      "email": "aisha.patel@riversidepharmacy.example",
+      "mobile": "07700 900101",
+      "role": "manager",
+      "status": "active",
+      "lastSignedIn": "2026-12-08T08:41:00",
+      "healthyaSupport": false,
+      "ilm": {
+        "done": 12,
+        "total": 12
+      }
+    },
+    {
+      "id": "u2",
+      "name": "Priya Shah",
+      "email": "priya.shah@riversidepharmacy.example",
+      "mobile": "07700 900102",
+      "role": "prescriber",
+      "status": "active",
+      "lastSignedIn": "2026-12-08T08:55:00",
+      "healthyaSupport": false,
+      "ilm": {
+        "done": 14,
+        "total": 18
+      }
+    },
+    {
+      "id": "u3",
+      "name": "Daniel Okoye",
+      "email": "daniel.okoye@riversidepharmacy.example",
+      "mobile": "07700 900103",
+      "role": "pharmacist",
+      "status": "active",
+      "lastSignedIn": "2026-12-07T17:12:00",
+      "healthyaSupport": false,
+      "ilm": {
+        "done": 8,
+        "total": 12
+      }
+    },
+    {
+      "id": "u4",
+      "name": "Megan Lloyd",
+      "email": "megan.lloyd@riversidepharmacy.example",
+      "mobile": "07700 900104",
+      "role": "counter",
+      "status": "active",
+      "lastSignedIn": "2026-12-05T12:30:00",
+      "healthyaSupport": false,
+      "ilm": {
+        "done": 5,
+        "total": 12
+      }
+    },
+    {
+      "id": "u5",
+      "name": "Sofia Marques",
+      "email": "sofia.marques@riversidepharmacy.example",
+      "mobile": "07700 900105",
+      "role": "nurse",
+      "status": "invited",
+      "lastSignedIn": null,
+      "healthyaSupport": false,
+      "ilm": null
+    },
+    {
+      "id": "u6",
+      "name": "Ben Whitaker",
+      "email": "ben.whitaker@riversidepharmacy.example",
+      "mobile": "07700 900106",
+      "role": "hcsw",
+      "status": "deactivated",
+      "lastSignedIn": "2026-08-30T14:05:00",
+      "healthyaSupport": false,
+      "ilm": {
+        "done": 3,
+        "total": 12
+      }
+    },
+    {
+      "id": "u0",
+      "name": "Healthya support",
+      "email": "support@healthya.example",
+      "mobile": "",
+      "role": "support",
+      "status": "active",
+      "lastSignedIn": "2026-11-27T11:02:00",
+      "healthyaSupport": true,
+      "ilm": null
+    }
+  ]
+}

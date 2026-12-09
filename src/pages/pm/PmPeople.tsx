@@ -1,4 +1,6 @@
+import { Button } from '@astryxdesign/core/Button';
 import { Link } from 'react-router-dom';
+import { inSentence } from '../../lib/period';
 import { motion, useReducedMotion } from 'motion/react';
 import type { PatientSource, PmHome, PmProductState } from '../../types/contract';
 import { Icon } from '../../components/ui/Icon';
@@ -25,7 +27,7 @@ const people = (n: number) => `${n} ${n === 1 ? 'patient' : 'patients'}`;
 
 export function Patients({ loading, patients, periodLabel }: { loading: boolean; patients?: PmHome['patients']; periodLabel: string }) {
   const reduce = useReducedMotion();
-  const when = periodLabel.toLowerCase();
+  const when = inSentence(periodLabel);
   const total = patients ? patients.newCount + patients.returningCount : 0;
 
   if (loading || !patients) {
@@ -255,11 +257,11 @@ export function TeamGoals({ loading, goals, periodLabel }: { loading: boolean; g
       <div className="cx-card__header">
         <div>
           <h2 className="cx-card__title" id="cx-team-title">
-            {loading || goals.length === 0 ? 'Team goals' : `${met} of ${goals.length} team goals met ${periodLabel.toLowerCase()}`}
+            {loading || goals.length === 0 ? 'Team goals' : `${met} of ${goals.length} team goals met ${inSentence(periodLabel)}`}
           </h2>
           <p className="cx-card__subtitle">One goal in pounds for each team member, with the reward you chose. Resets Monday.</p>
         </div>
-        {!loading && goals.length > 0 && <s-button href="/pm/team/goals">Set team goals</s-button>}
+        {!loading && goals.length > 0 && <Button label="Set team goals" variant="secondary" href="/pm/team/goals" />}
       </div>
 
       {loading ? (
@@ -271,7 +273,7 @@ export function TeamGoals({ loading, goals, periodLabel }: { loading: boolean; g
       ) : goals.length === 0 ? (
         <div className="cx-team__empty">
           <p>Give each team member one goal in pounds for the week and choose a reward. Their progress shows here.</p>
-          <s-button href="/pm/team/goals">Set team goals</s-button>
+          <Button label="Set team goals" variant="secondary" href="/pm/team/goals" />
         </div>
       ) : (
         <ul className="cx-team__list">

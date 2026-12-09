@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import { motion, useReducedMotion } from 'motion/react';
 import type { LoadState } from '../../types/contract';
 import { fade, springFast, springFill, STAGGER } from '../../lib/motion';
@@ -91,7 +92,7 @@ export function GoalsAndStreak({ goals, streakWeeks, weeks, nextMilestoneWeeks =
               ? 'Pick up to 3 goals in pounds for this week, such as “Recover every overdue order” or “Earn £1,000 from services”. Progress shows here.'
               : 'Pick up to 3 goals for this week, such as “Close every unsaved consultation by Friday” or “Review questionnaires within 24 hours”. Progress shows here.'}
           </p>
-          <s-button onClick={onChooseGoals}>Choose this week's goals</s-button>
+          <Button label="Choose this week's goals" variant="secondary" onClick={onChooseGoals} />
         </div>
       ) : (
         <ul className="cx-goals__list">

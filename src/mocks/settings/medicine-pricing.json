@@ -1,0 +1,38 @@
+{
+  "lastChanged": {
+    "by": "Martin Hale",
+    "at": "2026-06-17T10:30:00"
+  },
+  "history": [
+    {
+      "by": "Martin Hale",
+      "at": "2026-06-17T10:30:00",
+      "what": "Changed"
+    }
+  ],
+  "value": {
+    "bands": [
+      {
+        "fromGbp": 0,
+        "toGbp": 5,
+        "markupPct": 250
+      },
+      {
+        "fromGbp": 5,
+        "toGbp": 20,
+        "markupPct": 100
+      },
+      {
+        "fromGbp": 20,
+        "toGbp": 50,
+        "markupPct": 50
+      },
+      {
+        "fromGbp": 50,
+        "toGbp": null,
+        "markupPct": 250
+      }
+    ],
+    "minimumGbp": 3.0
+  }
+}

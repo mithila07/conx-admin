@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { inSentence } from '../../lib/period';
 import { Link } from 'react-router-dom';
 import type { LoadState, Metric } from '../../types/contract';
 import { formatValue, getDelta } from '../../lib/format';
@@ -77,7 +78,7 @@ export function StatTile({
     body = (
       <div>
         <p className="cx-stat__value cx-stat__value--none">Not captured yet</p>
-        <p className="cx-stat__muted">{state === 'empty' ? `No ${label.toLowerCase()} recorded ${periodLabel.toLowerCase()}.` : notCapturedNote}</p>
+        <p className="cx-stat__muted">{state === 'empty' ? `No ${label.toLowerCase()} recorded ${inSentence(periodLabel)}.` : notCapturedNote}</p>
       </div>
     );
   } else {

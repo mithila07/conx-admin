@@ -1,0 +1,30 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-10-20T15:15:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-10-20T15:15:00",
+      "what": "Changed"
+    }
+  ],
+  "value": {
+    "bands": [
+      {
+        "moreThanHours": 24,
+        "refundPct": 100
+      },
+      {
+        "moreThanHours": 2,
+        "refundPct": 50
+      }
+    ],
+    "otherwisePct": 0,
+    "dna": {
+      "depositPct": 0,
+      "fullPct": 0
+    }
+  }
+}

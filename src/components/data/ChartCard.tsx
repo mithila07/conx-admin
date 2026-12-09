@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { LoadState } from '../../types/contract';
@@ -117,13 +119,11 @@ export function ChartCard({ title, subtitle, state = 'ready', onRetry, emptyNote
           {state === 'ready' && <p className="cx-card__subtitle">{subtitle}</p>}
         </div>
         {state === 'ready' && (
-          <div className="cx-chart__toggle" role="group" aria-label="View">
-            <s-press-button pressed={view === 'chart'} data-pressed={view === 'chart' ? '' : undefined} onClick={() => setView('chart')} accessibilityLabel="Show chart" icon="chart-vertical">
-              Chart
-            </s-press-button>
-            <s-press-button pressed={view === 'table'} data-pressed={view === 'table' ? '' : undefined} onClick={() => setView('table')} accessibilityLabel="Show table" icon="table">
-              Table
-            </s-press-button>
+          <div className="cx-chart__toggle">
+            <SegmentedControl label="View" size="sm" value={view} onChange={(v) => setView(v as typeof view)}>
+              <SegmentedControlItem value="chart" label="Chart" icon={<Icon name="chart-histogram" size={12} />} />
+              <SegmentedControlItem value="table" label="Table" icon={<Icon name="table-list" size={12} />} />
+            </SegmentedControl>
           </div>
         )}
       </div>

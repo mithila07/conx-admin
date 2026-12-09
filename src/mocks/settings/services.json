@@ -1,0 +1,545 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-11-24T14:08:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-11-24T14:08:00",
+      "what": "Switched on Ear wax removal"
+    },
+    {
+      "by": "Aisha Patel",
+      "at": "2026-10-02T10:10:00",
+      "what": "Switched off Impetigo"
+    }
+  ],
+  "value": [
+    {
+      "id": "sore-throat",
+      "name": "Sore throat",
+      "category": "Pharmacy First",
+      "funding": "nhs",
+      "ageMin": 5,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 9,
+      "description": "Assessment and treatment for a sore throat, without a GP appointment.",
+      "upcomingBookings": 2
+    },
+    {
+      "id": "earache",
+      "name": "Earache",
+      "category": "Pharmacy First",
+      "funding": "nhs",
+      "ageMin": 1,
+      "ageMax": 17,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 4,
+      "description": "Assessment and treatment for earache in children and young people.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "sinusitis",
+      "name": "Sinusitis",
+      "category": "Pharmacy First",
+      "funding": "nhs",
+      "ageMin": 12,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 5,
+      "description": "Assessment and treatment for sinusitis.",
+      "upcomingBookings": 1
+    },
+    {
+      "id": "impetigo",
+      "name": "Impetigo",
+      "category": "Pharmacy First",
+      "funding": "nhs",
+      "ageMin": 1,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": false,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 2,
+      "description": "Assessment and treatment for impetigo.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "shingles",
+      "name": "Shingles",
+      "category": "Pharmacy First",
+      "funding": "nhs",
+      "ageMin": 18,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": false,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": false,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 2,
+      "description": "Assessment and treatment for shingles.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "insect-bites",
+      "name": "Infected insect bites",
+      "category": "Pharmacy First",
+      "funding": "nhs",
+      "ageMin": 1,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": false,
+      "readiness": {
+        "pgdSigned": false,
+        "teamTrained": false,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 3,
+      "description": "Assessment and treatment for infected insect bites.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "uti",
+      "name": "Urinary tract infection",
+      "category": "Pharmacy First",
+      "funding": "nhs",
+      "ageMin": 16,
+      "ageMax": 64,
+      "sex": "female",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 11,
+      "description": "Assessment and treatment for an uncomplicated urinary tract infection in women.",
+      "upcomingBookings": 3
+    },
+    {
+      "id": "bp-check",
+      "name": "Blood pressure check",
+      "category": "NHS services",
+      "funding": "nhs",
+      "ageMin": 40,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 14,
+      "description": "A free blood pressure check for people aged 40 and over.",
+      "upcomingBookings": 6
+    },
+    {
+      "id": "contraception",
+      "name": "Contraception",
+      "category": "NHS services",
+      "funding": "nhs",
+      "ageMin": 16,
+      "ageMax": 55,
+      "sex": "female",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 8,
+      "description": "Start or continue the contraceptive pill without seeing a GP.",
+      "upcomingBookings": 4
+    },
+    {
+      "id": "flu-nhs",
+      "name": "Flu vaccination (NHS)",
+      "category": "Vaccinations",
+      "funding": "nhs",
+      "ageMin": 18,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": null,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 22,
+      "description": "A free flu vaccination for eligible adults.",
+      "upcomingBookings": 9
+    },
+    {
+      "id": "flu-private",
+      "name": "Flu vaccination (private)",
+      "category": "Vaccinations",
+      "funding": "private",
+      "ageMin": 12,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": 18.0,
+      "groupAverageGbp": 17.5,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 12,
+      "description": "A flu vaccination for anyone not eligible on the NHS.",
+      "upcomingBookings": 5
+    },
+    {
+      "id": "travel-vacc",
+      "name": "Travel vaccination",
+      "category": "Vaccinations",
+      "funding": "private",
+      "ageMin": 2,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": 45.0,
+      "groupAverageGbp": 48.0,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 6,
+      "description": "Vaccinations and advice before travel abroad.",
+      "upcomingBookings": 2
+    },
+    {
+      "id": "chickenpox",
+      "name": "Chickenpox vaccination",
+      "category": "Vaccinations",
+      "funding": "private",
+      "ageMin": 1,
+      "ageMax": 65,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": 70.0,
+      "on": false,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": false
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 3,
+      "description": "Two doses to protect against chickenpox.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "weight",
+      "name": "Weight management",
+      "category": "Private clinics",
+      "funding": "private",
+      "ageMin": 18,
+      "ageMax": 75,
+      "sex": "any",
+      "priceGbp": 149.0,
+      "groupAverageGbp": 155.0,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 7,
+      "description": "A weight loss programme with regular reviews.",
+      "upcomingBookings": 8
+    },
+    {
+      "id": "ear-wax",
+      "name": "Ear wax removal",
+      "category": "Private clinics",
+      "funding": "private",
+      "ageMin": 12,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": 55.0,
+      "groupAverageGbp": 52.0,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 5,
+      "description": "Microsuction to remove ear wax.",
+      "upcomingBookings": 3
+    },
+    {
+      "id": "b12",
+      "name": "Vitamin B12 injection",
+      "category": "Private clinics",
+      "funding": "private",
+      "ageMin": 18,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": 30.0,
+      "groupAverageGbp": 32.0,
+      "on": false,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": false,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 4,
+      "description": "A vitamin B12 injection after a short consultation.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "cholesterol",
+      "name": "Cholesterol check",
+      "category": "Private clinics",
+      "funding": "private",
+      "ageMin": 18,
+      "ageMax": 120,
+      "sex": "any",
+      "priceGbp": null,
+      "groupAverageGbp": 25.0,
+      "on": false,
+      "readiness": {
+        "pgdSigned": false,
+        "teamTrained": true,
+        "priceSet": false
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 3,
+      "description": "A finger-prick test with results in minutes.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "ed",
+      "name": "Erectile dysfunction",
+      "category": "Private prescriptions",
+      "funding": "private",
+      "ageMin": 18,
+      "ageMax": 120,
+      "sex": "male",
+      "priceGbp": 25.0,
+      "groupAverageGbp": 24.0,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 4,
+      "description": "A consultation and treatment for erectile dysfunction.",
+      "upcomingBookings": 1
+    },
+    {
+      "id": "hair-loss",
+      "name": "Hair loss",
+      "category": "Private prescriptions",
+      "funding": "private",
+      "ageMin": 18,
+      "ageMax": 65,
+      "sex": "male",
+      "priceGbp": 25.0,
+      "groupAverageGbp": 27.0,
+      "on": false,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 2,
+      "description": "A consultation and treatment for male pattern hair loss.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "period-delay",
+      "name": "Period delay",
+      "category": "Private prescriptions",
+      "funding": "private",
+      "ageMin": 16,
+      "ageMax": 55,
+      "sex": "female",
+      "priceGbp": 20.0,
+      "groupAverageGbp": 22.0,
+      "on": false,
+      "readiness": {
+        "pgdSigned": false,
+        "teamTrained": false,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 2,
+      "description": "Treatment to delay a period for travel or an event.",
+      "upcomingBookings": 0
+    },
+    {
+      "id": "ehc",
+      "name": "Emergency contraception",
+      "category": "Private prescriptions",
+      "funding": "private",
+      "ageMin": 16,
+      "ageMax": 55,
+      "sex": "female",
+      "priceGbp": 15.0,
+      "groupAverageGbp": 16.0,
+      "on": true,
+      "readiness": {
+        "pgdSigned": true,
+        "teamTrained": true,
+        "priceSet": true
+      },
+      "journey": [
+        "signup-pds",
+        "questionnaire",
+        "book"
+      ],
+      "similarBranchesWeekly": 5,
+      "description": "The morning-after pill after a short consultation.",
+      "upcomingBookings": 0
+    }
+  ]
+}

@@ -1,54 +1,60 @@
 /* Base styles. No colour values here: everything reads from tokens.css. */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/* Element defaults sit in the lowest layer, so Astryx component styles (astryx-base,
+   astryx-theme) win over them. Our own .cx-* classes below stay unlayered. */
+@layer reset, astryx-base, astryx-theme;
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-  font-family: var(--conx-font);
-  font-size: var(--conx-text-md);
-  font-weight: var(--conx-weight-regular);
-  line-height: 1.54;
-  color: var(--conx-text);
-  background: var(--conx-bg);
-  -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'cv11', 'ss01';
-}
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
 
-h1,
-h2,
-h3,
-h4,
-p {
-  margin: 0;
-}
+  body {
+    margin: 0;
+    font-family: var(--conx-font);
+    font-size: var(--conx-text-md);
+    font-weight: var(--conx-weight-regular);
+    line-height: 1.54;
+    color: var(--conx-text);
+    background: var(--conx-bg);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
 
-button {
-  font: inherit;
-  color: inherit;
-}
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
 
-a {
-  color: var(--conx-emphasis);
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: var(--conx-emphasis);
+  }
+
+  /* Focus: 2 px emphasis ring, 2 px offset, on every interactive element we own */
+  :where(a, button, [role='button'], [role='option'], [role='menuitem'], [tabindex]):focus-visible {
+    outline: 2px solid var(--conx-focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--conx-radius-sm);
+  }
 }
 
 /* Numbers line up in every tile, table and chart label */
 .cx-num {
   font-variant-numeric: tabular-nums;
-}
-
-/* Focus: 2 px emphasis ring, 2 px offset, on every interactive element we own */
-:where(a, button, [role='button'], [role='option'], [role='menuitem'], [tabindex]):focus-visible {
-  outline: 2px solid var(--conx-focus-ring);
-  outline-offset: 2px;
-  border-radius: var(--conx-radius-sm);
 }
 
 /* Flaticon UIcons, regular straight. Sized by font-size, aligned to text. */
@@ -66,6 +72,9 @@ a {
 
 .cx-visually-hidden {
   position: absolute !important;
+  /* Pinned to the corner, so text hidden inside a scrolling table can't widen the page */
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   padding: 0;
@@ -76,7 +85,7 @@ a {
   border: 0;
 }
 
-/* Card: same radius and depth as Polaris s-section, for components Polaris has no equivalent of */
+/* Card: the flat card used where Astryx has no equivalent */
 .cx-card {
   background: var(--conx-surface);
   border-radius: var(--conx-radius-lg);

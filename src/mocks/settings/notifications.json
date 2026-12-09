@@ -1,0 +1,46 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-09-30T16:02:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-09-30T16:02:00",
+      "what": "Changed"
+    }
+  ],
+  "value": {
+    "rows": [
+      {
+        "id": "confirmed",
+        "moment": "Booking confirmed",
+        "email": true,
+        "sms": true,
+        "preview": "Hi Sam, your Blood pressure check at Riverside Pharmacy is booked for Tue 15 Dec at 10:30. Change or cancel: conx.example/b/7KQ2"
+      },
+      {
+        "id": "reminder",
+        "moment": "Reminder, 24 hours before",
+        "email": true,
+        "sms": true,
+        "preview": "Reminder: your Blood pressure check at Riverside Pharmacy is tomorrow at 10:30. Can't make it? conx.example/b/7KQ2"
+      },
+      {
+        "id": "prescription",
+        "moment": "Prescription ready",
+        "email": true,
+        "sms": false,
+        "preview": "Hi Sam, your prescription is ready to collect from Riverside Pharmacy, 14 Weir Street. We're open until 18:00 today."
+      },
+      {
+        "id": "order",
+        "moment": "Order ready to collect",
+        "email": true,
+        "sms": false,
+        "preview": "Hi Sam, your order is ready to collect from Riverside Pharmacy. Bring this message with you."
+      }
+    ],
+    "smsPricePence": 4
+  }
+}

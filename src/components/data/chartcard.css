@@ -94,7 +94,7 @@
   color: var(--conx-text-tertiary);
 }
 
-/* Recharts tooltip, styled as a Polaris popover */
+/* Recharts tooltip, styled to match the Astryx popovers */
 .cx-tooltip {
   display: grid;
   gap: var(--conx-space-100);

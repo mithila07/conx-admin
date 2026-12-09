@@ -1,4 +1,6 @@
+import { Button } from '@astryxdesign/core/Button';
 import type { ReactNode } from 'react';
+import { inSentence } from '../../lib/period';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import type { LoadState, Money, PmHome } from '../../types/contract';
@@ -70,13 +72,13 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
     return (
       <section className="cx-money" aria-labelledby="cx-money-title">
         <h2 className="cx-money__title" id="cx-money-title">
-          Money {periodLabel.toLowerCase()}
+          Money {inSentence(periodLabel)}
         </h2>
         <EmptyView
           icon="tags"
           title="Set your prices to see what the branch earned"
           body="Every £ on Home is your price × what was delivered. Once your services have prices, earned, lost and untapped money show here."
-          action={<s-button href="/pm/services">Set prices</s-button>}
+          action={<Button label="Set prices" variant="primary" href="/pm/settings/consultation-prices" />}
         />
       </section>
     );
@@ -96,7 +98,7 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
       <div className="cx-money__head">
         <div>
           <h2 className="cx-money__title" id="cx-money-title">
-            Money {periodLabel.toLowerCase()}
+            Money {inSentence(periodLabel)}
           </h2>
           <p className="cx-money__sub">Your prices × what was delivered, compared with {earned.compareLabel}. Hover a figure to see how it was worked out.</p>
         </div>
@@ -140,7 +142,7 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
           <strong>
             <Num value={kept} decimals={0} suffix="%" />
           </strong>{' '}
-          of what the branch could have earned {periodLabel.toLowerCase()}
+          of what the branch could have earned {inSentence(periodLabel)}
         </p>
         <div
           className="cx-money__bar"
