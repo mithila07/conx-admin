@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from './Icon';
 import './states.css';
@@ -55,9 +56,7 @@ export function ErrorView({ what, onRetry, compact = false }: { what: string; on
         <p className="cx-empty__body">Your other numbers are unaffected. Try again, or check back in a few minutes.</p>
         {onRetry && (
           <div className="cx-empty__action">
-            <s-button onClick={onRetry} icon="refresh">
-              Try again
-            </s-button>
+            <Button label="Try again" variant="secondary" onClick={onRetry} icon={<Icon name="refresh" size={14} />} />
           </div>
         )}
       </div>

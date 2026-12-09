@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { Tooltip } from '@astryxdesign/core/Tooltip';
 import NumberFlow, { type NumberFlowProps } from '@number-flow/react';
 import './money.css';
 
@@ -39,23 +40,17 @@ export function Num({ value, suffix, decimals = 0, className = '' }: { value: nu
 
 /**
  * Every £ shows how it was worked out. The figure is a real button, so the explanation
- * opens on hover and on keyboard focus; the text is a Polaris tooltip, anchored to it.
+ * opens on hover and on keyboard focus, in an Astryx tooltip anchored to it.
  */
 export function Basis({ basis, children, label, className = '' }: { basis: ReactNode; children: ReactNode; label?: string; className?: string }) {
-  const id = useId().replace(/:/g, '');
-  const tip = `cx-basis-${id}`;
+  const ref = useRef<HTMLButtonElement>(null);
+  // Sibling mode (anchorRef): Tooltip doesn't wrap the button in a <div>, so Basis can sit inside a sentence
   return (
     <>
-      <button
-        type="button"
-        className={`cx-basis ${className}`}
-        {...{ interestfor: tip }}
-        aria-describedby={tip}
-        aria-label={label}
-      >
+      <button type="button" ref={ref} className={`cx-basis ${className}`} aria-label={label}>
         {children}
       </button>
-      <s-tooltip id={tip}>{basis}</s-tooltip>
+      <Tooltip anchorRef={ref} content={basis} />
     </>
   );
 }

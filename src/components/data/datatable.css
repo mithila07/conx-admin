@@ -33,3 +33,10 @@
 .cx-table__action {
   white-space: nowrap;
 }
+
+.cx-table__num {
+  text-align: right;
+}
+.cx-table__num .cx-skeleton {
+  margin-left: auto;
+}

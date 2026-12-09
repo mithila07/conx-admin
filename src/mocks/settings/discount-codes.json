@@ -1,0 +1,67 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-11-28T09:45:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-11-28T09:45:00",
+      "what": "Changed"
+    }
+  ],
+  "value": [
+    {
+      "id": "d1",
+      "code": "WINTER10",
+      "kind": "percent",
+      "amount": 10,
+      "services": [],
+      "start": "2026-12-01",
+      "end": "2027-01-31",
+      "used": 14,
+      "limit": 100,
+      "ended": false
+    },
+    {
+      "id": "d2",
+      "code": "TRAVEL5",
+      "kind": "fixed",
+      "amount": 5,
+      "services": [
+        "Travel vaccination"
+      ],
+      "start": "2026-11-01",
+      "end": "2027-03-31",
+      "used": 6,
+      "limit": null,
+      "ended": false
+    },
+    {
+      "id": "d3",
+      "code": "NEWYEAR15",
+      "kind": "percent",
+      "amount": 15,
+      "services": [
+        "Weight management"
+      ],
+      "start": "2027-01-01",
+      "end": "2027-01-31",
+      "used": 0,
+      "limit": 50,
+      "ended": false
+    },
+    {
+      "id": "d4",
+      "code": "AUTUMN10",
+      "kind": "percent",
+      "amount": 10,
+      "services": [],
+      "start": "2026-09-01",
+      "end": "2026-10-31",
+      "used": 37,
+      "limit": 50,
+      "ended": true
+    }
+  ]
+}

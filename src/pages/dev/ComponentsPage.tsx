@@ -1,5 +1,8 @@
+import { Link } from '@astryxdesign/core/Link';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Button } from '@astryxdesign/core/Button';
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import { getBridgeStatus } from '../../styles/polaris-bridge';
 import { contrast, readVar } from '../../lib/contrast';
 import { presetRange } from '../../lib/period';
 import { SideNav } from '../../components/shell/SideNav';
@@ -28,6 +31,8 @@ import { Icon } from '../../components/ui/Icon';
 import { SampleDataNote } from '../../components/ui/States';
 import { allClientsOption, pmUser, sampleBranches, sampleClients } from '../../lib/sample';
 import * as fx from './fixtures';
+import { PatientsGallery } from './PatientsGallery';
+import { SettingsGallery } from './SettingsGallery';
 import './dev.css';
 
 const pm = pmHome as PmHome;
@@ -51,6 +56,18 @@ const SECTIONS = [
   ['product', 'Product list (v1)'],
   ['setup', 'Setup checklist'],
   ['goals', 'Goals, streak, milestones'],
+  ['p-views', 'Patients: saved views'],
+  ['p-filters', 'Patients: filter bar'],
+  ['p-header', 'Patients: header'],
+  ['p-dup', 'Patients: duplicate banner'],
+  ['p-merge', 'Patients: merge dialog'],
+  ['p-consent', 'Patients: consent grid'],
+  ['p-sheet', 'Patients: side sheet'],
+  ['p-add', 'Patients: add patient'],
+  ['s-nav', 'Settings: nav'],
+  ['s-save', 'Settings: save bar'],
+  ['s-hours', 'Settings: hours row'],
+  ['s-rule', 'Settings: sentence rule'],
 ] as const;
 
 function Section({ id, title, note, children }: { id: string; title: string; note?: ReactNode; children: ReactNode }) {
@@ -153,7 +170,6 @@ export function ComponentsPage() {
     compare: 'previous-period',
   });
   const [period3, setPeriod3] = useState<PeriodValue>({ period: presetRange('this-month'), compare: 'none' });
-  const bridge = getBridgeStatus();
 
   useLayoutEffect(() => {
     document.documentElement.dataset.workspace = workspace;
@@ -206,26 +222,10 @@ export function ComponentsPage() {
               </p>
             </div>
             <div className="dev-intro__controls">
-              <div className="dev-ws" role="group" aria-label="Workspace colours">
-                <s-press-button pressed={workspace === 'admin'} data-pressed={workspace === 'admin' ? '' : undefined} onClick={() => setWorkspace('admin')}>
-                  Admin
-                </s-press-button>
-                <s-press-button pressed={workspace === 'clinical'} data-pressed={workspace === 'clinical' ? '' : undefined} onClick={() => setWorkspace('clinical')}>
-                  Clinical
-                </s-press-button>
-              </div>
-              <p className={`dev-bridge ${bridge.ok ? 'is-ok' : 'is-bad'}`}>
-                {bridge.ok ? (
-                  <>
-                    <StatusBadge tone="success" label="Polaris bridge on" /> {bridge.mapped} tokens mapped to build{' '}
-                    <code>{bridge.suffix}</code>
-                  </>
-                ) : (
-                  <>
-                    <StatusBadge tone="critical" label="Polaris bridge off" /> {bridge.reason}
-                  </>
-                )}
-              </p>
+              <SegmentedControl label="Workspace colours" value={workspace} onChange={(w) => setWorkspace(w as typeof workspace)} size="sm">
+                <SegmentedControlItem value="admin" label="Admin" />
+                <SegmentedControlItem value="clinical" label="Clinical" />
+              </SegmentedControl>
             </div>
           </header>
 
@@ -241,22 +241,20 @@ export function ComponentsPage() {
           >
             <TokenTable workspace={workspace} />
             <div className="dev-row">
-              <Spec label="Polaris buttons through the bridge">
+              <Spec label="Astryx buttons on the ConX tokens">
                 <div className="dev-inline">
-                  <s-button variant="primary">Primary</s-button>
-                  <s-button>Secondary</s-button>
-                  <s-button variant="tertiary">Tertiary</s-button>
-                  <s-button variant="primary" disabled>
-                    Disabled
-                  </s-button>
-                  <s-link href="#tokens">A link</s-link>
+                  <Button label="Primary" variant="primary" />
+                  <Button label="Secondary" variant="secondary" />
+                  <Button label="Tertiary" variant="ghost" />
+                  <Button label="Disabled" variant="primary" isDisabled />
+                  <Link href="#tokens">A link</Link>
                 </div>
               </Spec>
               <Spec label="The primary violet is never status: success keeps green, a tick and a label">
                 <div className="dev-inline">
-                  <s-button variant="primary">Save changes</s-button>
+                  <Button label="Save changes" variant="primary" />
                   <StatusBadge tone="success" label="Saved" />
-                  <s-progress value={60} max={100} accessibilityLabel="Progress, 60%" />
+                  <ProgressBar label="Progress" value={60} max={100} />
                 </div>
               </Spec>
             </div>
@@ -376,7 +374,7 @@ export function ComponentsPage() {
             </div>
           </Section>
 
-          <Section id="badge" title="Status badge" note="Icon and label every time, never colour alone. Polaris tones, shared with ConX clinical.">
+          <Section id="badge" title="Status badge" note="Icon and label every time, never colour alone. Status tones, shared with ConX clinical.">
             <div className="dev-inline">
               <StatusBadge tone="success" label="Active" />
               <StatusBadge tone="warning" label="Stalled 9 days" />
@@ -578,7 +576,7 @@ export function ComponentsPage() {
             </div>
           </Section>
 
-          <Section id="table" title="Data table" note="Built on Polaris s-table. Sortable columns, one action per row, never a primary button on every row.">
+          <Section id="table" title="Data table" note="Built on the Astryx Table. Sortable columns, one action per row, never a primary button on every row.">
             <Spec label="Rows · sortable" wide>
               <div className="cx-card">
                 <DataTable
@@ -715,6 +713,9 @@ export function ComponentsPage() {
               </Spec>
             </div>
           </Section>
+
+          <PatientsGallery Section={Section} />
+          <SettingsGallery Section={Section} />
 
           <footer className="dev-footer">
             <SampleDataNote />

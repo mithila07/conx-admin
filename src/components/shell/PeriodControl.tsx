@@ -1,7 +1,9 @@
-import { useId } from 'react';
+import { useState } from 'react';
+import { Calendar } from '@astryxdesign/core/Calendar';
+import { Popover } from '@astryxdesign/core/Popover';
+import { Selector } from '@astryxdesign/core/Selector';
 import type { Compare, Period } from '../../types/contract';
 import { COMPARE_LABELS, PRESET_LABELS, formatRange, presetRange } from '../../lib/period';
-import { hidePopover } from '../../lib/popover';
 import { Icon } from '../ui/Icon';
 import './period.css';
 
@@ -25,62 +27,58 @@ export function PeriodControl({
   compareOptions = ['group-average', 'previous-period', 'none'],
   allowCustom = true,
 }: Props) {
-  const uid = useId().replace(/:/g, '');
-  const rangePopoverId = `range-${uid}`;
+  const [pickerOpen, setPickerOpen] = useState(false);
   const { period, compare } = value;
   const isCustom = period.preset === 'custom';
 
-  const onPresetChange = (e: Event) => {
-    const preset = (e.currentTarget as HTMLSelectElement).value as Period['preset'];
+  const onPresetChange = (value: string) => {
+    const preset = value as Period['preset'];
     if (preset === 'custom') {
       // Keep the current dates as the starting custom range, then open the picker
       onChange({ compare, period: { ...period, preset: 'custom' } });
-      requestAnimationFrame(() => document.getElementById(`${rangePopoverId}-trigger`)?.click());
+      setPickerOpen(true);
       return;
     }
     onChange({ compare, period: presetRange(preset) });
   };
 
-  const onRangeChange = (e: Event) => {
-    const raw = (e.currentTarget as HTMLInputElement).value; // "2026-11-01--2026-11-30"
-    const [from, to] = raw.split('--');
-    if (from && to) {
-      onChange({ compare, period: { preset: 'custom', from, to } });
-      hidePopover(rangePopoverId);
+  const onRangeChange = ({ start, end }: { start: string; end: string }) => {
+    if (start && end) {
+      onChange({ compare, period: { preset: 'custom', from: start, to: end } });
+      setPickerOpen(false);
     }
   };
 
   return (
     <div className="cx-period" role="group" aria-label="Period">
       <div className="cx-period__field">
-        <s-select label="Period" labelAccessibilityVisibility="exclusive" value={period.preset} onChange={onPresetChange}>
-          {presets.map((p) => (
-            <s-option key={p} value={p}>
-              {PRESET_LABELS[p]}
-            </s-option>
-          ))}
-          {allowCustom && <s-option value="custom">{PRESET_LABELS.custom}</s-option>}
-        </s-select>
+        <Selector
+          label="Period"
+          isLabelHidden
+          value={period.preset}
+          onChange={onPresetChange}
+          options={[...presets.map((p) => ({ value: p, label: PRESET_LABELS[p] })), ...(allowCustom ? [{ value: 'custom', label: PRESET_LABELS.custom }] : [])]}
+        />
       </div>
 
       {isCustom ? (
-        <>
-          <button
-            id={`${rangePopoverId}-trigger`}
-            type="button"
-            className="cx-period__range"
-            {...{ commandfor: rangePopoverId, command: '--toggle' }}
-            aria-label={`Dates: ${formatRange(period)}. Change dates`}
-          >
-            <Icon name="calendar" size={14} />
-            <span className="cx-num">{formatRange(period)}</span>
-          </button>
-          <s-popover id={rangePopoverId}>
+        <Popover
+          label="Choose dates"
+          isOpen={pickerOpen}
+          onOpenChange={setPickerOpen}
+          content={
             <div className="cx-period__picker">
-              <s-date-picker type="range" value={`${period.from}--${period.to}`} onChange={onRangeChange} />
+              <Calendar mode="range" numberOfMonths={2} weekStartsOn="mon" value={{ start: period.from, end: period.to } as never} onChange={onRangeChange as never} />
             </div>
-          </s-popover>
-        </>
+          }
+        >
+          {(trigger) => (
+            <button type="button" className="cx-period__range" {...trigger} aria-label={`Dates: ${formatRange(period)}. Change dates`}>
+              <Icon name="calendar" size={14} />
+              <span className="cx-num">{formatRange(period)}</span>
+            </button>
+          )}
+        </Popover>
       ) : (
         <span className="cx-period__dates cx-num">{formatRange(period)}</span>
       )}
@@ -90,18 +88,13 @@ export function PeriodControl({
           <span className="cx-period__compare-label" aria-hidden="true">
             Compare with
           </span>
-          <s-select
+          <Selector
             label="Compare with"
-            labelAccessibilityVisibility="exclusive"
+            isLabelHidden
             value={compare}
-            onChange={(e: Event) => onChange({ period, compare: (e.currentTarget as HTMLSelectElement).value as Compare })}
-          >
-            {compareOptions.map((c) => (
-              <s-option key={c} value={c}>
-                {COMPARE_LABELS[c]}
-              </s-option>
-            ))}
-          </s-select>
+            onChange={(c) => onChange({ period, compare: c as Compare })}
+            options={compareOptions.map((c) => ({ value: c, label: COMPARE_LABELS[c] }))}
+          />
         </div>
       )}
     </div>

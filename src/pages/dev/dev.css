@@ -95,14 +95,6 @@
   gap: var(--conx-space-100);
 }
 
-.dev-bridge {
-  display: flex;
-  align-items: center;
-  gap: var(--conx-space-200);
-  font-size: var(--conx-text-sm);
-  color: var(--conx-text-secondary);
-}
-
 .dev-section {
   display: grid;
   gap: var(--conx-space-400);
@@ -165,7 +157,7 @@
   gap: var(--conx-space-300);
 }
 
-.dev-inline s-progress {
+.dev-inline .astryx-progress-bar {
   width: 10rem;
 }
 

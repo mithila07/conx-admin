@@ -51,6 +51,7 @@
   white-space: nowrap;
 }
 
-.cx-period__compare s-select {
+.cx-period__compare .astryx-selector,
+.cx-period__field .astryx-selector {
   min-width: 10rem;
 }

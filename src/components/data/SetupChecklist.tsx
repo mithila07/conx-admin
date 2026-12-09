@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import { motion, useReducedMotion } from 'motion/react';
 import type { LoadState } from '../../types/contract';
 import { fade, springFast, STAGGER } from '../../lib/motion';
@@ -117,9 +118,7 @@ export function SetupChecklist({ steps, daysLive, actions = {}, state = 'ready',
         {next && (
           <div className="cx-setup__next">
             <span className="cx-setup__next-label">Next step</span>
-            <s-button variant="primary" href={actions[next.step]}>
-              {next.step}
-            </s-button>
+            <Button label={next.step} variant="primary" href={actions[next.step]} />
           </div>
         )}
       </div>

@@ -1,0 +1,153 @@
+/*
+ * Astryx theme: every Astryx token points at a --conx-* token, so tokens.css stays
+ * the only place colours are set. The admin violet and Inter come through as they are.
+ *
+ * Sits in Astryx's own theme layer, after its defaults (astryx-base). Declared on
+ * :root, which is <html>, where data-workspace switches the --conx-* values.
+ * Light mode only, as the rest of the app.
+ */
+@layer reset, astryx-base, astryx-theme;
+
+@layer astryx-theme {
+  :root {
+    color-scheme: light;
+
+    /* Type: our font, everywhere */
+    --font-family-body: var(--conx-font);
+    --font-family-heading: var(--conx-font);
+
+    /* Brand: deep violet, white text on it */
+    --color-accent: var(--conx-primary);
+    --color-on-accent: var(--conx-on-primary);
+    --color-accent-muted: var(--conx-selected-bg);
+    --color-text-accent: var(--conx-emphasis);
+    --color-icon-accent: var(--conx-emphasis);
+    --focus-outline-color: var(--conx-focus-ring);
+
+    /* Surfaces */
+    --color-background-body: var(--conx-bg);
+    --color-background-surface: var(--conx-surface);
+    --color-background-card: var(--conx-surface);
+    --color-background-popover: var(--conx-surface);
+    --color-background-muted: var(--conx-surface-secondary);
+    --color-overlay: var(--conx-scrim);
+    --color-overlay-hover: var(--conx-overlay);
+    --color-skeleton: var(--conx-skeleton);
+    --color-track: var(--conx-border-strong);
+
+    /* Lines */
+    --color-border: var(--conx-border);
+    --color-border-emphasized: var(--conx-border-strong);
+    --color-border-control: var(--conx-border-hover);
+
+    /* Text and icons */
+    --color-text-primary: var(--conx-text);
+    --color-text-secondary: var(--conx-text-secondary);
+    --color-text-disabled: var(--conx-text-disabled);
+    --color-icon-primary: var(--conx-icon);
+    --color-icon-secondary: var(--conx-icon-secondary);
+    --color-icon-disabled: var(--conx-text-disabled);
+
+    /* Status: bright fills, text steps that pass 4.5:1 */
+    --color-success: var(--conx-success-fill);
+    --color-success-muted: var(--conx-success-bg);
+    --color-text-success: var(--conx-success-text);
+    --color-on-success-muted: var(--conx-success-text);
+    --color-warning: var(--conx-warning-fill);
+    --color-warning-muted: var(--conx-warning-bg);
+    --color-text-warning: var(--conx-warning-text);
+    --color-on-warning-muted: var(--conx-warning-text);
+    --color-error: var(--conx-critical-fill);
+    --color-error-muted: var(--conx-critical-bg);
+    --color-text-error: var(--conx-critical-text);
+    --color-on-error-muted: var(--conx-critical-text);
+    --color-info: var(--conx-info-fill);
+    --color-info-muted: var(--conx-info-bg);
+    --color-text-info: var(--conx-info-text);
+    --color-on-info-muted: var(--conx-info-text);
+    --color-neutral: var(--conx-neutral-bg);
+
+    /* Shape */
+    --radius-inner: var(--conx-radius-sm);
+    --radius-element: var(--conx-radius-md);
+    --radius-container: var(--conx-radius-lg);
+    --radius-full: var(--conx-radius-full);
+  }
+
+  /*
+   * Buttons, to the CLAUDE.md brand rules.
+   * Primary: deep violet, white text and icon, flat with a subtle top sheen, no shadow.
+   */
+  .astryx-button[data-variant='primary'] {
+    background-color: var(--conx-primary);
+    background-image: linear-gradient(180deg, var(--conx-primary-sheen), transparent 70%);
+    color: var(--conx-on-primary);
+    box-shadow: none;
+  }
+  .astryx-button[data-variant='primary']:hover {
+    background-color: var(--conx-primary-hover);
+  }
+  .astryx-button[data-variant='primary']:active {
+    background-color: var(--conx-primary-pressed);
+  }
+  .astryx-button[data-variant='primary'] :is(.cx-icon, svg) {
+    color: var(--conx-on-primary);
+  }
+
+  /* Secondary: white, violet text and icon, soft violet outline */
+  .astryx-button[data-variant='secondary'] {
+    background-color: var(--conx-surface);
+    background-image: none;
+    color: var(--conx-secondary-text);
+    box-shadow: inset 0 0 0 1px var(--conx-secondary-border);
+  }
+  .astryx-button[data-variant='secondary']:hover {
+    background-color: var(--conx-secondary-hover);
+  }
+
+  /* Destructive: the critical text step as the fill, so white text passes 4.5:1 */
+  .astryx-button[data-variant='destructive'] {
+    background-color: var(--conx-critical-text);
+    background-image: none;
+    color: var(--conx-on-primary);
+    box-shadow: none;
+  }
+
+  /*
+   * Badges: soft status background with the status text step, as everywhere else.
+   * Astryx's default puts white text on the bright fills, which fails 4.5:1.
+   */
+  .astryx-badge[data-variant='success'] {
+    background-color: var(--conx-success-bg);
+    color: var(--conx-success-text);
+  }
+  .astryx-badge[data-variant='warning'] {
+    background-color: var(--conx-warning-bg);
+    color: var(--conx-warning-text);
+  }
+  .astryx-badge[data-variant='error'] {
+    background-color: var(--conx-critical-bg);
+    color: var(--conx-critical-text);
+  }
+  .astryx-badge[data-variant='info'] {
+    background-color: var(--conx-info-bg);
+    color: var(--conx-info-text);
+  }
+  .astryx-badge[data-variant='neutral'] {
+    background-color: var(--conx-neutral-bg);
+    color: var(--conx-neutral-text);
+  }
+
+  /* £ at the start of a money field */
+  .cx-money-input__sign {
+    color: var(--conx-text-secondary);
+    font-weight: var(--conx-weight-medium);
+  }
+
+  /* Pressed toggles and selected options: soft violet fill, violet text */
+  .astryx-segmented-control-item[data-selected],
+  .astryx-pagination-item[aria-current='page'] {
+    background-color: var(--conx-selected-bg);
+    color: var(--conx-selected-text);
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "lastChanged": null,
+  "history": [],
+  "value": {
+    "plan": "ConX for pharmacy",
+    "nextInvoice": "2027-01-01",
+    "accountOwner": "Martin Hale",
+    "products": [
+      {
+        "id": "conx",
+        "name": "ConX",
+        "state": "in-use",
+        "line": "Private and NHS consultations"
+      },
+      {
+        "id": "ilm",
+        "name": "iLM",
+        "state": "in-use",
+        "line": "PGD sign-off and team training"
+      },
+      {
+        "id": "webx",
+        "name": "WebX",
+        "state": "not-in-use",
+        "line": "Your own booking website"
+      },
+      {
+        "id": "recall",
+        "name": "Recall",
+        "state": "requested",
+        "line": "Reminds patients when a service is due"
+      },
+      {
+        "id": "mypharmacy",
+        "name": "myPharmacy",
+        "state": "not-in-use",
+        "line": "Repeat prescriptions from the patient's phone"
+      }
+    ]
+  }
+}

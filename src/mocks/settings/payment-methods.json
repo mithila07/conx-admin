@@ -1,0 +1,19 @@
+{
+  "lastChanged": null,
+  "history": [],
+  "value": {
+    "online": {
+      "provider": "Stripe",
+      "status": "connected",
+      "payoutEnding": "4821",
+      "payoutSchedule": "Every Tuesday"
+    },
+    "inPharmacy": {
+      "on": true,
+      "methods": [
+        "Card at the till",
+        "Cash"
+      ]
+    }
+  }
+}

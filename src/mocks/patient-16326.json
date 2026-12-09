@@ -1,0 +1,256 @@
+{
+ "id": "16326",
+ "name": "Edward Lawson",
+ "dob": "1968-03-14",
+ "sex": "Male",
+ "patientSince": "2026-05-18",
+ "addedBy": "Aisha Patel",
+ "branch": "Riverside Pharmacy",
+ "account": "active",
+ "contact": {
+  "mobile": "07965034947",
+  "mobileVerified": true,
+  "email": "edward.lawson@example.com",
+  "address": "14 Mill Lane, Northbridge",
+  "postcode": "NB14QT"
+ },
+ "health": {
+  "nhsNumber": "4857773430",
+  "gp": {
+   "name": "Northbridge Medical Centre",
+   "address": "2 Station Road, Northbridge NB1 2LD",
+   "phone": "01632 960412"
+  }
+ },
+ "securityQuestionSet": true,
+ "preferences": {
+  "channel": "SMS",
+  "language": "English"
+ },
+ "summary": {
+  "lifetimeSpendGbp": 190,
+  "visits": 6,
+  "lastVisit": "2026-12-02",
+  "owesGbp": 20.42,
+  "nextDue": {
+   "service": "Weight management",
+   "date": "2026-12-15"
+  }
+ },
+ "history": [
+  {
+   "date": "2026-12-02",
+   "type": "appointment",
+   "item": "Blood pressure check",
+   "status": "Attended",
+   "priceGbp": 10,
+   "paid": "in-pharmacy",
+   "conxUrl": "https://conx.example.com/appointments/88214"
+  },
+  {
+   "date": "2026-11-15",
+   "type": "appointment",
+   "item": "Weight management",
+   "status": "Attended",
+   "priceGbp": 120,
+   "paid": "online",
+   "conxUrl": "https://conx.example.com/appointments/87640"
+  },
+  {
+   "date": "2026-11-03",
+   "type": "order",
+   "item": "Ibuprofen 400mg × 24",
+   "status": "Awaiting payment",
+   "priceGbp": 20.42,
+   "paid": null,
+   "conxUrl": "https://conx.example.com/orders/5521"
+  },
+  {
+   "date": "2026-10-09",
+   "type": "appointment",
+   "item": "Flu vaccination",
+   "status": "Attended",
+   "priceGbp": 20,
+   "paid": "online",
+   "conxUrl": "https://conx.example.com/appointments/85102"
+  },
+  {
+   "date": "2026-09-01",
+   "type": "appointment",
+   "item": "Blood pressure check",
+   "status": "Did not attend",
+   "priceGbp": 10,
+   "paid": null,
+   "conxUrl": "https://conx.example.com/appointments/83377"
+  },
+  {
+   "date": "2026-08-14",
+   "type": "appointment",
+   "item": "Blood pressure check",
+   "status": "Attended",
+   "priceGbp": 10,
+   "paid": "in-pharmacy",
+   "conxUrl": "https://conx.example.com/appointments/82001"
+  },
+  {
+   "date": "2026-06-22",
+   "type": "appointment",
+   "item": "Pharmacy First",
+   "status": "Attended",
+   "priceGbp": 15,
+   "paid": "in-pharmacy",
+   "conxUrl": "https://conx.example.com/appointments/79410"
+  },
+  {
+   "date": "2026-05-18",
+   "type": "appointment",
+   "item": "Pharmacy First",
+   "status": "Attended",
+   "priceGbp": 15,
+   "paid": "in-pharmacy",
+   "conxUrl": "https://conx.example.com/appointments/77012"
+  }
+ ],
+ "payments": [
+  {
+   "date": "2026-12-02",
+   "amountGbp": 10,
+   "channel": "in-pharmacy",
+   "refundableGbp": 0
+  },
+  {
+   "date": "2026-11-15",
+   "amountGbp": 120,
+   "channel": "online",
+   "refundableGbp": 120
+  },
+  {
+   "date": "2026-10-09",
+   "amountGbp": 20,
+   "channel": "online",
+   "refundableGbp": 20
+  },
+  {
+   "date": "2026-08-14",
+   "amountGbp": 10,
+   "channel": "in-pharmacy",
+   "refundableGbp": 0
+  },
+  {
+   "date": "2026-06-22",
+   "amountGbp": 15,
+   "channel": "in-pharmacy",
+   "refundableGbp": 0
+  },
+  {
+   "date": "2026-05-18",
+   "amountGbp": 15,
+   "channel": "in-pharmacy",
+   "refundableGbp": 0
+  }
+ ],
+ "consent": [
+  {
+   "channel": "sms",
+   "purpose": "care",
+   "given": true,
+   "date": "2026-05-18"
+  },
+  {
+   "channel": "sms",
+   "purpose": "offers",
+   "given": false,
+   "date": "2026-05-18"
+  },
+  {
+   "channel": "email",
+   "purpose": "care",
+   "given": true,
+   "date": "2026-05-18"
+  },
+  {
+   "channel": "email",
+   "purpose": "offers",
+   "given": true,
+   "date": "2026-11-15"
+  },
+  {
+   "channel": "whatsapp",
+   "purpose": "care",
+   "given": false,
+   "date": null
+  },
+  {
+   "channel": "whatsapp",
+   "purpose": "offers",
+   "given": false,
+   "date": null
+  }
+ ],
+ "messages": [
+  {
+   "date": "2026-12-01",
+   "channel": "sms",
+   "summary": "Reminder: blood pressure check tomorrow at 10:30",
+   "delivered": true
+  },
+  {
+   "date": "2026-11-20",
+   "channel": "email",
+   "summary": "Your order is waiting for payment",
+   "delivered": true
+  },
+  {
+   "date": "2026-11-14",
+   "channel": "sms",
+   "summary": "Reminder: weight management review tomorrow at 14:00",
+   "delivered": true
+  },
+  {
+   "date": "2026-10-02",
+   "channel": "email",
+   "summary": "Book your flu vaccination",
+   "delivered": false
+  }
+ ],
+ "activity": [
+  {
+   "date": "2026-12-02T10:41",
+   "who": "Priya Shah",
+   "kind": "view",
+   "detail": "Viewed the record"
+  },
+  {
+   "date": "2026-11-21T09:12",
+   "who": "Megan Lloyd",
+   "kind": "call",
+   "detail": "Called about the unpaid order. Will pay when collecting on Friday."
+  },
+  {
+   "date": "2026-11-15T14:26",
+   "who": "Aisha Patel",
+   "kind": "change",
+   "detail": "Changed the email address"
+  },
+  {
+   "date": "2026-11-15T14:02",
+   "who": "Daniel Okoye",
+   "kind": "view",
+   "detail": "Viewed the record"
+  },
+  {
+   "date": "2026-05-18T11:33",
+   "who": "Aisha Patel",
+   "kind": "change",
+   "detail": "Added the patient"
+  }
+ ],
+ "duplicates": [
+  {
+   "id": "16261",
+   "name": "Eddie Lawson",
+   "reason": "same phone and date of birth"
+  }
+ ],
+ "conxRecordUrl": "https://conx.example.com/patients/16326"
+}

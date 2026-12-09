@@ -7,7 +7,7 @@ import type { LoadState } from '../types/contract';
  * Review aid: add ?state=loading | empty | error to any page URL to force that state,
  * so every data component can be checked without breaking the data.
  */
-const files = import.meta.glob<{ default: unknown }>('../mocks/*.json');
+const files = import.meta.glob<{ default: unknown }>('../mocks/**/*.json');
 
 export type MockResult<T> = {
   state: LoadState;

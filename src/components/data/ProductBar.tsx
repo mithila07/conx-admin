@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { LoadState, PmHome, PmProductState } from '../../types/contract';
@@ -236,9 +237,7 @@ function ProductChip({ product: p, state, onRequest }: { product: PmProduct; sta
                     <span>We couldn't sign you in to {p.name}. Try again, or contact support if it keeps happening.</span>
                   </div>
                 ) : state === 'in-use' ? (
-                  <s-button variant="primary" href={p.ssoUrl} target="_blank">
-                    Open {p.name}
-                  </s-button>
+                  <Button label={`Open ${p.name}`} variant="primary" href={p.ssoUrl} target="_blank" rel="noopener" />
                 ) : state === 'requested' ? (
                   <>
                     <StatusBadge tone="info" label="Requested" />
@@ -246,9 +245,7 @@ function ProductChip({ product: p, state, onRequest }: { product: PmProduct; sta
                   </>
                 ) : (
                   <>
-                    <s-button variant="primary" loading={busy} onClick={request}>
-                      Request {p.name}
-                    </s-button>
+                    <Button label={`Request ${p.name}`} variant="primary" isLoading={busy} onClick={request} />
                     <span className="cx-ppanel__note">Goes to customer support. Nothing is added to your bill until the account owner agrees.</span>
                   </>
                 )}

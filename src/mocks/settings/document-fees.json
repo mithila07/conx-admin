@@ -1,0 +1,38 @@
+{
+  "lastChanged": {
+    "by": "Martin Hale",
+    "at": "2026-06-17T10:36:00"
+  },
+  "history": [
+    {
+      "by": "Martin Hale",
+      "at": "2026-06-17T10:36:00",
+      "what": "Changed"
+    }
+  ],
+  "value": {
+    "rows": [
+      {
+        "id": "prescription",
+        "label": "Private prescription",
+        "feeGbp": 5.5,
+        "groupAverageGbp": 5.5,
+        "nationalAverageGbp": 6.2
+      },
+      {
+        "id": "referral",
+        "label": "Referral note",
+        "feeGbp": 7.5,
+        "groupAverageGbp": 7.5,
+        "nationalAverageGbp": 8.0
+      },
+      {
+        "id": "sick-note",
+        "label": "Sick note",
+        "feeGbp": 7.5,
+        "groupAverageGbp": 7.5,
+        "nationalAverageGbp": 9.5
+      }
+    ]
+  }
+}

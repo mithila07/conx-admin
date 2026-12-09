@@ -1,0 +1,93 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-11-02T12:00:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-11-02T12:00:00",
+      "what": "Changed Ear wax removal from £50.00 to £55.00"
+    }
+  ],
+  "value": {
+    "rows": [
+      {
+        "id": "flu-private",
+        "service": "Flu vaccination (private)",
+        "priceGbp": 18.0,
+        "groupAverageGbp": 17.5,
+        "nationalAverageGbp": 16.9,
+        "nhsFeeGbp": 9.58
+      },
+      {
+        "id": "travel-vacc",
+        "service": "Travel vaccination",
+        "priceGbp": 45.0,
+        "groupAverageGbp": 48.0,
+        "nationalAverageGbp": 46.5,
+        "nhsFeeGbp": null
+      },
+      {
+        "id": "weight",
+        "service": "Weight management",
+        "priceGbp": 149.0,
+        "groupAverageGbp": 155.0,
+        "nationalAverageGbp": 162.0,
+        "nhsFeeGbp": null
+      },
+      {
+        "id": "ear-wax",
+        "service": "Ear wax removal",
+        "priceGbp": 55.0,
+        "groupAverageGbp": 52.0,
+        "nationalAverageGbp": 54.0,
+        "nhsFeeGbp": null
+      },
+      {
+        "id": "b12",
+        "service": "Vitamin B12 injection",
+        "priceGbp": 30.0,
+        "groupAverageGbp": 32.0,
+        "nationalAverageGbp": 31.0,
+        "nhsFeeGbp": null
+      },
+      {
+        "id": "ed",
+        "service": "Erectile dysfunction",
+        "priceGbp": 25.0,
+        "groupAverageGbp": 24.0,
+        "nationalAverageGbp": 26.0,
+        "nhsFeeGbp": null
+      },
+      {
+        "id": "hair-loss",
+        "service": "Hair loss",
+        "priceGbp": 25.0,
+        "groupAverageGbp": 27.0,
+        "nationalAverageGbp": 26.0,
+        "nhsFeeGbp": null
+      },
+      {
+        "id": "period-delay",
+        "service": "Period delay",
+        "priceGbp": 20.0,
+        "groupAverageGbp": 22.0,
+        "nationalAverageGbp": 21.5,
+        "nhsFeeGbp": null
+      },
+      {
+        "id": "ehc",
+        "service": "Emergency contraception",
+        "priceGbp": 15.0,
+        "groupAverageGbp": 16.0,
+        "nationalAverageGbp": 17.0,
+        "nhsFeeGbp": null
+      }
+    ],
+    "deposit": {
+      "on": true,
+      "amountGbp": 10.0
+    }
+  }
+}

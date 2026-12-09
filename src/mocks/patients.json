@@ -1,0 +1,1398 @@
+{
+ "branch": {
+  "id": "riverside",
+  "name": "Riverside Pharmacy"
+ },
+ "total": 38,
+ "summary": [
+  {
+   "id": "active",
+   "label": "Active patients",
+   "value": 31,
+   "unit": "count",
+   "higherIsBetter": true,
+   "compareValue": 29,
+   "compareLabel": "last month"
+  },
+  {
+   "id": "new",
+   "label": "New this month",
+   "value": 2,
+   "unit": "count",
+   "higherIsBetter": true,
+   "compareValue": 4,
+   "compareLabel": "last month"
+  },
+  {
+   "id": "spend",
+   "label": "Spend per patient",
+   "value": 68.33,
+   "unit": "gbp",
+   "higherIsBetter": true,
+   "compareValue": 61.5,
+   "compareLabel": "last month"
+  },
+  {
+   "id": "due-back",
+   "label": "Due back",
+   "value": 14,
+   "unit": "count",
+   "higherIsBetter": false,
+   "compareValue": null,
+   "compareLabel": "last month"
+  }
+ ],
+ "dueBackValueGbp": 780,
+ "views": [],
+ "rows": [
+  {
+   "id": "16326",
+   "name": "Edward Lawson",
+   "age": 58,
+   "sex": "Male",
+   "dob": "1968-03-14",
+   "mobile": "07965034947",
+   "mobileVerified": true,
+   "email": "edward.lawson@example.com",
+   "postcode": "NB1 4QT",
+   "nhsNumber": "4857773430",
+   "added": "2026-05-18",
+   "lastVisit": {
+    "date": "2026-12-02",
+    "service": "Blood pressure check"
+   },
+   "visits": 6,
+   "lifetimeSpendGbp": 190,
+   "periodSpendGbp": 10,
+   "owesGbp": 20.42,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Weight management"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": {
+    "service": "Weight management",
+    "date": "2026-12-15"
+   },
+   "duplicate": {
+    "withId": "16261",
+    "name": "Eddie Lawson",
+    "reason": "same phone and date of birth",
+    "strength": 2
+   }
+  },
+  {
+   "id": "16297",
+   "name": "Grace Whitfield",
+   "age": 28,
+   "sex": "Female",
+   "dob": "1998-04-02",
+   "mobile": "07396484039",
+   "mobileVerified": true,
+   "email": "grace.whitfield@example.com",
+   "postcode": "RV1 3SG",
+   "nhsNumber": "0697605024",
+   "added": "2026-01-14",
+   "lastVisit": {
+    "date": "2026-02-28",
+    "service": "Contraception"
+   },
+   "visits": 7,
+   "lifetimeSpendGbp": 175,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Contraception",
+    "Weight management"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": {
+    "service": "Contraception",
+    "date": "2026-05-29"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "16260",
+   "name": "Imran Hussain",
+   "age": 33,
+   "sex": "Male",
+   "dob": "1993-05-10",
+   "mobile": "07303972354",
+   "mobileVerified": true,
+   "email": "imran.hussain@example.com",
+   "postcode": "RV2 8JN",
+   "nhsNumber": "8213051377",
+   "added": "2025-06-10",
+   "lastVisit": {
+    "date": "2026-07-26",
+    "service": "Ear wax removal"
+   },
+   "visits": 13,
+   "lifetimeSpendGbp": 130,
+   "periodSpendGbp": 0,
+   "owesGbp": 25,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Contraception",
+    "Ear wax removal"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16235",
+   "name": "Sofia Marino",
+   "age": 82,
+   "sex": "Female",
+   "dob": "1944-08-19",
+   "mobile": "07770192576",
+   "mobileVerified": false,
+   "email": "sofia.marino@example.com",
+   "postcode": "NB2 7HX",
+   "nhsNumber": "8324065309",
+   "added": "2025-10-24",
+   "lastVisit": {
+    "date": "2026-07-15",
+    "service": "Contraception"
+   },
+   "visits": 1,
+   "lifetimeSpendGbp": 45,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Contraception",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": {
+    "service": "Contraception",
+    "date": "2026-10-13"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "16219",
+   "name": "Callum Fraser",
+   "age": 48,
+   "sex": "Male",
+   "dob": "1978-08-14",
+   "mobile": "07204454650",
+   "mobileVerified": true,
+   "email": "callum.fraser@example.com",
+   "postcode": "NB3 1ET",
+   "nhsNumber": "8700584953",
+   "added": "2025-09-22",
+   "lastVisit": {
+    "date": "2025-10-08",
+    "service": "Flu vaccination"
+   },
+   "visits": 9,
+   "lifetimeSpendGbp": 1080,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Flu vaccination",
+    "Weight management"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16192",
+   "name": "Yasmin Begum",
+   "age": 43,
+   "sex": "Female",
+   "dob": "1983-10-15",
+   "mobile": "07399358513",
+   "mobileVerified": true,
+   "email": null,
+   "postcode": "RV1 3SG",
+   "nhsNumber": null,
+   "added": "2025-12-06",
+   "lastVisit": {
+    "date": "2026-08-12",
+    "service": "Travel vaccinations"
+   },
+   "visits": 7,
+   "lifetimeSpendGbp": 420,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Travel vaccinations",
+    "Weight management"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16155",
+   "name": "Peter Holloway",
+   "age": 31,
+   "sex": "Male",
+   "dob": "1995-12-28",
+   "mobile": "07923586545",
+   "mobileVerified": true,
+   "email": "peter.holloway@example.com",
+   "postcode": "NB2 7HX",
+   "nhsNumber": "3691467594",
+   "added": "2025-02-06",
+   "lastVisit": {
+    "date": "2026-07-21",
+    "service": "Flu vaccination"
+   },
+   "visits": 3,
+   "lifetimeSpendGbp": 180,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Flu vaccination",
+    "Travel vaccinations"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16143",
+   "name": "Nadia Rahman",
+   "age": 28,
+   "sex": "Female",
+   "dob": "1998-09-27",
+   "mobile": "07731621786",
+   "mobileVerified": false,
+   "email": "nadia.rahman@example.com",
+   "postcode": "NB2 7HX",
+   "nhsNumber": "3817321136",
+   "added": "2026-12-06",
+   "lastVisit": null,
+   "visits": 0,
+   "lifetimeSpendGbp": 0,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "invited",
+   "isTest": false,
+   "services": [],
+   "paid": [],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16105",
+   "name": "Oliver Bennett",
+   "age": 40,
+   "sex": "Male",
+   "dob": "1986-08-15",
+   "mobile": "07109101780",
+   "mobileVerified": true,
+   "email": "oliver.bennett@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": "5423202572",
+   "added": "2026-02-09",
+   "lastVisit": {
+    "date": "2026-06-02",
+    "service": "Ear wax removal"
+   },
+   "visits": 8,
+   "lifetimeSpendGbp": 160,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Ear wax removal",
+    "Flu vaccination"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": {
+    "service": "Ear wax removal",
+    "date": "2026-11-29"
+   },
+   "duplicate": {
+    "withId": "15102",
+    "name": "Ollie Bennett",
+    "reason": "same phone and date of birth",
+    "strength": 2
+   }
+  },
+  {
+   "id": "16086",
+   "name": "Chloe Ashworth",
+   "age": 38,
+   "sex": "Female",
+   "dob": "1988-06-18",
+   "mobile": "07672058513",
+   "mobileVerified": true,
+   "email": "chloe.ashworth@example.com",
+   "postcode": "RV1 3SG",
+   "nhsNumber": "2725111599",
+   "added": "2026-04-09",
+   "lastVisit": {
+    "date": "2026-12-06",
+    "service": "Weight management"
+   },
+   "visits": 8,
+   "lifetimeSpendGbp": 360,
+   "periodSpendGbp": 120,
+   "owesGbp": 20.42,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Travel vaccinations",
+    "Weight management"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": {
+    "service": "Weight management",
+    "date": "2027-01-05"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "16053",
+   "name": "Tariq Aziz",
+   "age": 23,
+   "sex": "Male",
+   "dob": "2003-04-11",
+   "mobile": "07305753518",
+   "mobileVerified": true,
+   "email": "tariq.aziz@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": null,
+   "added": "2025-08-11",
+   "lastVisit": {
+    "date": "2026-10-19",
+    "service": "Flu vaccination"
+   },
+   "visits": 1,
+   "lifetimeSpendGbp": 60,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Flu vaccination",
+    "Weight management"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16016",
+   "name": "Hannah Pearce",
+   "age": 35,
+   "sex": "Female",
+   "dob": "1991-11-11",
+   "mobile": "07001553680",
+   "mobileVerified": false,
+   "email": "hannah.pearce@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": "1719974144",
+   "added": "2024-11-22",
+   "lastVisit": {
+    "date": "2025-07-15",
+    "service": "Ear wax removal"
+   },
+   "visits": 1,
+   "lifetimeSpendGbp": 60,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Ear wax removal",
+    "Flu vaccination"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16008",
+   "name": "Marcus Okafor",
+   "age": 42,
+   "sex": "Male",
+   "dob": "1984-04-28",
+   "mobile": "07976042964",
+   "mobileVerified": true,
+   "email": "marcus.okafor@example.com",
+   "postcode": "NB1 4QT",
+   "nhsNumber": "9758786054",
+   "added": "2025-04-08",
+   "lastVisit": {
+    "date": "2026-04-29",
+    "service": "Pharmacy First"
+   },
+   "visits": 2,
+   "lifetimeSpendGbp": 240,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Contraception",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15970",
+   "name": "Leila Haddad",
+   "age": 75,
+   "sex": "Female",
+   "dob": "1951-10-01",
+   "mobile": "07357345657",
+   "mobileVerified": true,
+   "email": "leila.haddad@example.com",
+   "postcode": "NB4 9PA",
+   "nhsNumber": "2501995882",
+   "added": "2026-02-16",
+   "lastVisit": {
+    "date": "2026-02-19",
+    "service": "Travel vaccinations"
+   },
+   "visits": 6,
+   "lifetimeSpendGbp": 270,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Travel vaccinations"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15954",
+   "name": "George Tanner",
+   "age": 20,
+   "sex": "Male",
+   "dob": "2006-10-21",
+   "mobile": "07492726456",
+   "mobileVerified": true,
+   "email": "george.tanner@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": "9324572395",
+   "added": "2025-01-19",
+   "lastVisit": {
+    "date": "2026-02-18",
+    "service": "Blood pressure check"
+   },
+   "visits": 3,
+   "lifetimeSpendGbp": 360,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Contraception"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": {
+    "service": "Blood pressure check",
+    "date": "2026-05-19"
+   },
+   "duplicate": {
+    "withId": "14877",
+    "name": "George Tanner",
+    "reason": "same email and name",
+    "strength": 1
+   }
+  },
+  {
+   "id": "15927",
+   "name": "Amara Nwosu",
+   "age": 22,
+   "sex": "Female",
+   "dob": "2004-01-16",
+   "mobile": "07678641913",
+   "mobileVerified": false,
+   "email": "amara.nwosu@example.com",
+   "postcode": "RV2 8JN",
+   "nhsNumber": null,
+   "added": "2026-05-12",
+   "lastVisit": {
+    "date": "2026-11-22",
+    "service": "Flu vaccination"
+   },
+   "visits": 3,
+   "lifetimeSpendGbp": 180,
+   "periodSpendGbp": 0,
+   "owesGbp": 18,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Flu vaccination"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15910",
+   "name": "Dylan Kerr",
+   "age": 56,
+   "sex": "Male",
+   "dob": "1970-02-01",
+   "mobile": "07049836372",
+   "mobileVerified": true,
+   "email": "dylan.kerr@example.com",
+   "postcode": "NB1 4QT",
+   "nhsNumber": "0679109429",
+   "added": "2026-03-06",
+   "lastVisit": {
+    "date": "2026-12-06",
+    "service": "Weight management"
+   },
+   "visits": 5,
+   "lifetimeSpendGbp": 75,
+   "periodSpendGbp": 75,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Ear wax removal",
+    "Weight management"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": {
+    "service": "Weight management",
+    "date": "2027-01-05"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "15889",
+   "name": "Farah Malik",
+   "age": 33,
+   "sex": "Female",
+   "dob": "1993-07-10",
+   "mobile": null,
+   "mobileVerified": false,
+   "email": "farah.malik@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": "7643643703",
+   "added": "2025-06-08",
+   "lastVisit": {
+    "date": "2026-04-09",
+    "service": "Contraception"
+   },
+   "visits": 14,
+   "lifetimeSpendGbp": 210,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Contraception",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": {
+    "service": "Contraception",
+    "date": "2026-07-08"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "15876",
+   "name": "Simon Draper",
+   "age": 75,
+   "sex": "Male",
+   "dob": "1951-09-27",
+   "mobile": "07555814346",
+   "mobileVerified": true,
+   "email": "simon.draper@example.com",
+   "postcode": "NB2 7HX",
+   "nhsNumber": "3474601299",
+   "added": "2024-09-27",
+   "lastVisit": {
+    "date": "2026-05-24",
+    "service": "Pharmacy First"
+   },
+   "visits": 10,
+   "lifetimeSpendGbp": 150,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15849",
+   "name": "Ruth Ellison",
+   "age": 68,
+   "sex": "Female",
+   "dob": "1958-10-01",
+   "mobile": "07725183244",
+   "mobileVerified": false,
+   "email": "ruth.ellison@example.com",
+   "postcode": "NB1 4QT",
+   "nhsNumber": "6987983128",
+   "added": "2025-07-06",
+   "lastVisit": {
+    "date": "2025-08-26",
+    "service": "Weight management"
+   },
+   "visits": 13,
+   "lifetimeSpendGbp": 1560,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "deactivated",
+   "isTest": false,
+   "services": [
+    "Flu vaccination",
+    "Weight management"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15825",
+   "name": "Kwame Mensah",
+   "age": 37,
+   "sex": "Male",
+   "dob": "1989-05-04",
+   "mobile": "07094668218",
+   "mobileVerified": true,
+   "email": "kwame.mensah@example.com",
+   "postcode": "RV2 8JN",
+   "nhsNumber": null,
+   "added": "2024-09-01",
+   "lastVisit": {
+    "date": "2026-09-06",
+    "service": "Blood pressure check"
+   },
+   "visits": 8,
+   "lifetimeSpendGbp": 360,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Weight management"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": {
+    "service": "Blood pressure check",
+    "date": "2026-12-05"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "15796",
+   "name": "Elena Petrova",
+   "age": 38,
+   "sex": "Female",
+   "dob": "1988-08-17",
+   "mobile": "07601738727",
+   "mobileVerified": true,
+   "email": "elena.petrova@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": "3746081469",
+   "added": "2024-11-26",
+   "lastVisit": {
+    "date": "2026-05-07",
+    "service": "Blood pressure check"
+   },
+   "visits": 14,
+   "lifetimeSpendGbp": 350,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Ear wax removal"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": {
+    "service": "Blood pressure check",
+    "date": "2026-08-05"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "15786",
+   "name": "Jack Rowley",
+   "age": 57,
+   "sex": "Male",
+   "dob": "1969-01-21",
+   "mobile": "07832768770",
+   "mobileVerified": false,
+   "email": "jack.rowley@example.com",
+   "postcode": "RV1 3SG",
+   "nhsNumber": "6589434500",
+   "added": "2026-12-08",
+   "lastVisit": null,
+   "visits": 0,
+   "lifetimeSpendGbp": 0,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "invited",
+   "isTest": false,
+   "services": [],
+   "paid": [],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15783",
+   "name": "Priti Desai",
+   "age": 43,
+   "sex": "Female",
+   "dob": "1983-10-04",
+   "mobile": "07795623095",
+   "mobileVerified": false,
+   "email": "priti.desai@example.com",
+   "postcode": "NB3 1ET",
+   "nhsNumber": "6690198987",
+   "added": "2026-10-27",
+   "lastVisit": {
+    "date": "2026-11-05",
+    "service": "Contraception"
+   },
+   "visits": 1,
+   "lifetimeSpendGbp": 120,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Contraception"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15754",
+   "name": "Owen Griffin",
+   "age": 43,
+   "sex": "Male",
+   "dob": "1983-02-27",
+   "mobile": "07998887371",
+   "mobileVerified": true,
+   "email": "owen.griffin@example.com",
+   "postcode": "RV1 3SG",
+   "nhsNumber": "0948923920",
+   "added": "2024-07-24",
+   "lastVisit": {
+    "date": "2026-09-06",
+    "service": "Weight management"
+   },
+   "visits": 4,
+   "lifetimeSpendGbp": 480,
+   "periodSpendGbp": 0,
+   "owesGbp": 18,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Flu vaccination",
+    "Weight management"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": {
+    "service": "Weight management",
+    "date": "2026-10-06"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "15741",
+   "name": "Zara Sheikh",
+   "age": 22,
+   "sex": "Female",
+   "dob": "2004-11-19",
+   "mobile": "07799943037",
+   "mobileVerified": true,
+   "email": "zara.sheikh@example.com",
+   "postcode": "RV2 8JN",
+   "nhsNumber": null,
+   "added": "2026-05-18",
+   "lastVisit": {
+    "date": "2026-05-18",
+    "service": "Flu vaccination"
+   },
+   "visits": 6,
+   "lifetimeSpendGbp": 120,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Flu vaccination"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15729",
+   "name": "Liam Dunne",
+   "age": 79,
+   "sex": "Male",
+   "dob": "1947-01-12",
+   "mobile": "07667813985",
+   "mobileVerified": true,
+   "email": "liam.dunne@example.com",
+   "postcode": "NB3 1ET",
+   "nhsNumber": "2786989059",
+   "added": "2026-06-30",
+   "lastVisit": {
+    "date": "2026-07-10",
+    "service": "Weight management"
+   },
+   "visits": 10,
+   "lifetimeSpendGbp": 100,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Pharmacy First",
+    "Weight management"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": {
+    "service": "Weight management",
+    "date": "2026-08-09"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "15710",
+   "name": "Maya Kapoor",
+   "age": 45,
+   "sex": "Female",
+   "dob": "1981-10-22",
+   "mobile": "07807149972",
+   "mobileVerified": false,
+   "email": "maya.kapoor@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": "4051749576",
+   "added": "2025-08-26",
+   "lastVisit": {
+    "date": "2025-10-08",
+    "service": "Blood pressure check"
+   },
+   "visits": 2,
+   "lifetimeSpendGbp": 90,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15687",
+   "name": "Harvey Stokes",
+   "age": 55,
+   "sex": "Male",
+   "dob": "1971-08-24",
+   "mobile": "07771473245",
+   "mobileVerified": true,
+   "email": null,
+   "postcode": "NB2 7HX",
+   "nhsNumber": "3929439609",
+   "added": "2025-05-18",
+   "lastVisit": {
+    "date": "2026-08-10",
+    "service": "Pharmacy First"
+   },
+   "visits": 11,
+   "lifetimeSpendGbp": 110,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15666",
+   "name": "Anita Varma",
+   "age": 59,
+   "sex": "Female",
+   "dob": "1967-04-06",
+   "mobile": "07249005821",
+   "mobileVerified": true,
+   "email": "anita.varma@example.com",
+   "postcode": "NB1 4QT",
+   "nhsNumber": "4042273461",
+   "added": "2024-10-09",
+   "lastVisit": {
+    "date": "2026-11-06",
+    "service": "Ear wax removal"
+   },
+   "visits": 13,
+   "lifetimeSpendGbp": 780,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Ear wax removal",
+    "Weight management"
+   ],
+   "paid": [
+    "online",
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15647",
+   "name": "Rhys Prosser",
+   "age": 72,
+   "sex": "Male",
+   "dob": "1954-03-28",
+   "mobile": "07155352652",
+   "mobileVerified": false,
+   "email": "rhys.prosser@example.com",
+   "postcode": "RV1 3SG",
+   "nhsNumber": null,
+   "added": "2026-03-21",
+   "lastVisit": {
+    "date": "2026-05-02",
+    "service": "Blood pressure check"
+   },
+   "visits": 11,
+   "lifetimeSpendGbp": 660,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "invited",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": {
+    "service": "Blood pressure check",
+    "date": "2026-07-31"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "15623",
+   "name": "Bella Conti",
+   "age": 54,
+   "sex": "Female",
+   "dob": "1972-11-20",
+   "mobile": "07072112618",
+   "mobileVerified": false,
+   "email": "bella.conti@example.com",
+   "postcode": "RV1 3SG",
+   "nhsNumber": "2412769810",
+   "added": "2026-08-17",
+   "lastVisit": {
+    "date": "2026-10-02",
+    "service": "Blood pressure check"
+   },
+   "visits": 6,
+   "lifetimeSpendGbp": 270,
+   "periodSpendGbp": 0,
+   "owesGbp": 9,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Blood pressure check",
+    "Contraception"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": {
+    "service": "Blood pressure check",
+    "date": "2026-12-31"
+   },
+   "duplicate": null
+  },
+  {
+   "id": "15612",
+   "name": "Samir Nasser",
+   "age": 65,
+   "sex": "Male",
+   "dob": "1961-09-12",
+   "mobile": "07235891775",
+   "mobileVerified": true,
+   "email": "samir.nasser@example.com",
+   "postcode": "RV2 8JN",
+   "nhsNumber": "1673306324",
+   "added": "2026-07-02",
+   "lastVisit": {
+    "date": "2026-07-04",
+    "service": "Travel vaccinations"
+   },
+   "visits": 13,
+   "lifetimeSpendGbp": 130,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Contraception",
+    "Travel vaccinations"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15588",
+   "name": "Joan Hartley",
+   "age": 74,
+   "sex": "Female",
+   "dob": "1952-02-12",
+   "mobile": "07228738748",
+   "mobileVerified": true,
+   "email": "joan.hartley@example.com",
+   "postcode": "RV1 3SG",
+   "nhsNumber": "0699517670",
+   "added": "2025-08-11",
+   "lastVisit": {
+    "date": "2025-11-16",
+    "service": "Ear wax removal"
+   },
+   "visits": 12,
+   "lifetimeSpendGbp": 180,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Ear wax removal",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "15570",
+   "name": "Felix Brandt",
+   "age": 82,
+   "sex": "Male",
+   "dob": "1944-10-06",
+   "mobile": "07590002387",
+   "mobileVerified": true,
+   "email": "felix.brandt@example.com",
+   "postcode": "RV2 8JN",
+   "nhsNumber": "2966830241",
+   "added": "2026-08-26",
+   "lastVisit": {
+    "date": "2026-11-14",
+    "service": "Pharmacy First"
+   },
+   "visits": 4,
+   "lifetimeSpendGbp": 100,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Flu vaccination",
+    "Pharmacy First"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16261",
+   "name": "Eddie Lawson",
+   "age": 58,
+   "sex": "Male",
+   "dob": "1968-03-14",
+   "mobile": "07965034947",
+   "mobileVerified": false,
+   "email": "e.lawson@example.com",
+   "postcode": "NB1 4QT",
+   "nhsNumber": null,
+   "added": "2026-11-18",
+   "lastVisit": {
+    "date": "2026-11-18",
+    "service": "Pharmacy First"
+   },
+   "visits": 1,
+   "lifetimeSpendGbp": 15,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Pharmacy First"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": {
+    "withId": "16326",
+    "name": "Edward Lawson",
+    "reason": "same phone and date of birth",
+    "strength": 2
+   }
+  },
+  {
+   "id": "15102",
+   "name": "Ollie Bennett",
+   "age": 40,
+   "sex": "Male",
+   "dob": "1986-08-15",
+   "mobile": "07109101780",
+   "mobileVerified": false,
+   "email": null,
+   "postcode": "NB1 2LD",
+   "nhsNumber": "5423202572",
+   "added": "2026-11-18",
+   "lastVisit": {
+    "date": "2026-11-18",
+    "service": "Pharmacy First"
+   },
+   "visits": 1,
+   "lifetimeSpendGbp": 15,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Pharmacy First"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": {
+    "withId": "16105",
+    "name": "Oliver Bennett",
+    "reason": "same phone and date of birth",
+    "strength": 2
+   }
+  },
+  {
+   "id": "14877",
+   "name": "George Tanner",
+   "age": 20,
+   "sex": "Male",
+   "dob": "2006-10-21",
+   "mobile": "07700900412",
+   "mobileVerified": false,
+   "email": "george.tanner@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": "9324572395",
+   "added": "2026-11-18",
+   "lastVisit": {
+    "date": "2026-11-18",
+    "service": "Pharmacy First"
+   },
+   "visits": 1,
+   "lifetimeSpendGbp": 15,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": false,
+   "services": [
+    "Pharmacy First"
+   ],
+   "paid": [
+    "in-pharmacy"
+   ],
+   "nextDue": null,
+   "duplicate": {
+    "withId": "15954",
+    "name": "George Tanner",
+    "reason": "same email and name",
+    "strength": 1
+   }
+  },
+  {
+   "id": "16400",
+   "name": "Test Patient",
+   "age": 40,
+   "sex": "Male",
+   "dob": "1986-01-01",
+   "mobile": "07700900001",
+   "mobileVerified": false,
+   "email": "test@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": null,
+   "added": "2026-12-05",
+   "lastVisit": {
+    "date": "2026-12-06",
+    "service": "Flu vaccination"
+   },
+   "visits": 3,
+   "lifetimeSpendGbp": 60,
+   "periodSpendGbp": 60,
+   "owesGbp": 0,
+   "account": "active",
+   "isTest": true,
+   "services": [
+    "Flu vaccination"
+   ],
+   "paid": [
+    "online"
+   ],
+   "nextDue": null,
+   "duplicate": null
+  },
+  {
+   "id": "16399",
+   "name": "Demo Booking",
+   "age": 30,
+   "sex": "Female",
+   "dob": "1996-01-01",
+   "mobile": "07700900002",
+   "mobileVerified": false,
+   "email": "demo@example.com",
+   "postcode": "NB1 2LD",
+   "nhsNumber": null,
+   "added": "2026-12-05",
+   "lastVisit": null,
+   "visits": 0,
+   "lifetimeSpendGbp": 0,
+   "periodSpendGbp": 0,
+   "owesGbp": 0,
+   "account": "invited",
+   "isTest": true,
+   "services": [],
+   "paid": [],
+   "nextDue": null,
+   "duplicate": null
+  }
+ ],
+ "page": {
+  "number": 1,
+  "size": 15,
+  "totalPages": 3
+ },
+ "services": [
+  "Blood pressure check",
+  "Weight management",
+  "Flu vaccination",
+  "Contraception",
+  "Pharmacy First",
+  "Travel vaccinations",
+  "Ear wax removal"
+ ]
+}

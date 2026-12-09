@@ -1,0 +1,28 @@
+.cx-modal__body {
+  /* The body scrolls; the title and the buttons stay put */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-300);
+  padding: 0 var(--conx-space-400) var(--conx-space-400);
+  font-size: var(--conx-text-lg);
+  line-height: 1.5;
+}
+
+.cx-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-top: 1px solid var(--conx-border);
+  flex: none;
+  background: var(--conx-surface);
+}
+
+/* The Dialog runs with no padding of its own so the footer can sit flush at the bottom */
+.cx-modal__header {
+  padding: var(--conx-space-300) var(--conx-space-300) var(--conx-space-200) var(--conx-space-400);
+}

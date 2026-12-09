@@ -1,3 +1,4 @@
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { useMemo, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
@@ -18,7 +19,7 @@ import { Icon } from '../../components/ui/Icon';
 import { Basis, Gbp } from '../../components/ui/Money';
 import { ErrorView, LoadingRegion, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { useMock } from '../../lib/useMock';
-import { PRESET_LABELS, formatRange, presetRange } from '../../lib/period';
+import { PRESET_LABELS, formatRange, presetRange, inSentence } from '../../lib/period';
 import { formatGbp } from '../../lib/format';
 import { fade, springFill, STAGGER } from '../../lib/motion';
 import { sampleBranches } from '../../lib/sample';
@@ -168,7 +169,7 @@ export function PmHomePage() {
             id="recover"
             title={
               data && !loading && data.recover.length
-                ? `${formatGbp(data.money.toRecover.gbp)} can still come in ${periodLabel.toLowerCase()}`
+                ? `${formatGbp(data.money.toRecover.gbp)} can still come in ${inSentence(periodLabel)}`
                 : 'Recover this week'
             }
             subtitle={
@@ -216,7 +217,7 @@ export function PmHomePage() {
         <Cell span="12" i={i++}>
           <ChartCard
             title={servicesTitle}
-            subtitle={`Price × consultations by service, ${periodLabel.toLowerCase()} vs last week. Prices are sample prices.`}
+            subtitle={`Price × consultations by service, ${inSentence(periodLabel)} vs last week. Prices are sample prices.`}
             state={loading ? 'loading' : services.length ? 'ready' : 'empty'}
             emptyNote="Services appear here once they have a saved consultation this week."
             ink="violet"
@@ -262,11 +263,11 @@ export function PmHomePage() {
         </SampleDataNote>
         <div className="cx-dash__review" role="group" aria-label="Review: days live">
           <span>Review: days live</span>
-          {[5, 60].map((d) => (
-            <s-press-button key={d} pressed={daysLive === d} data-pressed={daysLive === d ? '' : undefined} onClick={() => setDaysOverride(d)}>
-              Day {d}
-            </s-press-button>
-          ))}
+          <SegmentedControl label="Days live" size="sm" value={String(daysLive)} onChange={(d) => setDaysOverride(Number(d))}>
+            {[5, 60].map((d) => (
+              <SegmentedControlItem key={d} value={String(d)} label={`Day ${d}`} />
+            ))}
+          </SegmentedControl>
         </div>
       </footer>
     </div>
@@ -305,7 +306,7 @@ function ConxValue({ loading, value, periodLabel }: { loading: boolean; value?: 
           <h2 className="cx-card__title" id="cx-conxv-title">
             {multiple >= 1
               ? `ConX brought in ${multiple.toLocaleString('en-GB', { maximumFractionDigits: 1 })}× what it costs`
-              : `ConX brought in less than it costs ${periodLabel.toLowerCase()}`}
+              : `ConX brought in less than it costs ${inSentence(periodLabel)}`}
           </h2>
           <p className="cx-card__subtitle">
             Is ConX paying off? {periodLabel}. Plan cost from the Healthya price book.
@@ -362,7 +363,7 @@ function ConxValue({ loading, value, periodLabel }: { loading: boolean; value?: 
         <Basis basis={`Income through ConX ${formatGbp(incomeGbp)} − plan cost ${formatGbp(planCostGbp)}.`}>
           <strong className="cx-num">{formatGbp(Math.abs(net))}</strong>
         </Basis>{' '}
-        {net >= 0 ? `${periodLabel.toLowerCase()}.` : `more than it brought in ${periodLabel.toLowerCase()}.`}
+        {net >= 0 ? `${inSentence(periodLabel)}.` : `more than it brought in ${inSentence(periodLabel)}.`}
       </p>
     </section>
   );
@@ -384,8 +385,8 @@ function Leaks({ loading, leaks, periodLabel }: { loading: boolean; leaks: PmHom
             {loading || sorted.length === 0
               ? 'Where money was lost'
               : total > 0
-                ? `${formatGbp(total)} lost ${periodLabel.toLowerCase()}`
-                : `Nothing lost ${periodLabel.toLowerCase()}`}
+                ? `${formatGbp(total)} lost ${inSentence(periodLabel)}`
+                : `Nothing lost ${inSentence(periodLabel)}`}
           </h2>
           <p className="cx-card__subtitle">Where the money went, biggest first. Each one opens the list that fixes it.</p>
         </div>
@@ -531,7 +532,7 @@ function AgainstGroup({ loading, group, periodLabel }: { loading: boolean; group
               : `Each consultation earns £${perDiff.toFixed(2)} more than the group average`}
           </h2>
           <p className="cx-card__subtitle">
-            Against your group and all ConX pharmacies, {periodLabel.toLowerCase()}. Averages only; no other pharmacy is named.
+            Against your group and all ConX pharmacies, {inSentence(periodLabel)}. Averages only; no other pharmacy is named.
           </p>
         </div>
       </div>

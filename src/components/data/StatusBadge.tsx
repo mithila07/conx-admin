@@ -1,24 +1,23 @@
-import type { ComponentProps } from 'react';
+import { Badge } from '@astryxdesign/core/Badge';
 import type { Tone } from '../../types/contract';
-
-type BadgeIcon = ComponentProps<'s-badge'>['icon'];
+import { Icon } from '../ui/Icon';
 
 /**
  * Status with an icon and a label, never colour alone.
- * Uses Polaris status tones. The primary violet is never a status colour.
+ * Status tones only. The primary violet is never a status colour.
  */
-const POLARIS_TONE: Record<Tone, 'success' | 'warning' | 'critical' | 'info' | 'neutral'> = {
+const VARIANT: Record<Tone, 'success' | 'warning' | 'error' | 'info' | 'neutral'> = {
   success: 'success',
   warning: 'warning',
-  critical: 'critical',
+  critical: 'error',
   info: 'info',
   neutral: 'neutral',
 };
 
-const ICON: Record<Tone, BadgeIcon> = {
-  success: 'check-circle',
-  warning: 'alert-triangle',
-  critical: 'alert-diamond',
+const ICON: Record<Tone, string> = {
+  success: 'check',
+  warning: 'triangle-warning',
+  critical: 'diamond-exclamation',
   info: 'info',
   neutral: 'circle-dashed',
 };
@@ -26,13 +25,10 @@ const ICON: Record<Tone, BadgeIcon> = {
 type Props = {
   tone: Tone;
   label: string;
+  /** Kept for callers; Astryx badges have one size. */
   size?: 'base' | 'large';
 };
 
-export function StatusBadge({ tone, label, size = 'base' }: Props) {
-  return (
-    <s-badge tone={POLARIS_TONE[tone]} icon={ICON[tone]} size={size}>
-      {label}
-    </s-badge>
-  );
+export function StatusBadge({ tone, label }: Props) {
+  return <Badge variant={VARIANT[tone]} label={label} icon={<Icon name={ICON[tone]} size={11} />} />;
 }

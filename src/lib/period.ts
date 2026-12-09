@@ -70,3 +70,6 @@ export function previousLabel(preset: Period['preset']): string {
       return 'the previous period';
   }
 }
+
+/** A period label inside a sentence: "This week" becomes "this week"; "2 Nov – 15 Nov 2026" stays as it is. */
+export const inSentence = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);

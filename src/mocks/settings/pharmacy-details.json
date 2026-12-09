@@ -1,0 +1,31 @@
+{
+  "lastChanged": {
+    "by": "Aisha Patel",
+    "at": "2026-09-14T09:02:00"
+  },
+  "history": [
+    {
+      "by": "Aisha Patel",
+      "at": "2026-09-14T09:02:00",
+      "what": "Changed the phone number"
+    },
+    {
+      "by": "Martin Hale",
+      "at": "2026-03-02T15:40:00",
+      "what": "Added the logo"
+    }
+  ],
+  "value": {
+    "tradingName": "Riverside Pharmacy",
+    "legalName": "Riverside Health Ltd",
+    "gphcNumber": "1098765",
+    "address1": "14 Weir Street",
+    "address2": "",
+    "town": "Northbridge",
+    "postcode": "NB1 2LD",
+    "phone": "01632 960142",
+    "email": "hello@riversidepharmacy.example",
+    "website": "https://riversidepharmacy.example",
+    "logoName": "riverside-logo.png"
+  }
+}
