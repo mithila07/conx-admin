@@ -1,0 +1,154 @@
+{
+ "profile": {
+  "name": "Aisha Patel",
+  "email": "aisha.patel@riverside-pharmacy.example",
+  "mobile": "07700900123",
+  "twoStep": true,
+  "twoStepMethod": "Text message to your mobile",
+  "lockAfterMins": 30,
+  "devices": [
+   {
+    "id": "d1",
+    "name": "Chrome on Windows · Riverside Pharmacy",
+    "lastActive": "2026-12-03T11:18:00",
+    "current": true
+   },
+   {
+    "id": "d2",
+    "name": "Safari on iPad · Riverside Pharmacy",
+    "lastActive": "2026-12-02T16:40:00",
+    "current": false
+   },
+   {
+    "id": "d3",
+    "name": "Chrome on Android",
+    "lastActive": "2026-11-21T19:05:00",
+    "current": false
+   }
+  ]
+ },
+ "billing": {
+  "isOwner": true,
+  "ownerName": "Martin Hale",
+  "plan": {
+   "name": "ConX for pharmacy",
+   "priceGbp": 149,
+   "period": "month",
+   "renewsOn": "2027-01-01"
+  },
+  "usage": [
+   {
+    "item": "SMS sent",
+    "quantity": 412,
+    "unitGbp": 0.04,
+    "costGbp": 16.48,
+    "href": "/pm/communications"
+   },
+   {
+    "item": "Sick notes issued: Healthya fee",
+    "quantity": 6,
+    "unitGbp": null,
+    "costGbp": 93.0,
+    "href": "/pm/sick-notes"
+   },
+   {
+    "item": "Card payments: processing fee",
+    "quantity": 58,
+    "unitGbp": null,
+    "costGbp": 24.36,
+    "href": "/pm/payments"
+   }
+  ],
+  "invoices": [
+   {
+    "id": "inv-12",
+    "number": "HY-2026-1201",
+    "date": "2026-12-01",
+    "amountGbp": 282.84,
+    "status": "due"
+   },
+   {
+    "id": "inv-11",
+    "number": "HY-2026-1101",
+    "date": "2026-11-01",
+    "amountGbp": 266.1,
+    "status": "paid"
+   },
+   {
+    "id": "inv-10",
+    "number": "HY-2026-1001",
+    "date": "2026-10-01",
+    "amountGbp": 241.55,
+    "status": "paid"
+   },
+   {
+    "id": "inv-09",
+    "number": "HY-2026-0901",
+    "date": "2026-09-01",
+    "amountGbp": 238.02,
+    "status": "paid"
+   }
+  ],
+  "paymentMethod": {
+   "kind": "direct-debit",
+   "last4": "7781"
+  },
+  "paymentFailed": null
+ },
+ "issues": [
+  {
+   "id": "is1",
+   "ref": "TECH-82",
+   "createdAt": "2026-12-01T10:12:00",
+   "what": "The calendar shows Tuesday as closed but we are open until 6pm.",
+   "expected": "Tuesday open 9 to 6, as in Opening hours.",
+   "page": "/pm/appointments?view=calendar",
+   "browser": "Chrome 131 on Windows",
+   "impact": "slows",
+   "status": "investigating",
+   "replies": [
+    {
+     "at": "2026-12-01T14:30:00",
+     "from": "Healthya support",
+     "body": "Thanks, we can see it. A fix is being tested and we will update you here."
+    }
+   ]
+  },
+  {
+   "id": "is2",
+   "ref": "TECH-78",
+   "createdAt": "2026-11-18T09:02:00",
+   "what": "Collect payment accepted a huge amount on order #9566.",
+   "expected": "It should stop amounts that are clearly wrong.",
+   "page": "/pm/orders/9566",
+   "browser": "Edge 130 on Windows",
+   "impact": "minor",
+   "status": "fixed",
+   "replies": [
+    {
+     "at": "2026-11-20T11:00:00",
+     "from": "Healthya support",
+     "body": "Fixed: amounts are now checked when they are entered. The stored amount on #9566 still needs correcting; we will do that with you."
+    }
+   ]
+  }
+ ],
+ "requests": [
+  {
+   "id": "fr1",
+   "at": "2026-11-12T15:20:00",
+   "what": "Text patients when their repeat prescription is ready",
+   "why": "Saves phone calls at the counter",
+   "often": "Every day",
+   "status": "planned"
+  },
+  {
+   "id": "fr2",
+   "at": "2026-10-03T09:10:00",
+   "what": "Export the rota to print",
+   "why": "For the staff room wall",
+   "often": "Every week",
+   "status": "done"
+  }
+ ]
+}

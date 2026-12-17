@@ -1,0 +1,434 @@
+/* CalendarGrid and RotaGrid: flat, hairline borders, every shaded area labelled. Tokens only. */
+
+.cx-cal {
+  --cx-cal-gutter: 3.5rem;
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface);
+  overflow: clip;
+}
+
+.cx-cal__head,
+.cx-cal__body {
+  display: grid;
+  grid-template-columns: var(--cx-cal-gutter) repeat(var(--cx-cal-cols), minmax(0, 1fr));
+}
+
+.cx-cal__head {
+  position: sticky;
+  top: var(--conx-topbar-height);
+  z-index: 3;
+  background: var(--conx-surface);
+  border-bottom: 1px solid var(--conx-border);
+}
+
+.cx-cal__colhead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--conx-space-100) var(--conx-space-150);
+  border-left: 1px solid var(--conx-border);
+  text-align: left;
+  font: inherit;
+  color: var(--conx-text);
+  background: none;
+}
+.cx-cal__colhead.is-button {
+  cursor: pointer;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.cx-cal__colhead.is-button:hover {
+  background: var(--conx-surface-hover);
+}
+.cx-cal__colhead.is-button:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: -2px;
+}
+.cx-cal__colhead.is-today .cx-cal__colname {
+  color: var(--conx-selected-text);
+}
+.cx-cal__colname {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cx-cal__colsub {
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cx-cal__lanekey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-100) var(--conx-space-200);
+  padding: var(--conx-space-100) var(--conx-space-150);
+  border-bottom: 1px solid var(--conx-border);
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+}
+.cx-cal__lanekey strong {
+  color: var(--conx-text);
+}
+
+.cx-cal__gutter {
+  position: relative;
+}
+.cx-cal__hour {
+  position: absolute;
+  right: var(--conx-space-100);
+  transform: translateY(-50%);
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-tertiary);
+}
+.cx-cal__hour:first-child {
+  transform: none;
+}
+
+.cx-cal__col {
+  position: relative;
+  min-width: 0;
+  border-left: 1px solid var(--conx-border);
+}
+.cx-cal__col.is-unassigned {
+  background: var(--conx-surface-secondary);
+}
+.cx-cal__col.is-today {
+  background: var(--conx-primary-tint);
+}
+
+.cx-cal__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed var(--conx-border-secondary);
+  pointer-events: none;
+}
+.cx-cal__line.is-hour {
+  border-top: 1px solid var(--conx-border);
+}
+
+/* Closed: solid grey. No one on the rota: the hatch. Away: a labelled band. Three different looks. */
+.cx-cal__closed,
+.cx-cal__norota {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: var(--conx-space-100);
+}
+.cx-cal__closed {
+  z-index: 1;
+  background: var(--conx-surface-tertiary);
+}
+.cx-cal__norota {
+  background: var(--conx-hatch);
+}
+.cx-cal__why {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px var(--conx-space-100);
+  border-radius: var(--conx-radius-sm);
+  background: var(--conx-surface);
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+  text-align: center;
+}
+.cx-cal__whylink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--conx-text-xs);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cx-cal__away {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--conx-space-100);
+  border-radius: var(--conx-radius-sm);
+  border: 1px dashed var(--conx-border-strong);
+  background: var(--conx-neutral-bg);
+  font-size: var(--conx-text-xs);
+  color: var(--conx-neutral-text);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.cx-cal__away.is-thin {
+  border-radius: 0;
+  border-width: 0;
+  padding: 0;
+}
+
+.cx-cal__free {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: var(--conx-radius-sm);
+  font-size: var(--conx-text-xs);
+  color: transparent;
+  text-decoration: none;
+}
+.cx-cal__free:hover,
+.cx-cal__free:focus-visible {
+  color: var(--conx-selected-text);
+  background: var(--conx-selected-bg);
+  outline: 1px solid var(--conx-secondary-border);
+}
+.cx-cal__free:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+}
+.cx-cal__free.is-on {
+  color: var(--conx-selected-text);
+  border: 1px dashed var(--conx-secondary-border);
+}
+
+.cx-cal__booking {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 0 var(--conx-space-100) 0 calc(var(--conx-space-100) + 2px);
+  border: 1px solid var(--conx-border);
+  border-left: 3px solid var(--conx-info-fill);
+  border-radius: var(--conx-radius-sm);
+  background: var(--conx-surface);
+  color: var(--conx-text);
+  font-size: var(--conx-text-xs);
+  line-height: 1.25;
+  text-decoration: none;
+  overflow: hidden;
+}
+.cx-cal__booking:hover {
+  border-color: var(--conx-border-hover);
+  background: var(--conx-surface-hover);
+  z-index: 4;
+}
+.cx-cal__booking:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 1px;
+  z-index: 4;
+}
+.cx-cal__booking.is-awaiting-payment,
+.cx-cal__booking.is-waiting,
+.cx-cal__booking.is-in-consultation {
+  border-left-color: var(--conx-warning-fill);
+}
+.cx-cal__booking.is-completed {
+  border-left-color: var(--conx-success-fill);
+}
+.cx-cal__booking.is-did-not-attend {
+  border-left-color: var(--conx-critical-fill);
+  background: var(--conx-surface-secondary);
+  color: var(--conx-text-secondary);
+}
+.cx-cal__booking.is-compact {
+  padding: 0 2px 0 3px;
+  border-left-width: 2px;
+  align-items: flex-start;
+}
+.cx-cal__bline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.cx-cal__bline strong {
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-cal__bsvc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--conx-text-secondary);
+}
+.cx-cal__bsub {
+  color: var(--conx-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cx-cal__due {
+  flex: none;
+  margin-left: auto;
+  padding: 0 4px;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-warning-bg);
+  color: var(--conx-warning-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-cal__now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  border-top: 2px solid var(--conx-critical-fill);
+  pointer-events: none;
+}
+
+/* ---------------- RotaGrid ---------------- */
+
+.cx-rota {
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  overflow-x: auto;
+}
+.cx-rota table {
+  width: 100%;
+  min-width: 56rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.cx-rota th,
+.cx-rota td {
+  border-bottom: 1px solid var(--conx-border);
+  border-left: 1px solid var(--conx-border);
+  padding: var(--conx-space-100);
+  vertical-align: top;
+  text-align: left;
+}
+.cx-rota tr:last-child td,
+.cx-rota tr:last-child th[scope='row'] {
+  border-bottom: 0;
+}
+.cx-rota th:first-child,
+.cx-rota td:first-child {
+  border-left: 0;
+}
+.cx-rota thead th {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  background: var(--conx-surface-secondary);
+}
+.cx-rota thead th:first-child {
+  width: 13rem;
+}
+.cx-rota__dayhead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cx-rota__dayhead span {
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-regular);
+  color: var(--conx-text-secondary);
+}
+.cx-rota__person {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: var(--conx-text-sm);
+}
+.cx-rota__person strong {
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-rota__role {
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+}
+.cx-rota__cell.is-closed {
+  background: var(--conx-surface-tertiary);
+}
+.cx-rota__closed {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+}
+.cx-rota__shift {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px var(--conx-space-100);
+  border: 1px solid var(--conx-secondary-border);
+  border-left: 3px solid var(--conx-primary);
+  border-radius: var(--conx-radius-sm);
+  background: var(--conx-selected-bg);
+  font-size: var(--conx-text-xs);
+}
+.cx-rota__shift + .cx-rota__shift {
+  margin-top: 4px;
+}
+.cx-rota__shift strong {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text);
+}
+.cx-rota__away {
+  color: var(--conx-text-secondary);
+}
+.cx-rota__off {
+  display: block;
+  min-height: 2.25rem;
+  background: var(--conx-hatch);
+  border-radius: var(--conx-radius-sm);
+}
+.cx-rota__count {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+}
+
+@media (pointer: coarse) {
+  .cx-cal__colhead.is-button,
+  .cx-cal__whylink {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-cal__booking {
+    transition: none;
+  }
+}
+
+/* Week view: time, patient, and the clinician's initials */
+.cx-cal__btime {
+  color: var(--conx-text-secondary);
+}
+.cx-cal__btag {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.625rem;
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+.cx-cal__btag + .cx-cal__due {
+  margin-left: 0;
+}
+.cx-cal__booking.is-compact strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

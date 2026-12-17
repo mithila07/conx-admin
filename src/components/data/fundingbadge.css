@@ -1,0 +1,13 @@
+/* NHS (sky) and Private (lime): identity hues, with their text steps for the words. */
+.astryx-badge.cx-fund {
+  flex: none;
+  font-weight: var(--conx-weight-semibold);
+}
+.astryx-badge.cx-fund.is-nhs {
+  background-color: var(--conx-soft-sky-2);
+  color: var(--conx-soft-sky-text);
+}
+.astryx-badge.cx-fund.is-private {
+  background-color: var(--conx-soft-lime-2);
+  color: var(--conx-soft-lime-text);
+}

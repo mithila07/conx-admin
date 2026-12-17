@@ -1,0 +1,1821 @@
+{
+ "branch": {
+  "id": "riverside",
+  "name": "Riverside Pharmacy"
+ },
+ "now": "2026-12-03T11:20:00",
+ "asOf": "2026-12-03T09:14:00",
+ "opportunities": [
+  {
+   "serviceId": "flu-nhs",
+   "rule": "Aged 65 or over, no flu jab this season",
+   "dueNow": 1284,
+   "contactable": 1053,
+   "excluded": {
+    "optedOut": 61,
+    "deceased": 4,
+    "alreadyBooked": 52,
+    "contactedRecently": 38,
+    "notForMe": 34,
+    "noContact": 42
+   },
+   "bookedThisMonth": 31,
+   "alwaysOnCampaignId": "autumn-flu-65",
+   "agreedToOffers": 702
+  },
+  {
+   "serviceId": "pneumonia-vaccination-private",
+   "rule": "Aged 65 or over, never had a pneumonia jab here",
+   "dueNow": 402,
+   "contactable": 377,
+   "excluded": {
+    "optedOut": 9,
+    "deceased": 1,
+    "alreadyBooked": 0,
+    "contactedRecently": 6,
+    "notForMe": 0,
+    "noContact": 9
+   },
+   "bookedThisMonth": 0,
+   "alwaysOnCampaignId": null,
+   "agreedToOffers": 251
+  },
+  {
+   "serviceId": "weight",
+   "rule": "Monthly review is due",
+   "dueNow": 46,
+   "contactable": 44,
+   "excluded": {
+    "optedOut": 1,
+    "deceased": 0,
+    "alreadyBooked": 1,
+    "contactedRecently": 0,
+    "notForMe": 0,
+    "noContact": 0
+   },
+   "bookedThisMonth": 7,
+   "alwaysOnCampaignId": "weight-reviews",
+   "agreedToOffers": 39
+  },
+  {
+   "serviceId": "flu-private",
+   "rule": "Under 65, had a private flu jab here last year",
+   "dueNow": 312,
+   "contactable": 281,
+   "excluded": {
+    "optedOut": 12,
+    "deceased": 0,
+    "alreadyBooked": 8,
+    "contactedRecently": 0,
+    "notForMe": 3,
+    "noContact": 8
+   },
+   "bookedThisMonth": 9,
+   "alwaysOnCampaignId": null,
+   "agreedToOffers": 233
+  },
+  {
+   "serviceId": "bp-check",
+   "rule": "High reading 12 months ago, recheck is due",
+   "dueNow": 214,
+   "contactable": 168,
+   "excluded": {
+    "optedOut": 7,
+    "deceased": 1,
+    "alreadyBooked": 9,
+    "contactedRecently": 14,
+    "notForMe": 6,
+    "noContact": 9
+   },
+   "bookedThisMonth": 2,
+   "alwaysOnCampaignId": null,
+   "agreedToOffers": 0
+  },
+  {
+   "serviceId": "ear-wax",
+   "rule": "Treated 6 months ago or more",
+   "dueNow": 63,
+   "contactable": 34,
+   "excluded": {
+    "optedOut": 3,
+    "deceased": 0,
+    "alreadyBooked": 2,
+    "contactedRecently": 13,
+    "notForMe": 9,
+    "noContact": 2
+   },
+   "bookedThisMonth": 1,
+   "alwaysOnCampaignId": null,
+   "agreedToOffers": 41
+  },
+  {
+   "serviceId": "contraception",
+   "rule": "Supply runs out within 30 days",
+   "dueNow": 88,
+   "contactable": 79,
+   "excluded": {
+    "optedOut": 2,
+    "deceased": 0,
+    "alreadyBooked": 6,
+    "contactedRecently": 0,
+    "notForMe": 0,
+    "noContact": 1
+   },
+   "bookedThisMonth": 4,
+   "alwaysOnCampaignId": null,
+   "agreedToOffers": 0
+  },
+  {
+   "serviceId": "travel-vacc",
+   "rule": "Second dose is due",
+   "dueNow": 17,
+   "contactable": 15,
+   "excluded": {
+    "optedOut": 0,
+    "deceased": 0,
+    "alreadyBooked": 2,
+    "contactedRecently": 0,
+    "notForMe": 0,
+    "noContact": 0
+   },
+   "bookedThisMonth": 0,
+   "alwaysOnCampaignId": null,
+   "agreedToOffers": 9
+  },
+  {
+   "serviceId": "ed",
+   "rule": "Repeat supply is due",
+   "dueNow": 38,
+   "contactable": 33,
+   "excluded": {
+    "optedOut": 2,
+    "deceased": 0,
+    "alreadyBooked": 1,
+    "contactedRecently": 0,
+    "notForMe": 0,
+    "noContact": 2
+   },
+   "bookedThisMonth": 1,
+   "alwaysOnCampaignId": null,
+   "agreedToOffers": 24
+  },
+  {
+   "serviceId": "b12",
+   "rule": "Injection due every 3 months",
+   "dueNow": 29,
+   "contactable": 26,
+   "excluded": {
+    "optedOut": 1,
+    "deceased": 0,
+    "alreadyBooked": 0,
+    "contactedRecently": 0,
+    "notForMe": 0,
+    "noContact": 2
+   },
+   "bookedThisMonth": 0,
+   "alwaysOnCampaignId": null,
+   "agreedToOffers": 18
+  }
+ ],
+ "reach": [
+  {
+   "channel": "sms",
+   "reachable": 3412
+  },
+  {
+   "channel": "email",
+   "reachable": 1904
+  }
+ ],
+ "noContact": 809,
+ "freeSlotsThisWeek": 147,
+ "campaigns": [
+  {
+   "id": "autumn-flu-65",
+   "name": "Autumn flu, 65+",
+   "serviceId": "flu-nhs",
+   "audienceId": null,
+   "purpose": "care",
+   "status": "always-on",
+   "channels": [
+    "sms",
+    "email"
+   ],
+   "when": {
+    "kind": "always-on",
+    "daysBeforeDue": 7
+   },
+   "reminderIfNotBookedDays": 5,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-09-29T09:12:00",
+   "createdBy": "Aisha Patel",
+   "priceGbp": 9.58,
+   "sent": 1198,
+   "delivered": 1171,
+   "opened": 902,
+   "tapped": 611,
+   "booked": 418,
+   "attended": 361,
+   "spentGbp": 38.32,
+   "answers": {
+    "walkIn": 57,
+    "notForMe": 83
+   },
+   "followUp": {
+    "notOpened": 269,
+    "notBooked": 344,
+    "notAttended": 38
+   },
+   "within48hPct": 71,
+   "byChannel": [
+    {
+     "channel": "sms",
+     "sent": 958,
+     "delivered": 937,
+     "booked": 361,
+     "spentGbp": 38.32
+    },
+    {
+     "channel": "email",
+     "sent": 240,
+     "delivered": 234,
+     "booked": 57,
+     "spentGbp": 0
+    }
+   ],
+   "weeks": [
+    {
+     "week": "2026-09-28",
+     "sent": 181,
+     "booked": 64,
+     "attended": 55,
+     "spentGbp": 5.79
+    },
+    {
+     "week": "2026-10-05",
+     "sent": 168,
+     "booked": 59,
+     "attended": 51,
+     "spentGbp": 5.37
+    },
+    {
+     "week": "2026-10-12",
+     "sent": 154,
+     "booked": 54,
+     "attended": 47,
+     "spentGbp": 4.93
+    },
+    {
+     "week": "2026-10-19",
+     "sent": 141,
+     "booked": 49,
+     "attended": 43,
+     "spentGbp": 4.51
+    },
+    {
+     "week": "2026-10-26",
+     "sent": 127,
+     "booked": 45,
+     "attended": 39,
+     "spentGbp": 4.06
+    },
+    {
+     "week": "2026-11-02",
+     "sent": 113,
+     "booked": 39,
+     "attended": 34,
+     "spentGbp": 3.61
+    },
+    {
+     "week": "2026-11-09",
+     "sent": 99,
+     "booked": 34,
+     "attended": 29,
+     "spentGbp": 3.17
+    },
+    {
+     "week": "2026-11-16",
+     "sent": 85,
+     "booked": 29,
+     "attended": 25,
+     "spentGbp": 2.72
+    },
+    {
+     "week": "2026-11-23",
+     "sent": 72,
+     "booked": 25,
+     "attended": 21,
+     "spentGbp": 2.3
+    },
+    {
+     "week": "2026-11-30",
+     "sent": 58,
+     "booked": 20,
+     "attended": 17,
+     "spentGbp": 1.86
+    }
+   ],
+   "patients": [
+    {
+     "patientId": "15910",
+     "name": "Dylan Kerr",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-11T14:00:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "15666",
+     "name": "Anita Varma",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-11T09:00:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "15612",
+     "name": "Samir Nasser",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-09T11:30:00",
+     "matched": "in-pharmacy",
+     "gbp": 0
+    },
+    {
+     "patientId": "16260",
+     "name": "Imran Hussain",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-05T09:30:00",
+     "matched": "in-pharmacy",
+     "gbp": 0
+    },
+    {
+     "patientId": "16155",
+     "name": "Peter Holloway",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-28T11:45:00",
+     "matched": "in-pharmacy",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "15825",
+     "name": "Kwame Mensah",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-22T15:45:00",
+     "matched": "link",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "15741",
+     "name": "Zara Sheikh",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-22T11:15:00",
+     "matched": "link",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "16086",
+     "name": "Chloe Ashworth",
+     "channel": "email",
+     "status": "attended",
+     "bookedFor": "2026-11-21T10:30:00",
+     "matched": "phone",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "15876",
+     "name": "Simon Draper",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-20T14:30:00",
+     "matched": "phone",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "15970",
+     "name": "Leila Haddad",
+     "channel": "email",
+     "status": "did-not-attend",
+     "bookedFor": "2026-11-18T11:45:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "15754",
+     "name": "Owen Griffin",
+     "channel": "sms",
+     "status": "did-not-attend",
+     "bookedFor": "2026-11-15T10:00:00",
+     "matched": "phone",
+     "gbp": 0
+    },
+    {
+     "patientId": "15783",
+     "name": "Priti Desai",
+     "channel": "email",
+     "status": "attended",
+     "bookedFor": "2026-11-13T10:15:00",
+     "matched": "link",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "16235",
+     "name": "Sofia Marino",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-10T11:00:00",
+     "matched": "in-pharmacy",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "16297",
+     "name": "Grace Whitfield",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-07T15:45:00",
+     "matched": "link",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "16219",
+     "name": "Callum Fraser",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-05T15:15:00",
+     "matched": "phone",
+     "gbp": 9.58
+    },
+    {
+     "patientId": "16261",
+     "name": "Eddie Lawson",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16143",
+     "name": "Nadia Rahman",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15786",
+     "name": "Jack Rowley",
+     "channel": "sms",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15889",
+     "name": "Farah Malik",
+     "channel": "email",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15623",
+     "name": "Bella Conti",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15729",
+     "name": "Liam Dunne",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15570",
+     "name": "Felix Brandt",
+     "channel": "email",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15796",
+     "name": "Elena Petrova",
+     "channel": "sms",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16053",
+     "name": "Tariq Aziz",
+     "channel": "sms",
+     "status": "not-for-me",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    }
+   ],
+   "budgetMonthlyGbp": 60
+  },
+  {
+   "id": "weight-reviews",
+   "name": "Weight management reviews",
+   "serviceId": "weight",
+   "audienceId": null,
+   "purpose": "care",
+   "status": "always-on",
+   "channels": [
+    "sms"
+   ],
+   "when": {
+    "kind": "always-on",
+    "daysBeforeDue": 5
+   },
+   "reminderIfNotBookedDays": 5,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-08-04T09:12:00",
+   "createdBy": "Aisha Patel",
+   "priceGbp": 149,
+   "sent": 212,
+   "delivered": 209,
+   "opened": 188,
+   "tapped": 141,
+   "booked": 97,
+   "attended": 89,
+   "spentGbp": 8.06,
+   "answers": {
+    "walkIn": 4,
+    "notForMe": 6
+   },
+   "followUp": {
+    "notOpened": 21,
+    "notBooked": 81,
+    "notAttended": 6
+   },
+   "within48hPct": 64,
+   "byChannel": [
+    {
+     "channel": "sms",
+     "sent": 212,
+     "delivered": 209,
+     "booked": 97,
+     "spentGbp": 8.48
+    }
+   ],
+   "weeks": [
+    {
+     "week": "2026-08-03",
+     "sent": 12,
+     "booked": 6,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-08-10",
+     "sent": 12,
+     "booked": 6,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-08-17",
+     "sent": 12,
+     "booked": 6,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-08-24",
+     "sent": 12,
+     "booked": 6,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-08-31",
+     "sent": 12,
+     "booked": 6,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-09-07",
+     "sent": 12,
+     "booked": 6,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-09-14",
+     "sent": 12,
+     "booked": 6,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-09-21",
+     "sent": 12,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-09-28",
+     "sent": 12,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-10-05",
+     "sent": 12,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-10-12",
+     "sent": 12,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-10-19",
+     "sent": 12,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-10-26",
+     "sent": 12,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-11-02",
+     "sent": 12,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.46
+    },
+    {
+     "week": "2026-11-09",
+     "sent": 11,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.42
+    },
+    {
+     "week": "2026-11-16",
+     "sent": 11,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.42
+    },
+    {
+     "week": "2026-11-23",
+     "sent": 11,
+     "booked": 5,
+     "attended": 5,
+     "spentGbp": 0.42
+    },
+    {
+     "week": "2026-11-30",
+     "sent": 11,
+     "booked": 5,
+     "attended": 4,
+     "spentGbp": 0.36
+    }
+   ],
+   "patients": [
+    {
+     "patientId": "16326",
+     "name": "Edward Lawson",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-09T10:00:00",
+     "matched": "in-pharmacy",
+     "gbp": 0
+    },
+    {
+     "patientId": "15647",
+     "name": "Rhys Prosser",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-06T15:00:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "15754",
+     "name": "Owen Griffin",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-25T15:45:00",
+     "matched": "phone",
+     "gbp": 149
+    },
+    {
+     "patientId": "15570",
+     "name": "Felix Brandt",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-24T11:30:00",
+     "matched": "in-pharmacy",
+     "gbp": 149
+    },
+    {
+     "patientId": "16016",
+     "name": "Hannah Pearce",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-23T09:00:00",
+     "matched": "link",
+     "gbp": 149
+    },
+    {
+     "patientId": "15786",
+     "name": "Jack Rowley",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-20T15:00:00",
+     "matched": "phone",
+     "gbp": 149
+    },
+    {
+     "patientId": "15954",
+     "name": "George Tanner",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-19T16:45:00",
+     "matched": "link",
+     "gbp": 149
+    },
+    {
+     "patientId": "16086",
+     "name": "Chloe Ashworth",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-18T10:00:00",
+     "matched": "link",
+     "gbp": 149
+    },
+    {
+     "patientId": "15876",
+     "name": "Simon Draper",
+     "channel": "sms",
+     "status": "did-not-attend",
+     "bookedFor": "2026-11-15T10:30:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "15796",
+     "name": "Elena Petrova",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-08T09:30:00",
+     "matched": "link",
+     "gbp": 149
+    },
+    {
+     "patientId": "16143",
+     "name": "Nadia Rahman",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-07T14:45:00",
+     "matched": "phone",
+     "gbp": 149
+    },
+    {
+     "patientId": "15927",
+     "name": "Amara Nwosu",
+     "channel": "sms",
+     "status": "did-not-attend",
+     "bookedFor": "2026-11-06T16:30:00",
+     "matched": "in-pharmacy",
+     "gbp": 0
+    },
+    {
+     "patientId": "16192",
+     "name": "Yasmin Begum",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-04T15:15:00",
+     "matched": "in-pharmacy",
+     "gbp": 149
+    },
+    {
+     "patientId": "15588",
+     "name": "Joan Hartley",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16105",
+     "name": "Oliver Bennett",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15623",
+     "name": "Bella Conti",
+     "channel": "sms",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15710",
+     "name": "Maya Kapoor",
+     "channel": "sms",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16219",
+     "name": "Callum Fraser",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15970",
+     "name": "Leila Haddad",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15889",
+     "name": "Farah Malik",
+     "channel": "sms",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15612",
+     "name": "Samir Nasser",
+     "channel": "sms",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16053",
+     "name": "Tariq Aziz",
+     "channel": "sms",
+     "status": "not-for-me",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    }
+   ],
+   "budgetMonthlyGbp": 10
+  },
+  {
+   "id": "bp-recheck",
+   "name": "Blood pressure recheck",
+   "serviceId": "bp-check",
+   "audienceId": null,
+   "purpose": "care",
+   "status": "finished",
+   "channels": [
+    "sms",
+    "email"
+   ],
+   "when": {
+    "kind": "once",
+    "at": "2026-10-14T10:00:00"
+   },
+   "reminderIfNotBookedDays": 5,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-10-14T09:12:00",
+   "createdBy": "Aisha Patel",
+   "priceGbp": 10,
+   "sent": 240,
+   "delivered": 233,
+   "opened": 171,
+   "tapped": 112,
+   "booked": 71,
+   "attended": 63,
+   "spentGbp": 7.68,
+   "answers": {
+    "walkIn": 12,
+    "notForMe": 9
+   },
+   "followUp": {
+    "notOpened": 62,
+    "notBooked": 79,
+    "notAttended": 6
+   },
+   "within48hPct": 58,
+   "byChannel": [
+    {
+     "channel": "sms",
+     "sent": 192,
+     "delivered": 186,
+     "booked": 61,
+     "spentGbp": 7.68
+    },
+    {
+     "channel": "email",
+     "sent": 48,
+     "delivered": 47,
+     "booked": 10,
+     "spentGbp": 0
+    }
+   ],
+   "weeks": [
+    {
+     "week": "2026-10-12",
+     "sent": 142,
+     "booked": 42,
+     "attended": 38,
+     "spentGbp": 4.54
+    },
+    {
+     "week": "2026-10-19",
+     "sent": 48,
+     "booked": 14,
+     "attended": 13,
+     "spentGbp": 1.54
+    },
+    {
+     "week": "2026-10-26",
+     "sent": 24,
+     "booked": 7,
+     "attended": 7,
+     "spentGbp": 0.77
+    },
+    {
+     "week": "2026-11-02",
+     "sent": 11,
+     "booked": 4,
+     "attended": 3,
+     "spentGbp": 0.35
+    },
+    {
+     "week": "2026-11-09",
+     "sent": 7,
+     "booked": 3,
+     "attended": 1,
+     "spentGbp": 0.22
+    },
+    {
+     "week": "2026-11-16",
+     "sent": 4,
+     "booked": 1,
+     "attended": 1,
+     "spentGbp": 0.13
+    },
+    {
+     "week": "2026-11-23",
+     "sent": 2,
+     "booked": 0,
+     "attended": 0,
+     "spentGbp": 0.06
+    },
+    {
+     "week": "2026-11-30",
+     "sent": 2,
+     "booked": 0,
+     "attended": 0,
+     "spentGbp": 0.07
+    }
+   ],
+   "patients": [
+    {
+     "patientId": "15623",
+     "name": "Bella Conti",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-12T14:15:00",
+     "matched": "in-pharmacy",
+     "gbp": 0
+    },
+    {
+     "patientId": "16053",
+     "name": "Tariq Aziz",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-04T14:15:00",
+     "matched": "in-pharmacy",
+     "gbp": 0
+    },
+    {
+     "patientId": "14877",
+     "name": "George Tanner",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-27T10:15:00",
+     "matched": "link",
+     "gbp": 10
+    },
+    {
+     "patientId": "16192",
+     "name": "Yasmin Begum",
+     "channel": "email",
+     "status": "attended",
+     "bookedFor": "2026-11-25T11:15:00",
+     "matched": "in-pharmacy",
+     "gbp": 10
+    },
+    {
+     "patientId": "15666",
+     "name": "Anita Varma",
+     "channel": "sms",
+     "status": "did-not-attend",
+     "bookedFor": "2026-11-21T09:30:00",
+     "matched": "in-pharmacy",
+     "gbp": 0
+    },
+    {
+     "patientId": "16143",
+     "name": "Nadia Rahman",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-20T10:30:00",
+     "matched": "link",
+     "gbp": 10
+    },
+    {
+     "patientId": "15783",
+     "name": "Priti Desai",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-18T16:15:00",
+     "matched": "in-pharmacy",
+     "gbp": 10
+    },
+    {
+     "patientId": "16155",
+     "name": "Peter Holloway",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-17T10:15:00",
+     "matched": "link",
+     "gbp": 10
+    },
+    {
+     "patientId": "15786",
+     "name": "Jack Rowley",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-10T14:15:00",
+     "matched": "phone",
+     "gbp": 10
+    },
+    {
+     "patientId": "15102",
+     "name": "Ollie Bennett",
+     "channel": "sms",
+     "status": "did-not-attend",
+     "bookedFor": "2026-11-08T10:15:00",
+     "matched": "phone",
+     "gbp": 0
+    },
+    {
+     "patientId": "15927",
+     "name": "Amara Nwosu",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-08T09:30:00",
+     "matched": "phone",
+     "gbp": 10
+    },
+    {
+     "patientId": "15687",
+     "name": "Harvey Stokes",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-06T16:45:00",
+     "matched": "phone",
+     "gbp": 10
+    },
+    {
+     "patientId": "15954",
+     "name": "George Tanner",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-04T16:00:00",
+     "matched": "in-pharmacy",
+     "gbp": 10
+    },
+    {
+     "patientId": "15849",
+     "name": "Ruth Ellison",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15754",
+     "name": "Owen Griffin",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16326",
+     "name": "Edward Lawson",
+     "channel": "email",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15741",
+     "name": "Zara Sheikh",
+     "channel": "sms",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15825",
+     "name": "Kwame Mensah",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16016",
+     "name": "Hannah Pearce",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16260",
+     "name": "Imran Hussain",
+     "channel": "sms",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16235",
+     "name": "Sofia Marino",
+     "channel": "sms",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16008",
+     "name": "Marcus Okafor",
+     "channel": "email",
+     "status": "not-for-me",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    }
+   ],
+   "budgetMonthlyGbp": 15
+  },
+  {
+   "id": "earwax-winter",
+   "name": "Ear wax removal, winter",
+   "serviceId": "ear-wax",
+   "audienceId": null,
+   "purpose": "offer",
+   "status": "paused",
+   "channels": [
+    "sms"
+   ],
+   "when": {
+    "kind": "once",
+    "at": "2026-11-10T10:00:00"
+   },
+   "reminderIfNotBookedDays": 5,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-11-10T09:12:00",
+   "createdBy": "Aisha Patel",
+   "priceGbp": 55,
+   "sent": 120,
+   "delivered": 117,
+   "opened": 84,
+   "tapped": 30,
+   "booked": 9,
+   "attended": 8,
+   "spentGbp": 4.8,
+   "answers": {
+    "walkIn": 3,
+    "notForMe": 11
+   },
+   "followUp": {
+    "notOpened": 33,
+    "notBooked": 61,
+    "notAttended": 1
+   },
+   "within48hPct": 44,
+   "byChannel": [
+    {
+     "channel": "sms",
+     "sent": 120,
+     "delivered": 117,
+     "booked": 9,
+     "spentGbp": 4.8
+    }
+   ],
+   "weeks": [
+    {
+     "week": "2026-11-09",
+     "sent": 90,
+     "booked": 7,
+     "attended": 6,
+     "spentGbp": 3.6
+    },
+    {
+     "week": "2026-11-16",
+     "sent": 18,
+     "booked": 2,
+     "attended": 2,
+     "spentGbp": 0.72
+    },
+    {
+     "week": "2026-11-23",
+     "sent": 9,
+     "booked": 0,
+     "attended": 0,
+     "spentGbp": 0.36
+    },
+    {
+     "week": "2026-11-30",
+     "sent": 3,
+     "booked": 0,
+     "attended": 0,
+     "spentGbp": 0.12
+    }
+   ],
+   "patients": [
+    {
+     "patientId": "15612",
+     "name": "Samir Nasser",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-25T10:45:00",
+     "matched": "link",
+     "gbp": 55
+    },
+    {
+     "patientId": "15687",
+     "name": "Harvey Stokes",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-25T10:15:00",
+     "matched": "phone",
+     "gbp": 55
+    },
+    {
+     "patientId": "15889",
+     "name": "Farah Malik",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-18T10:00:00",
+     "matched": "phone",
+     "gbp": 55
+    },
+    {
+     "patientId": "15647",
+     "name": "Rhys Prosser",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-15T09:30:00",
+     "matched": "in-pharmacy",
+     "gbp": 55
+    },
+    {
+     "patientId": "14877",
+     "name": "George Tanner",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-14T14:15:00",
+     "matched": "link",
+     "gbp": 55
+    },
+    {
+     "patientId": "16008",
+     "name": "Marcus Okafor",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-07T10:30:00",
+     "matched": "link",
+     "gbp": 55
+    },
+    {
+     "patientId": "15786",
+     "name": "Jack Rowley",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-06T09:15:00",
+     "matched": "link",
+     "gbp": 55
+    },
+    {
+     "patientId": "15910",
+     "name": "Dylan Kerr",
+     "channel": "sms",
+     "status": "did-not-attend",
+     "bookedFor": "2026-11-05T10:30:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "15927",
+     "name": "Amara Nwosu",
+     "channel": "sms",
+     "status": "attended",
+     "bookedFor": "2026-11-04T14:30:00",
+     "matched": "in-pharmacy",
+     "gbp": 55
+    },
+    {
+     "patientId": "15570",
+     "name": "Felix Brandt",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16105",
+     "name": "Oliver Bennett",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16261",
+     "name": "Eddie Lawson",
+     "channel": "sms",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16155",
+     "name": "Peter Holloway",
+     "channel": "sms",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15954",
+     "name": "George Tanner",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16219",
+     "name": "Callum Fraser",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15970",
+     "name": "Leila Haddad",
+     "channel": "sms",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16235",
+     "name": "Sofia Marino",
+     "channel": "sms",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15102",
+     "name": "Ollie Bennett",
+     "channel": "sms",
+     "status": "not-for-me",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    }
+   ],
+   "budgetMonthlyGbp": 10
+  },
+  {
+   "id": "rebook-dna",
+   "name": "Rebook missed appointments",
+   "serviceId": null,
+   "audienceId": "did-not-attend-30",
+   "purpose": "care",
+   "status": "sending",
+   "channels": [
+    "sms"
+   ],
+   "when": {
+    "kind": "once",
+    "at": "2026-12-02T09:30:00"
+   },
+   "reminderIfNotBookedDays": 5,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-12-02T09:12:00",
+   "createdBy": "Aisha Patel",
+   "priceGbp": 28.5,
+   "sent": 18,
+   "delivered": 18,
+   "opened": 11,
+   "tapped": 7,
+   "booked": 4,
+   "attended": 0,
+   "spentGbp": 0.72,
+   "answers": {
+    "walkIn": 1,
+    "notForMe": 0
+   },
+   "followUp": {
+    "notOpened": 7,
+    "notBooked": 6,
+    "notAttended": 0
+   },
+   "within48hPct": 100,
+   "byChannel": [
+    {
+     "channel": "sms",
+     "sent": 18,
+     "delivered": 18,
+     "booked": 4,
+     "spentGbp": 0.72
+    }
+   ],
+   "weeks": [
+    {
+     "week": "2026-11-30",
+     "sent": 18,
+     "booked": 4,
+     "attended": 0,
+     "spentGbp": 0.72
+    }
+   ],
+   "patients": [
+    {
+     "patientId": "15954",
+     "name": "George Tanner",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-09T09:30:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "14877",
+     "name": "George Tanner",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-07T11:45:00",
+     "matched": "in-pharmacy",
+     "gbp": 0
+    },
+    {
+     "patientId": "16192",
+     "name": "Yasmin Begum",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-06T09:15:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "15910",
+     "name": "Dylan Kerr",
+     "channel": "sms",
+     "status": "booked",
+     "bookedFor": "2026-12-04T10:15:00",
+     "matched": "link",
+     "gbp": 0
+    },
+    {
+     "patientId": "16219",
+     "name": "Callum Fraser",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15102",
+     "name": "Ollie Bennett",
+     "channel": "sms",
+     "status": "tapped",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16143",
+     "name": "Nadia Rahman",
+     "channel": "sms",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15570",
+     "name": "Felix Brandt",
+     "channel": "sms",
+     "status": "opened",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16326",
+     "name": "Edward Lawson",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "16053",
+     "name": "Tariq Aziz",
+     "channel": "sms",
+     "status": "sent",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    },
+    {
+     "patientId": "15889",
+     "name": "Farah Malik",
+     "channel": "sms",
+     "status": "walk-in",
+     "bookedFor": null,
+     "matched": null,
+     "gbp": 0
+    }
+   ],
+   "budgetMonthlyGbp": 5
+  },
+  {
+   "id": "pneumo-65",
+   "name": "Pneumonia jab, 65+",
+   "serviceId": "pneumonia-vaccination-private",
+   "audienceId": null,
+   "purpose": "offer",
+   "status": "scheduled",
+   "channels": [
+    "sms",
+    "email"
+   ],
+   "when": {
+    "kind": "once",
+    "at": "2026-12-08T10:00:00"
+   },
+   "reminderIfNotBookedDays": 5,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-12-08T09:12:00",
+   "createdBy": "Aisha Patel",
+   "priceGbp": 70,
+   "sent": 0,
+   "delivered": 0,
+   "opened": 0,
+   "tapped": 0,
+   "booked": 0,
+   "attended": 0,
+   "spentGbp": 0.0,
+   "answers": {
+    "walkIn": 0,
+    "notForMe": 0
+   },
+   "followUp": {
+    "notOpened": 0,
+    "notBooked": 0,
+    "notAttended": 0
+   },
+   "within48hPct": null,
+   "byChannel": [
+    {
+     "channel": "sms",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0.0
+    },
+    {
+     "channel": "email",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    }
+   ],
+   "weeks": [],
+   "patients": [],
+   "budgetMonthlyGbp": 20
+  },
+  {
+   "id": "travel-second-dose",
+   "name": "Travel second doses",
+   "serviceId": "travel-vacc",
+   "audienceId": null,
+   "purpose": "care",
+   "status": "draft",
+   "channels": [
+    "sms"
+   ],
+   "when": {
+    "kind": "always-on",
+    "daysBeforeDue": 7
+   },
+   "reminderIfNotBookedDays": 5,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-12-02T09:12:00",
+   "createdBy": "Daniel Okoye",
+   "priceGbp": 45,
+   "sent": 0,
+   "delivered": 0,
+   "opened": 0,
+   "tapped": 0,
+   "booked": 0,
+   "attended": 0,
+   "spentGbp": 0.0,
+   "answers": {
+    "walkIn": 0,
+    "notForMe": 0
+   },
+   "followUp": {
+    "notOpened": 0,
+    "notBooked": 0,
+    "notAttended": 0
+   },
+   "within48hPct": null,
+   "byChannel": [
+    {
+     "channel": "sms",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0.0
+    }
+   ],
+   "weeks": [],
+   "patients": [],
+   "budgetMonthlyGbp": 5
+  }
+ ],
+ "audiences": [
+  {
+   "id": "did-not-attend-30",
+   "name": "Did not attend, last 30 days",
+   "rules": [
+    {
+     "category": "bookings",
+     "text": "Missed an appointment in the last 30 days"
+    },
+    {
+     "category": "bookings",
+     "text": "Not booked again since"
+    }
+   ],
+   "count": 24,
+   "asOf": "2026-12-03T09:14:00",
+   "usedBy": [
+    "rebook-dna"
+   ],
+   "archived": false
+  },
+  {
+   "id": "lapsed-12m",
+   "name": "Lapsed, no visit in 12 months",
+   "rules": [
+    {
+     "category": "visits",
+     "text": "Last visit more than 12 months ago"
+    },
+    {
+     "category": "contact",
+     "text": "Agreed to offers"
+    }
+   ],
+   "count": 611,
+   "asOf": "2026-12-03T09:14:00",
+   "usedBy": [],
+   "archived": false
+  },
+  {
+   "id": "new-30",
+   "name": "New patients, first 30 days",
+   "rules": [
+    {
+     "category": "visits",
+     "text": "First visit in the last 30 days"
+    }
+   ],
+   "count": 47,
+   "asOf": "2026-12-03T09:14:00",
+   "usedBy": [],
+   "archived": false
+  },
+  {
+   "id": "flu-no-pneumo",
+   "name": "Had a flu jab, no pneumonia jab",
+   "rules": [
+    {
+     "category": "visits",
+     "text": "Used Flu vaccination (NHS) this season"
+    },
+    {
+     "category": "visits",
+     "text": "Never used Pneumonia vaccination (private)"
+    },
+    {
+     "category": "demographics",
+     "text": "Aged 65 or over"
+    }
+   ],
+   "count": 289,
+   "asOf": "2026-12-03T09:14:00",
+   "usedBy": [],
+   "archived": false
+  },
+  {
+   "id": "summer-travel",
+   "name": "Summer travellers 2026",
+   "rules": [
+    {
+     "category": "visits",
+     "text": "Used Travel vaccination between May and August 2026"
+    }
+   ],
+   "count": 74,
+   "asOf": "2026-12-03T09:14:00",
+   "usedBy": [],
+   "archived": true
+  }
+ ]
+}

@@ -661,3 +661,14 @@
     grid-column: 3 / -1;
   }
 }
+
+.cx-recall__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  white-space: nowrap;
+}
+
+.cx-recall__who {
+  color: var(--conx-text-secondary);
+}

@@ -13,6 +13,8 @@ import { SetupChecklist } from '../../components/data/SetupChecklist';
 import { GoalsAndStreak, type WeekMark } from '../../components/data/GoalsAndStreak';
 import { MilestoneShelf } from '../../components/data/MilestoneShelf';
 import { ProductBar } from '../../components/data/ProductBar';
+import { recallState, sickNotesActive } from '../../lib/addons';
+import { withRecall, withSickNotes } from '../../lib/products';
 import { MoneySummary } from '../../components/data/MoneySummary';
 import { OpportunityList } from '../../components/data/OpportunityList';
 import { Icon } from '../../components/ui/Icon';
@@ -25,6 +27,36 @@ import { fade, springFill, STAGGER } from '../../lib/motion';
 import { sampleBranches } from '../../lib/sample';
 import type { PmContext } from './PmLayout';
 import { Patients, RecallDue, TeamGoals } from './PmPeople';
+import { useRecall } from './recall/shared';
+import type { OpportunityRow } from '../../lib/recall';
+
+/** The Patients list's service names, for "See who" on Home's patients to contact. */
+const PATIENT_SERVICE: Record<string, string> = {
+  weight: 'Weight management',
+  'flu-nhs': 'Flu vaccination',
+  'flu-private': 'Flu vaccination',
+  'bp-check': 'Blood pressure check',
+  contraception: 'Contraception',
+  'travel-vacc': 'Travel vaccinations',
+  'ear-wax': 'Ear wax removal',
+};
+
+/** Home's patients to contact come from the same opportunities as Recall, so the two always agree. */
+function toDue(rows: OpportunityRow[]): PmHome['recall'] {
+  return rows
+    .filter((o) => o.offered && o.contactable > 0)
+    .slice(0, 5)
+    .map((o) => ({
+      id: o.serviceId,
+      serviceId: o.serviceId,
+      service: o.name,
+      reason: o.rule,
+      due: o.contactable,
+      valueGbp: o.value,
+      basis: `${o.contactable.toLocaleString('en-GB')} patients you can contact × your price of ${formatGbp(o.price)}. ${(o.dueNow - o.contactable).toLocaleString('en-GB')} more are due but have opted out, have no contact details or were contacted recently.`,
+      href: `/pm/patients?view=due-back${PATIENT_SERVICE[o.serviceId] ? `&service=${encodeURIComponent(PATIENT_SERVICE[o.serviceId])}` : ''}`,
+    }));
+}
 import './pmhome.css';
 
 /* ---------------- Sample data helpers ----------------
@@ -83,6 +115,8 @@ export function PmHomePage() {
   const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
   const [daysOverride, setDaysOverride] = useState<number | null>(null);
   const { state, data: raw, retry } = useMock<PmHome>('pm-home', `${branchId}|${period.period.preset}|${period.period.from}`);
+  const recall = useRecall();
+  const dueItems = useMemo(() => toDue(recall.rows), [recall.rows]);
 
   const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
   const data = useMemo(() => (raw ? forBranch(raw, branchId) : null), [raw, branchId]);
@@ -134,7 +168,8 @@ export function PmHomePage() {
 
   return (
     <div className="cx-dash cx-pm">
-      <ProductBar products={data?.products ?? []} state={loading ? 'loading' : 'ready'} />
+      {/* Sick notes joins the bar only while the branch doesn't have it */}
+      <ProductBar products={data ? withRecall(sickNotesActive() ? data.products : withSickNotes(data.products)) : []} state={loading ? 'loading' : 'ready'} />
       {header}
 
       <div className="cx-dash__grid">
@@ -158,9 +193,9 @@ export function PmHomePage() {
 
         <Cell span="7" i={i++}>
           <RecallDue
-            loading={loading}
-            items={state === 'empty' ? [] : (data?.recall ?? [])}
-            product={data?.products.find((p) => p.id === 'recall')?.state}
+            loading={loading || recall.state === 'loading'}
+            items={state === 'empty' ? [] : dueItems}
+            product={data ? recallState() : undefined}
           />
         </Cell>
 
@@ -231,7 +266,7 @@ export function PmHomePage() {
             }}
             source="ConX consultations × your price list"
             footer={
-              <Link to="/pm/services" className="cx-link">
+              <Link to="/pm/settings/services?show=on" className="cx-link">
                 See all services <Icon name="arrow-right" size={12} />
               </Link>
             }

@@ -10,6 +10,7 @@ import { Toast, type ToastData } from '../../../components/patients/bits';
 import { Icon } from '../../../components/ui/Icon';
 import { ErrorView, Skeleton } from '../../../components/ui/States';
 import { day, dayTime, type Setting, type SettingDef } from '../../../lib/settings';
+import type { SettingChange } from '../../../types/contract';
 import { sampleBranches } from '../../../lib/sample';
 
 export type PageProps = { def: SettingDef; branchId: string; branch: string };
@@ -45,7 +46,7 @@ export function Block({ heading, help, children }: { heading: string; help?: Rea
   const id = useId();
   return (
     <section className="cx-set__card cx-set__block" aria-labelledby={id}>
-      <h3 id={id} className="cx-set__blocktitle">
+      <h3 id={id} className="cx-set__blocktitle" tabIndex={-1}>
         {heading}
       </h3>
       {help && <p className="cx-set__help">{help}</p>}
@@ -73,6 +74,20 @@ type FrameProps<T> = {
   actions?: ReactNode;
   /** Shown in place of the usual note when the setting can't be changed here. */
   readOnlyNote?: ReactNode;
+  /** For a page inside a setting, such as one service: its own title, sentence, link back and last change. */
+  title?: string;
+  summary?: ReactNode;
+  /** Badges beside the title. */
+  titleExtra?: ReactNode;
+  back?: { to: string; label: string };
+  lastChanged?: SettingChange | null;
+  /** Which history entries belong to this page. */
+  historyFilter?: (h: SettingChange) => boolean;
+  /** Opens the change history from outside, such as a menu item. */
+  historyOpen?: boolean;
+  onHistoryClose?: () => void;
+  /** What the change log records on save. Defaults to "Changed". */
+  saveWhat?: () => string;
   children: (value: T, ctx: Ctx) => ReactNode;
 };
 
@@ -81,7 +96,7 @@ type FrameProps<T> = {
  * failed-save banners, loading and error states, when it takes effect, who changed it last,
  * the save bar, and the question asked before leaving with unsaved changes.
  */
-export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, children }: FrameProps<T>) {
+export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, title, summary, titleExtra, back, lastChanged, historyFilter, historyOpen, onHistoryClose, saveWhat, children }: FrameProps<T>) {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [tried, setTried] = useState(false);
   const [history, setHistory] = useState(false);
@@ -90,7 +105,18 @@ export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, children }
   const readOnly = !def.canEdit;
   const account = def.scope === 'account';
 
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => s.dirty && currentLocation.pathname !== nextLocation.pathname);
+  // Moving between pages of the same setting (the services list and one service) keeps the changes; leaving it asks
+  const home = `/pm/settings/${def.id}`;
+  const inside = (path: string) => path === home || path.startsWith(`${home}/`);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => s.dirty && currentLocation.pathname !== nextLocation.pathname && !inside(nextLocation.pathname));
+  const name = title ?? def.title;
+  const changed = lastChanged === undefined ? s.lastChanged : lastChanged;
+  const entries = historyFilter ? s.history.filter(historyFilter) : s.history;
+  const showHistory = history || !!historyOpen;
+  const closeHistory = () => {
+    setHistory(false);
+    onHistoryClose?.();
+  };
 
   // Closing the tab or reloading asks too
   useEffect(() => {
@@ -111,8 +137,8 @@ export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, children }
       first?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return false;
     }
-    const ok = await s.save();
-    if (ok) setToast({ text: `${def.title} saved` });
+    const ok = await s.save(saveWhat?.());
+    if (ok) setToast({ text: `${name} saved` });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     return ok;
   };
@@ -122,19 +148,20 @@ export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, children }
 
   return (
     <article className="cx-set__page" aria-labelledby="cx-set-title">
-      <Link to="/pm/settings" className="cx-link cx-set__back">
-        <Icon name="angle-small-left" size={14} /> All settings
+      <Link to={back?.to ?? '/pm/settings'} className={`cx-link cx-set__back ${back ? 'is-always' : ''}`}>
+        <Icon name="angle-small-left" size={14} /> {back?.label ?? 'Settings'}
       </Link>
 
       <header className="cx-set__head">
         <div>
           <div className="cx-set__titleline">
             <h2 id="cx-set-title" className="cx-set__title">
-              {def.title}
+              {name}
             </h2>
+            {titleExtra}
             {account && <Badge variant="info" label="All branches" />}
           </div>
-          <p className="cx-set__summary">{def.summary}</p>
+          <p className="cx-set__summary">{summary ?? def.summary}</p>
         </div>
         {actions && ready && <div className="cx-set__actions">{actions}</div>}
       </header>
@@ -142,7 +169,7 @@ export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, children }
       {s.failed && (
         <Banner
           status="error"
-          title={`${def.title} didn't save`}
+          title={`${name} didn't save`}
           description="Your changes are still here. Check your connection and try again."
           endContent={<Button label="Try again" variant="secondary" size="sm" onClick={save} />}
         />
@@ -185,10 +212,10 @@ export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, children }
               <Icon name="info" size={13} /> {def.effect}
             </p>
           )}
-          {s.lastChanged && (
+          {changed && (
             <p>
               <button type="button" className="cx-link" onClick={() => setHistory(true)}>
-                Last changed by {s.lastChanged.by}, {day(s.lastChanged.at)}
+                Last changed by {changed.by}, {day(changed.at)}
               </button>
             </p>
           )}
@@ -198,13 +225,14 @@ export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, children }
       <SaveBar show={s.dirty || s.saving} saving={s.saving} errors={tried ? errors : 0} onSave={save} onDiscard={s.discard} />
 
       <Dialog
-        open={history}
-        onClose={() => setHistory(false)}
-        heading={`Changes to ${def.title}`}
-        footer={<Button label="Close" variant="primary" onClick={() => setHistory(false)} />}
+        open={showHistory}
+        onClose={closeHistory}
+        heading={`Changes to ${name}`}
+        footer={<Button label="Close" variant="primary" onClick={closeHistory} />}
       >
+        {entries.length === 0 && <p className="cx-set__dialogtext">No changes recorded yet.</p>}
         <ul className="cx-set__history">
-          {s.history.map((h, i) => (
+          {entries.map((h, i) => (
             <li key={i}>
               <span>{h.what ?? 'Changed'}</span>
               <span className="cx-num">

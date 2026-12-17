@@ -20,6 +20,8 @@ type Props = {
   search: string;
   onSearch: (q: string) => void;
   searchPlaceholder: string;
+  /** Read by screen readers. */
+  searchLabel?: string;
   filters: FilterDef[];
   onChange: (id: string, value: FilterValue) => void;
   onClear: () => void;
@@ -46,7 +48,7 @@ function summary(f: FilterDef): string {
  * Search, then one visible button per filter. Each opens a small panel with one control.
  * What's applied shows as removable chips, so nothing is filtered out of sight.
  */
-export function FilterBar({ search, onSearch, searchPlaceholder, filters, onChange, onClear, resultLabel }: Props) {
+export function FilterBar({ search, onSearch, searchPlaceholder, searchLabel = 'Search patients', filters, onChange, onClear, resultLabel }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const applied = filters.filter(isOn);
 
@@ -59,7 +61,7 @@ export function FilterBar({ search, onSearch, searchPlaceholder, filters, onChan
   return (
     <div className="cx-fbar">
       <div className="cx-fbar__search">
-        <SearchInput label="Search patients" placeholder={searchPlaceholder} value={search} onChange={onSearch} />
+        <SearchInput label={searchLabel} placeholder={searchPlaceholder} value={search} onChange={onSearch} />
       </div>
       <div className="cx-fbar__row" role="group" aria-label="Filters">
         {filters.map((f) => {

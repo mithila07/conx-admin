@@ -68,6 +68,8 @@ const SECTIONS = [
   ['s-save', 'Settings: save bar'],
   ['s-hours', 'Settings: hours row'],
   ['s-rule', 'Settings: sentence rule'],
+  ['s-journey', 'Settings: journey steps'],
+  ['s-bulk', 'Settings: bulk bar'],
 ] as const;
 
 function Section({ id, title, note, children }: { id: string; title: string; note?: ReactNode; children: ReactNode }) {

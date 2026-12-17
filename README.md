@@ -15,6 +15,16 @@ npm run build      # type-check and build
 | `/pm/patients` | Patient list: summary, saved views, search and filters (all kept in the URL) |
 | `/pm/patients/:id` | Patient record: summary, history, payments, messages and consent, activity. `16326` has the full mock |
 | `/pm/settings`, `/pm/settings/:id` | Settings for one branch: 16 settings in two panes, each with its own address. Add `?save=fail` to see a failed save |
+| `/pm/sick-notes`, `/pm/sick-notes/:id` | Sick note requests reviewed by Healthya doctors. Add `?sicknotes=off` to see the branch without the add-on (`?sicknotes=on` to undo) |
+| `/pm/recall` | Recall: patients due a service and what they're worth, with Invite on each row. Add `?recall=off` to see it without the add-on (read only, with Request), `?recall=requested` once asked for, `?recall=on` to undo |
+| `/pm/recall/campaigns`, `/campaigns/new`, `/campaigns/:id` | Campaigns, New campaign (four steps with a live summary; prefilled from `?service`, `?from`+`?segment`, `?draft`, `?audience`, `?source=due-back\|lapsed\|rebook&count=N`) and each campaign's results |
+| `/pm/recall/audiences` | Saved patient lists for campaigns that aren't one service |
+| `/pm/communications` | Messages sent (automatic and by staff), failed messages, calls and website enquiries |
+| `/pm/payments`, `/pm/payments/:id` | Every payment and refund, worked out from appointments, orders and sick notes. Refund and receipt open in the detail |
+| `/pm/reports`, `/pm/reports/:id` | Money, clinical quality, health assessments and compared with your group. Period and comparison live in the URL |
+| `/pm/account/profile`, `/billing`, `/products` | Profile and security, Billing and usage, Healthya products (account menu). Add `?billing=none`, `failed` or `viewer` to Billing |
+| `/pm/help`, `/pm/help/articles/:id`, `/pm/help/request`, `/pm/help/issues` | Help and FAQ, Request a feature, Report an issue (help menu). Ask the assistant opens a panel from the help menu |
+| `/signed-out` | Where Sign out goes |
 | `/dev/components` | Review-only screen: every shared component in every state. In no menu. Remove before porting. |
 | `/dev/astryx` | Review-only screen for the move from Polaris to Astryx: buttons, money and search fields, badges, banners, and three pieces rebuilt. In no menu. Remove before porting. |
 
@@ -69,12 +79,73 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | iLM training per user (sample: modules done of total) and service readiness from iLM (PGD signed, team trained) | Settings: Users and roles, Services | iLM team |
 | Plan name, next invoice date and account owner (sample) | Settings: Plan and products | Finance |
 | Invite expiry (sample: 7 days) and SMS length limit for templates (sample: 320 characters) | Settings: Invite user, Message templates | Engineering |
+| NHS fee per service (sample: Pharmacy First £15.00, blood pressure check £10.00, contraception £18.00, NHS flu £9.58) | Settings: Services list and service page, Price and payment | Product / NHS contract |
+| Allowed journey step orders (sample: Sign up and Questionnaire can swap; Book appointment always last. Weight management asks its questions first, as on the live build) | Settings: service page, Patient journey | Product / clinical lead |
+| Whether ConX supports a length per appointment type (sample: yes, set per type) | Settings: service page, Who and how | Engineering |
+| Booking rule defaults (sample: shortest notice 2 hours, furthest ahead 8 weeks, 12 for vaccinations) | Settings: service page, Booking rules | Product |
+| The service catalogue (sample: 161 services in 12 categories, 35 offered; most are generated from a name list, with sample prices and one or two appointment types) | Settings: Services list | Product, from the ConX service catalogue |
+| How many services a page shows (sample: 25) | Settings: Services list | Product |
+| Whether aftercare can go by SMS (sample: yes, off by default) | Settings: service page, Patient messages | Engineering |
+| What happens to bookings when a PGD expires (sample: new bookings pause, booked ones stay) | Settings: service page, expired PGD banner | Clinical lead |
+| Default due-back interval per service (sample: weight management 1 month, B12 3 months, blood pressure and contraception 12 months; 3 months when switched on) | Settings: service page, Follow-up | Clinical lead |
+| Questionnaire names and versions, and who can be chosen to deliver a service (sample: prescribers, pharmacists and nurses who finished the iLM training) | Settings: service page, Who and how, Patient journey | Clinical lead / iLM team |
+| Whether "Copy settings to another branch" copies straight away or as a draft there (sample: straight away; review build shows a message only) | Settings: service page, More menu | Product |
+| Appointment status mapping, 12 to 7 (sample: Pending Payment → Awaiting payment; Booked and Follow Up → Booked with a Follow-up tag; Patient Arrived and Ready For Call → Waiting; On Call → In consultation; Call Ended, In Review and Finished → Completed with an In review tag; Not Attended and Patient Not Arrived → Did not attend) | Appointments: badges, Status filter | Product team |
+| What "AdHoc" under Booked By means (sample: "Ad hoc, by the clinician") | Appointments: list, detail, Booked through filter | Product team |
+| What the "DMS stage 1" unavailability reason is (sample: "Discharge medicines (DMS stage 1)") | Appointments: calendar, Rota, Add unavailability | Product team |
+| Whether managers may see consultation recordings, transcriptions and chats (sample: no, the detail only links to ConX) | Appointments: detail, Consultation record | Clinical lead / IG |
+| Book an appointment: admin portal or ConX (sample: hands off to ConX, "Book in ConX ↗" and free slots open ConX with the time and clinician) | Appointments: header, free slots, Reschedule, Rebook | Product team |
+| Booking sources (sample: Website, In pharmacy, Phone, Ad hoc) | Appointments: Booked through filter | Product team |
+| Calendar time scale (sample: the shortest consultation offered, 10 minutes; free slots are counted at the same length) | Appointments: calendar, Free slots tile | Product team |
+| Who Assign gives bookings to (sample: active team members on the rota, trained for the service, not booked or away; fewest bookings that day first. Invited people who haven't signed in are left out) | Appointments: Assign, Assign clinician | Product team |
+| ConX booking and appointment addresses (sample: `conx.example.com/bookings/new?start=…&clinicianId=…`) | Appointments: free slots, Book in ConX, Open in ConX | Engineering |
+| When an unpaid order is overdue (sample: 14 days from the order date) | Orders: Overdue tile and badges | Product team |
+| Receipt (sample: Preview and Print use the browser's print; no PDF) | Orders: receipt step | Product team |
+| Which channels send "Order ready to collect" (sample: from Settings › Notifications, the "order" row) | Orders: Dispense, Resend | Product team |
+| Order amounts and medicine prices (sample: Menveo and other prices worked out from Medicine pricing; #9566 at 2 × £1.50) | Orders: list and detail | Pharmacy / product |
+| Sick note prices and averages (sample: work £25, travel £30, gym £20, fit to return £25; group and national averages made up) | Settings: Sick notes, Sick notes page | Product / finance |
+| Branch's share of each sick note fee (sample: 40%) and Healthya's review target (sample: 4 hours) | Sick notes: Your income, Taking longer than usual | Finance / clinical lead |
+| Whether staff can resend a note email, and whether patients can pay at the counter (sample: resend yes, counter no) | Sick notes: detail | Product |
+| Which messages are sent and by which channel, and whether push is used (sample: SMS and email only) | Communications | Engineering |
+| Whether WebX website enquiries reach ConX admin (sample: yes, 4 enquiries) | Communications: Enquiries | WebX team |
+| Delivery failure reasons from the SMS and email providers (sample wording) | Communications: Failed | Engineering |
+| Card failure reasons and when payouts reach the bank (sample wording, no payout schedule shown) | Payments | Finance |
+| The real amount for order #9566 (stored as £1.1e28; left out of every total and flagged) | Payments, Orders | Support / finance |
+| Where patient feedback would come from (not collected; the report shows "Not set up yet") | Reports: Patient feedback | Product |
+| Where health assessment results come from, and the quality score formula (sample: on-time, attended and recorded rates averaged) | Reports: Health assessments, Clinical quality, Compared with your group | Data team / clinical lead |
+| National average for an account with one branch (sample: national shown alone, no group) | Reports: Compared with your group | Data team |
+| PDF export of a report (sample: the browser's print, saved as PDF) | Reports: Export | Engineering |
+| Whether two-step sign-in and signing out a device are supported, and the method (sample: yes, text message) | Account: Profile and security | Engineering |
+| Session lock choices (sample: 5, 15, 30 or 60 minutes idle) and password rules (sample: 12 characters, mixed case, a number) | Account: Profile and security | Engineering / IG |
+| Metered items and unit prices (sample: SMS 4p, sick note fee, card processing fee) | Account: Billing and usage | Finance, from the price book |
+| What a branch with no plan on record is on (sample: "legacy terms") | Account: Billing, `?billing=none` | Finance |
+| The payment provider's page for card or Direct Debit details (sample: `pay.example.com`, provider not named) | Account: Billing, Update | Finance |
+| Invoice PDFs (sample: a plain page printed by the browser) | Account: Billing, Download PDF | Finance / engineering |
+| Account owner's name (sample: Martin Hale) | Account: Billing, read-only banner | Comes from the account |
+| Support phone hours (sample: Monday to Friday 9am to 6pm, Saturday 9am to 1pm) and the iLM address | Help menu, Help, Billing | Customer support / iLM team |
+| Help articles: titles, steps, screenshots and iLM videos (17 sample articles) | Help, assistant | Healthya help team |
+| Which Healthya products a branch can have, including Sick notes, and their value lines | Account: Healthya products, Home product bar | Head of partnerships |
+| Recall opportunities, counts and prices (10 services, 2,084 patients you can contact, £54,563.74 waiting) and the 7 sample campaigns | Recall, Home: Patients to contact | Product / data |
+| Message costs (sample: SMS 4p a 160-character part, email free; WhatsApp hidden until priced), each campaign's monthly budget (sample: £40 suggested) and the account-wide limit (sample £60) | Recall: New campaign, results, Settings: Recall | Finance |
+| Branded email per service: Healthya's default words, and the pharmacy's address and phone in the footer (sample) | Recall: New campaign, Message | Healthya brand / product |
+| Who checks email wording that names a prescription-only medicine (not built yet) | Recall: New campaign | Compliance |
+| Data protection sign-off for care reminders (sample: approved 12 Nov 2026) | Recall: New campaign, checks | DPO |
+| Free slots this week (sample: 147, the same as Appointments) | Recall: New campaign, When | Comes from the rota |
+| Finding mobiles from NHS records for patients with none (sample: a confirm and a toast; nothing is looked up) | Recall: Reach | Product / NHS integration |
+| Reach by channel (sample: about 75% of due patients have a mobile) and audience counts (sample, the same rules always give the same count) | Recall: New campaign, Audiences | Data |
+| The mobile a test message goes to (sample: the signed-in user's) | Recall: New campaign, Send me a test | Product |
 
 ## Decisions to confirm
 
+- **Main menu follows the README sitemap** (16 Dec 2026): Home, Patients, Appointments, Orders, Sick notes, Recall, Communications, Payments, Reports. Services and Clinical quality left the menu: services are in Settings, and clinical quality is a report. Sick notes shows only while the branch has the add-on.
+- **No seats on Billing and usage.** The brief's Seats section is left out: ConX is priced per branch.
+- **The assistant is a rule-based mock** (`answer()` in `src/lib/help.ts`): it matches help articles by keyword and refuses questions that look clinical. The real one must answer only from approved help content in the same way.
 - **Milestones stay on pharmacy manager Home**, reframed around money (first £500 week, every service priced, 12 weeks with nothing left to recover, first online booking). The v2 brief moved the clinical milestones to the ConX dashboard.
 - **Compare with** on pharmacy manager Home offers previous period only; group averages live in Where money leaks and Against your group.
 - **Team goals and rewards** (7 Dec 2026) reverse the brief's "no rewards, managers only" rule. Rewards are free text the manager chooses; ConX only tracks progress. Goals tied to individual sales need a check against GPhC guidance on targets and incentives before this ships.
+- **Recall is the source for Home's Patients to contact** (17 Dec 2026): the card lists the five biggest Recall opportunities the branch offers, counted as patients you can contact × your price, so Home and Recall always show the same figures. With Recall on, each row has Invite (a new campaign with that service filled in) as well as See who. `recall` in `pm-home.json` is no longer read.
+- **Recall's £ waiting is "if they all book"**, not "at least": it is the most the due list could bring in. The next-best card shows the expected bookings from past invites beside it, so the manager sees both.
+- **Recall entry points**: Appointments (Source column "Recall · campaign", Fill free slots with Recall, Send rebook invites), Patients (Invite to book on Due back and Lapsed; a Contact details filter), a service's Follow-up section (start an always-on invite), Home's product bar and Patients to contact.
 - **Patients to contact is not added to Untapped.** Its £ sits on its own card so the summary total does not change; decide whether it should count.
 - **No seats.** ConX is priced per branch with unlimited users, so "Is ConX paying off?" drops the brief's seats paid, seats used and unused-seat cost (removed from `conxValue` in `contract.ts`). It shows income minus plan cost instead. Super Admin Home still has a "Seats used" tile from the brief; it needs rethinking when Super Admin work resumes.
 

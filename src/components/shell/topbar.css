@@ -26,6 +26,13 @@
   background: var(--conx-surface-hover);
 }
 
+.cx-topbar__leading {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  min-width: 0;
+}
+
 .cx-topbar__switcher {
   min-width: 0;
 }
@@ -88,4 +95,32 @@
   .cx-topbar__menu {
     display: grid;
   }
+}
+
+/* A focused space (Settings): the way out, then where you are */
+.cx-topbar__exit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  min-height: 2.75rem;
+  padding: 0 var(--conx-space-300) 0 var(--conx-space-200);
+  margin-left: calc(var(--conx-space-200) * -1);
+  border-radius: var(--conx-radius-md);
+  color: var(--conx-text);
+  font-weight: var(--conx-weight-semibold);
+  text-decoration: none;
+  transition: background-color var(--conx-duration-fast) var(--conx-ease-out);
+}
+.cx-topbar__exit:hover {
+  background: var(--conx-surface-hover);
+}
+.cx-topbar__exit:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}
+.cx-topbar__title {
+  padding-left: var(--conx-space-300);
+  border-left: 1px solid var(--conx-border);
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-semibold);
 }

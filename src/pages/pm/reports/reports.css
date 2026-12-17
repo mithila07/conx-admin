@@ -1,0 +1,270 @@
+/* Reports (reports-design.md). Flat, like every page but Home. */
+
+.cx-rp__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+}
+.cx-rp__dates {
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-md);
+  white-space: nowrap;
+}
+.cx-rp__compare {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-md);
+}
+.cx-rp__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  margin-bottom: var(--conx-space-100);
+  color: var(--conx-emphasis);
+  font-size: var(--conx-text-sm);
+  text-decoration: none;
+}
+.cx-rp__back:hover {
+  text-decoration: underline;
+}
+
+/* Index cards */
+.cx-rp__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--conx-space-400);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-rp__card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-200);
+  height: 100%;
+  padding: var(--conx-space-400);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface);
+  color: var(--conx-text);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+a.cx-rp__card:hover {
+  border-color: var(--conx-border-strong);
+}
+a.cx-rp__card:focus-visible {
+  outline: 2px solid var(--conx-emphasis);
+  outline-offset: 2px;
+}
+.cx-rp__card.is-off {
+  background: var(--conx-surface-secondary);
+}
+.cx-rp__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-selected-bg);
+  color: var(--conx-emphasis);
+}
+.cx-rp__name {
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-rp__q,
+.cx-rp__none {
+  font-size: var(--conx-text-md);
+  color: var(--conx-text-secondary);
+}
+.cx-rp__fig {
+  margin-top: var(--conx-space-200);
+  color: var(--conx-text-secondary);
+}
+.cx-rp__fig strong {
+  font-size: var(--conx-text-xl, 1.25rem);
+  color: var(--conx-text);
+}
+.cx-rp__go {
+  position: absolute;
+  top: var(--conx-space-400);
+  right: var(--conx-space-400);
+  color: var(--conx-text-secondary);
+}
+
+/* One report */
+.cx-rp__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--conx-space-400);
+}
+.cx-rp__tiles:empty {
+  display: none;
+}
+.cx-rp__charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--conx-space-400);
+  align-items: start;
+}
+.cx-rp__links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-200) var(--conx-space-400);
+}
+@media (max-width: 1100px) {
+  .cx-rp__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cx-rp__charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Compared with your group: a bar for the branch, a tick for each average */
+.cx-rp__group,
+.cx-rp__rank {
+  display: grid;
+  gap: var(--conx-space-400);
+}
+.cx-rp__ghead {
+  display: grid;
+  gap: var(--conx-space-100);
+}
+.cx-rp__gl {
+  display: grid;
+  gap: var(--conx-space-300);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-rp__grow {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) 12rem 10rem;
+  align-items: center;
+  gap: var(--conx-space-400);
+}
+.cx-rp__glabel {
+  font-weight: var(--conx-weight-medium);
+}
+.cx-rp__track {
+  position: relative;
+  height: 0.875rem;
+  border-radius: 999px;
+  background: var(--conx-surface-secondary);
+}
+.cx-rp__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--conx-chart-series-1);
+}
+.cx-rp__tick {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px dashed var(--conx-chart-compare);
+}
+.cx-rp__tick.is-national {
+  border-left-style: dotted;
+  border-left-color: var(--conx-text-secondary);
+}
+.cx-rp__gval {
+  display: grid;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-rp__gval strong {
+  font-size: var(--conx-text-md);
+  color: var(--conx-text);
+}
+.cx-rp__verdict {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+}
+.cx-rp__verdict.is-ahead {
+  color: var(--conx-success-text);
+}
+.cx-rp__verdict.is-behind {
+  color: var(--conx-critical-text);
+}
+.cx-rp__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-400);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-rp__key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+}
+.cx-rp__keybar {
+  width: 1rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--conx-chart-series-1);
+}
+.cx-rp__keytick {
+  height: 0.875rem;
+  border-left: 2px dashed var(--conx-chart-compare);
+}
+.cx-rp__keytick.is-national {
+  border-left-style: dotted;
+  border-left-color: var(--conx-text-secondary);
+}
+.cx-rp__ranks {
+  display: grid;
+  gap: var(--conx-space-100);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-rp__ranks li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-200) var(--conx-space-300);
+  border-radius: var(--conx-radius-md);
+}
+.cx-rp__ranks li.is-current {
+  background: var(--conx-selected-bg);
+}
+.cx-rp__pos {
+  color: var(--conx-text-secondary);
+}
+.cx-rp__you {
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-sm);
+}
+.cx-rp__score {
+  font-weight: var(--conx-weight-semibold);
+}
+@media (max-width: 1100px) {
+  .cx-rp__grow {
+    grid-template-columns: minmax(0, 1fr) 10rem;
+  }
+  .cx-rp__track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+@media print {
+  .cx-sidenav,
+  .cx-topbar,
+  .cx-page-header__controls {
+    display: none !important;
+  }
+}

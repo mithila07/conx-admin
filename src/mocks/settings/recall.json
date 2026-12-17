@@ -1,0 +1,16 @@
+{
+  "lastChanged": { "by": "Aisha Patel", "at": "2026-11-20T16:40:00" },
+  "history": [
+    { "by": "Aisha Patel", "at": "2026-11-20T16:40:00", "what": "Monthly spend cap set to £60.00" },
+    { "by": "Aisha Patel", "at": "2026-09-28T10:05:00", "what": "Sender name set to Riverside" }
+  ],
+  "value": {
+    "senderName": "Riverside",
+    "whatsapp": { "status": "approved", "number": "+44 7700 900412" },
+    "cap": { "messages": 2, "days": 7 },
+    "quiet": { "from": "20:00", "to": "08:00" },
+    "spendCapGbp": 60,
+    "countWithinDays": 14,
+    "pricePence": { "sms": 4, "whatsapp": 3 }
+  }
+}

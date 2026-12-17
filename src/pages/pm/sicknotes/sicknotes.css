@@ -1,0 +1,37 @@
+/* Sick notes (sick-notes-design.md). Flat, like every page but Home. */
+
+.cx-sntable .cx-table__num,
+.cx-sntable .is-num {
+  text-align: right;
+}
+.cx-sn__ref {
+  text-decoration: none;
+}
+.cx-sn__ref:hover {
+  text-decoration: underline;
+}
+.cx-sn__badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--conx-space-100);
+}
+.cx-sn__slow {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-warning-text);
+}
+.cx-sn__reason,
+.cx-sn__privacy {
+  margin: 0;
+  padding: 0 var(--conx-space-400);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-sn__reason strong {
+  color: var(--conx-text);
+}
+.cx-sn__privacy {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+}

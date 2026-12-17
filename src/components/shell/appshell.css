@@ -9,6 +9,21 @@
   grid-template-columns: var(--conx-sidebar-collapsed) minmax(0, 1fr);
 }
 
+.cx-shell.is-focus,
+.cx-shell.is-focus.is-collapsed {
+  grid-template-columns: var(--conx-sidebar-width) minmax(0, 1fr);
+}
+/* A focused space below 1200 has no sidebar: its list is the index page instead */
+@media (max-width: 1199px) {
+  .cx-shell.is-focus,
+  .cx-shell.is-focus.is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-shell.is-focus .cx-shell__sidebar {
+    display: none;
+  }
+}
+
 .cx-shell__sidebar {
   position: sticky;
   top: 0;

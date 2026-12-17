@@ -1,0 +1,285 @@
+/* Orders (pharmacy manager). Flat, like every page other than Home. Reuses the Patients list
+   pieces (tiles, tabs, filter bar, table cells); these are the order-only parts. */
+
+.cx-or__patient {
+  font-weight: var(--conx-weight-medium);
+}
+.cx-or__item {
+  display: block;
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-or__total {
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-or__due {
+  color: var(--conx-warning-text);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-or__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-100);
+  align-items: flex-start;
+}
+.cx-or__badges > * {
+  flex: none;
+}
+
+/* ---------------- Order detail ---------------- */
+
+.cx-od__title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+}
+.cx-od {
+  display: grid;
+  gap: var(--conx-space-500);
+  font-size: var(--conx-text-lg);
+}
+.cx-od__step {
+  gap: var(--conx-space-400);
+}
+.cx-od__section {
+  display: grid;
+  gap: var(--conx-space-200);
+  min-width: 0;
+}
+.cx-od__section + .cx-od__section {
+  padding-top: var(--conx-space-500);
+  border-top: 1px solid var(--conx-border);
+}
+.cx-od__pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--conx-space-500);
+}
+.cx-od__pair > div {
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-100);
+}
+.cx-od__h {
+  margin: 0;
+  font-size: var(--conx-text-md);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+.cx-od__strong {
+  margin: 0;
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-od__sub {
+  margin: 0;
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-regular);
+  color: var(--conx-text-secondary);
+}
+.cx-od__ext {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  justify-self: start;
+  font-size: var(--conx-text-md);
+}
+.cx-od__items {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cx-od__items th,
+.cx-od__items td {
+  padding: var(--conx-space-200) var(--conx-space-200) var(--conx-space-200) 0;
+  border-bottom: 1px solid var(--conx-border);
+  text-align: left;
+  vertical-align: top;
+}
+.cx-od__items thead th {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+.cx-od__items .is-num {
+  padding-right: 0;
+  padding-left: var(--conx-space-300);
+  text-align: right;
+  white-space: nowrap;
+}
+.cx-od__items tfoot th,
+.cx-od__items tfoot td {
+  border-bottom: 0;
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-od__items tfoot th {
+  text-align: right;
+}
+.cx-od__full {
+  display: block;
+  margin-top: var(--conx-space-050);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-od__src {
+  display: inline-block;
+  margin-top: var(--conx-space-100);
+  padding: 0 var(--conx-space-150);
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-surface-hover);
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+}
+.cx-od__facts {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--conx-space-150) var(--conx-space-400);
+  margin: 0;
+}
+.cx-od__facts dt {
+  color: var(--conx-text-secondary);
+}
+.cx-od__facts dd {
+  margin: 0;
+}
+.cx-od__due {
+  color: var(--conx-warning-text);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-od__list {
+  display: grid;
+  gap: var(--conx-space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-od__list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--conx-space-100) var(--conx-space-400);
+}
+.cx-od__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-150) var(--conx-space-500);
+  margin: 0;
+}
+.cx-od__links:empty {
+  display: none;
+}
+.cx-od__lead,
+.cx-od__note {
+  margin: 0;
+}
+.cx-od__note {
+  color: var(--conx-text-secondary);
+}
+.cx-od__err {
+  margin: 0;
+  color: var(--conx-critical-text);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-od__ok {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+  margin: 0;
+  color: var(--conx-success-text);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-od__ticks {
+  display: grid;
+  gap: var(--conx-space-300);
+}
+.cx-od__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--conx-space-300);
+}
+/* A button beside a field is levelled with the box */
+.cx-od__code > .astryx-button {
+  margin-top: 1.5rem;
+}
+.cx-od__receipt {
+  display: grid;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-400);
+  border: 1px dashed var(--conx-border-strong);
+  border-radius: var(--conx-radius-md);
+}
+.cx-od__receipt ul {
+  display: grid;
+  gap: var(--conx-space-100);
+  margin: 0;
+  padding: var(--conx-space-200) 0;
+  border-top: 1px solid var(--conx-border);
+  border-bottom: 1px solid var(--conx-border);
+  list-style: none;
+}
+.cx-od__receipt li,
+.cx-od__receipt-total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--conx-space-400);
+  margin: 0;
+}
+.cx-od__receipt-total {
+  font-weight: var(--conx-weight-semibold);
+}
+
+/* ---------------- Below 1024: stacked rows ----------------
+   Order and patient on the first line, total and stage on the second, Next step on the right. */
+@media (max-width: 1023px) {
+  .cx-otable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cx-otable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'order patient step menu'
+      'total stage step menu';
+    align-items: start;
+    gap: var(--conx-space-200) var(--conx-space-300);
+    padding: var(--conx-space-300) var(--conx-space-400);
+    border-bottom: 1px solid var(--conx-border);
+  }
+  .cx-otable tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .cx-otable tbody td:nth-child(1) { grid-area: order; }
+  .cx-otable tbody td:nth-child(2) { grid-area: patient; }
+  .cx-otable tbody td:nth-child(3),
+  .cx-otable tbody td:nth-child(5) { display: none; }
+  .cx-otable tbody td:nth-child(4) { grid-area: total; }
+  .cx-otable tbody td:nth-child(4) .cx-ptable__cell.is-num { align-items: flex-start; text-align: left; }
+  .cx-otable tbody td:nth-child(6) { grid-area: stage; }
+  .cx-otable tbody td:nth-child(7) { grid-area: step; align-self: center; }
+  .cx-otable tbody td:nth-child(8) { grid-area: menu; align-self: center; }
+  .cx-od__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .cx-or .astryx-button,
+  .cx-od .astryx-button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media print {
+  .cx-od__receipt {
+    border: 0;
+  }
+}

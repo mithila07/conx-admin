@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
+import { recallActive } from '../../lib/addons';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
-import type { PatientRow, PatientViewId, PatientsPage as PatientsData, PmHome } from '../../types/contract';
+import type { PatientRow, PatientViewId, PatientsPage as PatientsData } from '../../types/contract';
 import { StatusBadge } from '../../components/data/StatusBadge';
 import { PageHeader } from '../../components/shell/PageHeader';
 import { PeriodControl, type PeriodValue } from '../../components/shell/PeriodControl';
@@ -40,7 +41,7 @@ import './patients.css';
 
 const PAGE_SIZE = 15;
 const LIST = ['account', 'service', 'pay', 'sex'] as const;
-const FILTER_KEYS = ['account', 'last', 'service', 'pay', 'ageMin', 'ageMax', 'sex', 'pc'];
+const FILTER_KEYS = ['account', 'last', 'service', 'pay', 'ageMin', 'ageMax', 'sex', 'pc', 'contact'];
 type SortId = 'name' | 'last' | 'visits' | 'spend' | 'owes';
 
 const SORTS: Record<SortId, (r: PatientRow) => string | number> = {
@@ -61,7 +62,6 @@ export function PatientsPage() {
   const [params, setParams] = useSearchParams();
   const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-month'), compare: 'previous-period' });
   const { state, data, retry } = useMock<PatientsData>('patients', `${branchId}|${period.period.preset}`);
-  const home = useMock<PmHome>('pm-home', branchId);
   const store = usePatientStore();
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
@@ -118,6 +118,17 @@ export function PatientsPage() {
     { id: 'age', label: 'Age', kind: 'range', min: 0, max: 120, value: [params.get('ageMin') ?? '', params.get('ageMax') ?? ''] },
     { id: 'sex', label: 'Sex', kind: 'multi', value: list('sex'), options: [...new Set(all.map((r) => r.sex))].sort().map((s) => ({ value: s, label: s })) },
     { id: 'pc', label: 'Postcode area', kind: 'text', value: params.get('pc') ?? '', placeholder: 'NB1', help: 'The first part of the postcode.' },
+    {
+      id: 'contact',
+      label: 'Contact details',
+      kind: 'single',
+      value: params.get('contact') ?? '',
+      options: [
+        { value: 'none', label: 'No mobile or email' },
+        { value: 'no-mobile', label: 'No mobile' },
+        { value: 'no-email', label: 'No email' },
+      ],
+    },
   ];
 
   const onFilter = (id: string, v: FilterValue) => {
@@ -132,6 +143,7 @@ export function PatientsPage() {
     const min = Number(params.get('ageMin')) || 0;
     const max = Number(params.get('ageMax')) || 200;
     const pc = (params.get('pc') ?? '').replace(/\s/g, '').toUpperCase();
+    const contact = params.get('contact') ?? '';
     return all.filter(
       (r) =>
         matchesSearch(r, q) &&
@@ -142,7 +154,8 @@ export function PatientsPage() {
         r.age >= min &&
         r.age <= max &&
         (!sex.length || sex.includes(r.sex)) &&
-        (!pc || r.postcode.replace(/\s/g, '').toUpperCase().startsWith(pc)),
+        (!pc || r.postcode.replace(/\s/g, '').toUpperCase().startsWith(pc)) &&
+        (!contact || (contact === 'none' ? !r.mobile && !r.email : contact === 'no-mobile' ? !r.mobile : !r.email)),
     );
   }, [all, params, q]);
 
@@ -168,7 +181,7 @@ export function PatientsPage() {
   /* Summary: counted from the same rows as the list, so the tiles and the views always agree */
   const metric = (id: string) => data?.summary.find((m) => m.id === id);
   const dueBack = all.filter((r) => inView(r, 'due-back'));
-  const recallOn = home.data?.products.find((p) => p.id === 'recall')?.state === 'in-use';
+  const recallOn = recallActive();
   const delta = (id: string) => {
     const m = metric(id);
     const d = m ? getDelta(m) : null;
@@ -291,7 +304,23 @@ export function PatientsPage() {
             />
 
             <div id="cx-pt-panel" role="tabpanel" aria-label={viewMeta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">{viewMeta.note}</p>
+              <div className="cx-pt__viewhead">
+                <p className="cx-pt__viewnote">{viewMeta.note}</p>
+                {(view === 'due-back' || view === 'lapsed') && !loading && rows.length > 0 &&
+                  (recallOn ? (
+                    <Button
+                      label={`Invite ${rows.length} to book`}
+                      variant="primary"
+                      size="sm"
+                      icon={<Icon name="paper-plane" size={13} />}
+                      onClick={() => navigate(`/pm/recall/campaigns/new?source=${view}&count=${rows.length}${view === 'lapsed' ? '&purpose=offer' : ''}`)}
+                    />
+                  ) : (
+                    <Link to="/pm/recall" className="cx-link">
+                      Recall can invite them for you <Icon name="arrow-right" size={11} />
+                    </Link>
+                  ))}
+              </div>
 
               {!loading && rows.length === 0 ? (
                 <EmptyView

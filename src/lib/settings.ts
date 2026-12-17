@@ -83,8 +83,8 @@ export const SETTINGS: SettingDef[] = [
     group: 'services',
     title: 'Services',
     icon: 'stethoscope',
-    summary: 'The services patients can book at this pharmacy.',
-    keywords: ['services', 'switch on', 'enable', 'disable', 'pgd', 'ready', 'booking journey', 'pharmacy first', 'vaccination'],
+    summary: 'The services patients can book at this pharmacy, and how each one is booked, paid for and followed up.',
+    keywords: ['services', 'switch on', 'enable', 'disable', 'pgd', 'ready', 'booking journey', 'pharmacy first', 'vaccination', 'configure', 'appointment type', 'reminders', 'aftercare', 'booking rules', 'follow-up', 'website', 'questionnaire', 'user journey'],
     oldNames: ['Pre-Consult', 'Active', 'Disabled'],
     effect: 'A service you switch on can be booked straight away. One you switch off keeps its booked appointments.',
   }),
@@ -181,6 +181,15 @@ export const SETTINGS: SettingDef[] = [
     effect: 'A new template can be used straight away.',
   }),
   def({
+    id: 'recall',
+    group: 'messages',
+    title: 'Recall',
+    icon: 'megaphone',
+    summary: 'How Recall invites patients: the sender name, how often, quiet hours and what you spend.',
+    keywords: ['recall', 'campaigns', 'sender name', 'quiet hours', 'frequency cap', 'spend cap', 'whatsapp', 'attribution', 'invites'],
+    effect: 'Applies to invites sent from now on. Campaigns already sending pick it up within the hour.',
+  }),
+  def({
     id: 'team-alerts',
     group: 'alerts',
     title: 'Team alerts',
@@ -260,7 +269,8 @@ export type Setting<T> = {
   /** Applies a change straight away, for actions that confirm on their own (invite, delete). */
   commit: (fn: (v: T) => T, what: string) => void;
   discard: () => void;
-  save: () => Promise<boolean>;
+  /** What the change log says was changed. */
+  save: (what?: string) => Promise<boolean>;
 };
 
 export function useSetting<T>(id: string, branchId: string): Setting<T> {
@@ -305,7 +315,7 @@ export function useSetting<T>(id: string, branchId: string): Setting<T> {
     put(key, { draft: undefined });
   };
 
-  const save = async () => {
+  const save = async (what = 'Changed') => {
     setSaving(true);
     setFailed(false);
     await wait(700);
@@ -315,7 +325,7 @@ export function useSetting<T>(id: string, branchId: string): Setting<T> {
       return false;
     }
     const cur = store.get(key) ?? {};
-    if (cur.draft !== undefined) put(key, { saved: cur.draft, draft: undefined, ...stamp('Changed') });
+    if (cur.draft !== undefined) put(key, { saved: cur.draft, draft: undefined, ...stamp(what) });
     return true;
   };
 

@@ -1,0 +1,513 @@
+{
+ "branch": {
+  "id": "riverside",
+  "name": "Riverside Pharmacy"
+ },
+ "now": "2026-12-03T11:20:00",
+ "reviewTargetHours": 4,
+ "requests": [
+  {
+   "id": "sn301",
+   "ref": "SN-4410",
+   "patient": {
+    "id": "16297",
+    "name": "Grace Whitfield",
+    "mobile": "07396484039",
+    "email": "grace.whitfield@example.com"
+   },
+   "type": "work",
+   "requested": {
+    "from": "2026-12-03",
+    "to": "2026-12-05"
+   },
+   "issued": null,
+   "requestedAt": "2026-12-03T09:12:00",
+   "status": "with-doctor",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-12-03T09:12:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-12-03T09:18:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 25,
+    "paidAt": "2026-12-03T09:13:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn301"
+   },
+   "incomeGbp": null
+  },
+  {
+   "id": "sn302",
+   "ref": "SN-4411",
+   "patient": {
+    "id": "16219",
+    "name": "Callum Fraser",
+    "mobile": "07204454650",
+    "email": "callum.fraser@example.com"
+   },
+   "type": "travel",
+   "requested": {
+    "from": "2026-12-02",
+    "to": "2026-12-02"
+   },
+   "issued": null,
+   "requestedAt": "2026-12-03T05:40:00",
+   "status": "with-doctor",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-12-03T05:40:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-12-03T05:46:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 30,
+    "paidAt": "2026-12-03T05:41:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn302"
+   },
+   "incomeGbp": null
+  },
+  {
+   "id": "sn303",
+   "ref": "SN-4412",
+   "patient": {
+    "id": "16143",
+    "name": "Nadia Rahman",
+    "mobile": "07731621786",
+    "email": "nadia.rahman@example.com"
+   },
+   "type": "work",
+   "requested": {
+    "from": "2026-12-01",
+    "to": "2026-12-05"
+   },
+   "issued": null,
+   "requestedAt": "2026-12-02T16:05:00",
+   "status": "with-doctor",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-12-02T16:05:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-12-02T16:11:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 25,
+    "paidAt": "2026-12-02T16:06:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn303"
+   },
+   "incomeGbp": null
+  },
+  {
+   "id": "sn304",
+   "ref": "SN-4413",
+   "patient": {
+    "id": "16053",
+    "name": "Tariq Aziz",
+    "mobile": "07305753518",
+    "email": "tariq.aziz@example.com"
+   },
+   "type": "gym",
+   "requested": {
+    "from": "2026-12-01",
+    "to": "2026-12-01"
+   },
+   "issued": null,
+   "requestedAt": "2026-12-02T19:30:00",
+   "status": "waiting-for-patient",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-12-02T19:30:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-12-02T19:36:00"
+    },
+    {
+     "step": "asked-patient",
+     "at": "2026-12-02T21:05:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 20,
+    "paidAt": "2026-12-02T19:31:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn304"
+   },
+   "incomeGbp": null
+  },
+  {
+   "id": "sn305",
+   "ref": "SN-4414",
+   "patient": {
+    "id": "15970",
+    "name": "Leila Haddad",
+    "mobile": "07357345657",
+    "email": "leila.haddad@example.com"
+   },
+   "type": "fit-to-return",
+   "requested": {
+    "from": "2026-12-04",
+    "to": "2026-12-04"
+   },
+   "issued": null,
+   "requestedAt": "2026-12-03T07:55:00",
+   "status": "waiting-for-patient",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-12-03T07:55:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-12-03T08:01:00"
+    },
+    {
+     "step": "asked-patient",
+     "at": "2026-12-03T09:30:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 25,
+    "paidAt": "2026-12-03T07:56:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn305"
+   },
+   "incomeGbp": null
+  },
+  {
+   "id": "sn306",
+   "ref": "SN-4415",
+   "patient": {
+    "id": "15910",
+    "name": "Dylan Kerr",
+    "mobile": "07049836372",
+    "email": "dylan.kerr@example.com"
+   },
+   "type": "work",
+   "requested": {
+    "from": "2026-11-28",
+    "to": "2026-12-02"
+   },
+   "issued": {
+    "from": "2026-11-28",
+    "to": "2026-11-30"
+   },
+   "requestedAt": "2026-11-28T10:20:00",
+   "status": "issued",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-11-28T10:20:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-11-28T10:26:00"
+    },
+    {
+     "step": "issued",
+     "at": "2026-11-28T13:55:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 25,
+    "paidAt": "2026-11-28T10:21:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn306"
+   },
+   "incomeGbp": 10.0
+  },
+  {
+   "id": "sn307",
+   "ref": "SN-4416",
+   "patient": {
+    "id": "15849",
+    "name": "Ruth Ellison",
+    "mobile": "07725183244",
+    "email": "ruth.ellison@example.com"
+   },
+   "type": "work",
+   "requested": {
+    "from": "2026-11-24",
+    "to": "2026-11-26"
+   },
+   "issued": {
+    "from": "2026-11-24",
+    "to": "2026-11-26"
+   },
+   "requestedAt": "2026-11-24T08:45:00",
+   "status": "issued",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-11-24T08:45:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-11-24T08:51:00"
+    },
+    {
+     "step": "issued",
+     "at": "2026-11-24T12:33:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 25,
+    "paidAt": "2026-11-24T08:46:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn307"
+   },
+   "incomeGbp": 10.0
+  },
+  {
+   "id": "sn308",
+   "ref": "SN-4417",
+   "patient": {
+    "id": "15786",
+    "name": "Jack Rowley",
+    "mobile": "07832768770",
+    "email": "jack.rowley@example.com"
+   },
+   "type": "travel",
+   "requested": {
+    "from": "2026-11-20",
+    "to": "2026-11-20"
+   },
+   "issued": {
+    "from": "2026-11-20",
+    "to": "2026-11-20"
+   },
+   "requestedAt": "2026-11-21T12:10:00",
+   "status": "issued",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-11-21T12:10:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-11-21T12:16:00"
+    },
+    {
+     "step": "issued",
+     "at": "2026-11-21T16:11:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 30,
+    "paidAt": "2026-11-21T12:11:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn308"
+   },
+   "incomeGbp": 12.0
+  },
+  {
+   "id": "sn309",
+   "ref": "SN-4418",
+   "patient": {
+    "id": "15741",
+    "name": "Zara Sheikh",
+    "mobile": "07799943037",
+    "email": "zara.sheikh@example.com"
+   },
+   "type": "gym",
+   "requested": {
+    "from": "2026-11-15",
+    "to": "2026-11-15"
+   },
+   "issued": {
+    "from": "2026-11-15",
+    "to": "2026-11-15"
+   },
+   "requestedAt": "2026-11-18T18:02:00",
+   "status": "issued",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-11-18T18:02:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-11-18T18:08:00"
+    },
+    {
+     "step": "asked-patient",
+     "at": "2026-11-18T19:02:00"
+    },
+    {
+     "step": "patient-replied",
+     "at": "2026-11-18T21:02:00"
+    },
+    {
+     "step": "issued",
+     "at": "2026-11-19T01:16:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 20,
+    "paidAt": "2026-11-18T18:03:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn309"
+   },
+   "incomeGbp": 8.0
+  },
+  {
+   "id": "sn310",
+   "ref": "SN-4419",
+   "patient": {
+    "id": "15687",
+    "name": "Harvey Stokes",
+    "mobile": "07771473245",
+    "email": "harvey@example.com"
+   },
+   "type": "work",
+   "requested": {
+    "from": "2026-11-12",
+    "to": "2026-11-14"
+   },
+   "issued": {
+    "from": "2026-11-12",
+    "to": "2026-11-14"
+   },
+   "requestedAt": "2026-11-12T07:30:00",
+   "status": "issued",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-11-12T07:30:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-11-12T07:36:00"
+    },
+    {
+     "step": "issued",
+     "at": "2026-11-12T11:57:00"
+    }
+   ],
+   "declineReason": null,
+   "payment": {
+    "paidGbp": 25,
+    "paidAt": "2026-11-12T07:31:00",
+    "refundedGbp": 0,
+    "refundedAt": null,
+    "paymentId": "pay-sn310"
+   },
+   "incomeGbp": 10.0
+  },
+  {
+   "id": "sn311",
+   "ref": "SN-4420",
+   "patient": {
+    "id": "15623",
+    "name": "Bella Conti",
+    "mobile": "07072112618",
+    "email": "bella.conti@example.com"
+   },
+   "type": "work",
+   "requested": {
+    "from": "2026-11-26",
+    "to": "2026-12-03"
+   },
+   "issued": null,
+   "requestedAt": "2026-11-26T13:15:00",
+   "status": "declined",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-11-26T13:15:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-11-26T13:21:00"
+    },
+    {
+     "step": "declined",
+     "at": "2026-11-26T15:15:00"
+    }
+   ],
+   "declineReason": "Longer than a private note can cover",
+   "payment": {
+    "paidGbp": 25,
+    "paidAt": "2026-11-26T13:16:00",
+    "refundedGbp": 25,
+    "refundedAt": "2026-11-26T15:16:00",
+    "paymentId": "pay-sn311"
+   },
+   "incomeGbp": null
+  },
+  {
+   "id": "sn312",
+   "ref": "SN-4421",
+   "patient": {
+    "id": "15570",
+    "name": "Felix Brandt",
+    "mobile": "07590002387",
+    "email": "felix.brandt@example.com"
+   },
+   "type": "fit-to-return",
+   "requested": {
+    "from": "2026-11-19",
+    "to": "2026-11-19"
+   },
+   "issued": null,
+   "requestedAt": "2026-11-19T15:40:00",
+   "status": "declined",
+   "timeline": [
+    {
+     "step": "requested",
+     "at": "2026-11-19T15:40:00"
+    },
+    {
+     "step": "with-doctor",
+     "at": "2026-11-19T15:46:00"
+    },
+    {
+     "step": "declined",
+     "at": "2026-11-19T17:40:00"
+    }
+   ],
+   "declineReason": "Not suitable for a private note",
+   "payment": {
+    "paidGbp": 25,
+    "paidAt": "2026-11-19T15:41:00",
+    "refundedGbp": 25,
+    "refundedAt": "2026-11-19T17:41:00",
+    "paymentId": "pay-sn312"
+   },
+   "incomeGbp": null
+  }
+ ]
+}

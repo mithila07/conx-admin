@@ -1,0 +1,66 @@
+/* Payments (payments-design.md). Flat, like every page but Home. */
+
+.cx-paytable .cx-table__num,
+.cx-paytable .is-num {
+  text-align: right;
+}
+.cx-pay__refund {
+  color: var(--conx-text-secondary);
+}
+.cx-pay__flag {
+  color: var(--conx-critical-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+/* Detail: lines of a sum, wrapped so each line can be ruled off */
+.cx-pd__line {
+  display: contents;
+}
+.cx-pd__line.is-total > * {
+  margin-top: var(--conx-space-100);
+  padding-top: var(--conx-space-200);
+  border-top: 1px solid var(--conx-border);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text);
+}
+.cx-pd__text {
+  margin: 0;
+  color: var(--conx-text);
+}
+.cx-ad__cols > section > .cx-pd__text {
+  padding: 0 var(--conx-space-400);
+}
+.cx-pd__field {
+  display: grid;
+  gap: var(--conx-space-200);
+}
+.cx-pd__basis {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-pd__inline {
+  display: inline;
+}
+.cx-ad__strong-link {
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-semibold);
+  line-height: 1.3;
+}
+.cx-pd__receipt {
+  display: grid;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-400);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+}
+.cx-pd__rhead {
+  margin: 0;
+  font-weight: var(--conx-weight-semibold);
+  font-size: var(--conx-text-lg);
+}
+
+/* A step's body starts clear of the subtitle, like the details */
+.cx-pd__step,
+.cx-pd__gap {
+  margin-top: var(--conx-space-300);
+}
