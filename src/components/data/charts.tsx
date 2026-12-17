@@ -174,9 +174,11 @@ type TrendProps = {
   compareLabel?: string;
   unit?: string;
   height?: number;
+  /** Tooltip, end label and axis numbers, for example £ figures or a rate. */
+  format?: (n: number) => string;
 };
 
-export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 220 }: TrendProps) {
+export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 220, format = formatCount }: TrendProps) {
   const t = useCssVars(TOKENS);
   const reduce = useReducedMotion();
   const last = data[data.length - 1];
@@ -184,7 +186,7 @@ export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 
   return (
     <div style={{ width: '100%', height }}>
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 8, right: 32, bottom: 0, left: -12 }}>
+        <LineChart data={data} margin={{ top: 8, right: 52, bottom: 0, left: -12 }}>
           <CartesianGrid vertical={false} stroke={t['--conx-chart-grid']} />
           <XAxis
             dataKey="label"
@@ -196,6 +198,8 @@ export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 
             tickLine={false}
             axisLine={false}
             allowDecimals={false}
+            tickFormatter={(n: number) => format(n)}
+            width={format === formatCount ? 60 : 72}
             tick={{ fill: t['--conx-text-secondary'], fontSize: 12 }}
           />
           <Tooltip
@@ -205,6 +209,7 @@ export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 
                 <TooltipCard
                   title={String(label)}
                   unit={unit}
+                  format={format}
                   rows={[
                     { name: valueLabel, value: Number(payload[0]?.payload.value), kind: 'series' as const },
                     ...(compareLabel && payload[0]?.payload.compare !== undefined
@@ -247,7 +252,7 @@ export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 
               content={({ x, y, index }) =>
                 index === data.length - 1 && last ? (
                   <text x={Number(x) + 8} y={Number(y) + 4} fill={t['--conx-text']} fontSize={12} fontWeight={600}>
-                    {formatCount(last.value)}
+                    {format(last.value)}
                   </text>
                 ) : null
               }

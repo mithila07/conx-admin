@@ -161,7 +161,7 @@ export function UsersPage({ def, branchId }: PageProps) {
                   body={view === 'active' ? 'Invite your team so they can sign in.' : view === 'invited' ? 'People you invite show here until they sign in for the first time.' : 'Deactivated users show here. They can be reactivated at any time.'}
                 />
               ) : (
-                <Table verticalAlign="top">
+                <Table verticalAlign="top" className="cx-users">
                   <TableHeader>
 <TableRow isHeaderRow>
                     <TableHeaderCell scope="col">User</TableHeaderCell>

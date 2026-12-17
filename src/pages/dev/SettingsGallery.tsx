@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react';
+import { BulkBar } from '../../components/settings/BulkBar';
 import { HoursRow, type HoursValue } from '../../components/settings/HoursRow';
+import { JourneySteps } from '../../components/settings/JourneySteps';
 import { SaveBar } from '../../components/settings/SaveBar';
 import { SentenceRule } from '../../components/settings/SentenceRule';
 import { SettingsNav } from '../../components/settings/SettingsNav';
+import type { JourneyStep } from '../../types/contract';
 import '../pm/settings/settings.css';
 
 function Spec({ label, children }: { label: string; children: ReactNode }) {
@@ -16,23 +19,40 @@ function Spec({ label, children }: { label: string; children: ReactNode }) {
 
 const noop = () => undefined;
 
-/** Review-only: the four custom Settings components, each in every state. Shown on /dev/components. */
+/** Review-only: the six custom Settings components, each in every state. Shown on /dev/components. */
 export function SettingsGallery({ Section }: { Section: (p: { id: string; title: string; note?: ReactNode; children: ReactNode }) => ReactNode }) {
   const [day, setDay] = useState<HoursValue>({ open: true, start: '09:00', end: '18:00', breaks: [{ start: '13:00', end: '13:30' }] });
   const [hours, setHours] = useState(24);
   const [pct, setPct] = useState(100);
+  const [steps, setSteps] = useState<JourneyStep[]>([
+    { kind: 'signup-pds', label: 'Your details' },
+    { kind: 'questionnaire', label: 'A few questions' },
+    { kind: 'book', label: 'Choose a time' },
+  ]);
+  const [ticked, setTicked] = useState(3);
+  const bulkActions = [
+    { label: 'Offer', onClick: noop },
+    { label: 'Stop offering', onClick: noop },
+  ];
+  const bulkMore = [
+    { label: 'Turn online booking on', onClick: noop },
+    { label: 'Apply message settings from…', onClick: noop },
+  ];
   const nav = (q?: string) => (
-    <div className="cx-set__nav" style={{ position: 'static', maxWidth: '17.5rem' }}>
-      <SettingsNav current="opening-hours" initialQuery={q} />
+    <div className="dev-setnav">
+      <SettingsNav variant="shell" current="opening-hours" initialQuery={q} />
     </div>
   );
 
   return (
     <>
-      <Section id="s-nav" title="Settings: nav" note="The left pane. Search matches titles, keywords and the old menu names. Up and down arrows move through the list; Enter opens the first match.">
+      <Section id="s-nav" title="Settings: nav" note="In the main sidebar’s place from 1200 wide (below that, the same list is the index page). Search matches titles, keywords and the old menu names. Up and down arrows move through the list; Enter opens the first match.">
         <Spec label="Default, with one selected">{nav()}</Spec>
         <Spec label="Search matched an old name">{nav('pre-consult')}</Spec>
         <Spec label="Search, no results">{nav('zzz')}</Spec>
+        <Spec label="Index page, below 1200 wide">
+          <SettingsNav current={null} />
+        </Spec>
       </Section>
 
       <Section id="s-save" title="Settings: save bar" note="Appears at the foot of the page on the first change. Shown in place here.">
@@ -91,6 +111,41 @@ export function SettingsGallery({ Section }: { Section: (p: { id: string; title:
         </Spec>
         <Spec label="Read only">
           <SentenceRule disabled parts={['Refund', { label: 'Deposit', value: 0, suffix: '%', onChange: noop }, 'of the deposit and', { label: 'Full price', value: 0, suffix: '%', onChange: noop }, 'of the full price.']} />
+        </Spec>
+      </Section>
+
+      <Section id="s-journey" title="Settings: journey steps" note="The booking steps of one service. Drag by the handle, or use Move up and Move down; a screen reader hears the new position. Book appointment is always last.">
+        <Spec label="Default (live)">
+          <JourneySteps steps={steps} onChange={setSteps} />
+        </Spec>
+        <Spec label="Error: empty label">
+          <JourneySteps steps={[{ kind: 'questionnaire', label: '' }, { kind: 'signup-pds', label: 'Your details' }, { kind: 'book', label: 'Choose a time' }]} errors={{ questionnaire: 'Enter what patients see.' }} onChange={noop} />
+        </Spec>
+        <Spec label="Read only">
+          <JourneySteps disabled steps={steps} onChange={noop} />
+        </Spec>
+      </Section>
+
+      <Section id="s-bulk" title="Settings: bulk bar" note="Lies over the services list's header row while rows are ticked, so the rows never move. Shown in place here.">
+        <Spec label="Rows ticked (live: Clear hides it)">
+          <div className="cx-svc__tablewrap" style={{ minHeight: '2.5rem' }}>
+            <BulkBar count={ticked} noun={['service', 'services']} actions={bulkActions} more={bulkMore} onClear={() => setTicked(0)} />
+          </div>
+          {ticked === 0 && (
+            <button type="button" className="cx-link" onClick={() => setTicked(3)}>
+              Tick 3 again
+            </button>
+          )}
+        </Spec>
+        <Spec label="One row ticked">
+          <div className="cx-svc__tablewrap" style={{ minHeight: '2.5rem' }}>
+            <BulkBar count={1} noun={['service', 'services']} actions={bulkActions} onClear={noop} />
+          </div>
+        </Spec>
+        <Spec label="An action not available">
+          <div className="cx-svc__tablewrap" style={{ minHeight: '2.5rem' }}>
+            <BulkBar count={2} noun={['service', 'services']} actions={[bulkActions[0], { ...bulkActions[1], isDisabled: true }]} onClear={noop} />
+          </div>
         </Spec>
       </Section>
     </>

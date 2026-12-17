@@ -56,7 +56,8 @@ export function PatientRecordPage() {
   const full = useMock<PatientRecord>('patient-16326', branchId);
   const store = usePatientStore();
 
-  const [sheet, setSheet] = useState<'edit' | 'call' | null>(null);
+  // ?do=edit opens Edit details, from "Fix contact details" on a failed message
+  const [sheet, setSheet] = useState<'edit' | 'call' | null>(params.get('do') === 'edit' ? 'edit' : null);
   const [merging, setMerging] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [deactivating, setDeactivating] = useState(false);

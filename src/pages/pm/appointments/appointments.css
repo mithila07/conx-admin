@@ -1,0 +1,480 @@
+/* Appointments: flat like every page but Home. Detail styles come from orders.css (.cx-od). */
+
+.cx-ap__tilemoney {
+  font-size: var(--conx-text-md);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+.cx-ap__tilelinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-100) var(--conx-space-200);
+}
+
+.cx-ap__book {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  min-height: 2.25rem;
+  padding: 0 var(--conx-space-300);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+  font-weight: var(--conx-weight-semibold);
+  font-size: var(--conx-text-sm);
+  text-decoration: none;
+}
+.cx-ap__book:hover {
+  background: var(--conx-primary-hover);
+}
+.cx-ap__book:active {
+  background: var(--conx-primary-pressed);
+}
+.cx-ap__book:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}
+
+.cx-ap__card {
+  padding: 0;
+}
+.cx-ap__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-bottom: 1px solid var(--conx-border);
+}
+.cx-ap__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-300) var(--conx-space-400) var(--conx-space-400);
+}
+.cx-ap__panel > .cx-pt__panel {
+  margin: 0;
+}
+
+.cx-ap__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200);
+}
+.cx-ap__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-150);
+}
+.cx-ap__range {
+  margin: 0 0 0 var(--conx-space-100);
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-ap__filterlinks {
+  padding: 0 var(--conx-space-400);
+}
+.cx-ap__caption,
+.cx-ap__filterlinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-100) var(--conx-space-300);
+  margin: 0;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-ap__legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-100);
+  margin-left: auto;
+  font-size: var(--conx-text-xs);
+}
+.cx-ap__key {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-left: var(--conx-space-150);
+  border-radius: 3px;
+  border: 1px solid var(--conx-border);
+}
+.cx-ap__key.is-closed {
+  background: var(--conx-surface-tertiary);
+}
+.cx-ap__key.is-norota {
+  background: var(--conx-hatch);
+}
+.cx-ap__key.is-away {
+  border-style: dashed;
+  border-color: var(--conx-border-strong);
+  background: var(--conx-neutral-bg);
+}
+.cx-ap__key.is-due {
+  width: auto;
+  height: auto;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-warning-bg);
+  color: var(--conx-warning-text);
+  font-weight: var(--conx-weight-semibold);
+  line-height: 1.3;
+}
+.cx-ap__note {
+  margin: 0;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+.cx-ap__viewhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200);
+  padding-right: var(--conx-space-400);
+}
+.cx-ap__viewhead .cx-pt__viewnote {
+  flex: 1 1 20rem;
+}
+
+.cx-ap__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cx-ap__none {
+  color: var(--conx-warning-text);
+  font-weight: var(--conx-weight-medium);
+}
+.cx-ap__zero {
+  color: var(--conx-text-tertiary);
+}
+.cx-ap__count {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.cx-btable__total td {
+  background: var(--conx-surface-secondary);
+}
+
+.cx-ap__train {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: var(--conx-text-xs);
+}
+
+.cx-ap__pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-300);
+}
+.cx-ap__plan li {
+  align-items: baseline;
+}
+
+/* The detail footer: links to ConX on the left, actions on the right */
+.cx-ad__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--conx-space-200);
+  width: 100%;
+}
+.cx-ad__more {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-300);
+  margin-right: auto;
+}
+.cx-ad__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Below 1024 px: the list becomes stacked rows */
+@media (max-width: 1023px) {
+  .cx-ap__legend {
+    margin-left: 0;
+  }
+  .cx-atable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cx-atable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'when patient menu'
+      'service status menu'
+      'clinician pay menu';
+    align-items: start;
+    gap: var(--conx-space-200) var(--conx-space-300);
+    padding: var(--conx-space-300) var(--conx-space-400);
+    border-bottom: 1px solid var(--conx-border);
+  }
+  .cx-atable tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .cx-atable tbody td:nth-child(1) { grid-area: when; }
+  .cx-atable tbody td:nth-child(2) { grid-area: patient; }
+  .cx-atable tbody td:nth-child(3) { grid-area: service; }
+  .cx-atable tbody td:nth-child(4) { grid-area: clinician; }
+  .cx-atable tbody td:nth-child(5) { grid-area: status; }
+  .cx-atable tbody td:nth-child(6) { grid-area: pay; }
+  .cx-atable tbody td:nth-child(7) { grid-area: menu; align-self: center; }
+  .cx-btable {
+    font-size: var(--conx-text-sm);
+  }
+}
+
+@media (max-width: 599px) {
+  .cx-ap__bar,
+  .cx-ap__panel {
+    padding-left: var(--conx-space-300);
+    padding-right: var(--conx-space-300);
+  }
+}
+
+@media (pointer: coarse) {
+  .cx-ap .astryx-button,
+  .cx-ap__count,
+  .cx-ap__book {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+/* Service name with its NHS or Private badge */
+.cx-ap__svc,
+.cx-ptable__cell > span.cx-ap__svc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-100);
+}
+
+/* ---------------- Appointment detail ----------------
+ * One rhythm on the 8-point scale: 16 inset everywhere, 8 between related things,
+ * 24 between groups, 8 from a heading to what it heads, 12 between timeline entries.
+ */
+
+.cx-ad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-600);
+  padding-top: var(--conx-space-300);
+  font-size: var(--conx-text-md);
+  line-height: 1.45;
+}
+.cx-ad__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-200);
+}
+
+/* Four key facts, read at a glance */
+.cx-ad__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  overflow: hidden;
+}
+.cx-ad__facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-100);
+  min-width: 0;
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-left: 1px solid var(--conx-border);
+}
+.cx-ad__facts > div:first-child {
+  border-left: 0;
+}
+.cx-ad__facts dt {
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-medium);
+  line-height: 1.3;
+  color: var(--conx-text-secondary);
+}
+.cx-ad__facts dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  min-width: 0;
+}
+.cx-ad__facts strong {
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--conx-text);
+}
+.cx-ad__facts strong.cx-od__due {
+  color: var(--conx-warning-text);
+}
+.cx-ad__facts dd > span {
+  font-size: var(--conx-text-sm);
+  line-height: 1.3;
+  color: var(--conx-text-secondary);
+}
+.cx-ad__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+}
+
+/* Booking line: inset to line up with the text inside the facts */
+.cx-ad__booked {
+  margin: 0;
+  padding: 0 var(--conx-space-400);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-ad__booked strong {
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text);
+}
+
+.cx-ad__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  gap: var(--conx-space-600);
+  align-items: start;
+}
+.cx-ad__cols > section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-200);
+  min-width: 0;
+}
+.cx-ad__cols .cx-od__h {
+  margin: 0;
+  padding: 0 var(--conx-space-400);
+  font-size: var(--conx-text-sm);
+  line-height: 1.3;
+}
+
+/* Timeline: a dot per event, messages in a hollow dot. Same 16 inset as the facts. */
+.cx-ad__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-300);
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--conx-space-400);
+}
+.cx-ad__timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--conx-space-500);
+}
+.cx-ad__timeline li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--conx-primary);
+}
+.cx-ad__timeline li.is-message::before {
+  background: var(--conx-surface);
+  border: 2px solid var(--conx-border-strong);
+  box-sizing: border-box;
+}
+.cx-ad__timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 3.5px;
+  top: calc(0.4em + 12px);
+  bottom: calc(-1 * var(--conx-space-300) + 4px);
+  width: 1px;
+  background: var(--conx-border);
+}
+.cx-ad__what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+  color: var(--conx-text);
+}
+.cx-ad__when {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+
+/* Payment: a small sum in a tinted card, 16 inset, total ruled off */
+.cx-ad__pay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-400);
+  padding: var(--conx-space-400);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface-secondary);
+}
+.cx-ad__sums {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--conx-space-200) var(--conx-space-400);
+  margin: 0;
+}
+.cx-ad__sums dt {
+  color: var(--conx-text-secondary);
+}
+.cx-ad__sums dd {
+  margin: 0;
+  text-align: right;
+  color: var(--conx-text);
+}
+.cx-ad__sums .is-total {
+  margin-top: var(--conx-space-100);
+  padding-top: var(--conx-space-200);
+  border-top: 1px solid var(--conx-border);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text);
+}
+.cx-ad__pay .cx-setlink {
+  font-size: var(--conx-text-sm);
+}
+
+@media (max-width: 719px) {
+  .cx-ad__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cx-ad__facts > div:nth-child(3) {
+    border-left: 0;
+  }
+  .cx-ad__facts > div:nth-child(n + 3) {
+    border-top: 1px solid var(--conx-border);
+  }
+  .cx-ad__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,7 +1,6 @@
 import { useEffect, type ComponentType } from 'react';
-import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { SettingsNav } from '../../../components/settings/SettingsNav';
-import { PageHeader } from '../../../components/shell/PageHeader';
 import { EmptyView, SampleDataNote } from '../../../components/ui/States';
 import { DEFAULT_SETTING, settingById } from '../../../lib/settings';
 import { sampleBranches } from '../../../lib/sample';
@@ -11,8 +10,10 @@ import { NotificationsPage, MessageTemplatesPage, PlanPage } from './MessagePage
 import { DiscountCodesPage, PaymentMethodsPage, RefundRulesPage } from './PaymentPages';
 import { OpeningHoursPage, PharmacyDetailsPage } from './PharmacyPages';
 import { ConsultationPricesPage, DocumentFeesPage, MedicinePricingPage } from './PricePages';
-import { ServicesPage, ShopProductsPage } from './ServicePages';
+import { ShopProductsPage } from './ServicePages';
+import { ServicesPage } from './ServiceList';
 import { RotaSetupPage, TeamAlertsPage, UsersPage } from './TeamPages';
+import { RecallSettingsPage } from './RecallSettings';
 import '../patients.css';
 import './settings.css';
 
@@ -31,20 +32,24 @@ const PAGES: Record<string, ComponentType<PageProps>> = {
   'discount-codes': DiscountCodesPage,
   notifications: NotificationsPage,
   'message-templates': MessageTemplatesPage,
+  recall: RecallSettingsPage,
   'team-alerts': TeamAlertsPage,
   'plan-and-products': PlanPage,
 };
 
 /**
- * Settings for one branch: the list of settings on the left, the chosen one on the right.
- * Each setting has its own address. Below 1024 wide the list is the index page and a
- * setting opens full width with a link back.
+ * Settings for one branch, as its own space. From 1200 wide the list of settings takes the main
+ * sidebar's place (see PmLayout) and the chosen setting fills the body, as wide as any other page.
+ * Below that there is no sidebar: /pm/settings is the index page of grouped cards, and a setting
+ * opens full width with ← Settings. Each setting has its own address at every width.
  */
 export function SettingsPage() {
   const { id } = useParams();
   const { branchId } = useOutletContext<PmContext>();
   const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
-  const def = settingById(id ?? DEFAULT_SETTING);
+  // From 1200 wide the index address shows a setting: the first of a filtered list, or the first of all
+  const [params] = useSearchParams();
+  const def = settingById(id ?? params.get('only')?.split(',')[0] ?? DEFAULT_SETTING);
   const Page = def ? PAGES[def.id] : null;
 
   useEffect(() => {
@@ -53,21 +58,21 @@ export function SettingsPage() {
 
   return (
     <div className={`cx-set ${id ? '' : 'is-index'}`}>
-      <PageHeader title={`Settings · ${branch}`} subtitle={`Changes here apply to ${branch} only.`} actions={null} />
-      <div className="cx-set__panes">
-        <aside className="cx-set__nav">
-          <SettingsNav current={def?.id ?? null} />
-        </aside>
-        <div className="cx-set__main">
-          {def && Page ? (
-            <Page key={`${branchId}|${def.id}`} def={def} branchId={branchId} branch={branch} />
-          ) : (
-            <div className="cx-set__card">
-              <EmptyView icon="search" title="No setting at this address" body="It may have moved. Search on the left, or start from the list." action={<Link to="/pm/settings" className="cx-link">All settings</Link>} />
-            </div>
-          )}
-          <SampleDataNote />
+      {!id && (
+        <div className="cx-set__index">
+          <h1 className="cx-visually-hidden">Settings</h1>
+          <SettingsNav current={null} />
         </div>
+      )}
+      <div className="cx-set__main">
+        {def && Page ? (
+          <Page key={`${branchId}|${def.id}`} def={def} branchId={branchId} branch={branch} />
+        ) : (
+          <div className="cx-set__card">
+            <EmptyView icon="search" title="No setting at this address" body="It may have moved. Search the settings list, or start from the top." action={<Link to="/pm/settings" className="cx-link">All settings</Link>} />
+          </div>
+        )}
+        <SampleDataNote />
       </div>
     </div>
   );

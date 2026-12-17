@@ -21,7 +21,7 @@ const SOURCE: Record<PatientSource, { label: string; icon: string }> = {
   'online-booking': { label: 'Online booking', icon: 'globe' },
 };
 
-const people = (n: number) => `${n} ${n === 1 ? 'patient' : 'patients'}`;
+const people = (n: number) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'patient' : 'patients'}`;
 
 /* ---------------- Patients ---------------- */
 
@@ -157,7 +157,7 @@ export function Patients({ loading, patients, periodLabel }: { loading: boolean;
 /* ---------------- Recall: patients due a follow-up ---------------- */
 
 const RECALL_NOTE: Record<PmProductState, string> = {
-  'in-use': 'Recall is texting and emailing these patients for you. Phone anyone who has not booked.',
+  'in-use': 'Recall can text, WhatsApp and email these patients for you. Phone anyone who has not booked.',
   requested: 'You have asked for Recall, which texts and emails these patients for you. Until it is on, contact them from each list.',
   'not-in-use': 'Recall can text and email these patients for you.',
 };
@@ -200,7 +200,7 @@ export function RecallDue({ loading, items, product }: { loading: boolean; items
               transition={reduce ? fade : { ...springFill, delay: 0.1 + k * STAGGER }}
             >
               <span className="cx-recall__count cx-num" aria-hidden="true">
-                {r.due}
+                {r.due.toLocaleString('en-GB')}
               </span>
               <span className="cx-recall__main">
                 <span className="cx-recall__name">
@@ -215,9 +215,20 @@ export function RecallDue({ loading, items, product }: { loading: boolean; items
                   {formatGbp(r.valueGbp)}
                 </Basis>
               </span>
-              <Link to={r.href} className="cx-link cx-recall__action">
-                See who <Icon name="arrow-right" size={12} />
-              </Link>
+              {product === 'in-use' && r.serviceId ? (
+                <span className="cx-recall__actions">
+                  <Link to={`/pm/recall/campaigns/new?service=${r.serviceId}`} className="cx-link cx-recall__action">
+                    Invite <Icon name="paper-plane" size={12} />
+                  </Link>
+                  <Link to={r.href} className="cx-link cx-recall__who">
+                    See who
+                  </Link>
+                </span>
+              ) : (
+                <Link to={r.href} className="cx-link cx-recall__action">
+                  See who <Icon name="arrow-right" size={12} />
+                </Link>
+              )}
             </motion.li>
           ))}
         </ul>
@@ -228,8 +239,8 @@ export function RecallDue({ loading, items, product }: { loading: boolean; items
           <span>
             {RECALL_NOTE[product]}{' '}
             {product === 'not-in-use' && (
-              <Link to="/pm/products?request=recall" className="cx-link">
-                Request Recall
+              <Link to="/pm/recall" className="cx-link">
+                See what Recall would bring in
               </Link>
             )}
           </span>

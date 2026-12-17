@@ -1,0 +1,14 @@
+.cx-setlink {
+  display: inline;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-setlink__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  white-space: nowrap;
+}
+.cx-setlink__link .cx-icon {
+  flex: none;
+}

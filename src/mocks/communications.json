@@ -1,0 +1,249 @@
+{
+ "branch": {
+  "id": "riverside",
+  "name": "Riverside Pharmacy"
+ },
+ "now": "2026-12-03T11:20:00",
+ "staff": [
+  {
+   "id": "st1",
+   "sentAt": "2026-12-03T10:05:00",
+   "patient": {
+    "id": "16260",
+    "name": "Imran Hussain"
+   },
+   "channel": "sms",
+   "kind": "staff",
+   "summary": "Your prescription has a query. Please call us on 0161 555 0142.",
+   "about": null,
+   "status": "delivered",
+   "failReason": null,
+   "sentBy": "Megan Lloyd"
+  },
+  {
+   "id": "st2",
+   "sentAt": "2026-12-02T15:40:00",
+   "patient": {
+    "id": "16143",
+    "name": "Nadia Rahman"
+   },
+   "channel": "email",
+   "kind": "staff",
+   "summary": "Your blood pressure readings: please bring your home monitor to your next check.",
+   "about": null,
+   "status": "delivered",
+   "failReason": null,
+   "sentBy": "Daniel Okoye"
+  },
+  {
+   "id": "st3",
+   "sentAt": "2026-12-02T11:12:00",
+   "patient": {
+    "id": "16008",
+    "name": "Marcus Okafor"
+   },
+   "channel": "sms",
+   "kind": "staff",
+   "summary": "We have your travel vaccines in stock. Reply or call to book.",
+   "about": null,
+   "status": "failed",
+   "failReason": "Number not in use",
+   "sentBy": "Megan Lloyd"
+  },
+  {
+   "id": "st4",
+   "sentAt": "2026-12-01T09:30:00",
+   "patient": {
+    "id": "15889",
+    "name": "Farah Malik"
+   },
+   "channel": "email",
+   "kind": "staff",
+   "summary": "Thank you for your feedback. We have passed it to the team.",
+   "about": null,
+   "status": "failed",
+   "failReason": "Email bounced: the address does not exist",
+   "sentBy": "Aisha Patel"
+  },
+  {
+   "id": "st5",
+   "sentAt": "2026-11-30T16:20:00",
+   "patient": {
+    "id": "15786",
+    "name": "Jack Rowley"
+   },
+   "channel": "sms",
+   "kind": "staff",
+   "summary": "Your order is delayed by a day. Sorry for the wait.",
+   "about": null,
+   "status": "delivered",
+   "failReason": null,
+   "sentBy": "Megan Lloyd"
+  },
+  {
+   "id": "st6",
+   "sentAt": "2026-11-28T12:00:00",
+   "patient": {
+    "id": "15710",
+    "name": "Maya Kapoor"
+   },
+   "channel": "email",
+   "kind": "staff",
+   "summary": "Weight management: your next review is due in December.",
+   "about": null,
+   "status": "delivered",
+   "failReason": null,
+   "sentBy": "Daniel Okoye"
+  },
+  {
+   "id": "st7",
+   "sentAt": "2026-11-27T10:45:00",
+   "patient": {
+    "id": "15612",
+    "name": "Samir Nasser"
+   },
+   "channel": "sms",
+   "kind": "staff",
+   "summary": "Please call us about your repeat prescription.",
+   "about": null,
+   "status": "failed",
+   "failReason": "Patient opted out of texts",
+   "sentBy": "Aisha Patel"
+  },
+  {
+   "id": "st8",
+   "sentAt": "2026-11-25T14:10:00",
+   "patient": {
+    "id": "14877",
+    "name": "George Tanner"
+   },
+   "channel": "email",
+   "kind": "staff",
+   "summary": "The form you asked for is attached.",
+   "about": null,
+   "status": "delivered",
+   "failReason": null,
+   "sentBy": "Megan Lloyd"
+  }
+ ],
+ "calls": [
+  {
+   "id": "cl1",
+   "at": "2026-12-03T09:40:00",
+   "patient": {
+    "id": "16155",
+    "name": "Peter Holloway"
+   },
+   "by": "Megan Lloyd",
+   "kind": "call-in",
+   "summary": "Asked whether her flu vaccine appointment is still on. Confirmed for Friday.",
+   "followUp": null
+  },
+  {
+   "id": "cl2",
+   "at": "2026-12-02T14:15:00",
+   "patient": {
+    "id": "16053",
+    "name": "Tariq Aziz"
+   },
+   "by": "Daniel Okoye",
+   "kind": "call-out",
+   "summary": "Called about high blood pressure reading. Advised to see GP this week.",
+   "followUp": "2026-12-09"
+  },
+  {
+   "id": "cl3",
+   "at": "2026-12-02T10:02:00",
+   "patient": {
+    "id": "15954",
+    "name": "George Tanner"
+   },
+   "by": "Aisha Patel",
+   "kind": "note",
+   "summary": "Patient prefers calls after 5pm.",
+   "followUp": null
+  },
+  {
+   "id": "cl4",
+   "at": "2026-12-01T16:30:00",
+   "patient": {
+    "id": "15876",
+    "name": "Simon Draper"
+   },
+   "by": "Megan Lloyd",
+   "kind": "call-in",
+   "summary": "Said they didn't get a reminder. Checked: SMS failed, number out of date. Updated.",
+   "followUp": null
+  },
+  {
+   "id": "cl5",
+   "at": "2026-11-29T11:20:00",
+   "patient": {
+    "id": "15786",
+    "name": "Jack Rowley"
+   },
+   "by": "Daniel Okoye",
+   "kind": "call-out",
+   "summary": "Left a voicemail about weight management review.",
+   "followUp": "2026-12-04"
+  },
+  {
+   "id": "cl6",
+   "at": "2026-11-27T13:05:00",
+   "patient": {
+    "id": "15729",
+    "name": "Liam Dunne"
+   },
+   "by": "Megan Lloyd",
+   "kind": "call-in",
+   "summary": "Asked about the price of the travel clinic. Sent the link to book.",
+   "followUp": null
+  }
+ ],
+ "enquiries": [
+  {
+   "id": "en1",
+   "at": "2026-12-03T08:14:00",
+   "name": "Rachel Ames",
+   "email": "rachel.ames@example.com",
+   "phone": null,
+   "subject": "Do you do ear wax removal on Saturdays?",
+   "body": "Hi, I work weekdays. Can I book ear wax removal on a Saturday morning? Thanks, Rachel",
+   "status": "new",
+   "patientId": null
+  },
+  {
+   "id": "en2",
+   "at": "2026-12-02T21:40:00",
+   "name": "Sofia Marino",
+   "email": "sofia.marino@example.com",
+   "phone": null,
+   "subject": "Travel vaccines for Thailand",
+   "body": "Hello, I am going to Thailand in February. Which vaccines do I need and can I get them all with you?",
+   "status": "new",
+   "patientId": "16235"
+  },
+  {
+   "id": "en3",
+   "at": "2026-12-01T12:30:00",
+   "name": "Ben Carter",
+   "email": null,
+   "phone": "07700 900456",
+   "subject": "Parking",
+   "body": "Is there parking near the pharmacy? I use a wheelchair.",
+   "status": "replied",
+   "patientId": null
+  },
+  {
+   "id": "en4",
+   "at": "2026-11-28T09:05:00",
+   "name": "Chloe Ashworth",
+   "email": "chloe.ashworth@example.com",
+   "phone": null,
+   "subject": "Order not received",
+   "body": "I ordered vitamin D online last week and it has not arrived.",
+   "status": "closed",
+   "patientId": "16086"
+  }
+ ]
+}

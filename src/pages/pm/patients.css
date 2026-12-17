@@ -319,7 +319,7 @@
   font-size: var(--conx-text-lg);
   line-height: 1.4;
 }
-.cx-ptable__cell > span,
+.cx-ptable__cell > span:not(.astryx-badge),
 .cx-ptable__cell > a:not(.astryx-button) {
   display: block;
 }
@@ -765,8 +765,12 @@
 .cx-form__lookup {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: start;
   gap: var(--conx-space-300);
+}
+/* Level with the box, not the foot of the field, so an error or help under the box doesn't move it */
+.cx-form__lookup > .astryx-button {
+  margin-top: 1.5rem;
 }
 .cx-form__note {
   margin: 0;
@@ -1231,4 +1235,17 @@
 /* Headings may wrap onto two lines, so a record table fits its card at 1280 */
 .cx-ptable__wrap .astryx-table-header-cell {
   white-space: normal;
+}
+
+.cx-pt__viewhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200);
+  margin: 0 0 var(--conx-space-300);
+}
+
+.cx-pt__viewhead .cx-pt__viewnote {
+  margin: 0;
 }

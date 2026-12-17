@@ -59,7 +59,7 @@ export type Money = {
   basis: string; // shown on hover: how it was worked out
 };
 
-export type PmProductId = 'conx' | 'ilm' | 'webx' | 'recall' | 'mypharmacy';
+export type PmProductId = 'conx' | 'ilm' | 'webx' | 'recall' | 'mypharmacy' | 'sick-notes';
 export type PmProductState = 'in-use' | 'not-in-use' | 'requested';
 
 export type LeakCause = 'no-show' | 'late-cancel' | 'unsaved' | 'unpaid' | 'refund';
@@ -122,7 +122,7 @@ export type PmHome = {
     sources: { source: PatientSource; patients: number; incomeGbp: number }[];
   };
   // ADDED 7 Dec 2026: patients due a follow-up or a reach-out, by service. A minimum, never a promise
-  recall: { id: string; service: string; reason: string; due: number; valueGbp: number; basis: string; href: string }[];
+  recall: { id: string; service: string; reason: string; due: number; valueGbp: number; basis: string; href: string; serviceId?: string }[];
   // ADDED 7 Dec 2026: one goal per team member, set by the manager, with the reward the manager chose
   teamGoals: { id: string; user: string; role: string; label: string; targetGbp: number; doneGbp: number; reward: string; basis: string }[];
   // EXTENSIONS
@@ -286,16 +286,53 @@ export type RotaSetup = {
   shift: { start: string; end: string; breakStart: string; breakEnd: string };
 };
 
+export type AppointmentKind = 'face-to-face' | 'video' | 'phone';
+export type JourneyStepKind = 'signup-pds' | 'questionnaire' | 'book';
+export type JourneyStep = { kind: JourneyStepKind; label: string };
+export type MessageMoment = 'confirmed' | 'moved' | 'cancelled' | 'aftercare';
+export type Channel = 'email' | 'sms';
+export type Amount<U extends string> = { amount: number; unit: U };
+
+/** One service at one branch: everything the old Configure dialog held, and the new sections. */
 export type ServiceSetting = {
   id: string; name: string; category: string; funding: 'nhs' | 'private';
-  ageMin: number; ageMax: number; sex: 'any' | 'female' | 'male';
-  priceGbp: number | null; groupAverageGbp: number | null;
-  on: boolean;
-  readiness: { pgdSigned: boolean; teamTrained: boolean; priceSet: boolean };
-  journey: ('signup-pds' | 'questionnaire' | 'book')[];
-  similarBranchesWeekly: number | null;
   description: string;
+  offered: boolean;
+  /** Price set and someone assigned are worked out from the rest of the record. */
+  readiness: { pgdSigned: boolean; trainedUserIds: string[]; pgdExpiresOn: string | null };
+  /** Read only: set by the PGD. */
+  eligibility: { ageMin: number; ageMax: number; sex: 'any' | 'female' | 'male' };
+  types: { kind: AppointmentKind; lengthMins: number }[];
+  clinicianIds: string[]; roomIds: string[];
+  booking: { online: boolean; minNotice: Amount<'hours' | 'days'>; maxAhead: Amount<'days' | 'weeks'>; maxPerDay: number | null; gapAfterMins: number };
+  journey: {
+    /** Book appointment is always last. */
+    steps: JourneyStep[];
+    questionnaireOptional: boolean;
+    reviewAnswers: boolean;
+    /** NHS services only; null for private ones. */
+    privateIfNotNhsEligible: boolean | null;
+    questionnaire: { name: string; version: string } | null;
+  };
+  price: {
+    nhsFeeGbp: number | null; privatePriceGbp: number | null;
+    groupAverageGbp: number | null; nationalAverageGbp: number | null;
+    payment: 'full-online' | 'deposit-online' | 'in-pharmacy'; depositGbp: number | null;
+    refunds: 'branch' | { bands: RefundBand[]; otherwisePct: number };
+    discountCodesAllowed: boolean;
+  };
+  messages: {
+    moments: { moment: MessageMoment; email: boolean; sms: boolean }[];
+    reminders: (Amount<'hours' | 'days'> & { channel: Channel })[];
+    aftercare: { afterAmount: number; afterUnit: 'hours' | 'days'; templateId: string | null };
+  };
+  followUp: { dueBack: Amount<'weeks' | 'months'> | null; suggestBooking: boolean };
+  website: { show: boolean; displayName: string; description: string; imageUrl: string | null; featured: boolean };
+  alertUserIds: string[];
+  similarBranchesWeekly: number | null;
+  /** Booked appointments in the next 14 days. */
   upcomingBookings: number;
+  lastChanged: SettingChange | null;
 };
 
 export type ShopProduct = { id: string; name: string; category: string; priceGbp: number; published: boolean; doses: string };
@@ -348,4 +385,397 @@ export type TeamAlerts = {
 export type PlanAndProducts = {
   plan: string; nextInvoice: string; accountOwner: string;
   products: { id: string; name: string; state: 'in-use' | 'not-in-use' | 'requested'; line: string }[];
+};
+
+/* ---------------- Appointments (appointments-design.md) ---------------- */
+
+/** Twelve statuses on the live build become these seven. */
+export type AppointmentStatus = 'awaiting-payment' | 'booked' | 'waiting' | 'in-consultation' | 'completed' | 'cancelled' | 'did-not-attend';
+export type BookedThrough = 'website' | 'in-pharmacy' | 'phone' | 'ad-hoc' | 'recall';
+
+export type Appointment = {
+  id: string;
+  ref: string;
+  start: string;
+  lengthMins: number;
+  type: AppointmentKind;
+  patient: { id: string; name: string };
+  service: { id: string; name: string; funding: 'nhs' | 'private' };
+  clinician: { id: string; name: string } | null;
+  room: { id: string; name: string } | null;
+  status: AppointmentStatus;
+  tags: ('follow-up' | 'in-review')[];
+  bookedAt: string;
+  bookedThrough: BookedThrough;
+  /** The Recall campaign the patient booked from, when bookedThrough is 'recall'. */
+  recallCampaign?: { id: string; name: string } | null;
+  bookedBy: string;
+  questionnaire: 'submitted' | 'not-yet' | 'not-needed';
+  cancelledAt: string | null;
+  /** Did not attend, and booked again since. */
+  rebooked: boolean;
+  /** method 'nhs': the NHS pays the fee; the patient pays nothing. */
+  payment: {
+    priceGbp: number;
+    depositPaidGbp: number;
+    paidGbp: number;
+    balanceGbp: number;
+    method: 'online' | 'in-pharmacy' | 'nhs' | null;
+    refundedGbp: number;
+    refundDueGbp: number;
+  };
+};
+
+export type UnavailabilityReason = 'break' | 'lunch' | 'training' | 'meeting' | 'idle' | 'dms' | 'other';
+
+/**
+ * Opening hours, rota mode, team and services come from Settings (one source each).
+ * Messages and activity are worked out from the fields above in lib/appointments.ts.
+ */
+export type AppointmentsPage = {
+  branch: { id: string; name: string };
+  /** The review's "now". */
+  now: string;
+  shifts: { personId: string; date: string; start: string; end: string }[];
+  unavailability: { id: string; personId: string; start: string; end: string; reason: UnavailabilityReason; note: string | null }[];
+  appointments: Appointment[];
+};
+
+/* ---------------- Orders (orders-design.md) ---------------- */
+
+export type OrderStage = 'to-dispense' | 'ready' | 'collected' | 'cancelled';
+
+export type OrderItem = {
+  shortName: string;
+  fullName: string;
+  qty: number;
+  unitPriceGbp: number;
+  lineTotalGbp: number;
+  source: 'prescription' | 'shop' | 'document-fee';
+};
+
+export type Order = {
+  id: string;
+  number: string;
+  createdAt: string;
+  patient: { id: string; name: string; mobile: string | null };
+  prescriber: { name: string; role: string; consultationAt: string; conxUrl: string } | null;
+  items: OrderItem[];
+  totalGbp: number;
+  payment: {
+    status: 'unpaid' | 'paid' | 'refunded' | 'part-refunded';
+    method: 'online' | 'in-pharmacy' | null;
+    paidAt: string | null;
+    paidGbp: number;
+    refundedGbp: number;
+    balanceGbp: number;
+  };
+  stage: OrderStage;
+  messages: { kind: 'ready'; channel: Channel; sentAt: string }[];
+  activity: { at: string; who: string; change: string }[];
+};
+
+/** Summary, stage counts and overdue days are worked out from the orders, so they always agree. */
+export type OrdersPage = {
+  branch: { id: string; name: string };
+  now: string;
+  overdueAfterDays: number;
+  orders: Order[];
+};
+
+/* ---------------- Sick notes (sick-notes-design.md) ---------------- */
+
+export type SickNoteStatus = 'with-doctor' | 'waiting-for-patient' | 'issued' | 'declined';
+export type NoteType = 'work' | 'travel' | 'gym' | 'fit-to-return';
+
+/** The pharmacy sees status and payment only: never the patient's answers or the note. */
+export type SickNoteRequest = {
+  id: string;
+  ref: string;
+  patient: { id: string; name: string; mobile: string | null; email: string };
+  type: NoteType;
+  requested: { from: string; to: string };
+  /** Differs from requested when the doctor changed the dates. */
+  issued: { from: string; to: string } | null;
+  requestedAt: string;
+  status: SickNoteStatus;
+  timeline: { step: 'requested' | 'with-doctor' | 'asked-patient' | 'patient-replied' | 'issued' | 'declined'; at: string }[];
+  /** The category only, never the clinical detail. */
+  declineReason: string | null;
+  payment: { paidGbp: number; paidAt: string; refundedGbp: number; refundedAt: string | null; paymentId: string };
+  /** The pharmacy's share, once issued. */
+  incomeGbp: number | null;
+};
+
+export type SickNotesData = {
+  branch: { id: string; name: string };
+  now: string;
+  reviewTargetHours: number;
+  requests: SickNoteRequest[];
+};
+
+export type SickNoteSettings = {
+  offered: boolean;
+  types: { id: NoteType; label: string; help: string; on: boolean; priceGbp: number; groupAverageGbp: number; nationalAverageGbp: number }[];
+  sharePct: number;
+  website: { show: boolean; featured: boolean };
+  alerts: { issued: string[]; declined: string[] };
+};
+
+/* ---------------- Communications (communications-design.md) ---------------- */
+
+export type MessageKind = 'confirmation' | 'moved' | 'cancelled' | 'reminder' | 'aftercare' | 'order-ready' | 'sick-note' | 'staff';
+
+export type MessageRow = {
+  id: string;
+  sentAt: string;
+  patient: { id: string; name: string } | null;
+  channel: 'email' | 'sms' | 'push';
+  kind: MessageKind;
+  summary: string;
+  about: { kind: 'appointment' | 'order' | 'sick-note'; id: string; label: string } | null;
+  status: 'delivered' | 'sent' | 'failed';
+  failReason: string | null;
+  /** Staff messages. */
+  sentBy: string | null;
+  /** SMS only. */
+  costGbp: number | null;
+  /** EXTENSION: the service behind an appointment message, for its settings link. */
+  serviceId?: string;
+};
+
+export type CallNote = { id: string; at: string; patient: { id: string; name: string }; by: string; kind: 'call-in' | 'call-out' | 'note'; summary: string; followUp: string | null };
+export type Enquiry = { id: string; at: string; name: string | null; email: string | null; phone: string | null; subject: string; body: string; status: 'new' | 'replied' | 'closed'; patientId: string | null };
+
+/** Automatic messages are worked out from appointments, orders and sick notes; these are the rest. */
+export type CommunicationsData = {
+  branch: { id: string; name: string };
+  now: string;
+  staff: (MessageRow & { kind: 'staff' })[];
+  calls: CallNote[];
+  enquiries: Enquiry[];
+};
+
+/* ---------------- Payments (payments-design.md) ---------------- */
+
+export type PaymentFor = 'appointment' | 'order' | 'sick-note' | 'document-fee';
+export type PaymentStatus = 'paid' | 'part-refunded' | 'refunded' | 'unpaid' | 'failed';
+
+export type PaymentRow = {
+  id: string;
+  ref: string;
+  at: string;
+  patient: { id: string; name: string } | null;
+  for: { kind: PaymentFor; id: string; label: string };
+  /** Null for an unpaid row: nothing has been taken yet. */
+  method: 'online' | 'in-pharmacy' | null;
+  card: { brand: string; last4: string } | null;
+  /** Negative for refunds. */
+  amountGbp: number;
+  status: PaymentStatus;
+  /** Payment id, for refund rows. */
+  refundOf: string | null;
+  refundableGbp: number;
+  discount: { code: string; offGbp: number } | null;
+  takenBy: string | null;
+  /** EXTENSIONS: why a card payment failed, an amount too large to be real, a refund's reason. */
+  failReason?: string | null;
+  flagged?: boolean;
+  reason?: string | null;
+  /** EXTENSION: items and prices, for the detail. */
+  items?: { label: string; gbp: number }[];
+  serviceId?: string;
+};
+
+/** Failed card attempts and records with impossible amounts. Everything else comes from the source records. */
+export type PaymentsExtra = { extra: (Omit<PaymentRow, 'refundOf' | 'refundableGbp' | 'discount' | 'takenBy'> & { failReason: string | null; flagged: boolean })[] };
+
+/* ---------------- Reports (reports-design.md) ---------------- */
+
+export type ReportId = 'money' | 'clinical-quality' | 'health-assessments' | 'feedback' | 'group';
+
+export type ReportWeek = {
+  week: string;
+  onlineGbp: number;
+  inPharmacyGbp: number;
+  groupIncomeGbp: number;
+  nationalIncomeGbp: number;
+  appointments: number;
+  dna: number;
+  groupDnaRate: number;
+  nationalDnaRate: number;
+  attended: number;
+  saved: number;
+  outcome: number;
+  waitMedianDays: number;
+  waitP90Days: number;
+  groupWaitMedianDays: number;
+  nationalWaitMedianDays: number;
+  lost: Record<LeakCause, number>;
+  assessments: number;
+  people: number;
+  returning: number;
+};
+
+export type ReportsData = {
+  branch: { id: string; name: string };
+  now: string;
+  weeks: ReportWeek[];
+  services: { name: string; share: number; change: number | null }[];
+  sickNotesByMonth: { month: string; requests: number; issued: number; refunded: number; shareGbp: number }[];
+  capacity: { day: string; bookableHours: number; bookedHours: number }[];
+  lengths: { clinician: string; medianMins: number }[];
+  branchMedianMins: number;
+  turnaround: { kind: string; medianHours: number; groupHours: number }[];
+  assessmentMix: Record<'gender' | 'age' | 'bmi' | 'cardio' | 'metabolic', { name: string; share: number }[]>;
+  group: {
+    metrics: { id: string; label: string; unit: 'gbp' | 'percent' | 'days' | 'count'; value: number; group: number; national: number; higherIsBetter: boolean }[];
+    branches: { name: string; score: number; current: boolean }[];
+  };
+};
+
+/* ---------------- Account and help (account-and-help-design.md) ---------------- */
+
+export type Profile = {
+  name: string;
+  email: string;
+  mobile: string;
+  twoStep: boolean;
+  twoStepMethod: string;
+  lockAfterMins: number;
+  devices: { id: string; name: string; lastActive: string; current: boolean }[];
+};
+
+/** No seats: ConX is priced per branch (CLAUDE.md wins over the brief). */
+export type Billing = {
+  isOwner: boolean;
+  ownerName: string;
+  plan: { name: string; priceGbp: number; period: 'month' | 'year'; renewsOn: string } | null;
+  usage: { item: string; quantity: number; unitGbp: number | null; costGbp: number; href: string }[];
+  invoices: { id: string; number: string; date: string; amountGbp: number; status: 'paid' | 'due' | 'failed' }[];
+  paymentMethod: { kind: 'card' | 'direct-debit'; last4: string } | null;
+  paymentFailed: { since: string; pauseOn: string } | null;
+};
+
+export type IssueReport = {
+  id: string;
+  ref: string;
+  createdAt: string;
+  what: string;
+  expected: string;
+  page: string;
+  browser: string;
+  impact: 'blocking' | 'slows' | 'minor';
+  status: 'received' | 'investigating' | 'fixed' | 'closed';
+  replies: { at: string; from: string; body: string }[];
+};
+
+export type FeatureRequest = { id: string; at: string; what: string; why: string; often: string; status: 'received' | 'planned' | 'done' | 'not-planned' };
+
+export type AccountData = { profile: Profile; billing: Billing; issues: IssueReport[]; requests: FeatureRequest[] };
+
+/* ---------------- Recall (recall-design.md) ---------------- */
+
+/** Care reminder: patients due NHS or clinical care. Offer: private services, only to patients who agreed to offers. */
+export type RecallPurpose = 'care' | 'offer';
+export type RecallChannel = 'sms' | 'whatsapp' | 'email';
+export type RecallCampaignStatus = 'always-on' | 'scheduled' | 'sending' | 'paused' | 'finished' | 'draft';
+
+/** Patients a service could bring back. Price and £ come from the service's own price in Settings. */
+export type RecallOpportunity = {
+  serviceId: string;
+  /** Why they're due, in plain words. */
+  rule: string;
+  dueNow: number;
+  /** Due, with consent and a contact detail on at least one channel, less the exclusions. */
+  contactable: number;
+  excluded: { optedOut: number; deceased: number; alreadyBooked: number; contactedRecently: number; notForMe: number; noContact: number };
+  bookedThisMonth: number;
+  /** The always-on campaign running for this service, if any. */
+  alwaysOnCampaignId: string | null;
+  /** Patients due who agreed to offers (an Offer reaches only these). */
+  agreedToOffers: number;
+};
+
+export type RecallWeek = { week: string; sent: number; booked: number; attended: number; spentGbp: number };
+
+export type RecallPatientRow = {
+  patientId: string;
+  name: string;
+  channel: RecallChannel;
+  status: 'sent' | 'opened' | 'tapped' | 'booked' | 'attended' | 'did-not-attend' | 'walk-in' | 'not-for-me';
+  bookedFor: string | null;
+  /** How the booking was matched: the tracked link, or by NHS number when they phoned or walked in. */
+  matched: 'link' | 'phone' | 'in-pharmacy' | null;
+  gbp: number;
+};
+
+export type RecallCampaign = {
+  id: string;
+  /** Monthly budget for paid messages (recall-design.md 8a). Null when it uses email only. */
+  budgetMonthlyGbp?: number | null;
+  name: string;
+  serviceId: string | null;
+  audienceId: string | null;
+  purpose: RecallPurpose;
+  status: RecallCampaignStatus;
+  channels: RecallChannel[];
+  when: { kind: 'always-on'; daysBeforeDue: number } | { kind: 'once'; at: string };
+  reminderIfNotBookedDays: number | null;
+  reminderBeforeAppointment: boolean;
+  createdAt: string;
+  createdBy: string;
+  /** The price each booking was made at. */
+  priceGbp: number;
+  sent: number;
+  delivered: number;
+  opened: number;
+  tapped: number;
+  booked: number;
+  attended: number;
+  spentGbp: number;
+  answers: { walkIn: number; notForMe: number };
+  followUp: { notOpened: number; notBooked: number; notAttended: number };
+  /** Share of bookings made within 48 hours of the invite. */
+  within48hPct: number | null;
+  byChannel: { channel: RecallChannel; sent: number; delivered: number; booked: number; spentGbp: number }[];
+  weeks: RecallWeek[];
+  patients: RecallPatientRow[];
+};
+
+export type RecallAudience = {
+  id: string;
+  name: string;
+  /** Plain-words rules, from approved categories only. */
+  rules: { category: 'demographics' | 'visits' | 'bookings' | 'contact' | 'clinical'; text: string }[];
+  count: number;
+  asOf: string;
+  usedBy: string[];
+  archived: boolean;
+};
+
+export type RecallData = {
+  branch: { id: string; name: string };
+  now: string;
+  /** When the patient data was last refreshed. Every count is as of this time. */
+  asOf: string;
+  opportunities: RecallOpportunity[];
+  reach: { channel: RecallChannel; reachable: number }[];
+  /** Patients with no mobile and no email. */
+  noContact: number;
+  /** Free slots from now to the end of this week, the same count as Appointments › Free slots. */
+  freeSlotsThisWeek: number;
+  campaigns: RecallCampaign[];
+  audiences: RecallAudience[];
+};
+
+export type RecallSettings = {
+  senderName: string;
+  whatsapp: { status: 'approved' | 'pending' | 'not-set-up'; number: string | null };
+  cap: { messages: number; days: number };
+  quiet: { from: string; to: string };
+  spendCapGbp: number | null;
+  countWithinDays: number;
+  /** Sample cost per message, pence. Email is free. */
+  pricePence: { sms: number; whatsapp: number };
 };

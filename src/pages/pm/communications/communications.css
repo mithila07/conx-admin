@@ -1,0 +1,44 @@
+/* Communications (communications-design.md). Flat, like every page but Home. */
+
+.cx-cm__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cx-cm__open:hover {
+  text-decoration: underline;
+}
+.cx-cm__kind {
+  font-weight: var(--conx-weight-medium);
+}
+.cx-cm__line {
+  max-width: 28rem;
+}
+.cx-cm__summary {
+  max-width: 32rem;
+}
+.cx-cm__loading {
+  display: grid;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-400);
+}
+
+/* The message as the patient got it */
+.cx-cm__message {
+  display: grid;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-400);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface-secondary);
+  color: var(--conx-text);
+}
+.cx-cm__message p {
+  margin: 0;
+}
+.cx-cm__subject {
+  font-weight: var(--conx-weight-semibold);
+}

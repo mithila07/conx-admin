@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Icon } from '../ui/Icon';
@@ -6,14 +6,21 @@ import './topbar.css';
 
 export type ShellUser = { name: string; role: string; initials: string };
 
+type MenuItems = ComponentProps<typeof DropdownMenu>['items'];
+/** A workspace's own help (?) and account menus. Without them the bar shows the plain defaults. */
+export type ShellMenus = { help: MenuItems; account: MenuItems };
+
 type Props = {
   /** The ContextSwitcher for this workspace. */
   switcher: ReactNode;
   user: ShellUser;
   onOpenMenu?: () => void;
+  /** Goes first in the bar, such as Exit settings in a focused space. */
+  leading?: ReactNode;
+  menus?: ShellMenus;
 };
 
-export function TopBar({ switcher, user, onOpenMenu }: Props) {
+export function TopBar({ switcher, user, onOpenMenu, leading, menus }: Props) {
   return (
     <header className="cx-topbar">
       {onOpenMenu && (
@@ -21,16 +28,19 @@ export function TopBar({ switcher, user, onOpenMenu }: Props) {
           <Icon name="burger-menu" size={18} />
         </button>
       )}
+      {leading && <div className="cx-topbar__leading">{leading}</div>}
 
       <div className="cx-topbar__actions">
         <div className="cx-topbar__switcher">{switcher}</div>
         <DropdownMenu
           button={{ label: 'Help and support', variant: 'ghost', isIconOnly: true, icon: <Icon name="interrogation" size={16} /> }}
-          items={[
-            { label: 'Help and FAQ', icon: <Icon name="interrogation" size={14} /> },
-            { label: 'Report an issue', icon: <Icon name="comment" size={14} /> },
-            { label: 'Request a feature', icon: <Icon name="bulb" size={14} /> },
-          ]}
+          items={
+            menus?.help ?? [
+              { label: 'Help and FAQ', icon: <Icon name="interrogation" size={14} /> },
+              { label: 'Report an issue', icon: <Icon name="comment" size={14} /> },
+              { label: 'Request a feature', icon: <Icon name="bulb" size={14} /> },
+            ]
+          }
         />
 
         <DropdownMenu
@@ -46,10 +56,12 @@ export function TopBar({ switcher, user, onOpenMenu }: Props) {
               <Icon name="angle-small-down" size={14} className="cx-topbar__chevron" />
             </button>
           )}
-          items={[
-            { label: 'Your profile', icon: <Icon name="user" size={14} /> },
-            { label: 'Sign out', icon: <Icon name="exit" size={14} /> },
-          ]}
+          items={
+            menus?.account ?? [
+              { label: 'Your profile', icon: <Icon name="user" size={14} /> },
+              { label: 'Sign out', icon: <Icon name="exit" size={14} /> },
+            ]
+          }
         />
       </div>
     </header>

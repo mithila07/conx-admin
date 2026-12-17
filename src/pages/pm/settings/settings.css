@@ -1,107 +1,43 @@
 /* Settings (pharmacy manager). Flat, like every page other than Home: white surfaces,
-   hairline borders, no gradients. Two panes: the list of settings, then the chosen one. */
+   hairline borders, no gradients. Its own space: from 1200 wide the list of settings takes the
+   main sidebar's place (same spot, same width, same dark look) and the setting fills the body
+   at the usual page width. Below 1200 there is no sidebar: the list is the index page. */
 
 .cx-set {
   display: grid;
   gap: var(--conx-space-400);
   font-size: var(--conx-text-lg);
 }
-.cx-set > .cx-page-header {
-  margin-bottom: 0;
-}
-
-.cx-set__panes {
+.cx-set__main {
   display: grid;
-  grid-template-columns: 17.5rem minmax(0, 1fr);
-  gap: var(--conx-space-500);
-  align-items: start;
+  gap: var(--conx-space-400);
+  min-width: 0;
+}
+/* From 1200 the sidebar is the list, so the index page and the links back aren't needed */
+.cx-set__index {
+  display: none;
 }
 
-/* ---------------- Left pane: SettingsNav ---------------- */
+/* ---------------- SettingsNav, shared ---------------- */
 
-.cx-set__nav {
-  position: sticky;
-  top: calc(var(--conx-topbar-height) + var(--conx-space-400));
-  max-height: calc(100vh - var(--conx-topbar-height) - var(--conx-space-800));
-  overflow-y: auto;
-  background: var(--conx-surface);
-  border: 1px solid var(--conx-border);
-  border-radius: var(--conx-radius-lg);
-  scrollbar-width: thin;
-}
-
-.cx-setnav__search {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: var(--conx-space-300);
-  background: var(--conx-surface);
-  border-bottom: 1px solid var(--conx-border);
-}
-.cx-setnav__list {
-  padding: var(--conx-space-200) var(--conx-space-200) var(--conx-space-300);
-}
-.cx-setnav__group + .cx-setnav__group {
-  margin-top: var(--conx-space-200);
-  padding-top: var(--conx-space-200);
-  border-top: 1px solid var(--conx-border);
-}
 .cx-setnav__group ul {
   display: grid;
-  gap: 1px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.cx-setnav__label {
-  margin: 0;
-  padding: var(--conx-space-150) var(--conx-space-300) var(--conx-space-100);
-  font-size: var(--conx-text-sm);
-  font-weight: var(--conx-weight-semibold);
-  color: var(--conx-text-secondary);
 }
 .cx-setnav__item {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--conx-space-300);
-  min-height: 2.25rem;
-  padding: var(--conx-space-150) var(--conx-space-300);
-  border-radius: var(--conx-radius-md);
-  color: var(--conx-text);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--conx-duration-fast) var(--conx-ease-out);
+  transition: background-color var(--conx-duration-fast) var(--conx-ease-out), color var(--conx-duration-fast) var(--conx-ease-out);
+  -webkit-tap-highlight-color: transparent;
 }
 .cx-setnav__item .cx-icon {
   flex: none;
-  color: var(--conx-icon-secondary);
-}
-.cx-setnav__item:hover {
-  background: var(--conx-surface-hover);
-}
-.cx-setnav__item:focus-visible {
-  outline: 2px solid var(--conx-focus-ring);
-  outline-offset: -2px;
-}
-.cx-setnav__item.is-on {
-  background: var(--conx-selected-bg);
-  color: var(--conx-selected-text);
-  font-weight: var(--conx-weight-semibold);
-}
-.cx-setnav__item.is-on .cx-icon {
-  color: var(--conx-selected-text);
-}
-/* The marker: selection is never shown by colour alone */
-.cx-setnav__item.is-on::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.5rem;
-  bottom: 0.5rem;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--conx-emphasis);
 }
 .cx-setnav__text {
   display: grid;
@@ -111,24 +47,159 @@
 .cx-setnav__was {
   font-size: var(--conx-text-sm);
   font-weight: var(--conx-weight-regular);
-  color: var(--conx-text-secondary);
 }
-.cx-setnav__chev {
+.cx-setnav__chev,
+.cx-setnav__desc {
   display: none;
 }
 .cx-setnav__none {
   margin: 0;
   padding: var(--conx-space-400) var(--conx-space-300);
+}
+
+/* ---------------- In the sidebar's place ----------------
+   Same spot and width as the main menu, but light, so it never reads as the main menu:
+   white surface, hairline edge, the colour logo, and the usual violet selected state. */
+
+.cx-setnav.is-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--conx-space-400) var(--conx-space-300);
+  gap: var(--conx-space-200);
+  background: var(--conx-surface);
+  border-right: 1px solid var(--conx-border);
+  color: var(--conx-text-secondary);
+}
+.is-shell .cx-setnav__search {
+  padding: 0 var(--conx-space-100) var(--conx-space-200);
+}
+.is-shell .cx-setnav__list {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-400);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.is-shell .cx-setnav__label {
+  margin: 0;
+  padding: 0 var(--conx-space-300) var(--conx-space-150);
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--conx-text-secondary);
+}
+.is-shell .cx-setnav__group ul {
+  gap: var(--conx-space-050);
+}
+.is-shell .cx-setnav__item {
+  min-height: 2.25rem;
+  padding: var(--conx-space-150) var(--conx-space-300);
+  border-radius: var(--conx-radius-md);
+  color: var(--conx-text);
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-medium);
+}
+.is-shell .cx-setnav__item .cx-icon {
+  color: var(--conx-icon-secondary);
+}
+.is-shell .cx-setnav__item:hover {
+  background: var(--conx-surface-hover);
+}
+.is-shell .cx-setnav__item:active {
+  transform: scale(0.98);
+  transition: transform 80ms var(--conx-ease-out);
+}
+.is-shell .cx-setnav__item:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: -2px;
+}
+.is-shell .cx-setnav__item.is-on {
+  background: var(--conx-selected-bg);
+  color: var(--conx-selected-text);
+  font-weight: var(--conx-weight-semibold);
+}
+.is-shell .cx-setnav__item.is-on .cx-icon {
+  color: var(--conx-selected-text);
+}
+/* The marker: selection is never shown by colour alone */
+.is-shell .cx-setnav__item.is-on::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 1.25rem;
+  transform: translateY(-50%);
+  border-radius: 0 var(--conx-radius-full) var(--conx-radius-full) 0;
+  background: var(--conx-emphasis);
+}
+.is-shell .cx-setnav__was,
+.is-shell .cx-setnav__none {
   color: var(--conx-text-secondary);
 }
 
-/* ---------------- Right pane ---------------- */
+/* ---------------- The index page below 1200: grouped cards ---------------- */
 
-.cx-set__main {
+.cx-setnav.is-page .cx-setnav__search {
+  padding: 0 0 var(--conx-space-400);
+}
+.is-page .cx-setnav__list {
   display: grid;
   gap: var(--conx-space-400);
-  min-width: 0;
 }
+.is-page .cx-setnav__group,
+.is-page .cx-setnav__none {
+  padding: var(--conx-space-200);
+  background: var(--conx-surface);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+  color: var(--conx-text-secondary);
+}
+.is-page .cx-setnav__label {
+  margin: 0;
+  padding: var(--conx-space-150) var(--conx-space-300) var(--conx-space-100);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+.is-page .cx-setnav__group li + li {
+  border-top: 1px solid var(--conx-border);
+}
+.is-page .cx-setnav__item {
+  min-height: 3.5rem;
+  padding: var(--conx-space-300);
+  border-radius: var(--conx-radius-md);
+  color: var(--conx-text);
+}
+.is-page .cx-setnav__item .cx-icon {
+  color: var(--conx-icon-secondary);
+}
+.is-page .cx-setnav__item:hover {
+  background: var(--conx-surface-hover);
+}
+.is-page .cx-setnav__item:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: -2px;
+}
+.is-page .cx-setnav__text > span:first-child {
+  font-weight: var(--conx-weight-semibold);
+}
+.is-page .cx-setnav__desc {
+  display: block;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.is-page .cx-setnav__was {
+  color: var(--conx-text-secondary);
+}
+.is-page .cx-setnav__chev {
+  display: block;
+}
+
 .cx-set__page {
   display: grid;
   gap: var(--conx-space-400);
@@ -140,9 +211,15 @@
 }
 .cx-set__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--conx-space-400);
+  gap: var(--conx-space-300) var(--conx-space-400);
+}
+/* The title takes the line; wide actions (a service's switch and buttons) drop beneath it */
+.cx-set__head > :first-child {
+  flex: 1 1 26rem;
+  min-width: 0;
 }
 .cx-set__titleline {
   display: flex;
@@ -164,6 +241,8 @@
 .cx-set__actions {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--conx-space-200);
 }
 .cx-set__scope {
@@ -488,7 +567,8 @@ button.cx-set__strong {
 
 .cx-savebar {
   position: sticky;
-  bottom: var(--conx-space-400);
+  /* Above the iPad home indicator */
+  bottom: calc(var(--conx-space-400) + env(safe-area-inset-bottom));
   z-index: 20;
   display: flex;
   align-items: center;
@@ -611,10 +691,6 @@ button.cx-set__strong {
 /* ---------------- Narrower screens ---------------- */
 
 @media (max-width: 1320px) {
-  .cx-set__panes {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    gap: var(--conx-space-400);
-  }
   .cx-hours {
     grid-template-columns: 9rem 6.5rem minmax(0, 1fr);
   }
@@ -623,38 +699,65 @@ button.cx-set__strong {
   }
 }
 
-/* Below 1024 the list is the index page; a setting opens full width with a link back */
-@media (max-width: 1023px) {
-  .cx-set__panes {
-    grid-template-columns: minmax(0, 1fr);
+/* Below 1200 (small laptops, iPads): no sidebar. /pm/settings is the index page; a setting
+   opens full width with ← Settings. */
+@media (max-width: 1199px) {
+  .cx-set.is-index .cx-set__index {
+    display: block;
   }
-  .cx-set__nav {
-    position: static;
-    max-height: none;
-  }
-  .cx-set.is-index .cx-set__main,
-  .cx-set:not(.is-index) .cx-set__nav {
+  .cx-set.is-index .cx-set__main {
     display: none;
   }
   .cx-set__back {
     display: inline-flex;
   }
-  .cx-setnav__chev {
-    display: block;
-  }
-  .cx-setnav__item {
-    min-height: 2.75rem;
-  }
   .cx-set__split,
-  .cx-set__grid,
   .cx-set__filters {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* iPad portrait and below: everything in one column, larger rows */
+@media (max-width: 767px) {
+  .cx-set__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-setnav__item {
+    min-height: 4rem;
+  }
+}
+
+/* Two-column field pairs (price and deposit, start and end) stack below 600 */
+@media (max-width: 599px) {
+  .cx-svc__pair,
+  .cx-set__grid,
+  .cx-set__grid.is-four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-svc__pair > :last-child {
+    margin-top: 0;
   }
   .cx-hours {
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .cx-hours__times {
     grid-column: 1 / -1;
+  }
+}
+
+/* Touch: switches, ticks, drag handles, Move up and down, and row menus get a 44 × 44 target.
+   Astryx draws a switch or tick under a see-through input, so the input is grown, not the drawing. */
+@media (pointer: coarse) {
+  .cx-set input[type='checkbox'],
+  .cx-bulkbar input[type='checkbox'] {
+    inset: -0.625rem -0.25rem;
+    width: auto;
+    height: auto;
+  }
+  .cx-set .astryx-button,
+  .cx-journey__handle {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
   }
 }
 
@@ -673,4 +776,701 @@ button.cx-set__strong {
 /* Settings tables: headings may wrap onto two lines, so a table fits its pane at 1280 */
 .cx-set__card .astryx-table-header-cell {
   white-space: normal;
+}
+
+/* ---------------- Services ---------------- */
+
+/* A page inside a setting (one service) always shows its link back */
+.cx-set__back.is-always {
+  display: inline-flex;
+}
+
+.cx-svc__tick {
+  width: 2.75rem;
+}
+.cx-svc__row {
+  cursor: pointer;
+}
+.cx-svc__row:hover > td {
+  background: var(--conx-surface-hover);
+}
+.cx-svc__row.is-ticked > td {
+  background: var(--conx-primary-tint);
+}
+.cx-svc__row .cx-set__sub {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+  margin-top: var(--conx-space-100);
+}
+.cx-svc__types {
+  display: inline-flex;
+  gap: var(--conx-space-100);
+}
+.cx-svc__type {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--conx-radius-sm);
+  background: var(--conx-surface-secondary);
+  color: var(--conx-text-secondary);
+}
+.cx-svc__notset {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  color: var(--conx-warning-text);
+  font-weight: var(--conx-weight-semibold);
+}
+
+/* BulkBar: lies over the list's header row, beside the select-all tick, so nothing below moves */
+.cx-svc__tablewrap {
+  position: relative;
+}
+.cx-bulkbar {
+  position: absolute;
+  inset: 0 0 auto 3rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-400);
+  height: 2.5rem;
+  padding: 0 var(--conx-space-400) 0 var(--conx-space-300);
+  background: var(--conx-primary-tint);
+  border-bottom: 1px solid var(--conx-border);
+}
+.cx-bulkbar__count {
+  margin: 0;
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-selected-text);
+}
+.cx-bulkbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+}
+
+/* One service: jump links, then numbered sections */
+.cx-svc__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--conx-space-300);
+}
+.cx-svc__page {
+  display: grid;
+  gap: var(--conx-space-400);
+}
+.cx-jump {
+  position: sticky;
+  top: var(--conx-topbar-height);
+  z-index: 4;
+  padding: var(--conx-space-200) 0;
+  background: var(--conx-bg);
+  container-type: inline-size;
+}
+.cx-jump__select {
+  display: none;
+  align-items: center;
+  gap: var(--conx-space-300);
+}
+.cx-jump__label {
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+/* The nine links need about 60rem on one line; narrower, they become one list */
+@container (max-width: 60rem) {
+  .cx-jump__links {
+    display: none !important;
+  }
+  .cx-jump__select {
+    display: flex;
+  }
+}
+.cx-jump ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-100);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-jump__link {
+  display: inline-flex;
+  padding: var(--conx-space-150) var(--conx-space-300);
+  border-radius: var(--conx-radius-full);
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-md);
+  font-weight: var(--conx-weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--conx-duration-base) var(--conx-ease-out),
+    color var(--conx-duration-base) var(--conx-ease-out);
+}
+.cx-jump__link:hover {
+  background: var(--conx-surface-hover);
+  color: var(--conx-text);
+}
+.cx-jump__link.is-on {
+  background: var(--conx-selected-bg);
+  color: var(--conx-selected-text);
+}
+.cx-jump__link:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}
+.cx-svc__section {
+  /* Clears the top bar and the jump links when scrolled to */
+  scroll-margin-top: calc(var(--conx-topbar-height) + 3.5rem);
+}
+.cx-svc__section .cx-set__blocktitle:focus {
+  outline: none;
+}
+.cx-svc__fieldset {
+  display: grid;
+  gap: var(--conx-space-200);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.cx-svc__fieldset legend {
+  padding: 0;
+}
+.cx-svc__fieldset .cx-set__help {
+  margin-top: 0;
+}
+.cx-svc__types-edit {
+  display: grid;
+  gap: var(--conx-space-200);
+}
+.cx-svc__typerow {
+  display: grid;
+  grid-template-columns: 10rem auto;
+  align-items: center;
+  gap: var(--conx-space-400);
+  min-height: 2.25rem;
+}
+.cx-svc__readonly {
+  display: grid;
+  gap: var(--conx-space-100);
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface-secondary);
+}
+.cx-svc__readonly p {
+  margin: 0;
+}
+.cx-svc__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: start;
+  gap: var(--conx-space-200);
+}
+/* The second control has no visible label: level it with the first box, so an error under the
+   first field doesn't drag it down */
+.cx-svc__pair > :last-child {
+  margin-top: 1.5rem;
+}
+.cx-svc__pair.is-wide {
+  grid-template-columns: minmax(0, 22rem) auto;
+  justify-content: start;
+}
+.cx-svc__switches {
+  display: grid;
+  gap: var(--conx-space-400);
+}
+.cx-svc__group {
+  display: grid;
+  gap: var(--conx-space-200);
+  padding-top: var(--conx-space-300);
+  border-top: 1px solid var(--conx-border);
+}
+.cx-svc__group > p {
+  margin: 0;
+}
+.cx-svc__reminders {
+  display: grid;
+  gap: var(--conx-space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-svc__msgtable {
+  max-width: 30rem;
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  overflow: hidden;
+}
+.cx-svc__msgfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200) var(--conx-space-400);
+}
+.cx-svc__msgfoot .cx-set__help {
+  margin: 0;
+}
+
+/* Ready to offer */
+.cx-svc__checks {
+  display: grid;
+  gap: var(--conx-space-300);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-svc__checks li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: var(--conx-space-200);
+  align-items: start;
+  color: var(--conx-text);
+}
+.cx-svc__checks li > .cx-icon {
+  margin-top: 0.125rem;
+  color: var(--conx-warning-icon);
+}
+.cx-svc__checks li.is-done > .cx-icon {
+  color: var(--conx-success-text);
+}
+.cx-svc__checks li.is-done strong {
+  font-weight: var(--conx-weight-regular);
+  color: var(--conx-text-secondary);
+}
+.cx-svc__checks .cx-set__sub {
+  display: block;
+}
+
+/* JourneySteps */
+.cx-journey {
+  display: grid;
+  gap: var(--conx-space-200);
+}
+.cx-journey__list {
+  display: grid;
+  gap: var(--conx-space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-journey__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-300) var(--conx-space-300) var(--conx-space-300) var(--conx-space-200);
+  background: var(--conx-surface);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+}
+.cx-journey__step.is-fixed {
+  background: var(--conx-surface-secondary);
+}
+.cx-journey__handle {
+  display: grid;
+  place-items: center;
+  height: 2.25rem;
+  border-radius: var(--conx-radius-sm);
+  color: var(--conx-text-tertiary);
+  cursor: grab;
+  touch-action: none;
+}
+.cx-journey__handle:hover {
+  background: var(--conx-surface-hover);
+  color: var(--conx-text-secondary);
+}
+.cx-journey__handle:active {
+  cursor: grabbing;
+}
+.cx-journey__handle.is-off {
+  cursor: default;
+  background: none;
+}
+.cx-journey__num {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-selected-bg);
+  color: var(--conx-selected-text);
+  font-weight: var(--conx-weight-semibold);
+  font-size: var(--conx-text-md);
+}
+.cx-journey__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--conx-space-300);
+}
+.cx-journey__kind {
+  margin: 0;
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-journey__move {
+  display: flex;
+  gap: var(--conx-space-100);
+  /* Two small icon buttons: kept on the fixed last step too, so every label field lines up */
+  min-width: 4.25rem;
+}
+
+/* Patient journey preview */
+.cx-svc__preview {
+  display: grid;
+  gap: var(--conx-space-300);
+  margin: 0;
+  padding-left: var(--conx-space-500);
+}
+.cx-svc__preview li::marker {
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-selected-text);
+}
+.cx-svc__preview p {
+  margin: 0;
+}
+
+/* On your website: the service card as it shows on WebX */
+.cx-svc__card {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface);
+}
+.cx-svc__cardimg {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 7;
+  background: var(--conx-surface-tertiary);
+  color: var(--conx-text-tertiary);
+}
+.cx-svc__cardbody {
+  display: grid;
+  gap: var(--conx-space-150);
+  justify-items: start;
+  padding: var(--conx-space-400);
+}
+.cx-svc__cardbody p {
+  margin: 0;
+}
+.cx-svc__cardname {
+  font-weight: var(--conx-weight-semibold);
+  font-size: var(--conx-text-lg);
+}
+.cx-svc__carddesc {
+  color: var(--conx-text-secondary);
+  overflow-wrap: anywhere;
+}
+.cx-svc__cardprice {
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-svc__cardbtn {
+  margin-top: var(--conx-space-100);
+  padding: var(--conx-space-150) var(--conx-space-400);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+  font-weight: var(--conx-weight-semibold);
+}
+
+@media (max-width: 1320px) {
+  .cx-journey__fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--conx-space-150);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx-jump__link {
+    transition: none;
+  }
+}
+
+/* ---------------- Tables as stacked rows below 1024 ---------------- */
+
+/* Services: name and badges on the first line, type icons and price on the second, the
+   Offered switch on the right. Online booking stays a filter. */
+/* Below 1200 the bulk bar sits at the bottom edge, like the save bar, above the iPad home indicator */
+@media (max-width: 1199px) {
+  .cx-bulkbar {
+    position: fixed;
+    inset: auto var(--conx-space-400) calc(var(--conx-space-400) + env(safe-area-inset-bottom));
+    z-index: 21;
+    height: auto;
+    min-height: 3.5rem;
+    margin: 0 auto;
+    padding: var(--conx-space-200) var(--conx-space-300) var(--conx-space-200) var(--conx-space-500);
+    background: var(--conx-surface);
+    border: 1px solid var(--conx-border-strong);
+    border-radius: var(--conx-radius-lg);
+    box-shadow: var(--conx-shadow-popover);
+  }
+}
+
+@media (max-width: 1023px) {
+  /* A slim heading row keeps Select all; the other headings are for screen readers only */
+  .cx-svc thead tr {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--conx-space-300);
+    padding: 0 var(--conx-space-400);
+  }
+  .cx-svc thead th {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .cx-svc thead th:nth-child(n + 3),
+  .cx-users thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cx-svc tbody tr,
+  .cx-users tbody tr {
+    display: grid;
+    align-items: center;
+    column-gap: var(--conx-space-300);
+    padding: var(--conx-space-300) var(--conx-space-400);
+    border-bottom: 1px solid var(--conx-border);
+  }
+  .cx-svc tbody td,
+  .cx-users tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .cx-svc tbody tr {
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'tick svc ready offered'
+      'tick meta price offered';
+    row-gap: var(--conx-space-200);
+  }
+  .cx-svc tbody td:nth-child(1) { grid-area: tick; }
+  .cx-svc tbody td:nth-child(2) { grid-area: svc; }
+  .cx-svc tbody td:nth-child(3) { grid-area: meta; }
+  .cx-svc tbody td:nth-child(4) { grid-area: price; text-align: right; }
+  .cx-svc tbody td:nth-child(5) { display: none; }
+  .cx-svc tbody td:nth-child(6) { grid-area: ready; justify-self: end; }
+  .cx-svc tbody td:nth-child(7) { grid-area: offered; padding-left: var(--conx-space-200); }
+  .cx-svc tbody tr.is-ticked,
+  .cx-svc tbody tr:hover {
+    background: var(--conx-surface-hover);
+  }
+  .cx-svc tbody tr.is-ticked {
+    background: var(--conx-primary-tint);
+  }
+
+  /* Users: avatar and name, role, ⋯ menu */
+  .cx-users tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 14rem) auto;
+  }
+  .cx-users tbody td:nth-child(3),
+  .cx-users tbody td:nth-child(4) {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .cx-users tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--conx-space-200);
+  }
+  .cx-users tbody td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .cx-users tbody td:nth-child(5) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Review screen: the sidebar list at its real width and a fixed height */
+.dev-setnav {
+  width: var(--conx-sidebar-width);
+  height: 36rem;
+  overflow: hidden;
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+}
+
+/* Opened from a page's settings menu: only the settings that shape that page */
+.cx-setnav__only {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--conx-space-100) var(--conx-space-300);
+  margin: 0;
+  padding: var(--conx-space-200) var(--conx-space-300);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-selected-bg);
+  color: var(--conx-selected-text);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+}
+.is-page .cx-setnav__only {
+  margin-bottom: var(--conx-space-400);
+}
+
+/* Services list: the sick notes add-on, which has its own settings page */
+.cx-set__addon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200) var(--conx-space-400);
+  font-size: var(--conx-text-md);
+  color: var(--conx-text-secondary);
+}
+.cx-set__addon strong {
+  color: var(--conx-text);
+}
+.cx-set__readonly {
+  margin: 0;
+  color: var(--conx-text);
+}
+
+/* Sick note settings */
+.cx-sns__preview {
+  display: grid;
+  gap: var(--conx-space-150);
+  max-width: 32rem;
+  padding: var(--conx-space-400);
+  border: 1px dashed var(--conx-border-strong);
+  border-radius: var(--conx-radius-md);
+}
+.cx-sns__tag {
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+.cx-sns__h {
+  margin: 0;
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text);
+}
+.cx-sns__p {
+  margin: 0;
+  color: var(--conx-text-secondary);
+}
+.cx-sns__letter {
+  display: grid;
+  gap: var(--conx-space-050);
+  max-width: 32rem;
+  padding: var(--conx-space-400);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  font-style: normal;
+  color: var(--conx-text);
+}
+.cx-sns__letter span {
+  color: var(--conx-text-secondary);
+}
+
+/* Services list: the add-on row sits first and reads as different from the branch's own services */
+.cx-svc__row.is-addon > td {
+  background: var(--conx-surface-secondary);
+}
+.cx-svc__row.is-addon:hover > td {
+  background: var(--conx-surface-hover);
+}
+.cx-svc__row.is-addon > td:first-child {
+  box-shadow: inset 3px 0 0 var(--conx-border-strong);
+}
+
+/* Services list: page count on the left, pages on the right */
+.cx-svc__pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-400);
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-top: 1px solid var(--conx-border);
+}
+
+/* Service page header: funding badge, then the category */
+.cx-svc__titlemeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+}
+
+/* Upcoming bookings in a stop dialog */
+.cx-upb {
+  display: grid;
+  gap: var(--conx-space-200);
+  margin-top: var(--conx-space-300);
+}
+.cx-upb__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+}
+.cx-upb__row {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  column-gap: var(--conx-space-300);
+  row-gap: var(--conx-space-050);
+  padding: var(--conx-space-200) var(--conx-space-300);
+}
+.cx-upb__row + .cx-upb__row {
+  border-top: 1px solid var(--conx-border-secondary);
+}
+.cx-upb__when {
+  grid-row: span 2;
+  color: var(--conx-text-secondary);
+}
+.cx-upb__who {
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-upb__meta {
+  color: var(--conx-text-secondary);
+}
+.cx-upb__all {
+  justify-self: start;
+}
+
+/* A read-only fact beside a field (Recall settings: WhatsApp), levelled with the field's box */
+.cx-set__fact {
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-100);
+}
+.cx-set__label {
+  font-weight: var(--conx-weight-medium);
+}
+.cx-set__plainlist {
+  display: grid;
+  gap: var(--conx-space-200);
+  margin: 0;
+  padding-left: var(--conx-space-500);
+}
+
+/* Follow-up: the way into Recall for a service with a due-back rule */
+.cx-svc__recall {
+  display: flex;
+  align-items: baseline;
+  gap: var(--conx-space-150);
+  margin: 0;
+  padding: var(--conx-space-200) var(--conx-space-300);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-selected-bg);
+  color: var(--conx-text);
+  font-size: var(--conx-text-sm);
+}
+.cx-svc__recall .fi {
+  color: var(--conx-emphasis);
+  transform: translateY(2px);
 }

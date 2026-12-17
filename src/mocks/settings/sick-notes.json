@@ -1,0 +1,67 @@
+{
+ "lastChanged": {
+  "by": "Aisha Patel",
+  "at": "2026-11-10T09:30:00"
+ },
+ "history": [
+  {
+   "by": "Aisha Patel",
+   "at": "2026-11-10T09:30:00",
+   "what": "Started offering sick notes"
+  }
+ ],
+ "value": {
+  "offered": true,
+  "types": [
+   {
+    "id": "work",
+    "label": "Sick note for work",
+    "help": "Up to 7 days off work",
+    "on": true,
+    "priceGbp": 25,
+    "groupAverageGbp": 25,
+    "nationalAverageGbp": 27
+   },
+   {
+    "id": "travel",
+    "label": "Travel cancellation letter",
+    "help": "For an insurer or travel company",
+    "on": true,
+    "priceGbp": 30,
+    "groupAverageGbp": 30,
+    "nationalAverageGbp": 29
+   },
+   {
+    "id": "gym",
+    "label": "Gym cancellation letter",
+    "help": "To end a gym membership on health grounds",
+    "on": true,
+    "priceGbp": 20,
+    "groupAverageGbp": 20,
+    "nationalAverageGbp": 22
+   },
+   {
+    "id": "fit-to-return",
+    "label": "Fit to return letter",
+    "help": "Back to work, sport or travel",
+    "on": true,
+    "priceGbp": 25,
+    "groupAverageGbp": 25,
+    "nationalAverageGbp": 25
+   }
+  ],
+  "sharePct": 40,
+  "website": {
+   "show": true,
+   "featured": false
+  },
+  "alerts": {
+   "issued": [
+    "u1"
+   ],
+   "declined": [
+    "u1"
+   ]
+  }
+ }
+}

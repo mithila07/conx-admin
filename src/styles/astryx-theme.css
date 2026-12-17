@@ -114,6 +114,21 @@
   }
 
   /*
+   * Badges: icon and label centred on one line. Astryx leaves the icon on the text baseline,
+   * so it sat high, and in a flex row the badge became a block.
+   */
+  .astryx-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .astryx-badge > .cx-icon {
+    flex: none;
+    line-height: 1;
+  }
+
+  /*
    * Badges: soft status background with the status text step, as everywhere else.
    * Astryx's default puts white text on the bright fills, which fails 4.5:1.
    */
@@ -149,5 +164,19 @@
   .astryx-pagination-item[aria-current='page'] {
     background-color: var(--conx-selected-bg);
     color: var(--conx-selected-text);
+  }
+
+  /* Help text goes under the box, not between the label and the box (16 Dec 2026).
+     Astryx draws a field as [label + help] then [box + error]. With help on top, a field that
+     has help sits lower than its neighbour in the same row. Flattening the header lets the help
+     move after the box (and after any error), so every box in a row lines up under its label.
+     Only fields with a real <label> (text, number, money, search, selector, date, time, text
+     area, file): checkbox and radio lists keep their help above, as it introduces the choices.
+     aria-describedby is unchanged, so screen readers still hear the help with the field. */
+  .astryx-field > div:first-child:has(> label.astryx-field-label + [id]) {
+    display: contents;
+  }
+  .astryx-field > div:first-child:has(> label.astryx-field-label + [id]) > label + [id] {
+    order: 1;
   }
 }

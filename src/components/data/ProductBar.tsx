@@ -1,3 +1,4 @@
+import { requestRecall } from '../../lib/addons';
 import { Button } from '@astryxdesign/core/Button';
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -10,20 +11,22 @@ import './productbar.css';
 
 export type PmProduct = PmHome['products'][number];
 
-const ICON: Record<PmProduct['id'], string> = {
+export const PRODUCT_ICON: Record<PmProduct['id'], string> = {
   conx: 'stethoscope',
   ilm: 'graduation-cap',
   webx: 'globe',
   recall: 'megaphone',
   mypharmacy: 'mobile-notch',
+  'sick-notes': 'file-medical',
 };
 
-const TINT: Record<PmProduct['id'], 'violet' | 'sky' | 'lime' | 'rose' | 'sun'> = {
+export const PRODUCT_TINT: Record<PmProduct['id'], 'violet' | 'sky' | 'lime' | 'rose' | 'sun'> = {
   conx: 'lime',
   ilm: 'violet',
   webx: 'sky',
   recall: 'rose',
   mypharmacy: 'sun',
+  'sick-notes': 'violet',
 };
 
 type Props = {
@@ -77,7 +80,7 @@ export function ProductBar({ products, state = 'ready' }: Props) {
           </span>
           <ul className="cx-pbar__list" aria-labelledby={`cx-pbar-${g.key}`}>
             {g.items.map(({ p, state }) => (
-              <ProductChip key={p.id} product={p} state={state} onRequest={() => setRequested((r) => ({ ...r, [p.id]: true }))} />
+              <ProductChip key={p.id} product={p} state={state} onRequest={() => { if (p.id === 'recall') requestRecall(); setRequested((r) => ({ ...r, [p.id]: true })); }} />
             ))}
           </ul>
         </div>
@@ -148,7 +151,7 @@ function ProductChip({ product: p, state, onRequest }: { product: PmProduct; sta
     >
       <motion.button
         type="button"
-        className={`cx-pchip is-${state} is-${TINT[p.id]}`}
+        className={`cx-pchip is-${state} is-${PRODUCT_TINT[p.id]}`}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => schedule(!open, 0)}
@@ -156,7 +159,7 @@ function ProductChip({ product: p, state, onRequest }: { product: PmProduct; sta
         transition={springFast}
       >
         <span className="cx-pchip__icon" aria-hidden="true">
-          <Icon name={ICON[p.id]} size={14} />
+          <Icon name={PRODUCT_ICON[p.id]} size={14} />
         </span>
         <span className="cx-pchip__name">{p.name}</span>
         <span className="cx-pchip__state">
@@ -178,10 +181,10 @@ function ProductChip({ product: p, state, onRequest }: { product: PmProduct; sta
             exit={{ opacity: 0, y: reduce ? 0 : -4, scale: reduce ? 1 : 0.98, transition: fade }}
             transition={reduce ? fade : { type: 'spring', bounce: 0, duration: 0.28 }}
           >
-            <div className={`cx-ppanel is-${TINT[p.id]}`}>
+            <div className={`cx-ppanel is-${PRODUCT_TINT[p.id]}`}>
               <div className="cx-ppanel__head">
                 <span className="cx-ppanel__icon" aria-hidden="true">
-                  <Icon name={ICON[p.id]} size={18} />
+                  <Icon name={PRODUCT_ICON[p.id]} size={18} />
                 </span>
                 <div>
                   <p className="cx-ppanel__name">{p.name}</p>

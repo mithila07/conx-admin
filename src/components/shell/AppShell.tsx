@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SideNav } from './SideNav';
-import { TopBar, type ShellUser } from './TopBar';
+import { TopBar, type ShellMenus, type ShellUser } from './TopBar';
 import type { NavConfig } from './nav';
 import { fade } from '../../lib/motion';
 import './appshell.css';
@@ -16,11 +16,19 @@ type Props = {
   children: ReactNode;
   /** For the component check screen: start collapsed. */
   defaultCollapsed?: boolean;
+  /**
+   * A focused space, such as Settings: its own list takes the main sidebar's place (same spot,
+   * same width), the main menu and its drawer are gone, so only one sidebar is ever on screen.
+   * `bar` goes at the start of the top bar: a way out and a title.
+   */
+  focus?: { sidebar: ReactNode; bar: ReactNode };
+  /** The workspace's help and account menus in the top bar. */
+  menus?: ShellMenus;
 };
 
 const STORAGE_KEY = 'conx.sidebar.collapsed';
 
-export function AppShell({ workspace, nav, activeId, switcher, user, children, defaultCollapsed }: Props) {
+export function AppShell({ workspace, nav, activeId, switcher, user, children, defaultCollapsed, focus, menus }: Props) {
   const reduce = useReducedMotion();
   const [collapsed, setCollapsed] = useState<boolean>(
     () => defaultCollapsed ?? localStorage.getItem(STORAGE_KEY) === '1',
@@ -49,17 +57,17 @@ export function AppShell({ workspace, nav, activeId, switcher, user, children, d
   }, [drawerOpen]);
 
   return (
-    <div className={`cx-shell ${collapsed ? 'is-collapsed' : ''}`}>
+    <div className={`cx-shell ${collapsed ? 'is-collapsed' : ''} ${focus ? 'is-focus' : ''}`}>
       <a className="cx-skip" href="#main">
         Skip to content
       </a>
 
       <aside className="cx-shell__sidebar">
-        <SideNav nav={nav} activeId={activeId} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
+        {focus ? focus.sidebar : <SideNav nav={nav} activeId={activeId} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />}
       </aside>
 
       <AnimatePresence>
-        {drawerOpen && (
+        {drawerOpen && !focus && (
           <>
             <motion.div
               className="cx-shell__scrim"
@@ -96,7 +104,9 @@ export function AppShell({ workspace, nav, activeId, switcher, user, children, d
         <TopBar
           switcher={switcher}
           user={user}
-          onOpenMenu={() => setDrawerOpen(true)}
+          onOpenMenu={focus ? undefined : () => setDrawerOpen(true)}
+          leading={focus?.bar}
+          menus={menus}
         />
         <main id="main" className="cx-shell__content" tabIndex={-1}>
           {children}

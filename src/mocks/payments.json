@@ -1,0 +1,70 @@
+{
+ "extra": [
+  {
+   "id": "pf1",
+   "ref": "PAY-F001",
+   "at": "2026-12-02T18:22:00",
+   "patient": {
+    "id": "16016",
+    "name": "Hannah Pearce"
+   },
+   "for": {
+    "kind": "appointment",
+    "id": "",
+    "label": "Appointment · Travel vaccination consultation"
+   },
+   "method": "online",
+   "card": {
+    "brand": "Visa",
+    "last4": "4242"
+   },
+   "amountGbp": 45.0,
+   "status": "failed",
+   "failReason": "Card declined by the bank",
+   "flagged": false
+  },
+  {
+   "id": "pf2",
+   "ref": "PAY-F002",
+   "at": "2026-11-29T09:10:00",
+   "patient": {
+    "id": "15876",
+    "name": "Simon Draper"
+   },
+   "for": {
+    "kind": "order",
+    "id": "",
+    "label": "Order #10231"
+   },
+   "method": "online",
+   "card": {
+    "brand": "Mastercard",
+    "last4": "5100"
+   },
+   "amountGbp": 12.99,
+   "status": "failed",
+   "failReason": "Card expired",
+   "flagged": false
+  },
+  {
+   "id": "px1",
+   "ref": "PAY-9566",
+   "at": "2026-11-21T11:40:00",
+   "patient": {
+    "id": "15849",
+    "name": "Ruth Ellison"
+   },
+   "for": {
+    "kind": "order",
+    "id": "",
+    "label": "Order #9566"
+   },
+   "method": "in-pharmacy",
+   "card": null,
+   "amountGbp": 1.1111111111111112e+28,
+   "status": "paid",
+   "failReason": null,
+   "flagged": true
+  }
+ ]
+}

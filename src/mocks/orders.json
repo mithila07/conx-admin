@@ -1,0 +1,5910 @@
+{
+ "branch": {
+  "id": "branch-a",
+  "name": "Riverside Pharmacy"
+ },
+ "now": "2026-12-03T11:20:00",
+ "overdueAfterDays": 14,
+ "orders": [
+  {
+   "id": "10256",
+   "number": "#10256",
+   "createdAt": "2026-12-01T12:40:00",
+   "patient": {
+    "id": "15612",
+    "name": "Samir Nasser",
+    "mobile": "07235891775"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Vitamin D 1000 IU (90)",
+     "fullName": "Vitamin D3 1000 IU tablets, 90 tablet",
+     "qty": 1,
+     "unitPriceGbp": 6.49,
+     "lineTotalGbp": 6.49,
+     "source": "shop"
+    },
+    {
+     "shortName": "Nasal spray 15ml",
+     "fullName": "Xylometazoline 0.1% nasal spray, 15 ml",
+     "qty": 1,
+     "unitPriceGbp": 3.99,
+     "lineTotalGbp": 3.99,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 10.48,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 10.48
+   },
+   "stage": "collected",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-12-01T12:40:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-12-01T13:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-12-01T17:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected, not paid"
+    }
+   ]
+  },
+  {
+   "id": "10247",
+   "number": "#10247",
+   "createdAt": "2026-12-01T10:00:00",
+   "patient": {
+    "id": "16260",
+    "name": "Imran Hussain",
+    "mobile": "07303972354"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    },
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 4.5,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-12-01T17:00:00",
+    "paidGbp": 4.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "to-dispense",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-12-01T10:00:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-12-01T17:00:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10242",
+   "number": "#10242",
+   "createdAt": "2026-11-30T14:00:00",
+   "patient": {
+    "id": "15954",
+    "name": "George Tanner",
+    "mobile": "07492726456"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-30T13:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10242"
+   },
+   "items": [
+    {
+     "shortName": "Fusidic acid 2% cream 15g",
+     "fullName": "Fusidic acid 2% cream, 15 gram (Bristol Laboratories Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 8.4,
+     "lineTotalGbp": 8.4,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 8.4,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-30T14:00:00",
+    "paidGbp": 8.4,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "to-dispense",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-30T14:00:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-30T14:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    }
+   ]
+  },
+  {
+   "id": "10243",
+   "number": "#10243",
+   "createdAt": "2026-11-30T11:10:00",
+   "patient": {
+    "id": "16155",
+    "name": "Peter Holloway",
+    "mobile": "07923586545"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-30T10:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10243"
+   },
+   "items": [
+    {
+     "shortName": "Amoxicillin 500mg capsules (21)",
+     "fullName": "Amoxicillin 500mg capsules, 21 capsule (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 4.2,
+     "lineTotalGbp": 4.2,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 9.7,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-30T11:10:00",
+    "paidGbp": 9.7,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "to-dispense",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-30T11:10:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-30T11:10:00",
+     "who": "Patient",
+     "change": "Paid online"
+    }
+   ]
+  },
+  {
+   "id": "10241",
+   "number": "#10241",
+   "createdAt": "2026-11-30T10:10:00",
+   "patient": {
+    "id": "16219",
+    "name": "Callum Fraser",
+    "mobile": "07204454650"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-30T09:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10241"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 21.6,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-30T10:10:00",
+    "paidGbp": 21.6,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "ready",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-30T10:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-30T10:10:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-30T10:10:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-30T10:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    }
+   ]
+  },
+  {
+   "id": "10232",
+   "number": "#10232",
+   "createdAt": "2026-11-28T15:00:00",
+   "patient": {
+    "id": "15889",
+    "name": "Farah Malik",
+    "mobile": null
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-28T14:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10232"
+   },
+   "items": [
+    {
+     "shortName": "Penicillin V 250mg tablets (28)",
+     "fullName": "Phenoxymethylpenicillin 250mg tablets, 28 tablet (Crescent Pharma Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 5.77,
+     "lineTotalGbp": 5.77,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 11.27,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 11.27
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-28T15:00:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-30T15:00:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: patient no longer needs it"
+    }
+   ]
+  },
+  {
+   "id": "10238",
+   "number": "#10238",
+   "createdAt": "2026-11-28T14:35:00",
+   "patient": {
+    "id": "15889",
+    "name": "Farah Malik",
+    "mobile": null
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-28T14:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10238"
+   },
+   "items": [
+    {
+     "shortName": "Nitrofurantoin 100mg MR capsules (6)",
+     "fullName": "Nitrofurantoin 100mg modified-release capsules, 6 capsule (Teva UK Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 14.35,
+     "lineTotalGbp": 14.35,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 14.35,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-28T14:35:00",
+    "paidGbp": 14.35,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "ready",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-28T15:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-28T14:35:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-28T14:35:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-28T15:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    }
+   ]
+  },
+  {
+   "id": "10255",
+   "number": "#10255",
+   "createdAt": "2026-11-27T16:05:00",
+   "patient": {
+    "id": "15741",
+    "name": "Zara Sheikh",
+    "mobile": "07799943037"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-27T15:40:00",
+    "conxUrl": "https://conx.example.com/consultations/10255"
+   },
+   "items": [
+    {
+     "shortName": "Levonorgestrel 1.5mg tablet",
+     "fullName": "Levonorgestrel 1.5mg tablets, 1 tablet (Morningside Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 10.4,
+     "lineTotalGbp": 10.4,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 10.4,
+   "payment": {
+    "status": "refunded",
+    "method": "online",
+    "paidAt": "2026-11-27T16:05:00",
+    "paidGbp": 10.4,
+    "refundedGbp": 10.4,
+    "balanceGbp": 0.0
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-27T16:05:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-27T16:05:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-28T09:15:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: duplicate order. Refunded in full online"
+    }
+   ]
+  },
+  {
+   "id": "10226",
+   "number": "#10226",
+   "createdAt": "2026-11-27T11:00:00",
+   "patient": {
+    "id": "15970",
+    "name": "Leila Haddad",
+    "mobile": "07357345657"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Nasal spray 15ml",
+     "fullName": "Xylometazoline 0.1% nasal spray, 15 ml",
+     "qty": 1,
+     "unitPriceGbp": 3.99,
+     "lineTotalGbp": 3.99,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 3.99,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-27T16:00:00",
+    "paidGbp": 3.99,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-27T11:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-27T11:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-27T11:00:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-27T11:40:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-27T16:00:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-11-28T16:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10216",
+   "number": "#10216",
+   "createdAt": "2026-11-26T16:00:00",
+   "patient": {
+    "id": "15786",
+    "name": "Jack Rowley",
+    "mobile": "07832768770"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-26T15:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10216"
+   },
+   "items": [
+    {
+     "shortName": "Fusidic acid 2% cream 15g",
+     "fullName": "Fusidic acid 2% cream, 15 gram (Bristol Laboratories Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 8.4,
+     "lineTotalGbp": 8.4,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 13.9,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-26T16:00:00",
+    "paidGbp": 13.9,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-26T16:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-26T16:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-26T16:00:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-26T16:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-26T16:40:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-27T00:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10221",
+   "number": "#10221",
+   "createdAt": "2026-11-26T12:00:00",
+   "patient": {
+    "id": "15783",
+    "name": "Priti Desai",
+    "mobile": "07795623095"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-26T11:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10221"
+   },
+   "items": [
+    {
+     "shortName": "Mounjaro 5mg KwikPen",
+     "fullName": "Mounjaro KwikPen 5mg/0.6ml solution for injection pre-filled pen (Eli Lilly and Company Ltd), 1 pre-filled disposable injection",
+     "qty": 1,
+     "unitPriceGbp": 322.0,
+     "lineTotalGbp": 322.0,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 327.5,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-26T12:00:00",
+    "paidGbp": 327.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-26T12:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-26T12:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-26T12:00:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-26T12:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-26T12:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-26T18:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10209",
+   "number": "#10209",
+   "createdAt": "2026-11-25T13:20:00",
+   "patient": {
+    "id": "16053",
+    "name": "Tariq Aziz",
+    "mobile": "07305753518"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-25T12:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10209"
+   },
+   "items": [
+    {
+     "shortName": "Sildenafil 50mg tablets (8)",
+     "fullName": "Sildenafil 50mg tablets, 8 tablet (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 3.85,
+     "lineTotalGbp": 3.85,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 9.35,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-25T13:20:00",
+    "paidGbp": 9.35,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-25T14:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-25T14:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-25T13:20:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-25T13:20:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-25T14:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-26T01:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10213",
+   "number": "#10213",
+   "createdAt": "2026-11-25T13:20:00",
+   "patient": {
+    "id": "15612",
+    "name": "Samir Nasser",
+    "mobile": "07235891775"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-25T12:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10213"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 16.1,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-25T13:20:00",
+    "paidGbp": 16.1,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-25T14:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-25T14:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-25T13:20:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-25T13:20:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-25T14:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-25T22:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10205",
+   "number": "#10205",
+   "createdAt": "2026-11-24T17:45:00",
+   "patient": {
+    "id": "15954",
+    "name": "George Tanner",
+    "mobile": "07492726456"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-24T17:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10205"
+   },
+   "items": [
+    {
+     "shortName": "Mounjaro 5mg KwikPen",
+     "fullName": "Mounjaro KwikPen 5mg/0.6ml solution for injection pre-filled pen (Eli Lilly and Company Ltd), 1 pre-filled disposable injection",
+     "qty": 1,
+     "unitPriceGbp": 322.0,
+     "lineTotalGbp": 322.0,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 327.5,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 327.5
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-24T17:45:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-26T17:45:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: patient no longer needs it"
+    }
+   ]
+  },
+  {
+   "id": "9934",
+   "number": "#9934",
+   "createdAt": "2026-11-24T14:20:00",
+   "patient": {
+    "id": "16143",
+    "name": "Nadia Rahman",
+    "mobile": "07731621786"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-24T13:55:00",
+    "conxUrl": "https://conx.example.com/consultations/9934"
+   },
+   "items": [
+    {
+     "shortName": "Sildenafil 50mg tablets (8)",
+     "fullName": "Sildenafil 50mg tablets, 8 tablet (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 3.85,
+     "lineTotalGbp": 3.85,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 9.35,
+   "payment": {
+    "status": "part-refunded",
+    "method": "online",
+    "paidAt": "2026-11-24T14:20:00",
+    "paidGbp": 9.35,
+    "refundedGbp": 5.5,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-24T14:20:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-24T14:20:00",
+     "who": "Patient",
+     "change": "Paid online, \u00a312.10"
+    },
+    {
+     "at": "2026-11-24T15:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-25T10:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-11-25T10:04:00",
+     "who": "Aisha Patel",
+     "change": "Refunded \u00a35.50 online: prescription fee charged twice"
+    }
+   ]
+  },
+  {
+   "id": "10203",
+   "number": "#10203",
+   "createdAt": "2026-11-23T17:00:00",
+   "patient": {
+    "id": "16235",
+    "name": "Sofia Marino",
+    "mobile": "07770192576"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Nasal spray 15ml",
+     "fullName": "Xylometazoline 0.1% nasal spray, 15 ml",
+     "qty": 2,
+     "unitPriceGbp": 3.99,
+     "lineTotalGbp": 7.98,
+     "source": "shop"
+    },
+    {
+     "shortName": "Vitamin D 1000 IU (90)",
+     "fullName": "Vitamin D3 1000 IU tablets, 90 tablet",
+     "qty": 1,
+     "unitPriceGbp": 6.49,
+     "lineTotalGbp": 6.49,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 14.47,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-23T17:00:00",
+    "paidGbp": 14.47,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-23T17:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-23T17:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-23T17:00:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-23T17:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-23T17:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-24T01:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10204",
+   "number": "#10204",
+   "createdAt": "2026-11-23T12:45:00",
+   "patient": {
+    "id": "16260",
+    "name": "Imran Hussain",
+    "mobile": "07303972354"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-23T12:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10204"
+   },
+   "items": [
+    {
+     "shortName": "Amoxicillin 500mg capsules (21)",
+     "fullName": "Amoxicillin 500mg capsules, 21 capsule (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 4.2,
+     "lineTotalGbp": 4.2,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 4.2,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-23T12:45:00",
+    "paidGbp": 4.2,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-23T13:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-23T13:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-23T12:45:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-23T12:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-23T13:25:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-24T15:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10195",
+   "number": "#10195",
+   "createdAt": "2026-11-21T10:00:00",
+   "patient": {
+    "id": "15954",
+    "name": "George Tanner",
+    "mobile": "07492726456"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-21T09:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10195"
+   },
+   "items": [
+    {
+     "shortName": "Penicillin V 250mg tablets (28)",
+     "fullName": "Phenoxymethylpenicillin 250mg tablets, 28 tablet (Crescent Pharma Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 5.77,
+     "lineTotalGbp": 5.77,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 11.27,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-21T10:00:00",
+    "paidGbp": 11.27,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-21T10:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-21T10:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-21T10:00:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-21T10:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-21T10:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-22T02:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10199",
+   "number": "#10199",
+   "createdAt": "2026-11-21T09:10:00",
+   "patient": {
+    "id": "15796",
+    "name": "Elena Petrova",
+    "mobile": "07601738727"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 2.25,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 2.25
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-21T09:10:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-23T09:10:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: patient no longer needs it"
+    }
+   ]
+  },
+  {
+   "id": "10193",
+   "number": "#10193",
+   "createdAt": "2026-11-20T11:45:00",
+   "patient": {
+    "id": "15910",
+    "name": "Dylan Kerr",
+    "mobile": "07049836372"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Nasal spray 15ml",
+     "fullName": "Xylometazoline 0.1% nasal spray, 15 ml",
+     "qty": 1,
+     "unitPriceGbp": 3.99,
+     "lineTotalGbp": 3.99,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 3.99,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-20T11:45:00",
+    "paidGbp": 3.99,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-20T12:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-20T12:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-20T11:45:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-20T11:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-20T12:25:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-21T19:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10191",
+   "number": "#10191",
+   "createdAt": "2026-11-20T10:00:00",
+   "patient": {
+    "id": "15666",
+    "name": "Anita Varma",
+    "mobile": "07249005821"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-20T09:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10191"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 16.1,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-20T10:00:00",
+    "paidGbp": 16.1,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-20T10:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-20T10:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-20T10:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-20T10:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-21T07:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10188",
+   "number": "#10188",
+   "createdAt": "2026-11-19T14:20:00",
+   "patient": {
+    "id": "15954",
+    "name": "George Tanner",
+    "mobile": "07492726456"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-19T13:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10188"
+   },
+   "items": [
+    {
+     "shortName": "Nitrofurantoin 100mg MR capsules (6)",
+     "fullName": "Nitrofurantoin 100mg modified-release capsules, 6 capsule (Teva UK Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 14.35,
+     "lineTotalGbp": 14.35,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 14.35,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 14.35
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-19T14:20:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-21T14:20:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: patient no longer needs it"
+    }
+   ]
+  },
+  {
+   "id": "9911",
+   "number": "#9911",
+   "createdAt": "2026-11-19T09:45:00",
+   "patient": {
+    "id": "15825",
+    "name": "Kwame Mensah",
+    "mobile": "07094668218"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-19T09:20:00",
+    "conxUrl": "https://conx.example.com/consultations/9911"
+   },
+   "items": [
+    {
+     "shortName": "Menveo vaccine",
+     "fullName": "Menveo meningococcal group A, C, W135 and Y conjugate vaccine powder and solution for solution for injection 0.5ml vials, 1 vial (GlaxoSmithKline UK Ltd)",
+     "qty": 2,
+     "unitPriceGbp": 46.5,
+     "lineTotalGbp": 93.0,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 93.0,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-19T09:45:00",
+    "paidGbp": 93.0,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-19T09:45:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-19T09:45:00",
+     "who": "Patient",
+     "change": "Paid online, \u00a393.00"
+    },
+    {
+     "at": "2026-11-19T10:30:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-20T15:12:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10185",
+   "number": "#10185",
+   "createdAt": "2026-11-16T15:35:00",
+   "patient": {
+    "id": "15876",
+    "name": "Simon Draper",
+    "mobile": "07555814346"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-16T15:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10185"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 16.1,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-16T15:35:00",
+    "paidGbp": 16.1,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-16T16:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-16T16:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-16T15:35:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-16T15:35:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-16T16:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-18T02:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10184",
+   "number": "#10184",
+   "createdAt": "2026-11-16T14:10:00",
+   "patient": {
+    "id": "16143",
+    "name": "Nadia Rahman",
+    "mobile": "07731621786"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-16T13:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10184"
+   },
+   "items": [
+    {
+     "shortName": "Levonorgestrel 1.5mg tablet",
+     "fullName": "Levonorgestrel 1.5mg tablets, 1 tablet (Morningside Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 10.4,
+     "lineTotalGbp": 10.4,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 15.9,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-17T12:10:00",
+    "paidGbp": 15.9,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-16T14:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-16T14:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-16T14:10:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-16T14:50:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-17T01:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-11-17T12:10:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10183",
+   "number": "#10183",
+   "createdAt": "2026-11-14T17:20:00",
+   "patient": {
+    "id": "15570",
+    "name": "Felix Brandt",
+    "mobile": "07590002387"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-14T16:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10183"
+   },
+   "items": [
+    {
+     "shortName": "Nitrofurantoin 100mg MR capsules (6)",
+     "fullName": "Nitrofurantoin 100mg modified-release capsules, 6 capsule (Teva UK Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 14.35,
+     "lineTotalGbp": 14.35,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 19.85,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-15T23:20:00",
+    "paidGbp": 19.85,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-14T18:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-14T18:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-14T17:20:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-14T18:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-15T03:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-11-15T23:20:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10177",
+   "number": "#10177",
+   "createdAt": "2026-11-14T11:20:00",
+   "patient": {
+    "id": "15588",
+    "name": "Joan Hartley",
+    "mobile": "07228738748"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-14T10:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10177"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 21.6,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-14T19:20:00",
+    "paidGbp": 21.6,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-14T12:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-14T12:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-14T11:20:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-14T12:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-14T19:20:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-11-15T11:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10171",
+   "number": "#10171",
+   "createdAt": "2026-11-13T16:45:00",
+   "patient": {
+    "id": "15849",
+    "name": "Ruth Ellison",
+    "mobile": "07725183244"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-13T16:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10171"
+   },
+   "items": [
+    {
+     "shortName": "Fusidic acid 2% cream 15g",
+     "fullName": "Fusidic acid 2% cream, 15 gram (Bristol Laboratories Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 8.4,
+     "lineTotalGbp": 8.4,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 13.9,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-13T16:45:00",
+    "paidGbp": 13.9,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-13T17:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-13T17:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-13T16:45:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-13T16:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-13T17:25:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-14T16:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9890",
+   "number": "#9890",
+   "createdAt": "2026-11-12T11:30:00",
+   "patient": {
+    "id": "15954",
+    "name": "George Tanner",
+    "mobile": "07492726456"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-12T11:05:00",
+    "conxUrl": "https://conx.example.com/consultations/9890"
+   },
+   "items": [
+    {
+     "shortName": "Menveo vaccine",
+     "fullName": "Menveo meningococcal group A, C, W135 and Y conjugate vaccine powder and solution for solution for injection 0.5ml vials, 1 vial (GlaxoSmithKline UK Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 3.0,
+     "lineTotalGbp": 3.0,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 3.0,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-12T12:05:00",
+    "paidGbp": 3.0,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-12T11:30:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-12T11:50:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-12T12:05:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy, \u00a33.00"
+    },
+    {
+     "at": "2026-11-12T12:05:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10165",
+   "number": "#10165",
+   "createdAt": "2026-11-11T17:35:00",
+   "patient": {
+    "id": "15786",
+    "name": "Jack Rowley",
+    "mobile": "07832768770"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 2.25,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-12T07:35:00",
+    "paidGbp": 2.25,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-11T18:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-11T18:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-11T17:35:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-11T18:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-12T07:35:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-11-12T20:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10162",
+   "number": "#10162",
+   "createdAt": "2026-11-11T15:35:00",
+   "patient": {
+    "id": "15876",
+    "name": "Simon Draper",
+    "mobile": "07555814346"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-11T15:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10162"
+   },
+   "items": [
+    {
+     "shortName": "Amoxicillin 500mg capsules (21)",
+     "fullName": "Amoxicillin 500mg capsules, 21 capsule (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 4.2,
+     "lineTotalGbp": 4.2,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 4.2,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-12T00:35:00",
+    "paidGbp": 4.2,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-11T16:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-11T16:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-11T15:35:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-11T16:15:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-12T00:35:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-11-12T19:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10154",
+   "number": "#10154",
+   "createdAt": "2026-11-10T16:00:00",
+   "patient": {
+    "id": "15970",
+    "name": "Leila Haddad",
+    "mobile": "07357345657"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-10T15:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10154"
+   },
+   "items": [
+    {
+     "shortName": "Levonorgestrel 1.5mg tablet",
+     "fullName": "Levonorgestrel 1.5mg tablets, 1 tablet (Morningside Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 10.4,
+     "lineTotalGbp": 10.4,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 10.4,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-11T12:00:00",
+    "paidGbp": 10.4,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-10T16:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-10T16:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-10T16:00:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-10T16:40:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-11T12:00:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-11-11T23:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10159",
+   "number": "#10159",
+   "createdAt": "2026-11-10T14:10:00",
+   "patient": {
+    "id": "15687",
+    "name": "Harvey Stokes",
+    "mobile": "07771473245"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-10T13:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10159"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 16.1,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-10T18:10:00",
+    "paidGbp": 16.1,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-10T14:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-10T14:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-10T14:10:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-10T14:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-10T18:10:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-11-12T00:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10144",
+   "number": "#10144",
+   "createdAt": "2026-11-09T14:45:00",
+   "patient": {
+    "id": "15588",
+    "name": "Joan Hartley",
+    "mobile": "07228738748"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-09T14:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10144"
+   },
+   "items": [
+    {
+     "shortName": "Amoxicillin 500mg capsules (21)",
+     "fullName": "Amoxicillin 500mg capsules, 21 capsule (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 4.2,
+     "lineTotalGbp": 4.2,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 4.2,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-09T14:45:00",
+    "paidGbp": 4.2,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-09T15:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-09T15:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-09T14:45:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-09T14:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-09T15:25:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-10T06:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10148",
+   "number": "#10148",
+   "createdAt": "2026-11-09T10:00:00",
+   "patient": {
+    "id": "15102",
+    "name": "Ollie Bennett",
+    "mobile": "07109101780"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-09T09:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10148"
+   },
+   "items": [
+    {
+     "shortName": "Fusidic acid 2% cream 15g",
+     "fullName": "Fusidic acid 2% cream, 15 gram (Bristol Laboratories Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 8.4,
+     "lineTotalGbp": 8.4,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    },
+    {
+     "shortName": "Levonorgestrel 1.5mg tablet",
+     "fullName": "Levonorgestrel 1.5mg tablets, 1 tablet (Morningside Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 10.4,
+     "lineTotalGbp": 10.4,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 24.3,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 24.3
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-09T10:00:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-11T10:00:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: patient no longer needs it"
+    }
+   ]
+  },
+  {
+   "id": "10153",
+   "number": "#10153",
+   "createdAt": "2026-11-09T09:45:00",
+   "patient": {
+    "id": "15710",
+    "name": "Maya Kapoor",
+    "mobile": "07807149972"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-09T09:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10153"
+   },
+   "items": [
+    {
+     "shortName": "Penicillin V 250mg tablets (28)",
+     "fullName": "Phenoxymethylpenicillin 250mg tablets, 28 tablet (Crescent Pharma Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 5.77,
+     "lineTotalGbp": 5.77,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 5.77,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-09T18:45:00",
+    "paidGbp": 5.77,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-09T10:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-09T10:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-09T09:45:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-09T10:25:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-09T18:45:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-11-10T05:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10143",
+   "number": "#10143",
+   "createdAt": "2026-11-07T12:10:00",
+   "patient": {
+    "id": "14877",
+    "name": "George Tanner",
+    "mobile": "07700900412"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    },
+    {
+     "shortName": "Nasal spray 15ml",
+     "fullName": "Xylometazoline 0.1% nasal spray, 15 ml",
+     "qty": 1,
+     "unitPriceGbp": 3.99,
+     "lineTotalGbp": 3.99,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 6.24,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-07T23:10:00",
+    "paidGbp": 6.24,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-07T12:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-07T12:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-07T12:10:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-07T12:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-07T23:10:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-11-08T16:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10133",
+   "number": "#10133",
+   "createdAt": "2026-11-06T15:10:00",
+   "patient": {
+    "id": "15741",
+    "name": "Zara Sheikh",
+    "mobile": "07799943037"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-06T14:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10133"
+   },
+   "items": [
+    {
+     "shortName": "Sildenafil 50mg tablets (8)",
+     "fullName": "Sildenafil 50mg tablets, 8 tablet (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 3.85,
+     "lineTotalGbp": 3.85,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 3.85,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-06T15:10:00",
+    "paidGbp": 3.85,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-06T15:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-06T15:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-06T15:10:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-06T15:10:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-06T15:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-08T04:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10137",
+   "number": "#10137",
+   "createdAt": "2026-11-06T11:00:00",
+   "patient": {
+    "id": "15876",
+    "name": "Simon Draper",
+    "mobile": "07555814346"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-06T10:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10137"
+   },
+   "items": [
+    {
+     "shortName": "Referral note fee",
+     "fullName": "Referral note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-06T11:00:00",
+    "paidGbp": 7.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-06T11:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-06T11:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-06T11:00:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-06T11:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-06T11:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-07T12:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10127",
+   "number": "#10127",
+   "createdAt": "2026-11-06T10:10:00",
+   "patient": {
+    "id": "16297",
+    "name": "Grace Whitfield",
+    "mobile": "07396484039"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-06T09:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10127"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 16.1,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-06T10:10:00",
+    "paidGbp": 16.1,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-06T10:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-06T10:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-06T10:10:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-06T10:10:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-06T10:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-07T05:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10124",
+   "number": "#10124",
+   "createdAt": "2026-11-05T14:00:00",
+   "patient": {
+    "id": "16016",
+    "name": "Hannah Pearce",
+    "mobile": "07001553680"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-05T13:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10124"
+   },
+   "items": [
+    {
+     "shortName": "Amoxicillin 500mg capsules (21)",
+     "fullName": "Amoxicillin 500mg capsules, 21 capsule (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 4.2,
+     "lineTotalGbp": 4.2,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 4.2,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-05T14:00:00",
+    "paidGbp": 4.2,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-05T14:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-05T14:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-05T14:00:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-05T14:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-05T14:40:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-05T20:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10122",
+   "number": "#10122",
+   "createdAt": "2026-11-04T12:35:00",
+   "patient": {
+    "id": "15623",
+    "name": "Bella Conti",
+    "mobile": "07072112618"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-04T12:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10122"
+   },
+   "items": [
+    {
+     "shortName": "Nitrofurantoin 100mg MR capsules (6)",
+     "fullName": "Nitrofurantoin 100mg modified-release capsules, 6 capsule (Teva UK Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 14.35,
+     "lineTotalGbp": 14.35,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 14.35,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-04T12:35:00",
+    "paidGbp": 14.35,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-04T13:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-04T13:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-04T12:35:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-04T12:35:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-04T13:15:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-05T07:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10118",
+   "number": "#10118",
+   "createdAt": "2026-11-04T09:45:00",
+   "patient": {
+    "id": "16086",
+    "name": "Chloe Ashworth",
+    "mobile": "07672058513"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-04T09:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10118"
+   },
+   "items": [
+    {
+     "shortName": "Mounjaro 5mg KwikPen",
+     "fullName": "Mounjaro KwikPen 5mg/0.6ml solution for injection pre-filled pen (Eli Lilly and Company Ltd), 1 pre-filled disposable injection",
+     "qty": 1,
+     "unitPriceGbp": 322.0,
+     "lineTotalGbp": 322.0,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 322.0,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-04T09:45:00",
+    "paidGbp": 322.0,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-04T10:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-04T10:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-04T09:45:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-04T09:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-04T10:25:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-05T08:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10113",
+   "number": "#10113",
+   "createdAt": "2026-11-03T14:45:00",
+   "patient": {
+    "id": "16219",
+    "name": "Callum Fraser",
+    "mobile": "07204454650"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-03T14:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10113"
+   },
+   "items": [
+    {
+     "shortName": "Referral note fee",
+     "fullName": "Referral note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 7.5
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-11-03T14:45:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-05T14:45:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: patient no longer needs it"
+    }
+   ]
+  },
+  {
+   "id": "10108",
+   "number": "#10108",
+   "createdAt": "2026-11-02T17:00:00",
+   "patient": {
+    "id": "16008",
+    "name": "Marcus Okafor",
+    "mobile": "07976042964"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-11-02T16:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10108"
+   },
+   "items": [
+    {
+     "shortName": "Sick note fee",
+     "fullName": "Sick note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-03T18:00:00",
+    "paidGbp": 7.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-02T17:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-02T17:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-02T17:00:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-02T17:40:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-03T01:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-11-03T18:00:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10107",
+   "number": "#10107",
+   "createdAt": "2026-11-02T12:35:00",
+   "patient": {
+    "id": "15786",
+    "name": "Jack Rowley",
+    "mobile": "07832768770"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-02T12:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10107"
+   },
+   "items": [
+    {
+     "shortName": "Penicillin V 250mg tablets (28)",
+     "fullName": "Phenoxymethylpenicillin 250mg tablets, 28 tablet (Crescent Pharma Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 5.77,
+     "lineTotalGbp": 5.77,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 11.27,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-11-02T12:35:00",
+    "paidGbp": 11.27,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-02T13:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-02T13:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-02T12:35:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-02T12:35:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-11-02T13:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-04T03:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10103",
+   "number": "#10103",
+   "createdAt": "2026-11-02T09:20:00",
+   "patient": {
+    "id": "16297",
+    "name": "Grace Whitfield",
+    "mobile": "07396484039"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-11-02T08:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10103"
+   },
+   "items": [
+    {
+     "shortName": "Nitrofurantoin 100mg MR capsules (6)",
+     "fullName": "Nitrofurantoin 100mg modified-release capsules, 6 capsule (Teva UK Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 14.35,
+     "lineTotalGbp": 14.35,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 14.35,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-11-03T11:20:00",
+    "paidGbp": 14.35,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-11-02T10:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-11-02T10:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-11-02T09:20:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-02T10:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-11-03T07:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-11-03T11:20:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10102",
+   "number": "#10102",
+   "createdAt": "2026-10-31T12:35:00",
+   "patient": {
+    "id": "16260",
+    "name": "Imran Hussain",
+    "mobile": "07303972354"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Vitamin D 1000 IU (90)",
+     "fullName": "Vitamin D3 1000 IU tablets, 90 tablet",
+     "qty": 1,
+     "unitPriceGbp": 6.49,
+     "lineTotalGbp": 6.49,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 6.49,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 6.49
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-10-31T12:35:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-11-02T12:35:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: patient no longer needs it"
+    }
+   ]
+  },
+  {
+   "id": "10101",
+   "number": "#10101",
+   "createdAt": "2026-10-30T11:35:00",
+   "patient": {
+    "id": "15666",
+    "name": "Anita Varma",
+    "mobile": "07249005821"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-30T11:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10101"
+   },
+   "items": [
+    {
+     "shortName": "Nitrofurantoin 100mg MR capsules (6)",
+     "fullName": "Nitrofurantoin 100mg modified-release capsules, 6 capsule (Teva UK Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 14.35,
+     "lineTotalGbp": 14.35,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 19.85,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-30T13:35:00",
+    "paidGbp": 19.85,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-30T12:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-30T12:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-30T11:35:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-30T12:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-30T13:35:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-31T06:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10097",
+   "number": "#10097",
+   "createdAt": "2026-10-29T15:20:00",
+   "patient": {
+    "id": "15786",
+    "name": "Jack Rowley",
+    "mobile": "07832768770"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-29T14:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10097"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 16.1,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-30T20:20:00",
+    "paidGbp": 16.1,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-29T16:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-29T16:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-29T15:20:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-29T16:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-30T05:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-10-30T20:20:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10091",
+   "number": "#10091",
+   "createdAt": "2026-10-29T13:35:00",
+   "patient": {
+    "id": "16261",
+    "name": "Eddie Lawson",
+    "mobile": "07965034947"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-29T13:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10091"
+   },
+   "items": [
+    {
+     "shortName": "Penicillin V 250mg tablets (28)",
+     "fullName": "Phenoxymethylpenicillin 250mg tablets, 28 tablet (Crescent Pharma Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 5.77,
+     "lineTotalGbp": 5.77,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 5.77,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-29T23:35:00",
+    "paidGbp": 5.77,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-29T14:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-29T14:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-29T13:35:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-29T14:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-29T21:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-10-29T23:35:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10089",
+   "number": "#10089",
+   "createdAt": "2026-10-28T12:20:00",
+   "patient": {
+    "id": "14877",
+    "name": "George Tanner",
+    "mobile": "07700900412"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Vitamin D 1000 IU (90)",
+     "fullName": "Vitamin D3 1000 IU tablets, 90 tablet",
+     "qty": 1,
+     "unitPriceGbp": 6.49,
+     "lineTotalGbp": 6.49,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 6.49,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-28T12:20:00",
+    "paidGbp": 6.49,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-28T13:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-28T13:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-28T12:20:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-28T12:20:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-28T13:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-29T15:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10085",
+   "number": "#10085",
+   "createdAt": "2026-10-28T10:35:00",
+   "patient": {
+    "id": "15623",
+    "name": "Bella Conti",
+    "mobile": "07072112618"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Paracetamol 500mg (16)",
+     "fullName": "Paracetamol 500mg tablets, 16 tablet",
+     "qty": 1,
+     "unitPriceGbp": 0.89,
+     "lineTotalGbp": 0.89,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 0.89,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-28T10:35:00",
+    "paidGbp": 0.89,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-28T11:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-28T11:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-28T10:35:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-28T10:35:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-28T11:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-28T19:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10082",
+   "number": "#10082",
+   "createdAt": "2026-10-27T17:35:00",
+   "patient": {
+    "id": "15754",
+    "name": "Owen Griffin",
+    "mobile": "07998887371"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-27T17:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10082"
+   },
+   "items": [
+    {
+     "shortName": "Referral note fee",
+     "fullName": "Referral note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-28T20:35:00",
+    "paidGbp": 7.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-27T18:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-27T18:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-27T17:35:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-27T18:15:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-28T02:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-10-28T20:35:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10079",
+   "number": "#10079",
+   "createdAt": "2026-10-27T15:10:00",
+   "patient": {
+    "id": "16261",
+    "name": "Eddie Lawson",
+    "mobile": "07965034947"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    },
+    {
+     "shortName": "Nasal spray 15ml",
+     "fullName": "Xylometazoline 0.1% nasal spray, 15 ml",
+     "qty": 1,
+     "unitPriceGbp": 3.99,
+     "lineTotalGbp": 3.99,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 6.24,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-27T15:10:00",
+    "paidGbp": 6.24,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-27T15:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-27T15:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-27T15:10:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-27T15:10:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-27T15:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-28T20:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10074",
+   "number": "#10074",
+   "createdAt": "2026-10-24T17:35:00",
+   "patient": {
+    "id": "15710",
+    "name": "Maya Kapoor",
+    "mobile": "07807149972"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 2,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 4.5,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 4.5,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-24T23:35:00",
+    "paidGbp": 4.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-24T18:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-24T18:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-24T17:35:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-24T18:15:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-24T23:35:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-26T00:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10071",
+   "number": "#10071",
+   "createdAt": "2026-10-23T14:00:00",
+   "patient": {
+    "id": "15710",
+    "name": "Maya Kapoor",
+    "mobile": "07807149972"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-23T13:35:00",
+    "conxUrl": "https://conx.example.com/consultations/10071"
+   },
+   "items": [
+    {
+     "shortName": "Fusidic acid 2% cream 15g",
+     "fullName": "Fusidic acid 2% cream, 15 gram (Bristol Laboratories Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 8.4,
+     "lineTotalGbp": 8.4,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 8.4,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-23T14:00:00",
+    "paidGbp": 8.4,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-23T14:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-23T14:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-23T14:00:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-23T14:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-23T14:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-24T14:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10060",
+   "number": "#10060",
+   "createdAt": "2026-10-21T17:45:00",
+   "patient": {
+    "id": "15910",
+    "name": "Dylan Kerr",
+    "mobile": "07049836372"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-21T17:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10060"
+   },
+   "items": [
+    {
+     "shortName": "Mounjaro 5mg KwikPen",
+     "fullName": "Mounjaro KwikPen 5mg/0.6ml solution for injection pre-filled pen (Eli Lilly and Company Ltd), 1 pre-filled disposable injection",
+     "qty": 1,
+     "unitPriceGbp": 322.0,
+     "lineTotalGbp": 322.0,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 322.0,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-21T17:45:00",
+    "paidGbp": 322.0,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-21T18:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-21T18:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-21T17:45:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-21T17:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-21T18:25:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-22T04:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10066",
+   "number": "#10066",
+   "createdAt": "2026-10-21T16:20:00",
+   "patient": {
+    "id": "16235",
+    "name": "Sofia Marino",
+    "mobile": "07770192576"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-21T15:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10066"
+   },
+   "items": [
+    {
+     "shortName": "Mounjaro 5mg KwikPen",
+     "fullName": "Mounjaro KwikPen 5mg/0.6ml solution for injection pre-filled pen (Eli Lilly and Company Ltd), 1 pre-filled disposable injection",
+     "qty": 1,
+     "unitPriceGbp": 322.0,
+     "lineTotalGbp": 322.0,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 327.5,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-21T16:20:00",
+    "paidGbp": 327.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-21T17:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-21T17:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-21T16:20:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-21T16:20:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-21T17:00:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-22T06:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10062",
+   "number": "#10062",
+   "createdAt": "2026-10-21T11:45:00",
+   "patient": {
+    "id": "15623",
+    "name": "Bella Conti",
+    "mobile": "07072112618"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Vitamin D 1000 IU (90)",
+     "fullName": "Vitamin D3 1000 IU tablets, 90 tablet",
+     "qty": 1,
+     "unitPriceGbp": 6.49,
+     "lineTotalGbp": 6.49,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 6.49,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-21T11:45:00",
+    "paidGbp": 6.49,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-21T12:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-21T12:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-21T11:45:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-21T11:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-21T12:25:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-22T08:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10055",
+   "number": "#10055",
+   "createdAt": "2026-10-20T09:35:00",
+   "patient": {
+    "id": "16105",
+    "name": "Oliver Bennett",
+    "mobile": "07109101780"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-20T09:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10055"
+   },
+   "items": [
+    {
+     "shortName": "Sildenafil 50mg tablets (8)",
+     "fullName": "Sildenafil 50mg tablets, 8 tablet (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 3.85,
+     "lineTotalGbp": 3.85,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    },
+    {
+     "shortName": "Nitrofurantoin 100mg MR capsules (6)",
+     "fullName": "Nitrofurantoin 100mg modified-release capsules, 6 capsule (Teva UK Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 14.35,
+     "lineTotalGbp": 14.35,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 23.7,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-21T08:35:00",
+    "paidGbp": 23.7,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-20T10:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-20T10:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-20T09:35:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-20T10:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-21T00:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-10-21T08:35:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10041",
+   "number": "#10041",
+   "createdAt": "2026-10-19T15:45:00",
+   "patient": {
+    "id": "15927",
+    "name": "Amara Nwosu",
+    "mobile": "07678641913"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Vitamin D 1000 IU (90)",
+     "fullName": "Vitamin D3 1000 IU tablets, 90 tablet",
+     "qty": 1,
+     "unitPriceGbp": 6.49,
+     "lineTotalGbp": 6.49,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 6.49,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-20T16:45:00",
+    "paidGbp": 6.49,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-19T16:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-19T16:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-19T15:45:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-19T16:25:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-20T07:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-10-20T16:45:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "10046",
+   "number": "#10046",
+   "createdAt": "2026-10-19T15:45:00",
+   "patient": {
+    "id": "15729",
+    "name": "Liam Dunne",
+    "mobile": "07667813985"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Paracetamol 500mg (16)",
+     "fullName": "Paracetamol 500mg tablets, 16 tablet",
+     "qty": 2,
+     "unitPriceGbp": 0.89,
+     "lineTotalGbp": 1.78,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 1.78,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-20T02:45:00",
+    "paidGbp": 1.78,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-19T16:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-19T16:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-19T15:45:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-19T16:25:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-20T02:45:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-20T03:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10049",
+   "number": "#10049",
+   "createdAt": "2026-10-19T15:20:00",
+   "patient": {
+    "id": "16016",
+    "name": "Hannah Pearce",
+    "mobile": "07001553680"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-19T14:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10049"
+   },
+   "items": [
+    {
+     "shortName": "Levonorgestrel 1.5mg tablet",
+     "fullName": "Levonorgestrel 1.5mg tablets, 1 tablet (Morningside Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 10.4,
+     "lineTotalGbp": 10.4,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 15.9,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-19T17:20:00",
+    "paidGbp": 15.9,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-19T16:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-19T16:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-19T15:20:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-19T16:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-19T17:20:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-20T01:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10028",
+   "number": "#10028",
+   "createdAt": "2026-10-17T13:45:00",
+   "patient": {
+    "id": "15910",
+    "name": "Dylan Kerr",
+    "mobile": "07049836372"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Nasal spray 15ml",
+     "fullName": "Xylometazoline 0.1% nasal spray, 15 ml",
+     "qty": 2,
+     "unitPriceGbp": 3.99,
+     "lineTotalGbp": 7.98,
+     "source": "shop"
+    },
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 10.23,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-17T13:45:00",
+    "paidGbp": 10.23,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-17T14:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-17T14:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-17T13:45:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-17T13:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-17T14:25:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-17T17:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10036",
+   "number": "#10036",
+   "createdAt": "2026-10-17T11:35:00",
+   "patient": {
+    "id": "14877",
+    "name": "George Tanner",
+    "mobile": "07700900412"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-17T11:10:00",
+    "conxUrl": "https://conx.example.com/consultations/10036"
+   },
+   "items": [
+    {
+     "shortName": "Amoxicillin 500mg capsules (21)",
+     "fullName": "Amoxicillin 500mg capsules, 21 capsule (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 4.2,
+     "lineTotalGbp": 4.2,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Amoxicillin 500mg capsules (21)",
+     "fullName": "Amoxicillin 500mg capsules, 21 capsule (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 4.2,
+     "lineTotalGbp": 4.2,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 8.4,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-17T16:35:00",
+    "paidGbp": 8.4,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-17T12:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-17T12:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-17T11:35:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-17T12:15:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-17T16:35:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-18T12:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10034",
+   "number": "#10034",
+   "createdAt": "2026-10-17T10:10:00",
+   "patient": {
+    "id": "15783",
+    "name": "Priti Desai",
+    "mobile": "07795623095"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-17T09:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10034"
+   },
+   "items": [
+    {
+     "shortName": "Penicillin V 250mg tablets (28)",
+     "fullName": "Phenoxymethylpenicillin 250mg tablets, 28 tablet (Crescent Pharma Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 5.77,
+     "lineTotalGbp": 5.77,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 11.27,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-17T15:10:00",
+    "paidGbp": 11.27,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-17T10:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-17T10:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-17T10:10:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-17T10:50:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-17T15:10:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-17T20:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10015",
+   "number": "#10015",
+   "createdAt": "2026-10-16T12:45:00",
+   "patient": {
+    "id": "15786",
+    "name": "Jack Rowley",
+    "mobile": "07832768770"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-16T12:20:00",
+    "conxUrl": "https://conx.example.com/consultations/10015"
+   },
+   "items": [
+    {
+     "shortName": "Sick note fee",
+     "fullName": "Sick note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-16T12:45:00",
+    "paidGbp": 7.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-16T13:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-16T13:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-16T12:45:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-16T12:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-16T13:25:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-16T23:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10022",
+   "number": "#10022",
+   "createdAt": "2026-10-16T11:10:00",
+   "patient": {
+    "id": "16155",
+    "name": "Peter Holloway",
+    "mobile": "07923586545"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-16T10:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10022"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 16.1,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-16T11:10:00",
+    "paidGbp": 16.1,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-16T11:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-16T11:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-16T11:10:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-16T11:10:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-16T11:50:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-17T03:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10016",
+   "number": "#10016",
+   "createdAt": "2026-10-16T09:20:00",
+   "patient": {
+    "id": "15783",
+    "name": "Priti Desai",
+    "mobile": "07795623095"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-16T08:55:00",
+    "conxUrl": "https://conx.example.com/consultations/10016"
+   },
+   "items": [
+    {
+     "shortName": "Levonorgestrel 1.5mg tablet",
+     "fullName": "Levonorgestrel 1.5mg tablets, 1 tablet (Morningside Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 10.4,
+     "lineTotalGbp": 10.4,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 10.4,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-17T02:20:00",
+    "paidGbp": 10.4,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-16T10:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-16T10:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-16T09:20:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-16T10:00:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-17T02:20:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-17T16:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10012",
+   "number": "#10012",
+   "createdAt": "2026-10-14T15:10:00",
+   "patient": {
+    "id": "16155",
+    "name": "Peter Holloway",
+    "mobile": "07923586545"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-14T14:45:00",
+    "conxUrl": "https://conx.example.com/consultations/10012"
+   },
+   "items": [
+    {
+     "shortName": "Amoxicillin 500mg capsules (21)",
+     "fullName": "Amoxicillin 500mg capsules, 21 capsule (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 4.2,
+     "lineTotalGbp": 4.2,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 4.2,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 4.2
+   },
+   "stage": "cancelled",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-10-14T15:10:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-16T15:10:00",
+     "who": "Aisha Patel",
+     "change": "Cancelled: patient no longer needs it"
+    }
+   ]
+  },
+  {
+   "id": "10010",
+   "number": "#10010",
+   "createdAt": "2026-10-13T15:20:00",
+   "patient": {
+    "id": "16192",
+    "name": "Yasmin Begum",
+    "mobile": "07399358513"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 2.25,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-13T15:20:00",
+    "paidGbp": 2.25,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-13T16:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-13T16:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-13T15:20:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-13T15:20:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-13T16:00:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-14T03:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10005",
+   "number": "#10005",
+   "createdAt": "2026-10-12T14:10:00",
+   "patient": {
+    "id": "16219",
+    "name": "Callum Fraser",
+    "mobile": "07204454650"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Nasal spray 15ml",
+     "fullName": "Xylometazoline 0.1% nasal spray, 15 ml",
+     "qty": 2,
+     "unitPriceGbp": 3.99,
+     "lineTotalGbp": 7.98,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 7.98,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-12T14:10:00",
+    "paidGbp": 7.98,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-12T14:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-12T14:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-12T14:10:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-12T14:10:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-12T14:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-13T03:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "10000",
+   "number": "#10000",
+   "createdAt": "2026-10-10T10:00:00",
+   "patient": {
+    "id": "16086",
+    "name": "Chloe Ashworth",
+    "mobile": "07672058513"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Paracetamol 500mg (16)",
+     "fullName": "Paracetamol 500mg tablets, 16 tablet",
+     "qty": 1,
+     "unitPriceGbp": 0.89,
+     "lineTotalGbp": 0.89,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 0.89,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-11T01:00:00",
+    "paidGbp": 0.89,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-10T10:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-10T10:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-10T10:00:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-10T10:40:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-10T18:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-10-11T01:00:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "9997",
+   "number": "#9997",
+   "createdAt": "2026-10-09T13:20:00",
+   "patient": {
+    "id": "16143",
+    "name": "Nadia Rahman",
+    "mobile": "07731621786"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    },
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 1,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 2.25,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 4.5,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-10T19:20:00",
+    "paidGbp": 4.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-09T14:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-09T14:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-09T13:20:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-09T14:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-10T05:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-10-10T19:20:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "9993",
+   "number": "#9993",
+   "createdAt": "2026-10-08T17:00:00",
+   "patient": {
+    "id": "16086",
+    "name": "Chloe Ashworth",
+    "mobile": "07672058513"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Paracetamol 500mg (16)",
+     "fullName": "Paracetamol 500mg tablets, 16 tablet",
+     "qty": 2,
+     "unitPriceGbp": 0.89,
+     "lineTotalGbp": 1.78,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 1.78,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-08T17:00:00",
+    "paidGbp": 1.78,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-08T17:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-08T17:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-08T17:00:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-08T17:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-08T17:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-10T09:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9987",
+   "number": "#9987",
+   "createdAt": "2026-10-07T14:00:00",
+   "patient": {
+    "id": "15927",
+    "name": "Amara Nwosu",
+    "mobile": "07678641913"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-07T13:35:00",
+    "conxUrl": "https://conx.example.com/consultations/9987"
+   },
+   "items": [
+    {
+     "shortName": "Referral note fee",
+     "fullName": "Referral note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-07T14:00:00",
+    "paidGbp": 7.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-07T14:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-07T14:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-07T14:00:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-07T14:00:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-07T14:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-08T01:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9985",
+   "number": "#9985",
+   "createdAt": "2026-10-07T11:10:00",
+   "patient": {
+    "id": "15666",
+    "name": "Anita Varma",
+    "mobile": "07249005821"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Paracetamol 500mg (16)",
+     "fullName": "Paracetamol 500mg tablets, 16 tablet",
+     "qty": 2,
+     "unitPriceGbp": 0.89,
+     "lineTotalGbp": 1.78,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 1.78,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-07T19:10:00",
+    "paidGbp": 1.78,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-07T11:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-07T11:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-07T11:10:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-07T11:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-07T18:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    },
+    {
+     "at": "2026-10-07T19:10:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    }
+   ]
+  },
+  {
+   "id": "9981",
+   "number": "#9981",
+   "createdAt": "2026-10-06T15:45:00",
+   "patient": {
+    "id": "15910",
+    "name": "Dylan Kerr",
+    "mobile": "07049836372"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-06T15:20:00",
+    "conxUrl": "https://conx.example.com/consultations/9981"
+   },
+   "items": [
+    {
+     "shortName": "Otomize ear spray 5ml",
+     "fullName": "Otomize ear spray (dexamethasone 0.1% / neomycin 3250 units/ml / glacial acetic acid 2%), 5 ml",
+     "qty": 1,
+     "unitPriceGbp": 16.1,
+     "lineTotalGbp": 16.1,
+     "source": "prescription"
+    }
+   ],
+   "totalGbp": 16.1,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-06T17:45:00",
+    "paidGbp": 16.1,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-06T16:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-06T16:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-06T15:45:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-06T16:25:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-06T17:45:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-08T07:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9975",
+   "number": "#9975",
+   "createdAt": "2026-10-06T10:20:00",
+   "patient": {
+    "id": "14877",
+    "name": "George Tanner",
+    "mobile": "07700900412"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-06T09:55:00",
+    "conxUrl": "https://conx.example.com/consultations/9975"
+   },
+   "items": [
+    {
+     "shortName": "Referral note fee",
+     "fullName": "Referral note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-06T10:20:00",
+    "paidGbp": 7.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-06T11:05:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-06T11:05:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-06T10:20:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-06T10:20:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-06T11:00:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-07T14:20:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9969",
+   "number": "#9969",
+   "createdAt": "2026-10-05T11:35:00",
+   "patient": {
+    "id": "16143",
+    "name": "Nadia Rahman",
+    "mobile": "07731621786"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Hand sanitiser 100ml",
+     "fullName": "Hand sanitiser gel 70% alcohol, 100 ml",
+     "qty": 2,
+     "unitPriceGbp": 2.25,
+     "lineTotalGbp": 4.5,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 4.5,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-05T11:35:00",
+    "paidGbp": 4.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-05T12:20:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-05T12:20:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-05T11:35:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-05T11:35:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-05T12:15:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-06T01:35:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9966",
+   "number": "#9966",
+   "createdAt": "2026-10-03T11:10:00",
+   "patient": {
+    "id": "15783",
+    "name": "Priti Desai",
+    "mobile": "07795623095"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-10-03T10:45:00",
+    "conxUrl": "https://conx.example.com/consultations/9966"
+   },
+   "items": [
+    {
+     "shortName": "Fusidic acid 2% cream 15g",
+     "fullName": "Fusidic acid 2% cream, 15 gram (Bristol Laboratories Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 8.4,
+     "lineTotalGbp": 8.4,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 13.9,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-03T21:10:00",
+    "paidGbp": 13.9,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-03T11:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-03T11:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-03T11:10:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-03T11:50:00",
+     "who": "Priya Shah",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-03T21:10:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-04T22:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9955",
+   "number": "#9955",
+   "createdAt": "2026-10-02T17:00:00",
+   "patient": {
+    "id": "16297",
+    "name": "Grace Whitfield",
+    "mobile": "07396484039"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-02T16:35:00",
+    "conxUrl": "https://conx.example.com/consultations/9955"
+   },
+   "items": [
+    {
+     "shortName": "Sick note fee",
+     "fullName": "Sick note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "paid",
+    "method": "in-pharmacy",
+    "paidAt": "2026-10-03T18:00:00",
+    "paidGbp": 7.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-02T17:45:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-02T17:45:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-02T17:00:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-02T17:40:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-03T18:00:00",
+     "who": "Megan Lloyd",
+     "change": "Paid in pharmacy"
+    },
+    {
+     "at": "2026-10-03T18:00:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9961",
+   "number": "#9961",
+   "createdAt": "2026-10-02T12:45:00",
+   "patient": {
+    "id": "16326",
+    "name": "Edward Lawson",
+    "mobile": "07965034947"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-02T12:20:00",
+    "conxUrl": "https://conx.example.com/consultations/9961"
+   },
+   "items": [
+    {
+     "shortName": "Sildenafil 50mg tablets (8)",
+     "fullName": "Sildenafil 50mg tablets, 8 tablet (Accord Healthcare Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 3.85,
+     "lineTotalGbp": 3.85,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 9.35,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-02T12:45:00",
+    "paidGbp": 9.35,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-02T13:30:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-02T13:30:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-02T12:45:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-02T12:45:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-02T13:25:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-02T18:45:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9953",
+   "number": "#9953",
+   "createdAt": "2026-10-01T17:10:00",
+   "patient": {
+    "id": "16105",
+    "name": "Oliver Bennett",
+    "mobile": "07109101780"
+   },
+   "prescriber": {
+    "name": "Daniel Okoye",
+    "role": "Pharmacist",
+    "consultationAt": "2026-10-01T16:45:00",
+    "conxUrl": "https://conx.example.com/consultations/9953"
+   },
+   "items": [
+    {
+     "shortName": "Sick note fee",
+     "fullName": "Sick note fee",
+     "qty": 1,
+     "unitPriceGbp": 7.5,
+     "lineTotalGbp": 7.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 7.5,
+   "payment": {
+    "status": "paid",
+    "method": "online",
+    "paidAt": "2026-10-01T17:10:00",
+    "paidGbp": 7.5,
+    "refundedGbp": 0,
+    "balanceGbp": 0.0
+   },
+   "stage": "collected",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-10-01T17:55:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-10-01T17:55:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-10-01T17:10:00",
+     "who": "Daniel Okoye",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-10-01T17:10:00",
+     "who": "Patient",
+     "change": "Paid online"
+    },
+    {
+     "at": "2026-10-01T17:50:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-10-02T19:10:00",
+     "who": "Megan Lloyd",
+     "change": "Collected"
+    }
+   ]
+  },
+  {
+   "id": "9566",
+   "number": "#9566",
+   "createdAt": "2026-09-18T10:12:00",
+   "patient": {
+    "id": "15910",
+    "name": "Dylan Kerr",
+    "mobile": "07049836372"
+   },
+   "prescriber": null,
+   "items": [
+    {
+     "shortName": "Paracetamol 500mg (16)",
+     "fullName": "Paracetamol 500mg tablets, 16 tablet",
+     "qty": 1,
+     "unitPriceGbp": 1.5,
+     "lineTotalGbp": 1.5,
+     "source": "shop"
+    },
+    {
+     "shortName": "Ibuprofen 200mg (16)",
+     "fullName": "Ibuprofen 200mg tablets, 16 tablet",
+     "qty": 1,
+     "unitPriceGbp": 1.5,
+     "lineTotalGbp": 1.5,
+     "source": "shop"
+    }
+   ],
+   "totalGbp": 3.0,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 3.0
+   },
+   "stage": "ready",
+   "messages": [
+    {
+     "kind": "ready",
+     "channel": "email",
+     "sentAt": "2026-09-18T14:00:00"
+    },
+    {
+     "kind": "ready",
+     "channel": "sms",
+     "sentAt": "2026-09-18T14:00:00"
+    }
+   ],
+   "activity": [
+    {
+     "at": "2026-09-18T10:12:00",
+     "who": "Online shop",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-09-18T13:55:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    }
+   ]
+  },
+  {
+   "id": "9312",
+   "number": "#9312",
+   "createdAt": "2026-01-21T15:40:00",
+   "patient": {
+    "id": "15876",
+    "name": "Simon Draper",
+    "mobile": "07555814346"
+   },
+   "prescriber": {
+    "name": "Priya Shah",
+    "role": "Pharmacist prescriber",
+    "consultationAt": "2026-01-21T15:15:00",
+    "conxUrl": "https://conx.example.com/consultations/9312"
+   },
+   "items": [
+    {
+     "shortName": "Penicillin V 250mg tablets (28)",
+     "fullName": "Phenoxymethylpenicillin 250mg tablets, 28 tablet (Crescent Pharma Ltd)",
+     "qty": 1,
+     "unitPriceGbp": 5.77,
+     "lineTotalGbp": 5.77,
+     "source": "prescription"
+    },
+    {
+     "shortName": "Private prescription fee",
+     "fullName": "Private prescription fee",
+     "qty": 1,
+     "unitPriceGbp": 5.5,
+     "lineTotalGbp": 5.5,
+     "source": "document-fee"
+    }
+   ],
+   "totalGbp": 11.27,
+   "payment": {
+    "status": "unpaid",
+    "method": null,
+    "paidAt": null,
+    "paidGbp": 0,
+    "refundedGbp": 0,
+    "balanceGbp": 11.27
+   },
+   "stage": "collected",
+   "messages": [],
+   "activity": [
+    {
+     "at": "2026-01-21T15:40:00",
+     "who": "Priya Shah",
+     "change": "Order placed"
+    },
+    {
+     "at": "2026-01-21T16:10:00",
+     "who": "Daniel Okoye",
+     "change": "Dispensed"
+    },
+    {
+     "at": "2026-01-22T11:02:00",
+     "who": "Megan Lloyd",
+     "change": "Collected, not paid"
+    }
+   ]
+  }
+ ]
+}
