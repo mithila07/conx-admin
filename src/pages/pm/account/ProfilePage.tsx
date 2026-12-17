@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../../lib/title';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
@@ -30,6 +31,7 @@ const MOBILE = /^07\d{9}$/;
 
 /** Profile and security (account-and-help-design.md, section 2). Personal, not branch settings. */
 export function ProfilePage() {
+  usePageTitle('Profile and security');
   const { state, data, retry } = useMock<AccountData>('account');
   const store = useAccountStore();
   const [toast, setToast] = useState<ToastData | null>(null);

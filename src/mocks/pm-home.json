@@ -126,8 +126,8 @@
    "compareGbp": 570,
    "compareLabel": "last week",
    "basis": "28 saved consultations × the price you set for each service (£655), plus paid orders (£85).",
-   "onlineGbp": 0,
-   "inPharmacyGbp": 740
+   "onlineGbp": 312,
+   "inPharmacyGbp": 428
   },
   "lost": {
    "gbp": 68,
@@ -150,6 +150,15 @@
  },
  "recover": [
   {
+   "id": "r0",
+   "title": "Emergency contraception bookings paused: PGD expired",
+   "count": 1,
+   "valueGbp": 150,
+   "severity": "critical",
+   "href": "/pm/settings/services/ehc#ready",
+   "basis": "Your usual 5 a week × your price of £30, at risk until a clinician signs the new PGD in iLM."
+  },
+  {
    "id": "r1",
    "title": "2 consultations started but not saved",
    "count": 2,
@@ -162,19 +171,19 @@
    "id": "r2",
    "title": "2 unpaid orders overdue",
    "count": 2,
-   "valueGbp": 18,
+   "valueGbp": 14.27,
    "severity": "warning",
    "href": "/pm/orders?filter=overdue",
-   "basis": "2 orders at £9"
+   "basis": "2 overdue orders, £14.27 in all, as on Orders."
   },
   {
    "id": "r3",
-   "title": "1 patient didn't attend: rebook",
-   "count": 1,
-   "valueGbp": 15,
+   "title": "3 patients didn't attend: rebook",
+   "count": 3,
+   "valueGbp": 169,
    "severity": "warning",
    "href": "/pm/appointments?filter=dna",
-   "basis": "1 Pharmacy First at £15"
+   "basis": "The price of the 3 appointments missed this week, as on Appointments."
   }
  ],
  "conxValue": {
@@ -221,22 +230,22 @@
  "opportunities": [
   {
    "kind": "idle-service",
-   "title": "Travel vaccinations: switched on, no consultations this week",
-   "valueGbp": 153,
-   "basis": "Similar branches average 3.4 a week × your price of £45.",
+   "title": "Mole check: switched on, no bookings this week",
+   "valueGbp": 84,
+   "basis": "Similar branches average 2.4 a week × your price of £35.",
    "action": {
-    "label": "Add to rota",
-    "href": "/pm/appointments?view=rota"
+    "label": "Check its booking page",
+    "href": "/pm/settings/services/mole-check#website"
    }
   },
   {
    "kind": "idle-service",
-   "title": "Ear wax removal: switched on, no consultations this week",
-   "valueGbp": 115,
-   "basis": "Similar branches average 2.1 a week × your price of £55.",
+   "title": "Men’s health MOT: switched on, no bookings this week",
+   "valueGbp": 90,
+   "basis": "Similar branches average 1.8 a week × your price of £50.",
    "action": {
-    "label": "Add to rota",
-    "href": "/pm/appointments?view=rota"
+    "label": "Check its booking page",
+    "href": "/pm/settings/services/men-s-health-mot#website"
    }
   },
   {
@@ -271,9 +280,9 @@
   },
   {
    "kind": "product",
-   "title": "Take bookings online with WebX",
+   "title": "Get found by new patients with WebX, your own full website",
    "valueGbp": 63,
-   "basis": "None of this week's 31 bookings came online. 3 extra bookings a week × your average £21.",
+   "basis": "Your free booking page takes bookings from patients who already know you. A full website brings patients searching nearby: similar branches gain 3 bookings a week × your average £21.",
    "action": {
     "label": "Request WebX",
     "href": "/pm/account/products"
@@ -379,8 +388,7 @@
    "id": "m4",
    "label": "First online booking",
    "icon": "megaphone",
-   "earnedOn": null,
-   "progress": "Needs WebX"
+   "earnedOn": "2026-10-02"
   }
  ],
  "patients": {

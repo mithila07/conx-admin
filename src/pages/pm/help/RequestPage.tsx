@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../../lib/title';
 import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -17,6 +18,7 @@ import '../account/account.css';
 
 /** Request a feature (account-and-help-design.md, section 7). */
 export function RequestPage() {
+  usePageTitle('Request a feature');
   const { state, data, retry } = useMock<AccountData>('account');
   const store = useAccountStore();
   const [what, setWhat] = useState('');

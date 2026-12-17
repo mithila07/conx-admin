@@ -729,13 +729,13 @@
 .cx-rcn__inline {
   max-width: 16rem;
 }
+/* Text runs as one paragraph (links and full stops stay attached); the icon sits on its first line */
 .cx-rcn__warn,
 .cx-rcn__already {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--conx-space-200);
+  position: relative;
   margin: 0;
-  padding: var(--conx-space-300) var(--conx-space-400);
+  padding: var(--conx-space-300) var(--conx-space-400) var(--conx-space-300) calc(var(--conx-space-400) + 0.875rem + var(--conx-space-200));
+  line-height: 1.5;
   border-radius: var(--conx-radius-md);
   font-size: var(--conx-text-md);
 }
@@ -748,9 +748,11 @@
   background: var(--conx-info-bg);
   color: var(--conx-info-text);
 }
-.cx-rcn__warn .cx-icon,
-.cx-rcn__already .cx-icon {
-  margin-top: 0.1875rem;
+.cx-rcn__warn > .cx-icon,
+.cx-rcn__already > .cx-icon {
+  position: absolute;
+  left: var(--conx-space-400);
+  top: calc(var(--conx-space-300) + (1lh - 0.875rem) / 2);
 }
 
 .cx-rcn__checks {
@@ -763,25 +765,9 @@
 .cx-rcn__check {
   display: grid;
   grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: var(--conx-space-200);
+  gap: var(--conx-space-300);
   align-items: start;
-}
-.cx-rcn__check > .cx-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: 0.0625rem;
-  border-radius: var(--conx-radius-full);
-  font-size: 0.75rem !important;
-}
-.cx-rcn__check.is-pass > .cx-icon {
-  background: var(--conx-success-bg);
-  color: var(--conx-success-text);
-}
-.cx-rcn__check.is-fail > .cx-icon {
-  background: var(--conx-critical-bg);
-  color: var(--conx-critical-text);
+  line-height: 1.5;
 }
 .cx-rcn__check > span {
   display: grid;
@@ -1023,3 +1009,693 @@
   color: var(--conx-on-primary);
   font-weight: var(--conx-weight-medium);
 }
+
+/* ======================================================================
+   Message previews (MessagePreview.tsx): an iPhone for texts, a mail
+   window and the iPhone Mail app for email. Drawn in CSS so they stay
+   sharp, scale with the column and read the device tokens.
+   ====================================================================== */
+.cx-rcn__compose {
+  grid-template-columns: minmax(0, 1fr) 20rem;
+}
+/* Email gets the full width under the fields: the layout needs room to be judged */
+.cx-rcn__compose.is-email {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cx-pv {
+  display: grid;
+  gap: var(--conx-space-300);
+  margin: 0;
+  min-width: 0;
+}
+.cx-pv__cap {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text);
+}
+.cx-pv__muted {
+  font-weight: var(--conx-weight-regular);
+  color: var(--conx-text-secondary);
+}
+
+/* ---------- iPhone ---------- */
+.cx-dev {
+  --w: 18.5rem;
+  position: relative;
+  width: min(100%, var(--w));
+  justify-self: center;
+  padding: 0.6rem;
+  background: var(--conx-device-bezel);
+  border-radius: 3rem;
+  box-shadow:
+    inset 0 0 0 1px var(--conx-device-edge),
+    var(--conx-shadow-lift);
+}
+.cx-dev__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 2.45rem;
+  background: var(--conx-device-screen);
+  color: var(--conx-device-ink);
+  font-family: -apple-system, 'SF Pro Text', system-ui, var(--conx-font);
+}
+/* Half phone: the top of the screen only, fading out under the message */
+.cx-dev--half {
+  padding-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  mask-image: linear-gradient(to bottom, black 78%, transparent);
+}
+.cx-dev--half .cx-dev__screen {
+  min-height: 21rem;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.cx-dev--full .cx-dev__screen {
+  height: 38rem;
+}
+
+.cx-dev__status {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 2.6rem;
+  padding: 0 1.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.cx-dev__island {
+  width: 5.6rem;
+  height: 1.55rem;
+  border-radius: 1rem;
+  background: var(--conx-device-bezel);
+}
+.cx-dev__icons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.35rem;
+}
+.cx-dev__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 0.65rem;
+}
+.cx-dev__bars i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--conx-device-ink);
+}
+.cx-dev__bars i:nth-child(1) { height: 35%; }
+.cx-dev__bars i:nth-child(2) { height: 55%; }
+.cx-dev__bars i:nth-child(3) { height: 78%; }
+.cx-dev__bars i:nth-child(4) { height: 100%; }
+.cx-dev__battery {
+  position: relative;
+  width: 1.4rem;
+  height: 0.68rem;
+  border: 1.5px solid var(--conx-device-muted);
+  border-radius: 3px;
+}
+.cx-dev__battery::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  right: 30%;
+  border-radius: 1px;
+  background: var(--conx-device-ink);
+}
+.cx-dev__link {
+  color: var(--conx-sms-link);
+  text-decoration: underline;
+}
+
+/* ---------- Messages app ---------- */
+.cx-sms__head {
+  display: grid;
+  grid-template-columns: 2rem 1fr 2rem;
+  align-items: start;
+  padding: 0.2rem 0.6rem 0.6rem;
+  border-bottom: 1px solid var(--conx-device-hairline);
+  background: var(--conx-device-bar);
+}
+.cx-sms__back {
+  color: var(--conx-sms-link);
+  padding-top: 0.6rem;
+}
+.cx-sms__contact {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+}
+.cx-sms__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--conx-avatar-grey);
+  color: var(--conx-device-screen);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.cx-sms__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.72rem;
+}
+.cx-sms__name .fi {
+  color: var(--conx-device-muted);
+}
+.cx-sms__thread {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 0.8rem 1.4rem;
+}
+.cx-sms__stamp {
+  justify-self: center;
+  font-size: 0.66rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--conx-device-muted);
+}
+.cx-sms__stamp br + * { font-weight: 400; }
+.cx-sms__bubble {
+  position: relative;
+  justify-self: start;
+  max-width: 82%;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1.15rem;
+  background: var(--conx-sms-bubble);
+  font-size: 0.86rem;
+  line-height: 1.32;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  animation: cx-pv-in var(--conx-duration-base) cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The tail, cut out of the screen colour */
+.cx-sms__bubble::before,
+.cx-sms__bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: 1.1rem;
+}
+.cx-sms__bubble::before {
+  left: -0.45rem;
+  width: 1.1rem;
+  background: var(--conx-sms-bubble);
+  border-bottom-right-radius: 0.9rem;
+}
+.cx-sms__bubble::after {
+  left: -0.65rem;
+  width: 0.65rem;
+  background: var(--conx-device-screen);
+  border-bottom-right-radius: 0.6rem;
+}
+
+.cx-pv__landing {
+  display: grid;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface);
+}
+.cx-pv__landtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+}
+.cx-pv__answers {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: var(--conx-space-150);
+}
+.cx-pv__answers span {
+  padding: var(--conx-space-150) var(--conx-space-100);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-medium);
+  text-align: center;
+}
+.cx-pv__answers .is-primary {
+  border-color: transparent;
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+}
+
+/* ---------- Email: bar, stage ---------- */
+.cx-pv__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200);
+}
+.cx-pv__toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface-secondary);
+  border: 1px solid var(--conx-border);
+}
+.cx-pv__toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  min-height: 2rem;
+  padding: 0 var(--conx-space-300);
+  border: 0;
+  border-radius: calc(var(--conx-radius-md) - 3px);
+  background: none;
+  font: inherit;
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+  color: var(--conx-text-secondary);
+  cursor: pointer;
+  transition: background var(--conx-duration-fast), color var(--conx-duration-fast);
+}
+.cx-pv__toggle button.is-on {
+  background: var(--conx-surface);
+  color: var(--conx-selected-text);
+  box-shadow: var(--conx-shadow-soft);
+}
+.cx-pv__toggle button:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 1px;
+}
+.cx-pv__stage {
+  display: grid;
+  place-items: center;
+  padding: var(--conx-space-600) var(--conx-space-500);
+  border-radius: var(--conx-radius-xl);
+  background: var(--conx-surface-secondary);
+  min-height: 30rem;
+}
+
+/* ---------- Desktop mail window ---------- */
+.cx-win {
+  width: 100%;
+  max-width: 62rem;
+  overflow: hidden;
+  border: 1px solid var(--conx-device-hairline);
+  border-radius: 0.75rem;
+  background: var(--conx-device-screen);
+  color: var(--conx-device-ink);
+  box-shadow: var(--conx-shadow-lift);
+  animation: cx-pv-in var(--conx-duration-slow) cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cx-win__chrome {
+  display: grid;
+  grid-template-columns: 5rem 1fr 5rem;
+  align-items: center;
+  height: 2.4rem;
+  padding: 0 0.9rem;
+  border-bottom: 1px solid var(--conx-device-hairline);
+  background: var(--conx-device-bar);
+}
+.cx-win__dots {
+  display: inline-flex;
+  gap: 0.45rem;
+}
+.cx-win__dots i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--conx-window-dot);
+}
+.cx-win__title {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--conx-device-muted);
+}
+.cx-win__body {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 34rem;
+}
+.cx-win__list {
+  border-right: 1px solid var(--conx-device-hairline);
+}
+.cx-win__item {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid var(--conx-device-hairline);
+  font-size: 0.78rem;
+}
+.cx-win__item.is-on {
+  background: var(--conx-selected-bg);
+  box-shadow: inset 3px 0 0 var(--conx-emphasis);
+}
+.cx-win__subj {
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cx-win__prev {
+  color: var(--conx-device-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cx-win__item.is-ghost i {
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--conx-device-hairline);
+}
+.cx-win__item.is-ghost i:nth-child(1) { width: 55%; }
+.cx-win__item.is-ghost i:nth-child(2) { width: 85%; }
+.cx-win__item.is-ghost i:nth-child(3) { width: 70%; }
+.cx-win__read {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+.cx-win__meta {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--conx-device-hairline);
+}
+.cx-win__subject {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cx-win__from {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.cx-win__mailbg {
+  padding: 1.6rem;
+  background: var(--conx-mail-canvas);
+}
+.cx-win__mailbg .cx-mail {
+  max-width: 37.5rem; /* 600px, the width email clients render at */
+  margin: 0 auto;
+}
+
+/* ---------- The branded email itself ---------- */
+.cx-mail {
+  overflow: hidden;
+  border: 1px solid var(--conx-device-hairline);
+  border-radius: 0.6rem;
+  background: var(--conx-device-screen);
+  font-family: var(--conx-font);
+  color: var(--conx-device-ink);
+}
+.cx-mail__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.4rem;
+  border-bottom: 1px solid var(--conx-device-hairline);
+}
+.cx-mail__logo {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.5rem;
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+  font-weight: 700;
+}
+.cx-mail__pharmacy {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.cx-mail__nhs {
+  margin-left: auto;
+  padding: 0.1rem 0.4rem;
+  background: var(--conx-nhs-blue);
+  color: var(--conx-device-screen);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+.cx-mail__content {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.6rem 1.4rem 1.8rem;
+}
+.cx-mail__heading {
+  margin: 0;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.cx-mail__text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.cx-mail__button {
+  justify-self: start;
+  padding: 0.7rem 1.3rem;
+  border-radius: 0.55rem;
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.cx-dev--full .cx-mail__button {
+  justify-self: stretch;
+  text-align: center;
+}
+.cx-mail__footer {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.4rem;
+  border-top: 1px solid var(--conx-device-hairline);
+  background: var(--conx-device-bar);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--conx-device-muted);
+}
+.cx-mail__unsub {
+  text-decoration: underline;
+}
+
+@keyframes cx-pv-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx-sms__bubble,
+  .cx-win,
+  .cx-dev--full { animation: none; }
+}
+
+@media (max-width: 1199px) {
+  .cx-rcn__compose { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .cx-win__body { grid-template-columns: minmax(0, 1fr); }
+  .cx-win__list { display: none; }
+  .cx-pv__stage { padding: var(--conx-space-400) var(--conx-space-200); }
+}
+
+/* ======================================================================
+   Step 3, When: two mode cards, then titled groups. The schedule reads
+   as one sentence with a compact day picker in place of seven ticks.
+   ====================================================================== */
+.cx-rcn__modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--conx-space-300);
+}
+.cx-rcn__mode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-400);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface);
+  font: inherit;
+  text-align: left;
+  color: var(--conx-text);
+  cursor: pointer;
+  transition: border-color var(--conx-duration-fast), background var(--conx-duration-fast);
+}
+.cx-rcn__mode:hover:not([aria-disabled='true']) {
+  border-color: var(--conx-border-hover);
+}
+.cx-rcn__mode.is-on {
+  border-color: var(--conx-emphasis);
+  background: var(--conx-selected-bg);
+  box-shadow: inset 0 0 0 1px var(--conx-emphasis);
+}
+.cx-rcn__mode[aria-disabled='true'] {
+  cursor: not-allowed;
+  background: var(--conx-surface-secondary);
+}
+.cx-rcn__mode[aria-disabled='true'] .cx-rcn__modelabel,
+.cx-rcn__mode[aria-disabled='true'] .cx-rcn__modeicon {
+  color: var(--conx-text-disabled);
+}
+.cx-rcn__mode:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 2px;
+}
+.cx-rcn__modeicon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-soft-violet);
+  color: var(--conx-soft-violet-text);
+}
+.cx-rcn__mode.is-on .cx-rcn__modeicon {
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+}
+.cx-rcn__modetext {
+  display: grid;
+  gap: var(--conx-space-050);
+}
+.cx-rcn__modelabel {
+  font-size: var(--conx-text-md);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-rcn__modehelp {
+  font-size: var(--conx-text-sm);
+  line-height: 1.45;
+  color: var(--conx-text-secondary);
+}
+.cx-rcn__modedot {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  border: 1.5px solid var(--conx-border-strong);
+  border-radius: 50%;
+  background: var(--conx-surface);
+}
+.cx-rcn__mode.is-on .cx-rcn__modedot {
+  border: 5px solid var(--conx-primary);
+}
+
+.cx-rcn__group {
+  display: grid;
+  gap: var(--conx-space-300);
+  padding-top: var(--conx-space-400);
+  border-top: 1px solid var(--conx-border);
+}
+.cx-rcn__grouptitle {
+  margin: 0;
+  font-size: var(--conx-text-md);
+  font-weight: var(--conx-weight-semibold);
+}
+
+/* The schedule as one sentence; fields sit on the text baseline */
+.cx-rcn__sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+  font-size: var(--conx-text-md);
+  color: var(--conx-text);
+}
+.cx-rcn__days {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface-secondary);
+}
+.cx-rcn__days button {
+  min-width: 2.25rem;
+  height: 2rem;
+  border: 0;
+  border-radius: calc(var(--conx-radius-md) - 3px);
+  background: none;
+  font: inherit;
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+  color: var(--conx-text-secondary);
+  cursor: pointer;
+  transition: background var(--conx-duration-fast), color var(--conx-duration-fast);
+}
+.cx-rcn__days button.is-on {
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+}
+.cx-rcn__days button:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 1px;
+}
+.cx-rcn__fielderr {
+  margin: 0;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-critical-text);
+}
+.cx-rcn__sendat {
+  display: grid;
+  gap: var(--conx-space-300);
+}
+
+/* Switch rows: one list, hairlines between, the setting's number at the right */
+.cx-rcn__rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+}
+.cx-rcn__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--conx-space-400);
+  padding: var(--conx-space-300) var(--conx-space-400);
+}
+.cx-rcn__row + .cx-rcn__row {
+  border-top: 1px solid var(--conx-border);
+}
+.cx-rcn__rowctl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  font-size: var(--conx-text-md);
+  color: var(--conx-text-secondary);
+  white-space: nowrap;
+}
+.cx-rcn__group .cx-rcn__budget {
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .cx-rcn__modes { grid-template-columns: minmax(0, 1fr); }
+  .cx-rcn__row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (pointer: coarse) {
+  .cx-rcn__days button { min-width: 2.75rem; height: 2.75rem; }
+}
+

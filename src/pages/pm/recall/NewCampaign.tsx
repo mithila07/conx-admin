@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
-import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
@@ -17,6 +16,7 @@ import { errorStatus } from '../../../components/astryx/status';
 import { FundingBadge } from '../../../components/data/FundingBadge';
 import { Toast, type ToastData } from '../../../components/patients/bits';
 import { Icon } from '../../../components/ui/Icon';
+import { StatusMark } from '../../../components/ui/StatusMark';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatCount, formatMoney, plural } from '../../../lib/format';
@@ -29,13 +29,14 @@ import {
   EMAIL_LIMITS,
   PURPOSE,
   addCampaign,
+  careAllowed,
+  isRepeat,
   audienceFor,
   checks,
   coverage,
   defaultTemplates,
   estimate,
   inQuietHours,
-  merge,
   patchCampaign,
   priceOf,
   smsSegments,
@@ -45,12 +46,13 @@ import {
   type OpportunityRow,
 } from '../../../lib/recall';
 import { fmtDayTime, useRecall } from './shared';
+import { MessagePreview } from './MessagePreview';
 import '../patients.css';
 import './recall.css';
 
 const SEGMENT: Record<string, { label: string; key: keyof RecallCampaign['followUp'] }> = {
-  'not-opened': { label: 'didn’t open', key: 'notOpened' },
-  'not-booked': { label: 'opened, not booked', key: 'notBooked' },
+  'not-opened': { label: 'didn’t tap', key: 'notOpened' },
+  'not-booked': { label: 'tapped, not booked', key: 'notBooked' },
   'not-attended': { label: 'booked, didn’t attend', key: 'notAttended' },
 };
 
@@ -87,11 +89,11 @@ export function NewCampaign() {
     const segment = SEGMENT[params.get('segment') ?? ''];
     const serviceId = params.get('service') ?? from?.serviceId ?? null;
     const svc = r.services?.find((s) => s.id === serviceId);
-    const care = svc ? svc.funding === 'nhs' || svc.followUp.dueBack !== null : true;
+    const care = careAllowed(svc);
     const purpose = from?.purpose ?? (params.get('purpose') === 'offer' ? 'offer' : care ? 'care' : 'offer');
     const source = params.get('source');
     const count = Number(params.get('count')) || null;
-    const name = svc?.name.toLowerCase() ?? 'patients';
+    const name = svc?.name.toLowerCase() ?? 'appointment';
     let channels: RecallChannel[] = (from?.channels ?? ['sms', 'email']).filter((c) => CHANNELS.includes(c));
     if (params.get('segment') === 'not-opened') channels = [...channels.slice(1), ...(['email', 'sms'] as RecallChannel[]).filter((c) => CHANNELS.includes(c) && !channels.includes(c))].slice(0, 2);
     const t = new Date(r.now);
@@ -104,8 +106,8 @@ export function NewCampaign() {
       source: segment && from ? `${from.name}, ${segment.label}` : source ? (SOURCES[source] ?? source) : null,
       purpose,
       channels,
-      templates: defaultTemplates(purpose, params.get('segment') === 'not-attended' || source === 'rebook' ? 'appointment' : name.replace(/ \((nhs|private)\)/, '')),
-      when: segment || count || params.get('audience') || purpose === 'offer' ? 'once' : (from?.when.kind ?? 'always-on'),
+      templates: defaultTemplates(purpose, params.get('segment') === 'not-attended' || source === 'rebook' ? 'appointment' : name.replace(/ \((nhs|private)\)/, ''), isRepeat(r.rows.find((o) => o.serviceId === serviceId)?.rule)),
+      when: !serviceId || segment || count || params.get('audience') || purpose === 'offer' ? 'once' : (from?.when.kind ?? 'always-on'),
       daysBeforeDue: from?.when.kind === 'always-on' ? from.when.daysBeforeDue : 7,
       sendAt: 'now',
       date: iso(t),
@@ -127,6 +129,11 @@ export function NewCampaign() {
     setTouched(true);
     setDraft((d) => (d ? { ...d, ...(typeof p === 'function' ? p(d) : p) } : d));
   };
+
+  // Always-on needs a service's due rule; a list of patients can only be sent once
+  useEffect(() => {
+    if (draft && !draft.serviceId && draft.when === 'always-on') setDraft({ ...draft, when: 'once' });
+  }, [draft]);
 
   const blocker = useBlocker(({ currentLocation, nextLocation }) => touched && !sent && currentLocation.pathname !== nextLocation.pathname);
 
@@ -150,15 +157,17 @@ export function NewCampaign() {
   // Enough invites to fill this week's free slots, at this service's past booking rate
   const suggestN = est?.rate ? Math.min(audience?.contactable ?? 0, Math.max(10, Math.round(free / est.rate / 10) * 10)) : Math.min(audience?.contactable ?? 0, 100);
   const todayDue = opp ? Math.max(1, Math.round(opp.dueNow / 30)) : 0;
-  const [device, setDevice] = useState<'desktop' | 'mobile'>('mobile');
+  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [testTo, setTestTo] = useState('aisha.patel@riverside.example.com');
 
   const who = useMemo(() => {
     const rows = patients.data?.rows.filter((p) => !p.isTest) ?? [];
-    const p = (opp?.rule.includes('65') ? rows.find((x) => x.age >= 65) : rows.find((x) => x.age >= 25)) ?? rows[0];
-    if (!p) return { firstName: 'Margaret', label: 'Margaret A., 71' };
+    const rule = opp?.rule ?? '';
+    const fits = /under 65/i.test(rule) ? (x: (typeof rows)[number]) => x.age >= 18 && x.age < 65 : /65/.test(rule) ? (x: (typeof rows)[number]) => x.age >= 65 : (x: (typeof rows)[number]) => x.age >= 25;
+    const p = rows.find(fits) ?? rows[0];
+    if (!p) return { firstName: 'Margaret', fullName: 'Margaret Allen', label: 'Margaret A., 71' };
     const [first, ...rest] = p.name.split(' ');
-    return { firstName: first, label: `${first} ${rest[rest.length - 1]?.[0] ?? ''}., ${p.age}` };
+    return { firstName: first, fullName: p.name, label: `${first} ${rest[rest.length - 1]?.[0] ?? ''}., ${p.age}` };
   }, [patients.data, opp]);
 
   if (!recallActive()) {
@@ -302,8 +311,8 @@ export function NewCampaign() {
                     value={draft.serviceId ?? ''}
                     onChange={(serviceId) => {
                       const s = r.services?.find((x) => x.id === serviceId);
-                      const care = s ? s.funding === 'nhs' || s.followUp.dueBack !== null : true;
-                      set((d) => ({ serviceId, audienceId: null, purpose: care ? 'care' : 'offer', when: care ? 'always-on' : 'once', name: d.name && touched ? d.name : `${s?.name ?? ''}, ${care ? 'due now' : 'offer'}`, templates: defaultTemplates(care ? 'care' : 'offer', (s?.name ?? 'service').toLowerCase().replace(/ \((nhs|private)\)/, '')) }));
+                      const care = careAllowed(s);
+                      set((d) => ({ serviceId, audienceId: null, purpose: care ? 'care' : 'offer', when: care ? 'always-on' : 'once', name: d.name && touched ? d.name : `${s?.name ?? ''}, ${care ? 'due now' : 'offer'}`, templates: defaultTemplates(care ? 'care' : 'offer', (s?.name ?? 'service').toLowerCase().replace(/ \((nhs|private)\)/, ''), isRepeat(r.rows.find((o) => o.serviceId === serviceId)?.rule)) }));
                     }}
                     options={offered.map((o) => ({ value: o.serviceId, label: o.name, details: `${formatCount(o.contactable)} you can contact · ${formatMoney(o.value)}` }))}
                     placeholder="Choose a service"
@@ -323,9 +332,15 @@ export function NewCampaign() {
                 </p>
               )}
 
-              <RadioList label="Purpose" value={draft.purpose} onChange={(p) => set({ purpose: p as Draft['purpose'], templates: defaultTemplates(p as Draft['purpose'], (svc?.name ?? 'appointment').toLowerCase().replace(/ \((nhs|private)\)/, '')) })}>
+              <RadioList label="Purpose" value={draft.purpose} onChange={(p) => set({ purpose: p as Draft['purpose'], templates: defaultTemplates(p as Draft['purpose'], (svc?.name ?? 'appointment').toLowerCase().replace(/ \((nhs|private)\)/, ''), isRepeat(opp?.rule)) })}>
                 {(['care', 'offer'] as const).map((p) => (
-                  <RadioListItem key={p} value={p} label={PURPOSE[p].label} description={PURPOSE[p].help} />
+                  <RadioListItem
+                    key={p}
+                    value={p}
+                    label={PURPOSE[p].label}
+                    isDisabled={p === 'care' && !careAllowed(svc)}
+                    description={p === 'care' && !careAllowed(svc) ? `${svc?.name} is a private service with no course of treatment, so it can only be sent as an Offer.` : PURPOSE[p].help}
+                  />
                 ))}
               </RadioList>
 
@@ -404,7 +419,7 @@ export function NewCampaign() {
               )}
 
               {draft.channels.length > 0 && (
-                <div className="cx-rcn__compose">
+                <div className={`cx-rcn__compose ${(draft.channels.includes(preview) ? preview : draft.channels[0]) === 'email' ? 'is-email' : ''}`}>
                   <div className="cx-rcn__editor">
                     <div className="cx-rcn__chtabs" role="tablist" aria-label="Message for">
                       {draft.channels.map((c) => (
@@ -436,7 +451,7 @@ export function NewCampaign() {
                               <div className="cx-rcn__testmail">
                                 <TextInput label="Send test email to" value={testTo} onChange={setTestTo} />
                                 <Button label="Send test email" variant="secondary" size="sm" isDisabled={!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(testTo)} onClick={() => setToast({ text: `Test email sent to ${testTo}. It arrives within a minute, marked “Test”.` })} />
-                                <Button label="Reset to Healthya wording" variant="ghost" size="sm" onClick={() => mail(defaultTemplates(draft.purpose, svcWord).email)} />
+                                <Button label="Reset to Healthya wording" variant="ghost" size="sm" onClick={() => mail(defaultTemplates(draft.purpose, svcWord, isRepeat(opp?.rule)).email)} />
                               </div>
                             </>
                           ) : (
@@ -454,57 +469,17 @@ export function NewCampaign() {
                     })()}
                     {(draft.channels.includes(preview) ? preview : draft.channels[0]) !== 'email' && <Button label="Send me a test" variant="secondary" size="sm" icon={<Icon name="paper-plane" size={13} />} onClick={() => setToast({ text: 'Test text sent to your mobile ending 412.' })} />}
                   </div>
-                  <figure className={`cx-rcn__phone ${(draft.channels.includes(preview) ? preview : draft.channels[0]) === 'email' && device === 'desktop' ? 'is-desktop' : ''}`} aria-label="Preview">
-                    <figcaption className="cx-rcn__phonecap">
-                      Previewing as {who.label}
-                      {(draft.channels.includes(preview) ? preview : draft.channels[0]) === 'email' && (
-                        <span className="cx-rcn__device" role="group" aria-label="Preview size">
-                          {(['mobile', 'desktop'] as const).map((d) => (
-                            <button key={d} type="button" aria-pressed={device === d} className={device === d ? 'is-on' : ''} onClick={() => setDevice(d)}>
-                              {d === 'mobile' ? 'Mobile' : 'Desktop'}
-                            </button>
-                          ))}
-                        </span>
-                      )}
-                    </figcaption>
-                    {(() => {
-                      const c = draft.channels.includes(preview) ? preview : draft.channels[0];
-                      const p = { firstName: who.firstName, pharmacy: 'Riverside Pharmacy', service: svcWord, price: formatMoney(price) };
-                      if (c === 'email') {
-                        const e = draft.templates.email;
-                        return (
-                          <div className="cx-rcn__email">
-                            <span className="cx-rcn__inbox">
-                              <strong>{merge(e.subject, p)}</strong> {merge(e.preview, p)}
-                            </span>
-                            <div className="cx-rcn__emailbody">
-                              <span className="cx-rcn__emaillogo">Riverside Pharmacy{svc?.funding === 'nhs' ? ' · NHS' : ''}</span>
-                              <strong className="cx-rcn__subject">{merge(e.heading, p)}</strong>
-                              <span className="cx-rcn__text">{merge(e.body, p)}</span>
-                              <span className="cx-rcn__emailbtn">{e.button || 'Book a time'}</span>
-                              <span className="cx-rcn__from">
-                                12 High Street, Riverside · 01632 960 412. {draft.purpose === 'care' ? 'You’re getting this because you’re due care at this pharmacy.' : 'You’re getting this because you agreed to offers.'} Unsubscribe
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      }
-                      return (
-                        <div className="cx-rcn__bubble">
-                          <span className="cx-rcn__text">{merge(draft.templates[c].body, p)}</span>
-                          <span className="cx-rcn__from">From {r.settings?.senderName ?? 'Riverside'}</span>
-                        </div>
-                      );
-                    })()}
-                    <div className="cx-rcn__landing">
-                      <span className="cx-rcn__landingtitle">The link opens your booking page with three answers</span>
-                      <span className="cx-rcn__answers">
-                        <span className="is-primary">Book</span>
-                        <span>I’ll walk in</span>
-                        <span>Not for me</span>
-                      </span>
-                    </div>
-                  </figure>
+                  <MessagePreview
+                    channel={draft.channels.includes(preview) ? preview : draft.channels[0]}
+                    templates={draft.templates}
+                    values={{ firstName: who.firstName, pharmacy: 'Riverside Pharmacy', service: svcWord, price: formatMoney(price) }}
+                    who={who}
+                    senderName={r.settings?.senderName ?? 'Riverside'}
+                    purpose={draft.purpose}
+                    nhs={svc?.funding === 'nhs'}
+                    device={device}
+                    onDevice={setDevice}
+                  />
                 </div>
               )}
             </section>
@@ -514,62 +489,141 @@ export function NewCampaign() {
               <h2 id="rcn-3" className="cx-rcn__steptitle">
                 <span className="cx-rcn__n">3</span> When
               </h2>
-              <RadioList label="When to send" isLabelHidden value={draft.when} onChange={(w) => set({ when: w as Draft['when'] })}>
-                <RadioListItem value="always-on" label="Always-on" description="Patients due now are invited first, then each patient as they become due. Set it once." isDisabled={!draft.serviceId} />
-                <RadioListItem value="once" label="Once" description="Invite these patients one time, now or later." />
-              </RadioList>
-              {draft.when === 'always-on' ? (
-                <div className="cx-rcn__inline">
-                  <NumberInput label="Days before they’re due" description="Each patient is invited this many days before their due date." min={1} max={30} value={draft.daysBeforeDue} onChange={(v) => set({ daysBeforeDue: num(v) || 1 })} />
-                  <CheckboxList label="Send on" value={draft.sendDays} onChange={(sendDays: string[]) => set({ sendDays })}>
-                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-                      <CheckboxListItem key={d} value={d} label={d} />
-                    ))}
-                  </CheckboxList>
-                  <Selector label="At" width={120} value={draft.sendTime} onChange={(sendTime: string) => set({ sendTime })} options={TIMES.filter((t) => r.settings && !inQuietHours(t, r.settings.quiet)).map((t) => ({ value: t, label: t }))} />
-                  {opp && (
-                    <p className="cx-rcn__today" role="note">
-                      <Icon name="calendar" size={14} /> Today: {pts(todayDue)} due, after the {formatCount(invited)} due now are invited first.
-                    </p>
-                  )}
-                  {opp?.alwaysOnCampaignId && (
-                    <p className="cx-rcn__already" role="note">
-                      <Icon name="info" size={14} /> {opp.name} already has an always-on campaign, so patients won’t get two invites.{' '}
-                      <Link to={`/pm/recall/campaigns/${opp.alwaysOnCampaignId}`} className="cx-link">
-                        See its results
-                      </Link>
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <>
-                  <RadioList label="Send" value={draft.sendAt} onChange={(v) => set({ sendAt: v as Draft['sendAt'] })}>
-                    <RadioListItem value="now" label="As soon as I press Send" />
-                    <RadioListItem value="later" label="At a date and time" />
-                  </RadioList>
-                  {draft.sendAt === 'later' && (
-                    <div className="cx-rcn__grid">
-                      <DateInput label="Date" value={draft.date as never} min={iso(r.now) as never} onChange={(v) => set({ date: String(v ?? draft.date) })} />
-                      <Selector label="Time" value={draft.time} onChange={(time) => set({ time })} options={TIMES.map((t) => ({ value: t, label: t }))} />
-                    </div>
-                  )}
-                </>
-              )}
-              <div className="cx-rcn__switches">
-                <Switch
-                  label={`Spread invites over ${draft.paceDays} days, so bookings fit your diary`}
-                  description={`${formatCount(free)} free slots left this week, as in Appointments.${est?.expectedBookings && est.expectedBookings > free && !draft.pace ? ` Expect about ${formatCount(est.expectedBookings)} bookings: more than you have room for.` : ''}`}
-                  value={draft.pace}
-                  onChange={(pace) => set({ pace })}
-                />
-                {draft.pace && <NumberInput label="Days to spread over" min={1} max={14} value={draft.paceDays} onChange={(v) => set({ paceDays: num(v) || 1 })} />}
-                <Switch label={`Remind patients who haven’t booked after ${draft.reminderDays} days`} description="One reminder, on the same channel. Usually books a third more patients." value={draft.reminderIfNotBooked} onChange={(reminderIfNotBooked) => set({ reminderIfNotBooked })} />
-                <Switch label="Remind patients 24 hours before their appointment" description="Fewer missed appointments. Uses your service’s reminder wording." value={draft.reminderBeforeAppointment} onChange={(reminderBeforeAppointment) => set({ reminderBeforeAppointment })} />
+              {/* Two choices as cards: the decision is the whole step, so it gets the most room */}
+              <div className="cx-rcn__modes" role="radiogroup" aria-label="When to send">
+                {(
+                  [
+                    { id: 'always-on', label: 'Always-on', help: 'Patients due now are invited first, then each patient as they become due. Set it once.', icon: 'arrows-repeat', off: !draft.serviceId ? 'Needs a service with a due rule. Choose one in step 1.' : null },
+                    { id: 'once', label: 'Once', help: 'One send to these patients, now or at a time you choose.', icon: 'paper-plane', off: null },
+                  ] as const
+                ).map((m) => {
+                  const on = draft.when === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      aria-disabled={!!m.off}
+                      tabIndex={on ? 0 : -1}
+                      className={`cx-rcn__mode ${on ? 'is-on' : ''}`}
+                      onClick={() => !m.off && set({ when: m.id })}
+                      onKeyDown={(e) => {
+                        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && draft.serviceId) {
+                          e.preventDefault();
+                          set({ when: draft.when === 'once' ? 'always-on' : 'once' });
+                        }
+                      }}
+                    >
+                      <span className="cx-rcn__modeicon">
+                        <Icon name={m.icon} size={16} />
+                      </span>
+                      <span className="cx-rcn__modetext">
+                        <span className="cx-rcn__modelabel">{m.label}</span>
+                        <span className="cx-rcn__modehelp">{m.off ?? m.help}</span>
+                      </span>
+                      <span className="cx-rcn__modedot" aria-hidden="true" />
+                    </button>
+                  );
+                })}
               </div>
+
+              <div className="cx-rcn__group">
+                <h3 className="cx-rcn__grouptitle">Schedule</h3>
+                {draft.when === 'always-on' ? (
+                  <>
+                    <div className="cx-rcn__sentence">
+                      <span>Invite each patient</span>
+                      <NumberInput label="Days before they’re due" isLabelHidden width={72} min={1} max={30} value={draft.daysBeforeDue} onChange={(v) => set({ daysBeforeDue: num(v) || 1 })} />
+                      <span>days before they’re due, on</span>
+                      <span className="cx-rcn__days" role="group" aria-label="Send on">
+                        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => {
+                          const on = draft.sendDays.includes(d);
+                          return (
+                            <button
+                              key={d}
+                              type="button"
+                              aria-pressed={on}
+                              aria-label={d}
+                              className={on ? 'is-on' : ''}
+                              onClick={() => set({ sendDays: on ? draft.sendDays.filter((x) => x !== d) : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].filter((x) => x === d || draft.sendDays.includes(x)) })}
+                            >
+                              {d.slice(0, 2)}
+                            </button>
+                          );
+                        })}
+                      </span>
+                      <span>at</span>
+                      <Selector label="Send time" isLabelHidden width={104} value={draft.sendTime} onChange={(sendTime: string) => set({ sendTime })} options={TIMES.filter((t) => r.settings && !inQuietHours(t, r.settings.quiet)).map((t) => ({ value: t, label: t }))} />
+                    </div>
+                    {draft.sendDays.length === 0 && <p className="cx-rcn__fielderr">Choose at least one day.</p>}
+                    {opp && (
+                      <p className="cx-rcn__today" role="note">
+                        <Icon name="calendar" size={14} /> The {formatCount(invited)} due now go first. After that, about {pts(todayDue)} a day become due.
+                      </p>
+                    )}
+                    {opp?.alwaysOnCampaignId && (
+                      <p className="cx-rcn__already" role="note">
+                        <Icon name="info" size={14} /> {opp.name} already has an always-on campaign, so patients won’t get two invites.{' '}
+                        <Link to={`/pm/recall/campaigns/${opp.alwaysOnCampaignId}`} className="cx-link">
+                          See its results
+                        </Link>
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <div className="cx-rcn__sendat">
+                    <RadioList label="Send" isLabelHidden value={draft.sendAt} onChange={(v) => set({ sendAt: v as Draft['sendAt'] })}>
+                      <RadioListItem value="now" label="As soon as I press Send" />
+                      <RadioListItem value="later" label="At a date and time" />
+                    </RadioList>
+                    {draft.sendAt === 'later' && (
+                      <div className="cx-rcn__sentence">
+                        <DateInput label="Date" isLabelHidden value={draft.date as never} min={iso(r.now) as never} onChange={(v) => set({ date: String(v ?? draft.date) })} />
+                        <span>at</span>
+                        <Selector label="Time" isLabelHidden width={104} value={draft.time} onChange={(time) => set({ time })} options={TIMES.map((t) => ({ value: t, label: t }))} />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="cx-rcn__group">
+                <h3 className="cx-rcn__grouptitle">Pace and reminders</h3>
+                <ul className="cx-rcn__rows">
+                  <li className="cx-rcn__row">
+                    <Switch
+                      label="Spread invites out, so bookings fit your diary"
+                      description={`${formatCount(free)} free slots left this week, as in Appointments.`}
+                      value={draft.pace}
+                      onChange={(pace) => set({ pace })}
+                    />
+                    {draft.pace && (
+                      <span className="cx-rcn__rowctl">
+                        over <NumberInput label="Days to spread over" isLabelHidden width={64} min={1} max={14} value={draft.paceDays} onChange={(v) => set({ paceDays: num(v) || 1 })} /> days
+                      </span>
+                    )}
+                  </li>
+                  <li className="cx-rcn__row">
+                    <Switch label="Remind patients who haven’t booked" description="One reminder, on the same channel. Usually books a third more patients." value={draft.reminderIfNotBooked} onChange={(reminderIfNotBooked) => set({ reminderIfNotBooked })} />
+                    {draft.reminderIfNotBooked && (
+                      <span className="cx-rcn__rowctl">
+                        after <NumberInput label="Days before the reminder" isLabelHidden width={64} min={1} max={14} value={draft.reminderDays} onChange={(v) => set({ reminderDays: num(v) || 1 })} /> days
+                      </span>
+                    )}
+                  </li>
+                  <li className="cx-rcn__row">
+                    <Switch label="Remind patients 24 hours before their appointment" description="Fewer missed appointments. Uses your service’s reminder wording." value={draft.reminderBeforeAppointment} onChange={(reminderBeforeAppointment) => set({ reminderBeforeAppointment })} />
+                  </li>
+                </ul>
+              </div>
+
               {draft.channels.some((c) => c !== 'email') && (
+                <div className="cx-rcn__group">
+                <h3 className="cx-rcn__grouptitle">Monthly budget</h3>
                 <div className="cx-rcn__budget">
                   <MoneyInput
-                    label="Monthly budget"
+                    label="Budget"
                     description={`${formatCount(est?.split.find((x) => x.channel === 'sms')?.patients ?? 0)} SMS about ${formatMoney(est?.costGbp ?? 0)} this month at ${r.settings?.pricePence.sms ?? 4}p each; ${formatCount(est?.split.find((x) => x.channel === 'email')?.patients ?? 0)} emails free.`}
                     value={draft.budgetGbp}
                     error={!draft.budgetGbp ? 'Set a budget: SMS costs money.' : undefined}
@@ -579,6 +633,7 @@ export function NewCampaign() {
                     <RadioListItem value="email-then-pause" label="Send by email where we can, pause the rest" description="Email is free. Paid messages start again on the 1st." />
                     <RadioListItem value="pause" label="Pause the campaign" description="Nothing more is sent until the 1st, or until you raise the budget." />
                   </RadioList>
+                </div>
                 </div>
               )}
               {est?.expectedBookings && est.expectedBookings > free && (
@@ -600,7 +655,7 @@ export function NewCampaign() {
               <ul className="cx-rcn__checks">
                 {list.map((c) => (
                   <li key={c.id} className={`cx-rcn__check ${c.pass ? 'is-pass' : 'is-fail'}`}>
-                    <Icon name={c.pass ? 'check' : 'cross-small'} size={14} label={c.pass ? 'Passed' : 'Needs fixing'} />
+                    <StatusMark tone={c.pass ? 'pass' : 'fail'} label={c.pass ? 'Passed' : 'Needs fixing'} />
                     <span>
                       <span className="cx-rcn__checklabel">{c.label}</span>
                       {!c.pass && c.fix && (
@@ -618,7 +673,7 @@ export function NewCampaign() {
                 ))}
                 {nameError && (
                   <li className="cx-rcn__check is-fail">
-                    <Icon name="cross-small" size={14} label="Needs fixing" />
+                    <StatusMark tone="fail" label="Needs fixing" />
                     <span>
                       <span className="cx-rcn__checklabel">Campaign name</span>
                       <span className="cx-rcn__fix">{nameError}</span>

@@ -54,7 +54,6 @@ export const pmNav: NavConfig = {
           label: 'Sick notes',
           icon: 'file-medical',
           href: pm('sick-notes'),
-          badge: { count: 5, label: '5 sick note requests in progress' },
         },
         { id: 'recall', label: 'Recall', icon: 'megaphone', href: pm('recall') },
         { id: 'communications', label: 'Communications', icon: 'comments', href: pm('communications') },

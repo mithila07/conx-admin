@@ -157,23 +157,32 @@ function fromOrder(o: Order): LedgerRow[] {
   return out;
 }
 
+/** The branch's share of a sick note (sample 40%); the rest is Healthya's fee for the doctor's review. */
+export const NOTE_SHARE = 0.4;
+
 function fromNote(n: SickNoteRequest): LedgerRow[] {
   const p = n.payment;
+  // Only the branch's share is the branch's money: Taken and Net count that, not what the patient paid
+  const share = Math.round(p.paidGbp * NOTE_SHARE * 100) / 100;
+  const refundShare = Math.round(p.refundedGbp * NOTE_SHARE * 100) / 100;
   const base = {
     patient: { id: n.patient.id, name: n.patient.name },
     for: { kind: 'sick-note' as const, id: n.id, label: NOTE_TYPE[n.type] },
     discount: null,
-    items: [{ label: NOTE_TYPE[n.type], gbp: p.paidGbp }],
+    items: [
+      { label: `${NOTE_TYPE[n.type]}: paid by the patient`, gbp: p.paidGbp },
+      { label: 'Healthya’s fee for the doctor’s review', gbp: -(p.paidGbp - share) },
+    ],
     card: cardFor(n.patient.id),
     method: 'online' as const,
     src: { note: n },
   };
   const out: LedgerRow[] = [
     // Sick notes are refunded automatically when declined, never by hand here
-    { ...base, id: p.paymentId, ref: refOf(p.paymentId), at: p.paidAt, amountGbp: p.paidGbp, status: statusOf(p.paidGbp, p.refundedGbp), refundOf: null, refundableGbp: 0, takenBy: null },
+    { ...base, id: p.paymentId, ref: refOf(p.paymentId), at: p.paidAt, amountGbp: share, status: statusOf(share, refundShare), refundOf: null, refundableGbp: 0, takenBy: null },
   ];
   if (p.refundedGbp > 0 && p.refundedAt) {
-    out.push({ ...base, id: `${p.paymentId}-r`, ref: refOf(`${p.paymentId}-r`), at: p.refundedAt, amountGbp: -p.refundedGbp, status: 'refunded', refundOf: p.paymentId, refundableGbp: 0, takenBy: 'Automatic', reason: 'Declined by the doctor: refunded automatically' });
+    out.push({ ...base, id: `${p.paymentId}-r`, ref: refOf(`${p.paymentId}-r`), at: p.refundedAt, amountGbp: -refundShare, status: 'refunded', refundOf: p.paymentId, refundableGbp: 0, takenBy: 'Automatic', reason: 'Declined by the doctor: refunded automatically' });
   }
   return out;
 }

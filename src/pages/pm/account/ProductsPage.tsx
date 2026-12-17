@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../../lib/title';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
@@ -23,6 +24,7 @@ const TODAY = '2026-12-03';
 
 /** Healthya products (account-and-help-design.md, section 4): the full version of Home's product bar. */
 export function ProductsPage() {
+  usePageTitle('Healthya products');
   const { state, data, retry } = useMock<PmHome>('pm-home');
   const [requested, setRequested] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);

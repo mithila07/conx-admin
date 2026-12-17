@@ -16,7 +16,7 @@ import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/Sett
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
 import { fmtDateTime } from '../../../lib/patients';
-import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel } from '../../../lib/period';
+import { PRESET_LABELS, formatRange, inSentence, presetRange } from '../../../lib/period';
 import { applyChanges, inRange, previousRange, useAppointmentChanges } from '../../../lib/appointments';
 import { applyOrderChanges, useOrderChanges } from '../../../lib/orders';
 import { FOR_LABEL, METHOD_LABEL, PAY_STATUS, PAY_VIEWS, amountText, buildLedger, counts, downloadText, inPayView, isRefund, isTaken, ledgerCsv, sourceHref, type LedgerRow, type PayView } from '../../../lib/payments';
@@ -39,7 +39,7 @@ export function PaymentsPage() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-month'), compare: 'previous-period' });
+  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
   const appts = useMock<AppointmentsData>('appointments', branchId);
   const orders = useMock<OrdersData>('orders', branchId);
   const notes = useMock<SickNotesData>('sick-notes', branchId);
@@ -64,8 +64,15 @@ export function PaymentsPage() {
   }, [state, appts.data, orders.data, notes.data, extra.data, apChanges, orChanges]);
 
   const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
-  const prev = previousRange(period.period);
-  const prevLabel = period.period.preset === 'custom' ? 'the period before' : previousLabel(period.period.preset);
+  // Like for like: the same number of days into the period before, so 3 days of December meet 1 to 3 November
+  const prevFull = previousRange(period.period);
+  const today = presetRange('today').from;
+  const end = period.period.to < today ? period.period.to : today;
+  const days = Math.round((Date.parse(end) - Date.parse(period.period.from)) / 86400000);
+  const prevEndDate = new Date(Date.parse(prevFull.from) + days * 86400000).toISOString().slice(0, 10);
+  const prev = { from: prevFull.from, to: prevEndDate < prevFull.to ? prevEndDate : prevFull.to };
+  const short = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const prevLabel = period.period.preset === 'custom' && end === period.period.to ? 'the period before' : `${short(prev.from)} to ${short(prev.to)}`;
 
   const view = (PAY_VIEWS.find((v) => v.id === params.get('view'))?.id ?? 'all') as PayView;
   const meta = PAY_VIEWS.find((v) => v.id === view)!;
@@ -230,7 +237,7 @@ export function PaymentsPage() {
               }
             />
             <SummaryTile
-              label="Unpaid"
+              label="Patients owe"
               loading={loading}
               tone="neutral"
               value={formatMoney(sum(unpaid))}
@@ -248,10 +255,10 @@ export function PaymentsPage() {
               label="Net"
               loading={loading}
               value={formatMoney(net)}
-              basis="Taken less refunded, in the period."
+              basis="Taken less refunded, in the period. Compared with the same days of the period before."
               sub={
                 <span className="cx-num">
-                  {formatMoney(netBefore)} {prevLabel}
+                  {formatMoney(netBefore)} on {prevLabel}
                 </span>
               }
             />

@@ -59,6 +59,14 @@ const FIRST_LINE: Record<MessageKind, (x: string) => string> = {
 
 const seed = (s: string) => [...s].reduce((n, c) => n + c.charCodeAt(0), 0);
 
+/** Services whose name shouldn't appear in a text (sexual health, contraception, erectile dysfunction). */
+const SENSITIVE = /^(ehc|contraception|ed|chlamydia|contraceptive|sexual|erectile)/;
+/** "Flu vaccination (NHS)" → "flu vaccination": the name as it reads mid-sentence, acronyms kept. */
+const serviceWords = (name: string) => {
+  const n = name.replace(/ \((NHS|private)\)$/i, '');
+  return /^[A-Z]{2}/.test(n) ? n : n[0].toLowerCase() + n.slice(1);
+};
+
 export function buildMessages(appointments: Appointment[], orders: Order[], notes: SickNoteRequest[], staff: MessageRow[], now: Date, smsGbp: number): MessageRow[] {
   const out: MessageRow[] = [];
   for (const a of appointments) {
@@ -71,7 +79,8 @@ export function buildMessages(appointments: Appointment[], orders: Order[], note
         patient: a.patient,
         channel: m.channel,
         kind,
-        summary: FIRST_LINE[kind](a.service.name.toLowerCase()),
+        // Sensitive services never show their name on a lock screen; others keep the service name's own casing
+        summary: FIRST_LINE[kind](m.channel === 'sms' && SENSITIVE.test(a.service.id) ? 'pharmacy' : serviceWords(a.service.name)),
         about: { kind: 'appointment', id: a.id, label: `${a.service.name} · ${a.ref}` },
         status: m.delivered ? 'delivered' : 'failed',
         failReason: m.delivered ? null : SMS_FAILS[seed(a.id) % SMS_FAILS.length],

@@ -199,6 +199,34 @@
   --conx-radius-xl: 1.25rem;
   --conx-shadow-soft: 0 1px 2px rgba(23, 33, 31, 0.04), 0 16px 32px -20px rgba(23, 33, 31, 0.18);
   --conx-shadow-lift: 0 2px 4px rgba(23, 33, 31, 0.05), 0 22px 40px -22px rgba(23, 33, 31, 0.26);
+
+  /* Device previews (Recall messages): a phone and a mail window, drawn in CSS.
+     Neutral greys like the real devices, so the pharmacy's words are what stand out. */
+  --conx-device-bezel: #1c1b22;
+  --conx-device-edge: #3a3942;
+  --conx-device-screen: #ffffff;
+  --conx-device-ink: #111014;
+  --conx-device-muted: #8a8a8f;
+  --conx-device-hairline: #e3e3e8;
+  --conx-device-bar: #f6f6f8;
+  --conx-sms-bubble: #e9e9eb;
+  --conx-sms-link: #0a63d6;
+  --conx-avatar-grey: #a5a6ad;
+  --conx-window-dot: #d4d3da;
+  --conx-mail-canvas: #f2f1f6;
+  --conx-nhs-blue: #005eb8;
+  --conx-device-rim: #8d8a85;          /* natural titanium */
+  --conx-device-rim-light: #c9c5be;
+  --conx-device-rim-dark: #4e4c49;
+  --conx-device-antenna: #b7b3ac;
+  --conx-ios-blue: #007aff;            /* iOS system blue: links and back buttons in the preview only */
+  --conx-ios-material: rgba(249, 249, 249, 0.78);
+  --conx-ios-separator: rgba(60, 60, 67, 0.29);
+  --conx-ios-label-2: rgba(60, 60, 67, 0.6);
+  --conx-ios-avatar-top: #a6aab4;
+  --conx-ios-avatar-bottom: #858994;
+  --conx-glass-sheen: rgba(255, 255, 255, 0.16);
+  --conx-device-shadow: drop-shadow(0 24px 30px rgba(20, 18, 30, 0.22)) drop-shadow(0 2px 4px rgba(20, 18, 30, 0.12));
 }
 
 :root[data-workspace='admin'] {

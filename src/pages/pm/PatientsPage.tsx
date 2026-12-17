@@ -60,7 +60,7 @@ export function PatientsPage() {
   const { branchId } = useOutletContext<PmContext>();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-month'), compare: 'previous-period' });
+  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
   const { state, data, retry } = useMock<PatientsData>('patients', `${branchId}|${period.period.preset}`);
   const store = usePatientStore();
   const [adding, setAdding] = useState(false);

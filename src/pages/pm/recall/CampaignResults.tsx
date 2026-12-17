@@ -26,16 +26,20 @@ const STAGES: { key: keyof Pick<RecallCampaign, 'sent' | 'delivered' | 'opened' 
   { key: 'attended', label: 'Attended', lost: 'didn’t attend yet' },
 ];
 
-/** The title states the finding: when most bookings came, or the step that loses most patients. */
+/** SMS opens can't be measured, so Opened shows only when email is one of the channels (and then counts email). */
+const stagesFor = (c: RecallCampaign) => (c.channels.includes('email') ? STAGES : STAGES.filter((s) => s.key !== 'opened'));
+
+/** The title states the finding: when most bookings came, or the step that loses the most patients. */
 function funnelFinding(c: RecallCampaign) {
   if (c.within48hPct !== null && c.within48hPct >= 50) return `${c.within48hPct}% of bookings came within 48 hours of the invite`;
-  let worst = { label: '', rate: 0 };
-  for (let i = 1; i < STAGES.length - 1; i++) {
-    const from = c[STAGES[i - 1].key];
-    const lost = from ? 1 - c[STAGES[i].key] / from : 0;
-    if (lost > worst.rate) worst = { label: STAGES[i].lost, rate: lost };
+  const st = stagesFor(c);
+  let worst = { label: '', n: 0, from: 0 };
+  for (let i = 1; i < st.length - 1; i++) {
+    const from = c[st[i - 1].key];
+    const lost = from - c[st[i].key];
+    if (lost > worst.n) worst = { label: st[i].lost, n: lost, from };
   }
-  return `Most patients are lost at one step: ${Math.round(worst.rate * 100)}% ${worst.label}`;
+  return worst.n ? `Most patients are lost at one step: ${formatCount(worst.n)} of ${formatCount(worst.from)} ${worst.label}` : 'Every step is keeping patients';
 }
 
 const weekLabel = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -155,9 +159,9 @@ export function CampaignResults() {
               <p className="cx-rc__cardhelp">From invite to appointment. Each bar is a share of patients invited.</p>
               {c && (
                 <ol className="cx-rc__funnel">
-                  {STAGES.map((s, i) => {
+                  {stagesFor(c).map((s, i, st) => {
                     const n = c[s.key];
-                    const prev = i ? c[STAGES[i - 1].key] : n;
+                    const prev = i ? c[st[i - 1].key] : n;
                     return (
                       <li key={s.key} className="cx-rc__fstep">
                         <span className="cx-rc__flabel">{s.label}</span>
@@ -191,8 +195,8 @@ export function CampaignResults() {
               {c && (
                 <ul className="cx-rc__followlist">
                   {[
-                    { seg: 'not-opened', label: 'Didn’t open', n: c.followUp.notOpened, help: 'Try another channel' },
-                    { seg: 'not-booked', label: 'Opened, not booked', n: c.followUp.notBooked, help: 'A reminder with a different time' },
+                    { seg: 'not-opened', label: c.channels.includes('email') ? 'Didn’t open or tap' : 'Didn’t tap the link', n: c.followUp.notOpened, help: 'Try another channel' },
+                    { seg: 'not-booked', label: 'Tapped, not booked', n: c.followUp.notBooked, help: 'A reminder with a different time' },
                     { seg: 'not-attended', label: 'Booked, didn’t attend', n: c.followUp.notAttended, help: 'Invite them to rebook' },
                   ].map((f) => (
                     <li key={f.seg}>
