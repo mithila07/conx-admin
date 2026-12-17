@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../../lib/title';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -44,6 +45,7 @@ function reviewState(b: Billing, mode: string | null): Billing {
 
 /** Billing and usage (account-and-help-design.md, section 3). Replaces Subscription. No seats: ConX is priced per branch. */
 export function BillingPage() {
+  usePageTitle('Billing and usage');
   const [params] = useSearchParams();
   const { state, data, retry } = useMock<AccountData>('account');
   const home = useMock<PmHome>('pm-home');

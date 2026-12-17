@@ -61,12 +61,20 @@ export const priceOf = (s: ServiceSetting | undefined) => (s?.funding === 'nhs' 
 export type OpportunityRow = RecallOpportunity & { service: ServiceSetting | undefined; name: string; funding: 'nhs' | 'private'; offered: boolean; price: number; value: number };
 
 /** One row per service. Offered services first, by £ value; services the branch doesn't offer last. */
+/**
+ * Care reminders are for NHS services, or private services with a course of treatment (a due-back rule).
+ * Anything else is an Offer, which goes only to patients who agreed to offers.
+ */
+export const careAllowed = (s: ServiceSetting | undefined) => !s || s.funding === 'nhs' || s.followUp.dueBack !== null;
+
 export function opportunityRows(opps: RecallOpportunity[], services: ServiceSetting[] | undefined): OpportunityRow[] {
   return opps
     .map((o) => {
       const s = services?.find((x) => x.id === o.serviceId);
       const price = priceOf(s);
-      return { ...o, service: s, name: s?.name ?? o.serviceId, funding: s?.funding ?? 'private', offered: s?.offered ?? false, price, value: o.contactable * price };
+      // "Can contact" is after consent for the purpose this service is sent as, so every page and the builder agree
+      const contactable = careAllowed(s) ? o.contactable : Math.min(o.contactable, o.agreedToOffers);
+      return { ...o, contactable, service: s, name: s?.name ?? o.serviceId, funding: s?.funding ?? 'private', offered: s?.offered ?? false, price, value: contactable * price };
     })
     .sort((a, b) => Number(b.offered) - Number(a.offered) || b.value - a.value);
 }
@@ -123,14 +131,15 @@ export function coverage(reach: RecallData['reach']) {
  * Choosing every channel reaches every contactable patient.
  */
 export function fallbackSplit(contactable: number, channels: RecallChannel[], f: Record<RecallChannel, number>) {
-  const all: RecallChannel[] = ['sms', 'whatsapp', 'email'];
-  const union = (cs: RecallChannel[]) => 1 - cs.reduce((p, c) => p * (1 - f[c]), 1);
-  const full = union(all);
+  // Only channels the branch can use; a channel missing from the reach figures reaches no one
+  const share = (c: RecallChannel) => (Number.isFinite(f[c]) ? f[c] : 0);
+  const union = (cs: RecallChannel[]) => 1 - cs.reduce((p, c) => p * (1 - share(c)), 1);
+  const full = union(CHANNELS) || 1;
   let left = 1;
   const out = channels.map((c) => {
-    const share = left * f[c];
-    left -= share;
-    return { channel: c, patients: Math.round((contactable * share) / full) };
+    const part = left * share(c);
+    left -= part;
+    return { channel: c, patients: Math.round((contactable * part) / full) };
   });
   return out;
 }
@@ -167,17 +176,20 @@ export function merge(body: string, p: { firstName: string; pharmacy: string; se
     .replace(/\{booking link\}/g, 'rvsd.uk/b/7KQ2');
 }
 
-export function defaultTemplates(purpose: RecallPurpose, service: string): Templates {
+/** A service the patient has had here before and is due again (flu every year, a review), from its due rule. */
+export const isRepeat = (rule: string | undefined) => !!rule && /last year|again|review|repeat|recheck|supply|second dose/i.test(rule);
+
+export function defaultTemplates(purpose: RecallPurpose, service: string, repeat = false): Templates {
   const stop = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
-  const lead = purpose === 'care' ? `Hi {first name}, you're due your {service} at {pharmacy}.` : `Hi {first name}, {pharmacy} now offers {service}.`;
+  const lead = purpose === 'care' ? `Hi {first name}, you're due your {service} at {pharmacy}.` : repeat ? `Hi {first name}, your {service} is due again at {pharmacy}.` : `Hi {first name}, {pharmacy} now offers {service}.`;
   return {
     sms: { body: `${lead} Book a time that suits you: {booking link}${stop}` },
     whatsapp: { body: `${lead} Tap to choose a time: {booking link}${stop}` },
     email: {
       subject: purpose === 'care' ? `Your ${service} is due` : `${service[0].toUpperCase()}${service.slice(1)} at {pharmacy}`,
       preview: purpose === 'care' ? 'Book a time that suits you. The next free slot is {next free date}.' : 'Book online in a minute. The next free slot is {next free date}.',
-      heading: purpose === 'care' ? `Time for your ${service}` : `${service[0].toUpperCase()}${service.slice(1)}, now at {pharmacy}`,
-      body: `Hi {first name},\n\n${purpose === 'care' ? `You’re due your ${service}.` : `{pharmacy} now offers ${service}, for {price}.`} It takes about 15 minutes, and the next free slot is {next free date}.\n\nIf you’ve already had it elsewhere, tap “Not for me” on the booking page and we won’t remind you again.`,
+      heading: purpose === 'care' || repeat ? `Time for your ${service}` : `${service[0].toUpperCase()}${service.slice(1)}, now at {pharmacy}`,
+      body: `Hi {first name},\n\n${purpose === 'care' || repeat ? `You’re due your ${service}${purpose === 'offer' ? ', for {price}' : ''}.` : `{pharmacy} now offers ${service}, for {price}.`} It takes about 15 minutes, and the next free slot is {next free date}.\n\nIf you’ve already had it elsewhere, tap “Not for me” on the booking page and we won’t remind you again.`,
       button: 'Book a time',
     },
   };

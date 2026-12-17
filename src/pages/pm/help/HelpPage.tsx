@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../../lib/title';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
@@ -11,6 +12,7 @@ import '../account/account.css';
 
 /** Help and FAQ (account-and-help-design.md, section 6): /pm/help and /pm/help/articles/:id. */
 export function HelpPage() {
+  usePageTitle('Help');
   const { id } = useParams();
   if (id) return <ArticlePage id={id} />;
   return <HelpIndex />;

@@ -37,7 +37,7 @@ export function OrdersPage() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('last-30'), compare: 'previous-period' });
+  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
   const { state, data, retry } = useMock<OrdersData>('orders', branchId);
   const codes = useSetting<DiscountCode[]>('discount-codes', branchId);
   const notes = useSetting<NotificationSettings>('notifications', branchId);

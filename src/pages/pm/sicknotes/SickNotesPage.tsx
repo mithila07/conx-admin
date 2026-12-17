@@ -196,11 +196,7 @@ export function SickNotesPage() {
               loading={loading}
               value={formatMoney(sum(issued, (r) => r.incomeGbp ?? 0))}
               basis={`Your share of each issued note: ${share}% of the price. The rest is Healthya’s fee for the doctor’s review.`}
-              sub={
-                <SettingsLink to="plan-and-products" reason="Healthya’s fee">
-                  Plan and products
-                </SettingsLink>
-              }
+              sub={<span className="cx-num">You keep {share}% of each note; Healthya’s fee is {100 - share}%</span>}
             />
           </div>
 

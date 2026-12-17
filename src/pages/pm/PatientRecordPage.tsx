@@ -9,6 +9,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { Modal } from '../../components/astryx/Modal';
 import type { PatientRecord, PatientsPage as PatientsData } from '../../types/contract';
 import { Icon } from '../../components/ui/Icon';
+import { recallActive } from '../../lib/addons';
 import { Basis } from '../../components/ui/Money';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { MergeDialog } from '../../components/patients/MergeDialog';
@@ -234,7 +235,20 @@ export function PatientRecordPage() {
         <SummaryTile
           label="Next due"
           value={rec.summary.nextDue ? fmtDate(rec.summary.nextDue.date) : 'Nothing due'}
-          sub={rec.summary.nextDue ? rec.summary.nextDue.service : 'No repeat service is due'}
+          sub={
+            rec.summary.nextDue ? (
+              <>
+                <span>{rec.summary.nextDue.service}</span>
+                {recallActive() && (
+                  <Link className="cx-link" to={`/pm/recall/campaigns/new?source=due-back&count=1`}>
+                    Invite now <Icon name="arrow-right" size={11} />
+                  </Link>
+                )}
+              </>
+            ) : (
+              'No repeat service is due'
+            )
+          }
         />
       </div>
 

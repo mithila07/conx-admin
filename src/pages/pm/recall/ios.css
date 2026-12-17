@@ -1,0 +1,319 @@
+/* iOS 17 Messages and Mail inside the iPhone frame (MessagePreview.tsx).
+   Every size is in iOS points through --pt (set on the iPhone screen), with Apple's type sizes
+   and SF tracking: 17 pt body −0.43, 15 pt −0.23, 13 pt −0.08, 11 pt +0.06. */
+
+.cx-pv--sms .cx-iphone { --w: 18rem; }
+.cx-pv__stage .cx-iphone { --w: 21rem; }
+
+.cx-ios-chev {
+  width: calc(11.5 * var(--pt));
+  height: calc(19 * var(--pt));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Messages ---------- */
+.cx-imsg {
+  position: relative;
+  flex: 1;
+  background: var(--conx-device-screen);
+}
+/* Translucent bar over the thread: status 54 pt + 81 pt of avatar and name */
+.cx-imsg__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  background: var(--conx-ios-material);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 calc(0.33 * var(--pt)) 0 var(--conx-ios-separator);
+}
+.cx-imsg__nav {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: calc(81 * var(--pt));
+  padding-top: calc(4 * var(--pt));
+}
+/* Back: chevron and unread count, on the avatar's centre line (4 + 25 pt) */
+.cx-imsg__back {
+  position: absolute;
+  left: calc(8 * var(--pt));
+  top: calc(29 * var(--pt));
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--pt));
+  color: var(--conx-ios-blue);
+}
+.cx-imsg__count {
+  min-width: calc(22 * var(--pt));
+  height: calc(20 * var(--pt));
+  padding: 0 calc(6.5 * var(--pt));
+  border-radius: 999px;
+  background: var(--conx-ios-blue);
+  color: var(--conx-device-screen);
+  font-size: calc(14 * var(--pt));
+  font-weight: 600;
+  line-height: calc(20 * var(--pt));
+  letter-spacing: calc(-0.15 * var(--pt));
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cx-imsg__who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5 * var(--pt));
+}
+.cx-imsg__avatar {
+  display: block;
+  width: calc(50 * var(--pt));
+  height: calc(50 * var(--pt));
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--conx-ios-avatar-top), var(--conx-ios-avatar-bottom));
+}
+.cx-imsg__avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--conx-device-screen);
+}
+.cx-imsg__name {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(3 * var(--pt));
+  font-size: calc(11 * var(--pt));
+  line-height: calc(13 * var(--pt));
+  letter-spacing: calc(0.06 * var(--pt));
+}
+.cx-imsg__more {
+  width: calc(5 * var(--pt));
+  height: calc(8 * var(--pt));
+  fill: none;
+  stroke: var(--conx-ios-label-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cx-imsg__thread {
+  display: flex;
+  flex-direction: column;
+  padding: calc(151 * var(--pt)) calc(16 * var(--pt)) calc(24 * var(--pt)) calc(18 * var(--pt));
+}
+.cx-imsg__stamp {
+  align-self: center;
+  margin-bottom: calc(7 * var(--pt));
+  font-size: calc(11 * var(--pt));
+  line-height: calc(13 * var(--pt));
+  letter-spacing: calc(0.06 * var(--pt));
+  text-align: center;
+  color: var(--conx-ios-label-2);
+}
+.cx-imsg__stamp b {
+  font-weight: 600;
+}
+/* Received bubble: 17/22 pt text, 18 pt corners, 264 pt at most, grows out of its tail */
+.cx-imsg__bubble {
+  position: relative;
+  align-self: flex-start;
+  max-width: calc(264 * var(--pt));
+  margin: 0;
+  padding: calc(6.5 * var(--pt)) calc(13 * var(--pt)) calc(7.5 * var(--pt));
+  border-radius: calc(18 * var(--pt));
+  background: var(--conx-sms-bubble);
+  font-size: calc(17 * var(--pt));
+  line-height: calc(22 * var(--pt));
+  letter-spacing: calc(-0.43 * var(--pt));
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  transform-origin: 0% 100%;
+}
+/* The tail: a bubble-coloured curve with the screen colour cut out of it */
+.cx-imsg__bubble::before,
+.cx-imsg__bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: calc(20 * var(--pt));
+}
+.cx-imsg__bubble::before {
+  left: calc(-7 * var(--pt));
+  width: calc(20 * var(--pt));
+  background: var(--conx-sms-bubble);
+  border-bottom-right-radius: calc(16 * var(--pt)) calc(14 * var(--pt));
+}
+.cx-imsg__bubble::after {
+  left: calc(-26 * var(--pt));
+  width: calc(26 * var(--pt));
+  background: var(--conx-device-screen);
+  border-bottom-right-radius: calc(10 * var(--pt));
+}
+.cx-imsg__bubble .cx-dev__link {
+  color: var(--conx-ios-blue);
+}
+
+/* ---------- Mail ---------- */
+.cx-mmail {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--conx-device-screen);
+}
+.cx-mmail__nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(44 * var(--pt));
+  padding: 0 calc(16 * var(--pt)) 0 calc(8 * var(--pt));
+  color: var(--conx-ios-blue);
+}
+.cx-mmail__back {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--pt));
+  font-size: calc(17 * var(--pt));
+  letter-spacing: calc(-0.43 * var(--pt));
+}
+.cx-mmail__arrows {
+  display: inline-flex;
+  gap: calc(22 * var(--pt));
+}
+.cx-mmail__arrows svg,
+.cx-mmail__toolbar svg {
+  width: calc(24 * var(--pt));
+  height: calc(24 * var(--pt));
+  fill: none;
+  stroke: var(--conx-ios-blue);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cx-mmail__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: calc(83 * var(--pt));
+}
+/* Sender: 40 pt monogram, name 17 semibold, time and To: 15 pt secondary */
+.cx-mmail__head {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(12 * var(--pt));
+  padding: calc(8 * var(--pt)) calc(16 * var(--pt)) 0;
+}
+.cx-mmail__avatar,
+.cx-win__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--conx-ios-avatar-top), var(--conx-ios-avatar-bottom));
+  color: var(--conx-device-screen);
+  font-weight: 600;
+}
+.cx-mmail__avatar {
+  width: calc(40 * var(--pt));
+  height: calc(40 * var(--pt));
+  font-size: calc(15 * var(--pt));
+  letter-spacing: calc(0.4 * var(--pt));
+}
+.cx-win__avatar {
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 0.8rem;
+}
+.cx-mmail__from {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: calc(1 * var(--pt));
+}
+.cx-mmail__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(8 * var(--pt));
+  font-size: calc(17 * var(--pt));
+  line-height: calc(22 * var(--pt));
+  letter-spacing: calc(-0.43 * var(--pt));
+}
+.cx-mmail__row strong {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cx-mmail__time,
+.cx-mmail__to {
+  font-size: calc(15 * var(--pt));
+  line-height: calc(20 * var(--pt));
+  letter-spacing: calc(-0.23 * var(--pt));
+  color: var(--conx-ios-label-2);
+}
+.cx-mmail__to {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--pt));
+}
+.cx-mmail__subject {
+  margin: 0;
+  padding: calc(14 * var(--pt)) calc(16 * var(--pt)) calc(12 * var(--pt));
+  border-bottom: calc(0.33 * var(--pt)) solid var(--conx-ios-separator);
+  font-size: calc(20 * var(--pt));
+  font-weight: 600;
+  line-height: calc(25 * var(--pt));
+  letter-spacing: calc(-0.45 * var(--pt));
+}
+/* The email at device width: 1 CSS pixel is 1 point in Mail */
+.cx-mmail .cx-mail {
+  border: 0;
+  border-radius: 0;
+}
+.cx-mmail .cx-mail__brand { gap: calc(10 * var(--pt)); padding: calc(14 * var(--pt)) calc(20 * var(--pt)); }
+.cx-mmail .cx-mail__logo { width: calc(30 * var(--pt)); height: calc(30 * var(--pt)); border-radius: calc(8 * var(--pt)); font-size: calc(15 * var(--pt)); }
+.cx-mmail .cx-mail__pharmacy { font-size: calc(15 * var(--pt)); }
+.cx-mmail .cx-mail__nhs { font-size: calc(12 * var(--pt)); padding: calc(1 * var(--pt)) calc(6 * var(--pt)); }
+.cx-mmail .cx-mail__content { gap: calc(14 * var(--pt)); padding: calc(24 * var(--pt)) calc(20 * var(--pt)) calc(28 * var(--pt)); }
+.cx-mmail .cx-mail__heading { font-size: calc(24 * var(--pt)); line-height: calc(29 * var(--pt)); }
+.cx-mmail .cx-mail__text { font-size: calc(16 * var(--pt)); line-height: calc(24 * var(--pt)); }
+.cx-mmail .cx-mail__button {
+  justify-self: stretch;
+  padding: calc(12 * var(--pt)) calc(20 * var(--pt));
+  border-radius: calc(8 * var(--pt));
+  font-size: calc(16 * var(--pt));
+  text-align: center;
+}
+.cx-mmail .cx-mail__footer { gap: calc(4 * var(--pt)); padding: calc(16 * var(--pt)) calc(20 * var(--pt)); font-size: calc(12 * var(--pt)); }
+
+/* Toolbar: 49 pt plus the 34 pt home indicator area, translucent over the email */
+.cx-mmail__toolbar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: calc(83 * var(--pt));
+  padding: 0 calc(22 * var(--pt)) calc(34 * var(--pt));
+  background: var(--conx-ios-material);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 calc(-0.33 * var(--pt)) 0 var(--conx-ios-separator);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cx-imsg__bar,
+  .cx-mmail__toolbar {
+    background: var(--conx-device-bar);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

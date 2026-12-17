@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
-import { Modal } from '../../../components/astryx/Modal';
 import { FundingBadge } from '../../../components/data/FundingBadge';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { SummaryTile, Toast, type ToastData } from '../../../components/patients/bits';
@@ -26,9 +25,8 @@ import './recall.css';
 export function RecallHome() {
   const r = useRecall();
   const navigate = useNavigate();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('last-30'), compare: 'previous-period' });
+  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
   const [toast, setToast] = useState<ToastData | null>(null);
-  const [lookup, setLookup] = useState(false);
   const [product, setProduct] = useState(recallState());
   const active = product === 'in-use';
   const loading = r.state === 'loading';
@@ -71,7 +69,7 @@ export function RecallHome() {
       <PageHeader
         title="Recall"
         subtitle={`${r.branch} · ${r.data ? asOfText(r.data.asOf) : 'Invite patients who are due a service'}`}
-        period={active ? <PeriodControl value={period} onChange={setPeriod} presets={['last-7', 'last-30', 'this-month']} compareOptions={[]} /> : undefined}
+        period={active ? <PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={[]} /> : undefined}
         actions={
           active ? (
             <>
@@ -343,7 +341,6 @@ export function RecallHome() {
                     <span className="cx-num cx-set__strong">{formatCount(r.data.noContact)}</span> patients have no mobile or email, so Recall can’t reach them.
                   </p>
                   <div className="cx-rc__nocontactact">
-                    <Button label="Find mobiles from NHS records" variant="secondary" size="sm" onClick={() => setLookup(true)} />
                     <Link to="/pm/patients?contact=no-mobile" className="cx-link">
                       See who has no mobile <Icon name="arrow-right" size={11} />
                     </Link>
@@ -396,28 +393,6 @@ export function RecallHome() {
         </SampleDataNote>
       </footer>
 
-      <Modal
-        isOpen={lookup}
-        onClose={() => setLookup(false)}
-        title="Find mobiles from NHS records"
-        footer={
-          <>
-            <Button label="Cancel" variant="secondary" onClick={() => setLookup(false)} />
-            <Button
-              label={`Look up ${formatCount(r.data?.noContact ?? 0)} patients`}
-              variant="primary"
-              onClick={() => {
-                setLookup(false);
-                setToast({ text: `Looking up ${formatCount(r.data?.noContact ?? 0)} patients on NHS records. Numbers found are added as “From NHS records”, usually within an hour.` });
-              }}
-            />
-          </>
-        }
-      >
-        <p className="cx-rc__modaltext">
-          We check each patient’s NHS record for a mobile number. Numbers found are added to the patient as “From NHS records”, and the patient can be invited once they’ve agreed to messages. Nothing is sent to patients now.
-        </p>
-      </Modal>
       <Toast toast={toast} onDone={() => setToast(null)} />
     </div>
   );

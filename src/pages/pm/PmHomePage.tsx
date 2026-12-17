@@ -209,7 +209,7 @@ export function PmHomePage() {
             }
             subtitle={
               <>
-                Recover this week. Biggest £ first; each opens the list that fixes it. Orders count as overdue after 7 days.
+                Recover this week. Biggest £ first; each opens the list that fixes it. Orders count as overdue after 14 days.
               </>
             }
             items={data?.recover ?? []}

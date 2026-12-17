@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../../lib/title';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -23,6 +24,7 @@ import '../account/account.css';
  * and Add information is the only edit.
  */
 export function IssuesPage() {
+  usePageTitle('Report an issue');
   const [params] = useSearchParams();
   const { state, data, retry } = useMock<AccountData>('account');
   const store = useAccountStore();

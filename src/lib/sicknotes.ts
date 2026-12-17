@@ -33,7 +33,7 @@ export const STEP: Record<SickNoteRequest['timeline'][number]['step'], string> =
 export type NoteView = 'all' | 'in-progress' | 'issued' | 'declined';
 export const NOTE_VIEWS: { id: NoteView; label: string; note: string; warn?: boolean }[] = [
   { id: 'all', label: 'All', note: 'Every request in the period, newest first.' },
-  { id: 'in-progress', label: 'In progress', note: 'With the doctor or waiting for the patient, whatever the date. Longest waiting first.', warn: true },
+  { id: 'in-progress', label: 'In progress', note: 'With the doctor or waiting for the patient, whatever the date. Longest waiting first.' },
   { id: 'issued', label: 'Issued', note: 'Notes emailed to the patient in the period.' },
   { id: 'declined', label: 'Declined', note: 'Not issued. Every declined request is refunded automatically.' },
 ];

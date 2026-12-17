@@ -1,0 +1,135 @@
+/* iPhone 15 Pro frame (IPhone.tsx). The SVG is drawn in iOS points (viewBox 434 × 885 with the
+   side buttons), so the screen's place is exact fractions of it. Inside the screen, --pt is one
+   iOS point (the screen is 393 pt wide); write every iOS value as calc(N * var(--pt)). */
+.cx-iphone {
+  --w: 19rem;
+  width: min(100%, var(--w));
+  justify-self: center;
+  margin-inline: auto;
+  filter: var(--conx-device-shadow);
+}
+.cx-iphone__device {
+  position: relative;
+  aspect-ratio: 434 / 885;
+}
+.cx-iphone__frame {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 434 / 885;
+  overflow: visible;
+}
+.cx-iphone__s-rim { stop-color: var(--conx-device-rim); }
+.cx-iphone__s-rim-light { stop-color: var(--conx-device-rim-light); }
+.cx-iphone__s-rim-dark { stop-color: var(--conx-device-rim-dark); }
+.cx-iphone__edge { fill: var(--conx-device-rim-dark); }
+.cx-iphone__bezel { fill: var(--conx-device-bezel); }
+.cx-iphone__antenna { fill: var(--conx-device-antenna); }
+
+/* Glass: 393 × 852 pt at (20.5, 16.5). Vertical margin percentages are of the width, so the
+   screen stays put when the crop changes the device's height. */
+.cx-iphone__screen {
+  --pt: calc(100cqw / 393);
+  position: absolute;
+  top: 0;
+  left: calc(20.5 / 434 * 100%);
+  width: calc(393 / 434 * 100%);
+  margin-top: calc(16.5 / 434 * 100%);
+  aspect-ratio: 393 / 852;
+  overflow: hidden;
+  border-radius: calc(55 / 393 * 100%) / calc(55 / 852 * 100%);
+  background: var(--conx-device-screen);
+  color: var(--conx-device-ink);
+  /* SF Pro where the system has it (every Apple device); Inter, its closest match, elsewhere */
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', var(--conx-font);
+  -webkit-font-smoothing: antialiased;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.cx-iphone__island {
+  position: absolute;
+  top: calc(11 * var(--pt));
+  left: 50%;
+  width: calc(126 * var(--pt));
+  height: calc(37 * var(--pt));
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--conx-device-bezel);
+  z-index: 5;
+}
+/* A faint diagonal sheen: light catching the glass */
+.cx-iphone__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(120deg, var(--conx-glass-sheen) 0%, transparent 38%);
+  mix-blend-mode: screen;
+}
+
+/* Crop: the top 440 pt of the phone, fading to the page */
+.cx-iphone.is-crop .cx-iphone__device {
+  aspect-ratio: 434 / 440;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent);
+  mask-image: linear-gradient(to bottom, black 78%, transparent);
+}
+
+/* ---------- iOS 17 status bar: 54 pt, items on the island's centre line (y 29.5) ---------- */
+.cx-ios-status {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr calc(126 * var(--pt)) 1fr;
+  align-items: center;
+  height: calc(54 * var(--pt));
+  padding: calc(11 * var(--pt)) 0 calc(6 * var(--pt));
+  color: var(--conx-device-ink);
+}
+.cx-ios-status__time {
+  justify-self: center;
+  padding-left: calc(10 * var(--pt));
+  font-size: calc(17 * var(--pt));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: calc(-0.43 * var(--pt));
+  font-variant-numeric: tabular-nums;
+}
+.cx-ios-status__right {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--pt));
+  padding-right: calc(10 * var(--pt));
+}
+.cx-ios-status__right svg {
+  display: block;
+  fill: var(--conx-device-ink);
+}
+.cx-ios-status__signal { width: calc(17 * var(--pt)); height: calc(11 * var(--pt)); }
+.cx-ios-status__wifi { width: calc(15.3 * var(--pt)); height: calc(11 * var(--pt)); }
+.cx-ios-status__battery { width: calc(27.3 * var(--pt)); height: calc(13 * var(--pt)); }
+.cx-ios-status__battery .cx-ios-status__shell {
+  fill: none;
+  stroke: var(--conx-device-ink);
+  stroke-opacity: 0.35;
+}
+.cx-ios-status__battery .cx-ios-status__cap {
+  fill-opacity: 0.4;
+}
+
+/* Home indicator: 134 × 5 pt, 8 pt from the bottom */
+.cx-ios-home {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8 * var(--pt));
+  width: calc(134 * var(--pt));
+  height: calc(5 * var(--pt));
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--conx-device-ink);
+  z-index: 4;
+}

@@ -18,7 +18,8 @@ import './recall.css';
 
 const VIEWS = [
   { id: 'all', label: 'All', match: () => true },
-  { id: 'running', label: 'Running', match: (c: RecallCampaign) => c.status === 'always-on' || c.status === 'sending' || c.status === 'paused' },
+  { id: 'running', label: 'Running', match: (c: RecallCampaign) => c.status === 'always-on' || c.status === 'sending' },
+  { id: 'paused', label: 'Paused', match: (c: RecallCampaign) => c.status === 'paused' },
   { id: 'scheduled', label: 'Scheduled', match: (c: RecallCampaign) => c.status === 'scheduled' },
   { id: 'finished', label: 'Finished', match: (c: RecallCampaign) => c.status === 'finished' },
   { id: 'drafts', label: 'Drafts', match: (c: RecallCampaign) => c.status === 'draft' },
@@ -168,7 +169,7 @@ export function CampaignsList() {
                                     items={[
                                       ...(['always-on', 'sending', 'paused'].includes(c.status) ? [{ label: c.status === 'paused' ? 'Resume' : 'Pause', icon: <Icon name={c.status === 'paused' ? 'play' : 'pause'} size={14} />, onClick: () => pause(c) }] : []),
                                       { label: 'Duplicate', icon: <Icon name="copy-alt" size={14} />, href: `/pm/recall/campaigns/new?from=${c.id}` },
-                                      ...(c.followUp.notBooked > 0 ? [{ label: `Follow up ${formatCount(c.followUp.notBooked)} not booked`, icon: <Icon name="arrows-repeat" size={14} />, href: `/pm/recall/campaigns/new?from=${c.id}&segment=not-booked` }] : []),
+                                      ...(c.followUp.notBooked > 0 ? [{ label: `Follow up ${formatCount(c.followUp.notBooked)} tapped, not booked`, icon: <Icon name="arrows-repeat" size={14} />, href: `/pm/recall/campaigns/new?from=${c.id}&segment=not-booked` }] : []),
                                     ]}
                                   />
                                 )}

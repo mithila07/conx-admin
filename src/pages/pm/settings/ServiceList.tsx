@@ -49,7 +49,7 @@ function ServiceList({ def, branchId }: PageProps) {
   const [f, setF] = useState(NO_FILTERS);
   // ?show=off opens on Not offered (the Appointments service filter links here)
   const [params] = useSearchParams();
-  const [view, setView] = useState(() => (['on', 'off', 'not-ready'].includes(params.get('show') ?? '') ? params.get('show')! : 'all'));
+  const [view, setView] = useState(() => (['on', 'off', 'not-ready'].includes(params.get('show') ?? '') ? params.get('show')! : params.get('show') === 'all' ? 'all' : 'on'));
   const [picked, setPicked] = useState<string[]>([]);
   const [bulk, setBulk] = useState<Bulk | null>(null);
   const [off, setOff] = useState<ServiceSetting | null>(null);
@@ -294,7 +294,17 @@ function ServiceList({ def, branchId }: PageProps) {
                               )}
                             </span>
                           </TableCell>
-                          <TableCell>{x.booking.online ? 'On' : <span className="cx-set__muted">Off</span>}</TableCell>
+                          <TableCell>
+                            {x.offered && x.booking.online && g.length > 0 ? (
+                              <span className="cx-svc__notset" title={`New bookings are paused until this is fixed: ${g[0].short}`}>
+                                <Icon name="pause" size={12} /> Paused: {g[0].short}
+                              </span>
+                            ) : x.booking.online ? (
+                              'On'
+                            ) : (
+                              <span className="cx-set__muted">Off</span>
+                            )}
+                          </TableCell>
                           <TableCell>
                             {g.length === 0 ? (
                               <Badge variant="success" label="Ready" icon={<Icon name="check" size={12} />} />
