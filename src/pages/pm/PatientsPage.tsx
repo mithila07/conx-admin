@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { InfoNote } from '../../components/ui/Money';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { recallActive } from '../../lib/addons';
@@ -15,7 +16,7 @@ import { AddPatientModal } from '../../components/patients/AddPatient';
 import { FilterBar, type FilterDef, type FilterValue } from '../../components/patients/FilterBar';
 import { SavedViews } from '../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../components/patients/bits';
-import { formatValue, getDelta, plural } from '../../lib/format';
+import { formatValue, plural } from '../../lib/format';
 import {
   ACCOUNT,
   CONX_URL,
@@ -112,7 +113,7 @@ export function PatientsPage() {
       options: [
         { value: 'online', label: 'Paid online' },
         { value: 'in-pharmacy', label: 'Paid in pharmacy' },
-        { value: 'owes', label: 'Owes money' },
+        { value: 'owes', label: 'Owes us' },
       ],
     },
     { id: 'age', label: 'Age', kind: 'range', min: 0, max: 120, value: [params.get('ageMin') ?? '', params.get('ageMax') ?? ''] },
@@ -182,17 +183,6 @@ export function PatientsPage() {
   const metric = (id: string) => data?.summary.find((m) => m.id === id);
   const dueBack = all.filter((r) => inView(r, 'due-back'));
   const recallOn = recallActive();
-  const delta = (id: string) => {
-    const m = metric(id);
-    const d = m ? getDelta(m) : null;
-    return d ? (
-      <span className={`cx-ptile__delta is-${d.tone}`}>
-        <Icon name={d.direction === 'up' ? 'arrow-small-up' : d.direction === 'down' ? 'arrow-small-down' : 'minus-small'} size={13} />
-        <span aria-hidden="true">{d.label}</span>
-        <span className="cx-visually-hidden">{d.spoken}</span>
-      </span>
-    ) : null;
-  };
 
   const sortBtn = (id: SortId, label: string) => {
     const on = sortId === id;
@@ -214,7 +204,7 @@ export function PatientsPage() {
       <PageHeader
         title="Patients"
         subtitle={loading || state !== 'ready' ? branch : `${branch} · ${plural(all.length, 'patient')}`}
-        period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'this-month', 'last-30']} compareOptions={['previous-period']} />}
+        period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'this-month', 'last-30']} compareOptions={[]} />}
         actions={
           <>
             <Button label="Book in ConX" variant="secondary" href={`${CONX_URL}/book`} target="_blank" rel="noreferrer" icon={<Icon name="arrow-up-right-from-square" size={14} />} />
@@ -246,21 +236,12 @@ export function PatientsPage() {
               loading={loading}
               value={formatValue(metric('active')?.value ?? 0, 'count')}
               basis="Patients with a visit or order in the last 12 months. Test accounts are left out."
-              sub={delta('active')}
             />
             <SummaryTile
               label={`New ${inSentence(periodLabel)}`}
               loading={loading}
               value={formatValue(all.filter((r) => inView(r, 'new')).length, 'count')}
               basis="Patients added in the period, by the date they were added."
-              sub={delta('new')}
-            />
-            <SummaryTile
-              label="Spend per patient"
-              loading={loading}
-              value={fmtMoney(metric('spend')?.value ?? 0)}
-              basis={`Income ${inSentence(periodLabel)} ÷ patients who paid, from the prices you set.`}
-              sub={delta('spend')}
             />
             <SummaryTile
               label="Due back"
@@ -269,7 +250,6 @@ export function PatientsPage() {
               basis="Patients whose repeat service is due within 30 days or overdue. The £ is each service's repeat interval × your price, if they all rebook."
               sub={
                 <>
-                  <span>Worth {fmtMoney(data?.dueBackValueGbp ?? 0)} if they all rebook</span>
                   {recallOn ? (
                     <button type="button" className="cx-link" onClick={() => update({ view: 'due-back' })}>
                       See who <Icon name="arrow-right" size={11} />
@@ -305,15 +285,15 @@ export function PatientsPage() {
 
             <div id="cx-pt-panel" role="tabpanel" aria-label={viewMeta.label} className="cx-pt__panel">
               <div className="cx-pt__viewhead">
-                <p className="cx-pt__viewnote">{viewMeta.note}</p>
+                <InfoNote>{viewMeta.note}</InfoNote>
                 {(view === 'due-back' || view === 'lapsed') && !loading && rows.length > 0 &&
                   (recallOn ? (
                     <Button
-                      label={`Invite ${rows.length} to book`}
+                      label={`Text ${rows.length} to book`}
                       variant="primary"
                       size="sm"
                       icon={<Icon name="paper-plane" size={13} />}
-                      onClick={() => navigate(`/pm/recall/campaigns/new?source=${view}&count=${rows.length}${view === 'lapsed' ? '&purpose=offer' : ''}`)}
+                      onClick={() => navigate(`/pm/recall?invite=people:${rows.length}:${view}`)}
                     />
                   ) : (
                     <Link to="/pm/recall" className="cx-link">
@@ -349,7 +329,7 @@ export function PatientsPage() {
                           {sortBtn('spend', 'Spend')}
                         </TableHeaderCell>
                         <TableHeaderCell scope="col" className="cx-table__num">
-                          {sortBtn('owes', 'Owes')}
+                          {sortBtn('owes', 'Owes us')}
                         </TableHeaderCell>
                         <TableHeaderCell scope="col">Account</TableHeaderCell>
                         <TableHeaderCell scope="col">

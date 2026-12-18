@@ -147,7 +147,7 @@ export function AppointmentDetail({ appt: a, action, onAction, onClose, ctx }: {
             )}
           </span>
           {can.cancel && <Button label="Cancel appointment" variant="secondary" onClick={() => onAction('cancel')} />}
-          {can.dna && <Button label="Did not attend" variant="secondary" onClick={() => onAction('dna')} />}
+          {can.dna && <Button label="No-show" variant="secondary" onClick={() => onAction('dna')} />}
           {can.refund && <Button label="Refund" variant="secondary" onClick={() => onAction('refund')} />}
           {can.resend && <Button label="Resend" variant="secondary" onClick={() => onAction('resend')} />}
           {can.assign ? (
@@ -204,7 +204,7 @@ export function AppointmentDetail({ appt: a, action, onAction, onClose, ctx }: {
             <>
               {' '}
               from{' '}
-              <Link to={`/pm/recall/campaigns/${a.recallCampaign.id}`} className="cx-link">
+              <Link to={`/pm/recall/sent/${a.recallCampaign.id}`} className="cx-link">
                 {a.recallCampaign.name}
               </Link>
             </>

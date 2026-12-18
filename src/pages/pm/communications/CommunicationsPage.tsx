@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { InfoNote } from '../../../components/ui/Money';
 import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -14,7 +15,7 @@ import { PeriodControl, type PeriodValue } from '../../../components/shell/Perio
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
-import { formatMoney, plural } from '../../../lib/format';
+import { plural } from '../../../lib/format';
 import { fmtDate, fmtDateTime, usePatientStore } from '../../../lib/patients';
 import { PRESET_LABELS, formatRange, inSentence, presetRange } from '../../../lib/period';
 import { applyChanges, inRange, useAppointmentChanges } from '../../../lib/appointments';
@@ -33,7 +34,7 @@ const MESSAGE_SETTINGS = '/pm/settings?only=notifications,message-templates,serv
 const FILTER_KEYS = ['channel', 'kind', 'status', 'q'];
 
 const VIEWS: { id: CommView; label: string; note: string; warn?: boolean }[] = [
-  { id: 'messages', label: 'Messages', note: 'Every email and SMS sent to patients in the period, automatic and from your team, newest first. Campaigns are in Recall.' },
+  { id: 'messages', label: 'Messages', note: 'Every email and SMS sent to patients in the period, automatic and from your team, newest first. Recall invites are in Recall.' },
   { id: 'failed', label: 'Failed', note: 'Messages that didn’t reach the patient in the period, with why and what to do next.', warn: true },
   { id: 'calls', label: 'Calls and notes', note: 'Calls and notes logged by your team in the period. Log a call is the only way to add one; opening a record never does.' },
   { id: 'enquiries', label: 'Website enquiries', note: 'Messages from the contact form on your website, newest first. New ones show whatever the date.', warn: true },
@@ -97,7 +98,7 @@ export function CommunicationsPage() {
   };
 
   useEffect(() => {
-    document.title = 'Communications · ConX admin';
+    document.title = 'Messages · ConX admin';
   }, []);
   useEffect(() => {
     if (state === 'ready') restoreSettingsReturn(pathname + search);
@@ -147,7 +148,7 @@ export function CommunicationsPage() {
   return (
     <div className="cx-pt cx-cm">
       <PageHeader
-        title="Communications"
+        title="Messages"
         subtitle={`${branch} · Every message to patients, calls and notes, and enquiries from your website`}
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={[]} />}
         actions={
@@ -158,7 +159,7 @@ export function CommunicationsPage() {
               variant="secondary"
               items={[
                 { label: 'Message settings', href: MESSAGE_SETTINGS, icon: <Icon name="settings" size={14} /> },
-                { label: 'Campaigns in Recall', href: '/pm/recall', icon: <Icon name="megaphone" size={14} /> },
+                { label: 'Invites in Recall', href: '/pm/recall/sent', icon: <Icon name="megaphone" size={14} /> },
               ]}
             />
           </>
@@ -169,7 +170,7 @@ export function CommunicationsPage() {
 
       {state === 'error' ? (
         <div className="cx-pt__card">
-          <ErrorView what="Communications" onRetry={retry} />
+          <ErrorView what="Messages" onRetry={retry} />
         </div>
       ) : state === 'empty' ? (
         <div className="cx-pt__card">
@@ -187,22 +188,10 @@ export function CommunicationsPage() {
               basis="Messages the provider couldn’t deliver: a wrong number, a bounced email or a patient who opted out."
               sub={
                 <>
-                  <span>Not delivered</span>
                   <button type="button" className="cx-link" onClick={() => update({ view: 'failed' })}>
                     Failed <Icon name="arrow-right" size={11} />
                   </button>
                 </>
-              }
-            />
-            <SummaryTile
-              label="SMS spend"
-              loading={loading}
-              value={formatMoney(sms.length * smsGbp)}
-              basis={`${sms.length} SMS at ${Math.round(smsGbp * 100)}p each, billed to your account. Email is free.`}
-              sub={
-                <SettingsLink to="plan-and-products" reason={`${Math.round(smsGbp * 100)}p a message`}>
-                  Plan and products
-                </SettingsLink>
               }
             />
             <SummaryTile
@@ -213,7 +202,6 @@ export function CommunicationsPage() {
               basis="Website enquiries not yet answered, whatever the date."
               sub={
                 <>
-                  <span>From your website</span>
                   <button type="button" className="cx-link" onClick={() => update({ view: 'enquiries' })}>
                     Enquiries <Icon name="arrow-right" size={11} />
                   </button>
@@ -222,13 +210,13 @@ export function CommunicationsPage() {
             />
           </div>
 
-          <section className="cx-pt__card cx-pt__list" aria-label="Communications">
-            <SavedViews label="Communications" controls="cx-cm-panel" current={view} onChange={(v) => update({ view: v === 'messages' ? null : v, channel: null, kind: null, status: null })} items={VIEWS.map((v) => ({ id: v.id, label: v.label, count: loading ? undefined : counts[v.id], warn: v.warn }))} />
+          <section className="cx-pt__card cx-pt__list" aria-label="Messages">
+            <SavedViews label="Messages" controls="cx-cm-panel" current={view} onChange={(v) => update({ view: v === 'messages' ? null : v, channel: null, kind: null, status: null })} items={VIEWS.map((v) => ({ id: v.id, label: v.label, count: loading ? undefined : counts[v.id], warn: v.warn }))} />
             <FilterBar search={params.get('q') ?? ''} onSearch={(v) => update({ q: v || null })} searchLabel="Search communications" searchPlaceholder={view === 'enquiries' ? 'Search name or subject' : 'Search patient or message'} filters={filters} onChange={onFilter} onClear={clear} resultLabel={loading ? undefined : resultLabel} />
             <div id="cx-cm-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">
+              <InfoNote>
                 {meta.note} Period: {inSentence(periodLabel)}.
-              </p>
+              </InfoNote>
               {loading ? (
                 <LoadingRows />
               ) : view === 'calls' ? (

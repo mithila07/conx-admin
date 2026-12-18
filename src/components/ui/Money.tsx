@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { Tooltip } from '@astryxdesign/core/Tooltip';
 import NumberFlow, { type NumberFlowProps } from '@number-flow/react';
+import { Icon } from './Icon';
 import './money.css';
 
 type Format = NonNullable<NumberFlowProps['format']>;
@@ -44,13 +45,29 @@ export function Num({ value, suffix, decimals = 0, className = '' }: { value: nu
  */
 export function Basis({ basis, children, label, className = '' }: { basis: ReactNode; children: ReactNode; label?: string; className?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
+  // The figure stays plain text; an ⓘ beside it opens how it was worked out, on hover and on focus.
   // Sibling mode (anchorRef): Tooltip doesn't wrap the button in a <div>, so Basis can sit inside a sentence
   return (
-    <>
-      <button type="button" ref={ref} className={`cx-basis ${className}`} aria-label={label}>
-        {children}
+    <span className={`cx-basis-wrap ${className}`}>
+      {children}
+      <button type="button" ref={ref} className="cx-basis" aria-label={label ?? 'How it was worked out'}>
+        <Icon name="info" size={14} />
       </button>
       <Tooltip anchorRef={ref} content={basis} />
-    </>
+    </span>
+  );
+}
+
+/**
+ * A note about a list that needs more than one short line: "About this list ⓘ", with the note in
+ * the tooltip (pharmacy counter pass: helper text is one line, the rest goes behind an ⓘ).
+ */
+export function InfoNote({ children, label = 'About this list' }: { children: ReactNode; label?: string }) {
+  return (
+    <p className="cx-pt__viewnote">
+      <Basis basis={children} label={label}>
+        <span>{label}</span>
+      </Basis>
+    </p>
   );
 }

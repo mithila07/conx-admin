@@ -161,8 +161,8 @@ export function GoalsAndStreak({ goals, streakWeeks, weeks, nextMilestoneWeeks =
                 ? `${toMilestone} more for the ${nextMilestoneWeeks}-week milestone.`
                 : `${nextMilestoneWeeks}-week milestone reached.`}{' '}
               {money
-                ? 'A week counts when it ends with no unsaved consultations, no unpaid orders overdue and every no-show rebooked.'
-                : 'A clean week ends with no unsaved consultations and no questionnaire older than 24 hours.'}
+                ? 'A week counts when it ends with no notes not finished, no unpaid orders overdue and every no-show rebooked.'
+                : 'A clean week ends with no notes not finished and no questionnaire older than 24 hours.'}
             </p>
           </div>
         </div>

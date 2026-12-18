@@ -25,7 +25,7 @@ export const CHANNEL: Record<RecallChannel, { label: string; icon: string }> = {
 };
 
 export const PURPOSE: Record<RecallPurpose, { label: string; help: string }> = {
-  care: { label: 'Care reminder', help: 'For patients due NHS or clinical care. Goes to everyone due who hasn’t opted out of care reminders.' },
+  care: { label: 'Health reminder', help: 'For patients due NHS or clinical care. Goes to everyone due who hasn’t opted out of care reminders.' },
   offer: { label: 'Offer', help: 'For private services and promotions. Goes only to patients who agreed to offers.' },
 };
 
@@ -44,7 +44,7 @@ export const PATIENT_STATUS: Record<RecallCampaign['patients'][number]['status']
   tapped: { label: 'Tapped, not booked', tone: 'warning' },
   booked: { label: 'Booked', tone: 'info' },
   attended: { label: 'Attended', tone: 'success' },
-  'did-not-attend': { label: 'Did not attend', tone: 'critical' },
+  'did-not-attend': { label: 'No-show', tone: 'critical' },
   'walk-in': { label: 'Said they’ll walk in', tone: 'info' },
   'not-for-me': { label: 'Not for me', tone: 'neutral' },
 };
@@ -304,7 +304,7 @@ export function checks(
     { id: 'who', label: o.reach > 0 ? `${o.reach.toLocaleString('en-GB')} patients chosen` : 'Patients chosen', pass: o.hasAudience && o.reach > 0, fix: o.hasAudience ? 'No one can be contacted. Choose another service or purpose.' : 'Choose a service or a saved audience in step 1.' },
     {
       id: 'consent',
-      label: d.purpose === 'offer' ? 'Offer goes only to patients who agreed to offers' : 'Care reminder goes only to patients due care',
+      label: d.purpose === 'offer' ? 'Special offer goes only to patients who agreed to offers' : 'Health reminder goes only to patients due care',
       // A care reminder needs a reason the patient is due: a service's due rule, a due-back list or a missed appointment
       pass: d.purpose === 'offer' || d.serviceId !== null || d.source !== null || d.audienceId === 'did-not-attend-30',
       fix: 'This list isn’t patients due care, so it can only be sent as an Offer. Choose Offer in step 1.',
@@ -334,7 +334,7 @@ export function checks(
     {
       id: 'quiet',
       applies: d.when === 'once' && d.sendAt === 'later',
-      label: `Outside quiet hours (${s.quiet.from} to ${s.quiet.to})`,
+      label: `Not texted between ${s.quiet.from} and ${s.quiet.to}`,
       pass: d.when === 'always-on' || d.sendAt === 'now' || !inQuietHours(d.time, s.quiet),
       fix: `Patients aren’t messaged between ${s.quiet.from} and ${s.quiet.to}. Choose a time after ${s.quiet.to}.`,
     },

@@ -98,12 +98,12 @@ type DupProps = { id: string; name: string; reason: string; onReview: () => void
 
 export function DuplicateBanner({ id, name, reason, onReview, onDismiss }: DupProps) {
   return (
-    <div className="cx-dup" role="region" aria-label="Possible duplicate">
+    <div className="cx-dup" role="region" aria-label="Same person twice?">
       <span className="cx-dup__icon" aria-hidden="true">
         <Icon name="copy-alt" size={16} />
       </span>
       <p className="cx-dup__text">
-        <strong>Possible duplicate</strong> of{' '}
+        <strong>Same person twice?</strong> Looks like{' '}
         <Link to={`/pm/patients/${id}`} className="cx-link">
           #{id} {name}
         </Link>
@@ -120,7 +120,7 @@ export function DuplicateBanner({ id, name, reason, onReview, onDismiss }: DupPr
 /* ---------------- Consent grid ---------------- */
 
 const CHANNEL = { sms: 'SMS', email: 'Email', whatsapp: 'WhatsApp' } as const;
-const PURPOSE = { care: 'Care reminders', offers: 'Offers' } as const;
+const PURPOSE = { care: 'Health reminders', offers: 'Special offers' } as const;
 
 /** Channel × purpose. Each cell says given or not in words and with an icon, never colour alone. */
 export function ConsentGrid({ consent }: { consent: PatientConsent[] }) {

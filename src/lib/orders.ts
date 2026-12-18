@@ -28,7 +28,7 @@ export function paymentText(o: Order): string {
   if (p.status === 'refunded') return `Refunded ${formatMoney(p.refundedGbp)}`;
   if (p.status === 'part-refunded') return `Paid online · refunded ${formatMoney(p.refundedGbp)}`;
   if (o.stage === 'cancelled') return 'Not paid';
-  if (p.status === 'unpaid') return p.paidGbp > 0 ? `${formatMoney(p.balanceGbp)} to pay` : 'Unpaid';
+  if (p.status === 'unpaid') return p.paidGbp > 0 ? `${formatMoney(p.balanceGbp)} to pay` : 'Not paid yet';
   return p.method === 'online' ? 'Paid online' : 'Paid in pharmacy';
 }
 

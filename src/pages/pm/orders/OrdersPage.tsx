@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { InfoNote } from '../../../components/ui/Money';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -14,14 +15,14 @@ import { PeriodControl, type PeriodValue } from '../../../components/shell/Perio
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
-import { formatMoney, plural } from '../../../lib/format';
+import { formatMoney, plural, formatGbp } from '../../../lib/format';
 import { fmtDate } from '../../../lib/patients';
-import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel } from '../../../lib/period';
+import { PRESET_LABELS, formatRange, inSentence, presetRange } from '../../../lib/period';
 import { STAGE, STAGE_VIEWS, STEP_LABEL, applyOrderChanges, inStage, itemsText, nextStep, overdueDays, owes, paymentText, sortForStage, useOrderChanges, type StageView } from '../../../lib/orders';
 import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
-import { inRange, previousRange } from '../../../lib/appointments';
+import { inRange } from '../../../lib/appointments';
 import type { PmContext } from '../PmLayout';
 import { OrderDetail, refundable, type OrderAction } from './OrderDetail';
 import '../patients.css';
@@ -53,8 +54,6 @@ export function OrdersPage() {
   const after = data?.overdueAfterDays ?? 14;
   const all = useMemo(() => (data && state === 'ready' ? applyOrderChanges(data.orders, changes) : []), [data, state, changes]);
   const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
-  const prev = previousRange(period.period);
-  const prevLabel = period.period.preset === 'custom' ? 'the period before' : previousLabel(period.period.preset);
 
   // Stage, filters and search live in the URL, so Exit settings comes back to the same list
   const view = (STAGE_VIEWS.find((v) => v.id === params.get('stage'))?.id ?? 'all') as StageView;
@@ -85,7 +84,7 @@ export function OrdersPage() {
       kind: 'multi',
       value: list('pay'),
       options: [
-        { value: 'unpaid', label: 'Unpaid' },
+        { value: 'unpaid', label: 'Owes us' },
         { value: 'paid', label: 'Paid' },
         { value: 'refunded', label: 'Refunded or part refunded' },
       ],
@@ -144,10 +143,6 @@ export function OrdersPage() {
   const unpaid = all.filter(owes);
   const overdue = unpaid.filter((o) => overdueDays(o, now, after) !== null);
   const sum = (xs: Order[], f: (o: Order) => number) => xs.reduce((n, o) => n + f(o), 0);
-  const collectedIn = (p: { from: string; to: string }, m: 'online' | 'in-pharmacy') => sum(all.filter((o) => o.payment.paidAt && o.payment.method === m && inRange(o.payment.paidAt, p)), (o) => o.payment.paidGbp - o.payment.refundedGbp);
-  const online = collectedIn(period.period, 'online');
-  const inPharmacy = collectedIn(period.period, 'in-pharmacy');
-  const before = collectedIn(prev, 'online') + collectedIn(prev, 'in-pharmacy');
 
   const ctx = {
     now,
@@ -167,7 +162,7 @@ export function OrdersPage() {
       <PageHeader
         title="Orders"
         subtitle={`${branch} · Medicines and products patients buy after a consultation or from the shop`}
-        period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={['previous-period']} />}
+        period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={[]} />}
         actions={
           <>
             <ExportMenu />
@@ -192,13 +187,12 @@ export function OrdersPage() {
         <>
           <div className="cx-pt__tiles">
             <SummaryTile
-              label="Awaiting payment"
+              label="Not paid yet"
               loading={loading}
-              value={formatMoney(sum(unpaid, (o) => o.payment.balanceGbp))}
+              value={formatGbp(sum(unpaid, (o) => o.payment.balanceGbp))}
               basis="Order totals less what's been paid, for every unpaid order whatever its date."
               sub={
                 <>
-                  <span>{plural(unpaid.length, 'order')}, any date</span>
                   <button type="button" className="cx-link" onClick={() => update({ stage: 'to-pay' })}>
                     To pay <Icon name="arrow-right" size={11} />
                   </button>
@@ -209,13 +203,10 @@ export function OrdersPage() {
               label="Overdue"
               loading={loading}
               tone={overdue.length ? 'critical' : 'neutral'}
-              value={formatMoney(sum(overdue, (o) => o.payment.balanceGbp))}
-              basis={`Unpaid for more than ${after} days, counted from the order date.`}
+              value={formatGbp(sum(overdue, (o) => o.payment.balanceGbp))}
+              basis={`Not paid for more than ${after} days, counted from the order date.`}
               sub={
                 <>
-                  <span>
-                    {plural(overdue.length, 'order')} · overdue after {after} days
-                  </span>
                   <button type="button" className="cx-link" onClick={() => update({ stage: 'to-pay' })}>
                     Oldest first <Icon name="arrow-right" size={11} />
                   </button>
@@ -223,32 +214,15 @@ export function OrdersPage() {
               }
             />
             <SummaryTile
-              label="Ready to collect"
+              label="Ready for collection"
               loading={loading}
               value={String(count('ready'))}
               basis="Dispensed and waiting at the counter, any date."
               sub={
                 <>
-                  <span>{plural(all.filter((o) => o.stage === 'ready' && owes(o)).length, 'order')} still to pay</span>
                   <button type="button" className="cx-link" onClick={() => update({ stage: 'ready' })}>
                     Ready <Icon name="arrow-right" size={11} />
                   </button>
-                </>
-              }
-            />
-            <SummaryTile
-              label={`Collected ${inSentence(periodLabel)}`}
-              loading={loading}
-              value={formatMoney(online + inPharmacy)}
-              basis="Money paid in the period, less refunds. Online and in pharmacy are counted apart."
-              sub={
-                <>
-                  <span className="cx-num">
-                    {formatMoney(online)} online · {formatMoney(inPharmacy)} in pharmacy
-                  </span>
-                  <span className="cx-num">
-                    {formatMoney(before)} {prevLabel}
-                  </span>
                 </>
               }
             />
@@ -273,10 +247,10 @@ export function OrdersPage() {
               resultLabel={loading ? undefined : plural(rows.length, 'order')}
             />
             <div id="cx-or-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">
+              <InfoNote>
                 {meta.note}
                 {meta.inPeriod && ` Period: ${inSentence(periodLabel)}.`}
-              </p>
+              </InfoNote>
               {!loading && rows.length === 0 ? (
                 <EmptyView
                   icon={filtersOn ? 'search' : 'box-open'}

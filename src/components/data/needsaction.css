@@ -176,3 +176,18 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
+
+/* The row's one verb ("Chase", "Rebook"): a secondary button look; the whole row is the link */
+.cx-needs__action {
+  flex: none;
+  padding: var(--conx-space-150) var(--conx-space-400);
+  border: 1px solid var(--conx-secondary-border);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface);
+  color: var(--conx-selected-text);
+  font-size: var(--conx-text-md);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-needs__row:hover .cx-needs__action {
+  background: var(--conx-selected-bg);
+}

@@ -12,13 +12,13 @@ export const CONX_URL = 'https://conx.example.com';
 /* ---------------- Words ---------------- */
 
 export const STATUS: Record<AppointmentStatus, { label: string; tone: Tone }> = {
-  'awaiting-payment': { label: 'Awaiting payment', tone: 'warning' },
+  'awaiting-payment': { label: 'Not paid yet', tone: 'warning' },
   booked: { label: 'Booked', tone: 'info' },
   waiting: { label: 'Waiting', tone: 'warning' },
   'in-consultation': { label: 'In consultation', tone: 'warning' },
   completed: { label: 'Completed', tone: 'success' },
   cancelled: { label: 'Cancelled', tone: 'neutral' },
-  'did-not-attend': { label: 'Did not attend', tone: 'critical' },
+  'did-not-attend': { label: 'No-show', tone: 'critical' },
 };
 
 export const KIND: Record<AppointmentKind, { label: string; icon: string }> = {
@@ -31,7 +31,7 @@ export const THROUGH: Record<BookedThrough, string> = {
   website: 'Website',
   'in-pharmacy': 'In pharmacy',
   phone: 'Phone',
-  'ad-hoc': 'Ad hoc, by the clinician',
+  'ad-hoc': 'Booked by the pharmacist',
   recall: 'Recall invite',
 };
 
@@ -156,7 +156,7 @@ export const VIEWS: { id: ViewId; label: string; note: string; /** Work queues s
   { id: 'unassigned', label: 'Unassigned', note: 'Booked with no clinician yet, soonest first. Assign gives them to clinicians who are free and trained.', allTime: true, warn: true },
   { id: 'rebook', label: 'Rebook', note: "Patients who didn't attend and haven't been booked again, most recent first.", allTime: true },
   { id: 'refund-due', label: 'Refund due', note: 'Cancelled where the refund rules owe the patient money that hasn’t been paid, oldest first.', allTime: true, warn: true },
-  { id: 'unpaid', label: 'Unpaid', note: 'A balance to pay in the pharmacy, by appointment date.', allTime: true },
+  { id: 'unpaid', label: 'Owes us', note: 'A balance to pay in the pharmacy, by appointment date.', allTime: true },
   { id: 'past', label: 'Past', note: 'Before now, most recent first.' },
   { id: 'all', label: 'All', note: 'Every appointment in the period, by date.' },
 ];
@@ -240,7 +240,7 @@ export function messagesOf(a: Appointment, now: Date) {
 }
 
 export function activityOf(a: Appointment, now: Date) {
-  const out: { at: string; who: string; change: string }[] = [{ at: a.bookedAt, who: a.bookedBy, change: `Booked through ${THROUGH[a.bookedThrough].toLowerCase()}` }];
+  const out: { at: string; who: string; change: string }[] = [{ at: a.bookedAt, who: a.bookedBy, change: `Booked by ${THROUGH[a.bookedThrough].toLowerCase()}` }];
   if (a.clinician) out.push({ at: shift(a.bookedAt, 2), who: 'ConX', change: `Assigned to ${a.clinician.name}` });
   if (a.status === 'cancelled' && a.cancelledAt) out.push({ at: a.cancelledAt, who: a.patient.name, change: 'Cancelled' });
   const startedish = ['waiting', 'in-consultation', 'completed'].includes(a.status);

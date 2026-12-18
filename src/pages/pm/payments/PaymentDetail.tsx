@@ -229,7 +229,7 @@ function Refund({ r, rules, now, title, subtitle, onBack, onDone, toast }: { r: 
   // What the rules give: a cancelled appointment owes its refund due; anything else starts at what's left
   const fromRules = a && a.payment.refundDueGbp > 0 ? Math.min(a.payment.refundDueGbp, r.refundableGbp) : r.refundableGbp;
   const [amount, setAmount] = useState<number | null>(fromRules);
-  const [reason, setReason] = useState(a?.status === 'did-not-attend' ? 'Did not attend' : a?.status === 'cancelled' || o?.stage === 'cancelled' ? 'Cancelled by patient' : '');
+  const [reason, setReason] = useState(a?.status === 'did-not-attend' ? 'No-show' : a?.status === 'cancelled' || o?.stage === 'cancelled' ? 'Cancelled by patient' : '');
   const [tried, setTried] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const err = moneyError(amount, r.refundableGbp, 'what is left to refund') ?? (!reason ? 'Choose a reason.' : null);

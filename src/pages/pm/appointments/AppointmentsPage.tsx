@@ -1,4 +1,6 @@
+import { formatGbp } from '../../../lib/format';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { InfoNote } from '../../../components/ui/Money';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -21,7 +23,7 @@ import { recallActive } from '../../../lib/addons';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
-import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel } from '../../../lib/period';
+import { PRESET_LABELS, formatRange, inSentence, presetRange } from '../../../lib/period';
 import {
   KIND,
   STATUS,
@@ -37,7 +39,6 @@ import {
   inView,
   isoDay,
   paymentText,
-  previousRange,
   serviceSetting,
   sortForView,
   useAppointmentChanges,
@@ -58,7 +59,6 @@ import './appointments.css';
 const APPOINTMENT_SETTINGS = '/pm/settings?only=services,opening-hours,rota-setup,refund-rules,notifications,team-alerts,users-and-roles&for=appointments';
 const FILTER_KEYS = ['q', 'service', 'clinician', 'type', 'status', 'pay', 'through'];
 const CLINICAL = ['prescriber', 'pharmacist', 'nurse', 'hcsw'];
-const MODE_LABEL = { clinician: 'Clinician led', pharmacy: 'Pharmacy led', rooms: 'Rooms' } as const;
 type Tab = 'calendar' | 'list' | 'by-service' | 'rota';
 type Dialog = null | 'assign-all' | 'add-shift' | 'copy-week' | 'add-away';
 
@@ -74,7 +74,7 @@ const EMPTY: Record<ViewId, [string, string]> = {
   all: ['No appointments in the period', 'Your website and staff can book patients in, or book in ConX.'],
 };
 
-const PAY: Record<string, string> = { online: 'Paid online', deposit: 'Deposit', 'in-pharmacy': 'Pay in pharmacy', unpaid: 'Unpaid', refunded: 'Refunded', nhs: 'NHS' };
+const PAY: Record<string, string> = { online: 'Paid online', deposit: 'Deposit', 'in-pharmacy': 'Pay in pharmacy', unpaid: 'Not paid yet', refunded: 'Refunded', nhs: 'NHS' };
 function payKind(a: Appointment) {
   const p = a.payment;
   if (p.refundedGbp > 0 || p.refundDueGbp > 0) return 'refunded';
@@ -149,8 +149,6 @@ export function AppointmentsPage() {
   const periodValue: PeriodValue = { period, compare: 'previous-period' };
   const onPeriod = (v: PeriodValue) => set({ p: v.period.preset === 'this-week' ? null : v.period.preset, from: v.period.preset === 'custom' ? v.period.from : null, to: v.period.preset === 'custom' ? v.period.to : null, date: null });
   const periodLabel = period.preset === 'custom' ? formatRange(period) : PRESET_LABELS[period.preset];
-  const prev = previousRange(period);
-  const prevLabel = period.preset === 'custom' ? 'the period before' : previousLabel(period.preset);
 
   const calMode = !wide ? 'day' : ((params.get('cal') ?? (preset === 'today' ? 'day' : 'week')) as 'day' | 'week');
   const calDate = params.get('date') ?? (today >= period.from && today <= period.to ? today : period.from);
@@ -183,7 +181,6 @@ export function AppointmentsPage() {
   const booked = (p: { from: string; to: string }) => all.filter((a) => a.status !== 'cancelled' && inRange(a.start, p));
   const dnas = (p: { from: string; to: string }) => all.filter((a) => a.status === 'did-not-attend' && inRange(a.start, p));
   const lost = (xs: Appointment[]) => sum(xs, (a) => a.payment.priceGbp - (a.payment.depositPaidGbp - a.payment.refundDueGbp - a.payment.refundedGbp));
-  const refunded = (p: { from: string; to: string }) => sum(all.filter((a) => inRange(a.cancelledAt ?? a.start, p)), (a) => a.payment.refundedGbp);
   const bookedNow = booked(period);
   const avgPrice = bookedNow.length ? sum(bookedNow, (a) => a.payment.priceGbp) / bookedNow.length : 0;
   const free = useMemo(
@@ -192,7 +189,6 @@ export function AppointmentsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [state, shifts, away, all, oh.value, period.from, period.to, now, slot],
   );
-  const refundDue = all.filter((a) => a.payment.refundDueGbp > 0);
 
   /* List */
   const view = (VIEWS.find((v) => v.id === params.get('v'))?.id ?? 'upcoming') as ViewId;
@@ -229,7 +225,7 @@ export function AppointmentsPage() {
     { id: 'type', label: 'Type', kind: 'multi', value: list('type'), options: Object.entries(KIND).map(([value, k]) => ({ value, label: k.label })) },
     { id: 'status', label: 'Status', kind: 'multi', value: list('status'), options: Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label })) },
     { id: 'pay', label: 'Payment', kind: 'multi', value: list('pay'), options: Object.entries(PAY).map(([value, label]) => ({ value, label })) },
-    { id: 'through', label: 'Booked through', kind: 'multi', value: list('through'), options: Object.entries(THROUGH).map(([value, label]) => ({ value, label })) },
+    { id: 'through', label: 'Booked by', kind: 'multi', value: list('through'), options: Object.entries(THROUGH).map(([value, label]) => ({ value, label })) },
   ];
   const onFilter = (fid: string, v: FilterValue) => set({ [fid]: Array.isArray(v) ? v.join(',') || null : v || null });
 
@@ -283,7 +279,7 @@ export function AppointmentsPage() {
       <PageHeader
         title="Appointments"
         subtitle={`${branch} · Who is booked, what was paid, and which slots are still free`}
-        period={<PeriodControl value={periodValue} onChange={onPeriod} presets={['today', 'this-week', 'this-month']} compareOptions={['previous-period']} />}
+        period={<PeriodControl value={periodValue} onChange={onPeriod} presets={['today', 'this-week', 'this-month']} compareOptions={[]} />}
         actions={
           <>
             <a className="cx-ap__book" href={conxBookingUrl({})} target="_blank" rel="noreferrer">
@@ -316,15 +312,12 @@ export function AppointmentsPage() {
               loading={loading}
               value={
                 <>
-                  {bookedNow.length} <span className="cx-ap__tilemoney">· {formatMoney(sum(bookedNow, (a) => a.payment.priceGbp))}</span>
+                  {bookedNow.length} <span className="cx-ap__tilemoney">· {formatGbp(sum(bookedNow, (a) => a.payment.priceGbp))}</span>
                 </>
               }
               basis="Appointments in the period that weren't cancelled, at the price of each booking's service. NHS services count at the NHS fee."
               sub={
                 <>
-                  <span className="cx-num">
-                    {booked(prev).length} · {formatMoney(sum(booked(prev), (a) => a.payment.priceGbp))} {prevLabel}
-                  </span>
                   <button type="button" className="cx-link" onClick={() => set({ view: 'list', v: null })}>
                     Upcoming <Icon name="arrow-right" size={11} />
                   </button>
@@ -336,61 +329,33 @@ export function AppointmentsPage() {
               loading={loading}
               value={
                 <>
-                  {free.length} <span className="cx-ap__tilemoney">· {formatMoney(free.length * avgPrice)}</span>
+                  {free.length} <span className="cx-ap__tilemoney">· {formatGbp(free.length * avgPrice)}</span>
                 </>
               }
               basis={`Slots of ${slot} minutes (your shortest consultation) inside opening hours and someone's shift, from now to ${formatRange({ from: period.to, to: period.to })}, less bookings and time off. £ if each were filled at the period's average price, ${formatMoney(avgPrice)}.`}
               sub={
                 <>
-                  <span>From now to the end of the period</span>
                   <button type="button" className="cx-link" onClick={() => set({ view: 'calendar', free: '1' })}>
                     Show on calendar <Icon name="arrow-right" size={11} />
                   </button>
-                  {free.length > 0 && (
-                    <Link to="/pm/recall" className="cx-link">
-                      Fill them with Recall <Icon name="arrow-right" size={11} />
-                    </Link>
-                  )}
                 </>
               }
             />
             <SummaryTile
-              label={`Did not attend ${inSentence(periodLabel)}`}
+              label={`No-shows ${inSentence(periodLabel)}`}
               loading={loading}
               tone={dnas(period).length ? 'critical' : 'neutral'}
               value={
                 <>
-                  {dnas(period).length} <span className="cx-ap__tilemoney">· {formatMoney(lost(dnas(period)))} lost</span>
+                  {dnas(period).length} <span className="cx-ap__tilemoney">· {formatGbp(lost(dnas(period)))} lost</span>
                 </>
               }
               basis="Each missed appointment's price, less any deposit kept under the refund rules."
               sub={
                 <>
-                  <span className="cx-num">
-                    {dnas(prev).length} · {formatMoney(lost(dnas(prev)))} {prevLabel}
-                  </span>
                   <button type="button" className="cx-link" onClick={() => set({ view: 'list', v: 'rebook' })}>
                     Rebook <Icon name="arrow-right" size={11} />
                   </button>
-                </>
-              }
-            />
-            <SummaryTile
-              label={`Refunded ${inSentence(periodLabel)}`}
-              loading={loading}
-              value={formatMoney(refunded(period))}
-              basis="Refunds for cancellations and missed appointments, by the refund rules. Online payments only."
-              sub={
-                <>
-                  <span className="cx-num">
-                    {formatMoney(refunded(prev))} {prevLabel} · {formatMoney(sum(refundDue, (a) => a.payment.refundDueGbp))} still owed
-                  </span>
-                  <span className="cx-ap__tilelinks">
-                    <button type="button" className="cx-link" onClick={() => set({ view: 'list', v: 'refund-due' })}>
-                      Refund due <Icon name="arrow-right" size={11} />
-                    </button>
-                    <SettingsLink to="refund-rules">Refund rules</SettingsLink>
-                  </span>
                 </>
               }
             />
@@ -480,15 +445,15 @@ export function AppointmentsPage() {
                 />
                 <div id="cx-ap-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
                   <div className="cx-ap__viewhead">
-                    <p className="cx-pt__viewnote">
+                    <InfoNote>
                       {meta.note}
                       {!meta.allTime && view !== 'today' && ` Period: ${inSentence(periodLabel)}.`}
-                    </p>
+                    </InfoNote>
                     {view === 'unassigned' && count('unassigned') > 0 && <Button label={`Assign ${count('unassigned')}`} variant="primary" size="sm" onClick={() => setDialog('assign-all')} />}
                     {view === 'refund-due' && <SettingsLink to="refund-rules" reason="Why these amounts">Refund rules</SettingsLink>}
                     {view === 'rebook' && count('rebook') > 0 &&
                       (recallActive() ? (
-                        <Button label={`Send rebook invites to ${count('rebook')}`} variant="primary" size="sm" icon={<Icon name="paper-plane" size={13} />} onClick={() => navigate(`/pm/recall/campaigns/new?source=rebook&count=${count('rebook')}`)} />
+                        <Button label={`Text ${count('rebook')} to rebook`} variant="primary" size="sm" icon={<Icon name="paper-plane" size={13} />} onClick={() => navigate(`/pm/recall?invite=people:${count('rebook')}:rebook`)} />
                       ) : (
                         <Link to="/pm/recall" className="cx-link">
                           Recall can invite them to rebook <Icon name="arrow-right" size={11} />
@@ -545,7 +510,7 @@ export function AppointmentsPage() {
 
             {tab === 'by-service' && (
               <div className="cx-ap__panel">
-                <p className="cx-pt__viewnote">Every service you offer, {inSentence(periodLabel)}. Each count opens the list filtered to it. £ value is the price of every booking that wasn't cancelled.</p>
+                <InfoNote>Every service you offer, {inSentence(periodLabel)}. Each count opens the list filtered to it. £ value is the price of every booking that wasn't cancelled.</InfoNote>
                 {loading ? (
                   <Skeleton height={320} />
                 ) : (
@@ -570,7 +535,6 @@ export function AppointmentsPage() {
                   </div>
                 </div>
                 <p className="cx-ap__caption">
-                  <span>Scheduling mode: {MODE_LABEL[mode]}</span>
                   <SettingsLink to="rota-setup">Rota setup</SettingsLink>
                 </p>
                 {loading || users.state === 'loading' ? (
@@ -641,7 +605,7 @@ function ListRow({ a, now, go, href }: { a: Appointment; now: Date; go: (a: Appo
             {fmtWhen(a.start)}
           </Link>
           <span className="cx-ptable__sub cx-num">
-            {a.lengthMins} min · {a.ref}
+            {a.lengthMins} min
           </span>
         </span>
       </TableCell>
@@ -651,7 +615,7 @@ function ListRow({ a, now, go, href }: { a: Appointment; now: Date; go: (a: Appo
             {a.patient.name}
           </Link>
           {a.recallCampaign ? (
-            <Link to={`/pm/recall/campaigns/${a.recallCampaign.id}`} className="cx-ptable__sub cx-ap__recall">
+            <Link to={`/pm/recall/sent/${a.recallCampaign.id}`} className="cx-ptable__sub cx-ap__recall">
               Recall · {a.recallCampaign.name}
             </Link>
           ) : (
@@ -685,6 +649,14 @@ function ListRow({ a, now, go, href }: { a: Appointment; now: Date; go: (a: Appo
       </TableCell>
       <TableCell>
         <span className="cx-ptable__cell cx-ptable__menu">
+          {/* One visible next step; the rest under ⋯ (pharmacy counter pass 7) */}
+          {can.assign ? (
+            <Button label="Assign" variant="secondary" size="sm" onClick={() => go(a, 'assign')} />
+          ) : can.takePayment ? (
+            <Button label="Take payment" variant="secondary" size="sm" onClick={() => go(a, 'take-payment')} />
+          ) : a.status === 'did-not-attend' ? (
+            <Button label="Rebook" variant="secondary" size="sm" onClick={() => go(a)} />
+          ) : null}
           <MoreMenu
             label={`More actions for ${a.patient.name}, ${fmtWhen(a.start)}`}
             variant="ghost"
@@ -695,7 +667,7 @@ function ListRow({ a, now, go, href }: { a: Appointment; now: Date; go: (a: Appo
               ...(can.takePayment ? [{ label: 'Take payment', onClick: () => go(a, 'take-payment') }] : []),
               ...(can.resend ? [{ label: 'Resend confirmation or reminder', onClick: () => go(a, 'resend') }] : []),
               ...(can.refund && refundableAppt(a) > 0 ? [{ label: 'Refund', onClick: () => go(a, 'refund') }] : []),
-              ...(can.dna ? [{ label: 'Mark as did not attend', onClick: () => go(a, 'dna') }] : []),
+              ...(can.dna ? [{ label: 'Mark as a no-show', onClick: () => go(a, 'dna') }] : []),
               ...(can.cancel ? [{ label: 'Cancel appointment', variant: 'destructive' as const, onClick: () => go(a, 'cancel') }] : []),
             ]}
           />
@@ -742,7 +714,7 @@ function ByService({ all, offered, period, now, open }: { all: Appointment[]; of
         <TableHeader>
           <TableRow isHeaderRow>
             <TableHeaderCell scope="col">Service</TableHeaderCell>
-            {['Total', 'Unassigned', 'Completed', 'Cancelled', 'Did not attend', '£ value'].map((h) => (
+            {['Total', 'Unassigned', 'Completed', 'Cancelled', 'No-shows', '£ value'].map((h) => (
               <TableHeaderCell key={h} scope="col" className="cx-table__num">
                 {h}
               </TableHeaderCell>

@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { PatientSource, PmHome, PmProductState } from '../../types/contract';
 import { Icon } from '../../components/ui/Icon';
 import { Basis } from '../../components/ui/Money';
+import { dueWhat } from './recall/shared';
 import { LoadingRegion, Skeleton } from '../../components/ui/States';
 import { formatGbp } from '../../lib/format';
 import { fade, springFast, springFill, STAGGER } from '../../lib/motion';
@@ -156,42 +157,35 @@ export function Patients({ loading, patients, periodLabel }: { loading: boolean;
 
 /* ---------------- Recall: patients due a follow-up ---------------- */
 
-const RECALL_NOTE: Record<PmProductState, string> = {
-  'in-use': 'Recall can text, WhatsApp and email these patients for you. Phone anyone who has not booked.',
-  requested: 'You have asked for Recall, which texts and emails these patients for you. Until it is on, contact them from each list.',
-  'not-in-use': 'Recall can text and email these patients for you.',
-};
 
 export function RecallDue({ loading, items, product }: { loading: boolean; items: PmHome['recall']; product?: PmProductState }) {
   const reduce = useReducedMotion();
-  const sorted = [...items].sort((a, b) => b.valueGbp - a.valueGbp);
-  const due = sorted.reduce((n, r) => n + r.due, 0);
-  const total = sorted.reduce((n, r) => n + r.valueGbp, 0);
+  // Top 3 by £ (pharmacy counter pass): "377 due a pneumonia jab · £26,390 · Invite"
+  const top = [...items].sort((a, b) => b.valueGbp - a.valueGbp).slice(0, 3);
+  const canInvite = product === 'in-use';
 
   return (
     <section className="cx-card cx-recall" aria-labelledby="cx-recall-title">
       <div className="cx-card__header">
-        <div>
-          <h2 className="cx-card__title" id="cx-recall-title">
-            {loading || sorted.length === 0 ? 'Patients to contact' : `${people(due)} to contact, worth at least ${formatGbp(total)}`}
-          </h2>
-          <p className="cx-card__subtitle">Patients due a follow-up now. Biggest £ first; each opens the list of who to contact. A minimum, never a promise.</p>
-        </div>
+        <h2 className="cx-card__title" id="cx-recall-title">
+          Patients to invite
+        </h2>
+        <Link to="/pm/recall" className="cx-link">
+          See all <Icon name="arrow-right" size={14} />
+        </Link>
       </div>
 
       {loading ? (
-        <LoadingRegion label="patients to contact">
-          {[0, 1, 2, 3].map((k) => (
-            <Skeleton key={k} height={44} />
+        <LoadingRegion label="patients to invite">
+          {[0, 1, 2].map((k) => (
+            <Skeleton key={k} height={52} />
           ))}
         </LoadingRegion>
-      ) : sorted.length === 0 ? (
-        <p className="cx-recall__none">
-          <Icon name="check" size={14} /> No one is due a follow-up. Patients appear here when a review, recheck or repeat service falls due.
-        </p>
+      ) : top.length === 0 ? (
+        <p className="cx-recall__none">No one is due right now.</p>
       ) : (
         <ul className="cx-recall__list">
-          {sorted.map((r, k) => (
+          {top.map((r, k) => (
             <motion.li
               key={r.id}
               className="cx-recall__row"
@@ -199,52 +193,22 @@ export function RecallDue({ loading, items, product }: { loading: boolean; items
               animate={{ opacity: 1, y: 0 }}
               transition={reduce ? fade : { ...springFill, delay: 0.1 + k * STAGGER }}
             >
-              <span className="cx-recall__count cx-num" aria-hidden="true">
-                {r.due.toLocaleString('en-GB')}
-              </span>
               <span className="cx-recall__main">
                 <span className="cx-recall__name">
-                  <span className="cx-visually-hidden">{people(r.due)}: </span>
-                  {r.service}
+                  <strong className="cx-num">{r.due.toLocaleString('en-GB')}</strong> due {dueWhat(r.service)}
                 </span>
-                <span className="cx-recall__reason">{r.reason}</span>
               </span>
-              <span className="cx-recall__value">
-                <span className="cx-recall__floor">at least</span>
-                <Basis basis={r.basis} className="cx-recall__gbp" label={`${r.service}: at least ${formatGbp(r.valueGbp)}. How it was worked out`}>
-                  {formatGbp(r.valueGbp)}
-                </Basis>
-              </span>
-              {product === 'in-use' && r.serviceId ? (
-                <span className="cx-recall__actions">
-                  <Link to={`/pm/recall/campaigns/new?service=${r.serviceId}`} className="cx-link cx-recall__action">
-                    Invite <Icon name="paper-plane" size={12} />
-                  </Link>
-                  <Link to={r.href} className="cx-link cx-recall__who">
-                    See who
-                  </Link>
-                </span>
+              <Basis basis={r.basis} className="cx-recall__gbp" label={`${r.service}: you could earn ${formatGbp(r.valueGbp)}. How it was worked out`}>
+                <span className="cx-num">{formatGbp(Math.round(r.valueGbp))}</span>
+              </Basis>
+              {canInvite && r.serviceId ? (
+                <Button label="Invite" variant="secondary" size="sm" href={`/pm/recall?invite=${r.serviceId}`} />
               ) : (
-                <Link to={r.href} className="cx-link cx-recall__action">
-                  See who <Icon name="arrow-right" size={12} />
-                </Link>
+                <Button label="See who" variant="secondary" size="sm" href={r.href} />
               )}
             </motion.li>
           ))}
         </ul>
-      )}
-      {!loading && sorted.length > 0 && product && (
-        <p className="cx-recall__note">
-          <Icon name="bell-ring" size={14} />
-          <span>
-            {RECALL_NOTE[product]}{' '}
-            {product === 'not-in-use' && (
-              <Link to="/pm/recall" className="cx-link">
-                See what Recall would bring in
-              </Link>
-            )}
-          </span>
-        </p>
       )}
     </section>
   );

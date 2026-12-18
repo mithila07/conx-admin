@@ -110,7 +110,7 @@ export function ComparisonBarChart({ data, valueLabel, compareLabel, unit, ink =
           strokeDasharray="3 2"
           strokeLinecap="round"
         />
-        <text x={labelX} y={y + h / 2} dy="0.35em" fill={t['--conx-text']} fontSize={12} fontWeight={600} className="cx-num">
+        <text x={labelX} y={y + h / 2} dy="0.35em" fill={t['--conx-text']} fontSize={14} fontWeight={600} className="cx-num">
           {format(value)}
         </text>
       </g>
@@ -129,7 +129,7 @@ export function ComparisonBarChart({ data, valueLabel, compareLabel, unit, ink =
             width={150}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: t['--conx-text'], fontSize: 13 }}
+            tick={{ fill: t['--conx-text'], fontSize: 14 }}
           />
           <Tooltip
             cursor={{ fill: t['--conx-chart-grid'], opacity: 0.5 }}
@@ -192,7 +192,7 @@ export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 
             dataKey="label"
             tickLine={false}
             axisLine={{ stroke: t['--conx-chart-grid'] }}
-            tick={{ fill: t['--conx-text-secondary'], fontSize: 12 }}
+            tick={{ fill: t['--conx-text-secondary'], fontSize: 14 }}
           />
           <YAxis
             tickLine={false}
@@ -200,7 +200,7 @@ export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 
             allowDecimals={false}
             tickFormatter={(n: number) => format(n)}
             width={format === formatCount ? 60 : 72}
-            tick={{ fill: t['--conx-text-secondary'], fontSize: 12 }}
+            tick={{ fill: t['--conx-text-secondary'], fontSize: 14 }}
           />
           <Tooltip
             cursor={{ stroke: t['--conx-chart-axis'], strokeWidth: 1 }}
@@ -251,7 +251,7 @@ export function TrendLineChart({ data, valueLabel, compareLabel, unit, height = 
               dataKey="value"
               content={({ x, y, index }) =>
                 index === data.length - 1 && last ? (
-                  <text x={Number(x) + 8} y={Number(y) + 4} fill={t['--conx-text']} fontSize={12} fontWeight={600}>
+                  <text x={Number(x) + 8} y={Number(y) + 4} fill={t['--conx-text']} fontSize={14} fontWeight={600}>
                     {format(last.value)}
                   </text>
                 ) : null
@@ -361,16 +361,16 @@ export function CurveAreaChart({
             dataKey="label"
             tickLine={false}
             axisLine={false}
-            tick={{ fill: t['--conx-text-secondary'], fontSize: 12 }}
+            tick={{ fill: t['--conx-text-secondary'], fontSize: 14 }}
             dy={6}
           />
-          <YAxis tickLine={false} axisLine={false} tick={{ fill: t['--conx-chart-axis'], fontSize: 11 }} allowDecimals={false} width={40} />
+          <YAxis tickLine={false} axisLine={false} tick={{ fill: t['--conx-chart-axis'], fontSize: 14 }} allowDecimals={false} width={40} />
           {marker && (
             <ReferenceLine
               x={marker.at}
               stroke={t['--conx-chart-axis']}
               strokeDasharray="2 4"
-              label={{ value: marker.label, position: 'insideTopRight', fill: t['--conx-text-secondary'], fontSize: 11 }}
+              label={{ value: marker.label, position: 'insideTopRight', fill: t['--conx-text-secondary'], fontSize: 14 }}
             />
           )}
           <Tooltip

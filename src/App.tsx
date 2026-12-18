@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { recallActive } from './lib/addons';
-import { Navigate, Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
+import { Navigate, Outlet, Route, useParams, useSearchParams, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
 import { PmLayout } from './pages/pm/PmLayout';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { PmHomePage } from './pages/pm/PmHomePage';
@@ -14,10 +14,8 @@ import { PaymentsPage } from './pages/pm/payments/PaymentsPage';
 import { SickNotesPage } from './pages/pm/sicknotes/SickNotesPage';
 import { CommunicationsPage } from './pages/pm/communications/CommunicationsPage';
 import { RecallHome } from './pages/pm/recall/RecallHome';
-import { CampaignsList } from './pages/pm/recall/CampaignsList';
-import { CampaignResults } from './pages/pm/recall/CampaignResults';
-import { NewCampaign } from './pages/pm/recall/NewCampaign';
-import { AudiencesPage } from './pages/pm/recall/AudiencesPage';
+import { SentDetail, SentPage } from './pages/pm/recall/SentPage';
+import { ListBuilder, ListsPage } from './pages/pm/recall/ListsPage';
 import { ReportsPage } from './pages/pm/reports/ReportsPage';
 import { ProfilePage } from './pages/pm/account/ProfilePage';
 import { BillingPage } from './pages/pm/account/BillingPage';
@@ -32,7 +30,21 @@ import { AstryxProvider } from './components/astryx/AstryxProvider';
 // Review-only trial, loaded on its own so it adds nothing to the app's own pages
 const AstryxTrialPage = lazy(() => import('./pages/dev/AstryxTrialPage'));
 
-/** Without the add-on, Recall is Opportunities only (read only, with Request). */
+/** The old New campaign address opens the invite sheet on Who's due instead. */
+function OldNewCampaign() {
+  const [p] = useSearchParams();
+  const service = p.get('service');
+  const audience = p.get('audience');
+  const count = p.get('count');
+  const invite = service ? service : audience ? `list:${audience}` : count ? `people:${count}:${p.get('source') ?? 'chosen'}` : null;
+  return <Navigate to={invite ? `/pm/recall?invite=${encodeURIComponent(invite)}` : '/pm/recall'} replace />;
+}
+function OldCampaign() {
+  const { id } = useParams();
+  return <Navigate to={`/pm/recall/sent/${id}`} replace />;
+}
+
+/** Without the add-on, Recall is Who's due only (read only, with Request). */
 function RecallOnly({ children }: { children: ReactNode }) {
   return recallActive() ? <>{children}</> : <Navigate to="/pm/recall" replace />;
 }
@@ -62,10 +74,15 @@ const router = createBrowserRouter(
       <Route path="sick-notes" element={<SickNotesPage />} />
       <Route path="sick-notes/:id" element={<SickNotesPage />} />
       <Route path="recall" element={<RecallHome />} />
-      <Route path="recall/campaigns" element={<RecallOnly><CampaignsList /></RecallOnly>} />
-      <Route path="recall/campaigns/new" element={<RecallOnly><NewCampaign /></RecallOnly>} />
-      <Route path="recall/campaigns/:id" element={<RecallOnly><CampaignResults /></RecallOnly>} />
-      <Route path="recall/audiences" element={<RecallOnly><AudiencesPage /></RecallOnly>} />
+      <Route path="recall/sent" element={<RecallOnly><SentPage /></RecallOnly>} />
+      <Route path="recall/sent/:id" element={<RecallOnly><SentDetail /></RecallOnly>} />
+      <Route path="recall/lists" element={<RecallOnly><ListsPage /></RecallOnly>} />
+      <Route path="recall/lists/new" element={<RecallOnly><ListBuilder /></RecallOnly>} />
+      {/* Old addresses from before the pharmacy counter pass */}
+      <Route path="recall/campaigns" element={<Navigate to="/pm/recall/sent" replace />} />
+      <Route path="recall/campaigns/new" element={<OldNewCampaign />} />
+      <Route path="recall/campaigns/:id" element={<OldCampaign />} />
+      <Route path="recall/audiences" element={<Navigate to="/pm/recall/lists" replace />} />
       <Route path="communications" element={<CommunicationsPage />} />
       <Route path="payments" element={<PaymentsPage />} />
       <Route path="payments/:id" element={<PaymentsPage />} />

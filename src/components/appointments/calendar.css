@@ -421,7 +421,7 @@
 .cx-cal__btag {
   flex: none;
   margin-left: auto;
-  font-size: 0.625rem;
+  font-size: var(--conx-text-xs);
   font-weight: var(--conx-weight-semibold);
   color: var(--conx-text-secondary);
 }

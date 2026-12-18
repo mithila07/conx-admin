@@ -145,13 +145,14 @@
    "gbp": 168,
    "compareGbp": 95,
    "compareLabel": "last week",
-   "basis": "Unsaved consultations still within the time limit, no-shows not yet rebooked and unpaid orders."
+   "basis": "Notes not finished still within the time limit, no-shows not yet rebooked and unpaid orders."
   }
  },
  "recover": [
   {
    "id": "r0",
-   "title": "Emergency contraception bookings paused: PGD expired",
+   "title": "Emergency contraception paused: PGD expired",
+   "action": "Renew",
    "count": 1,
    "valueGbp": 150,
    "severity": "critical",
@@ -160,7 +161,8 @@
   },
   {
    "id": "r1",
-   "title": "2 consultations started but not saved",
+   "title": "Finish 2 notes",
+   "action": "Finish",
    "count": 2,
    "valueGbp": 135,
    "severity": "critical",
@@ -169,7 +171,8 @@
   },
   {
    "id": "r2",
-   "title": "2 unpaid orders overdue",
+   "title": "Chase 2 unpaid orders",
+   "action": "Chase",
    "count": 2,
    "valueGbp": 14.27,
    "severity": "warning",
@@ -178,7 +181,8 @@
   },
   {
    "id": "r3",
-   "title": "3 patients didn't attend: rebook",
+   "title": "Rebook 3 no-shows",
+   "action": "Rebook",
    "count": 3,
    "valueGbp": 169,
    "severity": "warning",

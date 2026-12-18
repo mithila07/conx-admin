@@ -60,7 +60,7 @@
    "date": "2026-11-03",
    "type": "order",
    "item": "Ibuprofen 400mg × 24",
-   "status": "Awaiting payment",
+   "status": "Not paid yet",
    "priceGbp": 20.42,
    "paid": null,
    "conxUrl": "https://conx.example.com/orders/5521"
@@ -78,7 +78,7 @@
    "date": "2026-09-01",
    "type": "appointment",
    "item": "Blood pressure check",
-   "status": "Did not attend",
+   "status": "No-show",
    "priceGbp": 10,
    "paid": null,
    "conxUrl": "https://conx.example.com/appointments/83377"

@@ -454,7 +454,7 @@ function useAddPatient({ rows, onAdd, onClose, initial }: FlowProps): Parts & { 
             />
             <fieldset className="cx-add__consent">
               <legend>The patient agrees to be contacted about</legend>
-              <CheckboxInput label="Care reminders" description="Appointments, follow-ups and repeat services." value={c.care} onChange={(care) => setC({ care })} />
+              <CheckboxInput label="Health reminders" description="Appointments, follow-ups and repeat services." value={c.care} onChange={(care) => setC({ care })} />
               <CheckboxInput label="Offers" description="New services and promotions. Ask the patient first." value={c.offers} onChange={(offers) => setC({ offers })} />
             </fieldset>
           </div>

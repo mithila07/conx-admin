@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { InfoNote } from '../../../components/ui/Money';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -14,7 +15,7 @@ import { PeriodControl, type PeriodValue } from '../../../components/shell/Perio
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
-import { formatMoney, plural } from '../../../lib/format';
+import { formatMoney, plural, formatGbp } from '../../../lib/format';
 import { fmtDateTime } from '../../../lib/patients';
 import { PRESET_LABELS, formatRange, inSentence, presetRange } from '../../../lib/period';
 import { inRange } from '../../../lib/appointments';
@@ -102,7 +103,6 @@ export function SickNotesPage() {
 
   const inP = all.filter(inPeriod);
   const issued = inP.filter((r) => r.status === 'issued');
-  const declined = inP.filter((r) => r.status === 'declined');
   const progress = all.filter(inProgress);
   const sum = (xs: SickNoteRequest[], f: (r: SickNoteRequest) => number) => xs.reduce((n, r) => n + f(r), 0);
   const share = settings.value?.sharePct ?? 40;
@@ -180,9 +180,6 @@ export function SickNotesPage() {
               basis="With the doctor or waiting for the patient to answer a question, whatever the date."
               sub={
                 <>
-                  <span>
-                    {progress.filter((r) => r.status === 'with-doctor').length} with doctor · {progress.filter((r) => r.status === 'waiting-for-patient').length} waiting for patient
-                  </span>
                   <button type="button" className="cx-link" onClick={() => update({ view: 'in-progress' })}>
                     In progress <Icon name="arrow-right" size={11} />
                   </button>
@@ -190,13 +187,11 @@ export function SickNotesPage() {
               }
             />
             <SummaryTile label={`Issued ${inSentence(periodLabel)}`} loading={loading} value={String(issued.length)} basis="Notes emailed to the patient. The price paid is what the patient paid online." sub={<span className="cx-num">{formatMoney(sum(issued, (r) => r.payment.paidGbp))} paid</span>} />
-            <SummaryTile label="Declined" loading={loading} value={String(declined.length)} basis="Declined by the doctor and refunded automatically. A declined note counts as neither earned nor lost." sub={<span className="cx-num">{formatMoney(sum(declined, (r) => r.payment.refundedGbp))} refunded automatically</span>} />
             <SummaryTile
               label="Your income"
               loading={loading}
-              value={formatMoney(sum(issued, (r) => r.incomeGbp ?? 0))}
+              value={formatGbp(sum(issued, (r) => r.incomeGbp ?? 0))}
               basis={`Your share of each issued note: ${share}% of the price. The rest is Healthya’s fee for the doctor’s review.`}
-              sub={<span className="cx-num">You keep {share}% of each note; Healthya’s fee is {100 - share}%</span>}
             />
           </div>
 
@@ -204,7 +199,7 @@ export function SickNotesPage() {
             <SavedViews label="Requests" controls="cx-sn-panel" current={view} onChange={(v) => update({ view: v === 'all' ? null : v })} items={NOTE_VIEWS.map((v) => ({ id: v.id, label: v.label, count: loading ? undefined : count(v.id), warn: v.warn }))} />
             <FilterBar search={params.get('q') ?? ''} onSearch={(v) => update({ q: v || null })} searchLabel="Search sick notes" searchPlaceholder="Search patient or request ref" filters={filters} onChange={onFilter} onClear={clear} resultLabel={loading ? undefined : plural(rows.length, 'request')} />
             <div id="cx-sn-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">
+              <InfoNote>
                 {meta.note}
                 {view !== 'in-progress' && ` Period: ${inSentence(periodLabel)}.`}{' '}
                 {view === 'declined' ? (
@@ -216,7 +211,7 @@ export function SickNotesPage() {
                     Note types
                   </SettingsLink>
                 ) : null}
-              </p>
+              </InfoNote>
               {!loading && rows.length === 0 ? (
                 <EmptyView icon={filtersOn ? 'search' : 'file-medical'} title={filtersOn ? 'No requests match' : view === 'in-progress' ? 'Nothing in progress' : `No requests ${inSentence(periodLabel)}`} body={filtersOn ? 'Try the request ref, or clear filters.' : 'Requests appear here when patients ask for a note on your website.'} action={filtersOn ? <Button label="Clear filters" variant="secondary" onClick={clear} /> : undefined} compact />
               ) : (

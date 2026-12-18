@@ -124,7 +124,7 @@ export function RefundRulesPage({ def, branchId }: PageProps) {
               </div>
             </Block>
 
-            <Block heading="Did not attend" help="When a patient doesn't turn up and hasn't cancelled.">
+            <Block heading="No-shows" help="When a patient doesn't turn up and hasn't cancelled.">
               <div className="cx-rule__list">
                 <SentenceRule
                   error={pctError(v.dna.depositPct) ?? pctError(v.dna.fullPct)}
@@ -167,7 +167,7 @@ export function RefundRulesPage({ def, branchId }: PageProps) {
                       );
                     })}
                     <TableRow>
-                      <TableCell>Did not attend</TableCell>
+                      <TableCell>No-show</TableCell>
                       <TableCell>
                         <span className="cx-num">
                           {money((price * v.dna.fullPct) / 100)} back <span className="cx-set__muted">({v.dna.fullPct}%)</span>

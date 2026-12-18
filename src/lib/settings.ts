@@ -185,7 +185,7 @@ export const SETTINGS: SettingDef[] = [
     group: 'messages',
     title: 'Recall',
     icon: 'megaphone',
-    summary: 'How Recall invites patients: the sender name, how often, quiet hours and what you spend.',
+    summary: 'How Recall invites patients: the sender name, when not to text, how often and what you spend.',
     keywords: ['recall', 'campaigns', 'sender name', 'quiet hours', 'frequency cap', 'spend cap', 'whatsapp', 'attribution', 'invites'],
     effect: 'Applies to invites sent from now on. Campaigns already sending pick it up within the hour.',
   }),

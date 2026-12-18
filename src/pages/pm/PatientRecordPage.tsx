@@ -115,7 +115,7 @@ export function PatientRecordPage() {
           </div>
         </div>
         <div className="cx-pt__tiles is-five">
-          {['Lifetime spend', 'Visits', 'Last visit', 'Owes', 'Next due'].map((l) => (
+          {['Lifetime spend', 'Visits', 'Last visit', 'Owes us', 'Next due'].map((l) => (
             <SummaryTile key={l} label={l} value="" loading />
           ))}
         </div>
@@ -218,10 +218,10 @@ export function PatientRecordPage() {
           sub={row.lastVisit?.service ?? 'No visits yet'}
         />
         <SummaryTile
-          label="Owes"
+          label="Owes us"
           tone={rec.summary.owesGbp > 0 ? 'critical' : 'neutral'}
           value={rec.summary.owesGbp > 0 ? fmtMoney(rec.summary.owesGbp) : 'Nothing'}
-          basis="Unpaid orders and unpaid consultations at this branch."
+          basis="Orders and consultations not paid at this branch."
           sub={
             rec.summary.owesGbp > 0 ? (
               <button type="button" className="cx-link" onClick={() => setTab('visits')}>
@@ -240,7 +240,7 @@ export function PatientRecordPage() {
               <>
                 <span>{rec.summary.nextDue.service}</span>
                 {recallActive() && (
-                  <Link className="cx-link" to={`/pm/recall/campaigns/new?source=due-back&count=1`}>
+                  <Link className="cx-link" to={`/pm/recall?invite=people:1:due-back`}>
                     Invite now <Icon name="arrow-right" size={11} />
                   </Link>
                 )}

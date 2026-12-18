@@ -1084,7 +1084,7 @@
   align-items: center;
   height: 2.6rem;
   padding: 0 1.4rem;
-  font-size: 0.82rem;
+  font-size: var(--conx-text-xs);
   font-weight: 600;
 }
 .cx-dev__island {
@@ -1168,7 +1168,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
-  font-size: 0.72rem;
+  font-size: var(--conx-text-xs);
 }
 .cx-sms__name .fi {
   color: var(--conx-device-muted);
@@ -1180,7 +1180,7 @@
 }
 .cx-sms__stamp {
   justify-self: center;
-  font-size: 0.66rem;
+  font-size: var(--conx-text-xs);
   line-height: 1.35;
   text-align: center;
   color: var(--conx-device-muted);
@@ -1194,7 +1194,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: 1.15rem;
   background: var(--conx-sms-bubble);
-  font-size: 0.86rem;
+  font-size: var(--conx-text-xs);
   line-height: 1.32;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -1337,7 +1337,7 @@
 }
 .cx-win__title {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: var(--conx-text-xs);
   font-weight: 600;
   color: var(--conx-device-muted);
 }
@@ -1354,7 +1354,7 @@
   gap: 0.15rem;
   padding: 0.8rem 0.9rem;
   border-bottom: 1px solid var(--conx-device-hairline);
-  font-size: 0.78rem;
+  font-size: var(--conx-text-xs);
 }
 .cx-win__item.is-on {
   background: var(--conx-selected-bg);
@@ -1401,7 +1401,7 @@
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  font-size: 0.8rem;
+  font-size: var(--conx-text-xs);
   line-height: 1.4;
 }
 .cx-win__mailbg {
@@ -1450,7 +1450,7 @@
   color: var(--conx-device-screen);
   font-weight: 700;
   font-style: italic;
-  font-size: 0.8rem;
+  font-size: var(--conx-text-xs);
   letter-spacing: 0.02em;
 }
 .cx-mail__content {
@@ -1490,7 +1490,7 @@
   padding: 1rem 1.4rem;
   border-top: 1px solid var(--conx-device-hairline);
   background: var(--conx-device-bar);
-  font-size: 0.72rem;
+  font-size: var(--conx-text-xs);
   line-height: 1.45;
   color: var(--conx-device-muted);
 }
@@ -1699,3 +1699,112 @@
   .cx-rcn__days button { min-width: 2.75rem; height: 2.75rem; }
 }
 
+
+/* ======================================================================
+   Pharmacy counter pass (17 Dec 2026): Who's due, Sent, My lists, the
+   invite sheet and the list builder. Big numbers, one action per row.
+   ====================================================================== */
+.cx-rc__three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cx-rc__back { margin: 0 0 var(--conx-space-200); }
+
+/* Who's due and My lists: one row per service or list */
+.cx-due__list { list-style: none; margin: 0; padding: 0; }
+.cx-due__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--conx-space-500);
+  min-height: 4rem;
+  padding: var(--conx-space-300) 0;
+  border-bottom: 1px solid var(--conx-border);
+}
+.cx-due__row:last-child { border-bottom: 0; }
+.cx-due__what { font-size: var(--conx-text-lg); }
+.cx-due__what strong { font-weight: var(--conx-weight-semibold); }
+.cx-due__gbp { font-size: var(--conx-text-lg); font-weight: var(--conx-weight-semibold); }
+.cx-due__act { display: inline-flex; align-items: center; gap: var(--conx-space-200); justify-content: flex-end; min-width: 9rem; }
+.cx-due__auto { color: var(--conx-text-secondary); font-size: var(--conx-text-md); text-decoration: none; }
+.cx-due__auto:hover { color: var(--conx-text); text-decoration: underline; }
+
+/* Sent: one card per invite */
+.cx-sent__list { display: grid; gap: var(--conx-space-400); }
+.cx-sent {
+  display: grid;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-500);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface);
+}
+.cx-sent__name { margin: 0; font-size: var(--conx-text-lg); font-weight: var(--conx-weight-semibold); }
+.cx-sent__when { color: var(--conx-text-secondary); font-weight: var(--conx-weight-regular); }
+.cx-sent__nums { display: flex; flex-wrap: wrap; gap: var(--conx-space-300) var(--conx-space-800); margin: 0; }
+.cx-sent__nums div { display: grid; gap: 0.125rem; }
+.cx-sent__nums dt { font-size: var(--conx-text-sm); color: var(--conx-text-secondary); }
+.cx-sent__nums dd { margin: 0; font-size: var(--conx-text-2xl); font-weight: var(--conx-weight-semibold); }
+.cx-sent__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--conx-space-400); }
+
+/* Invite sheet */
+.cx-inv { display: grid; gap: var(--conx-space-500); padding: var(--conx-space-500); }
+.cx-inv__row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--conx-space-400); }
+.cx-inv__label { margin: 0; padding-top: 0.125rem; font-size: var(--conx-text-md); font-weight: var(--conx-weight-semibold); color: var(--conx-text-secondary); }
+.cx-inv__body { display: grid; gap: var(--conx-space-300); min-width: 0; }
+.cx-inv__big { margin: 0; font-size: var(--conx-text-lg); line-height: 1.5; }
+.cx-inv__note { margin: 0; color: var(--conx-text-secondary); }
+.cx-inv__insert { display: flex; flex-wrap: wrap; align-items: center; gap: var(--conx-space-200); margin: 0; color: var(--conx-text-secondary); }
+.cx-inv__links { display: flex; flex-wrap: wrap; gap: var(--conx-space-500); margin: 0; }
+.cx-inv__links .cx-link { display: inline-flex; align-items: center; gap: var(--conx-space-100); }
+.cx-inv__cap { max-width: 16rem; }
+.cx-inv__block {
+  position: relative;
+  margin: 0;
+  padding: var(--conx-space-300) var(--conx-space-400) var(--conx-space-300) calc(var(--conx-space-400) + 0.875rem + var(--conx-space-200));
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-warning-bg);
+  color: var(--conx-warning-text);
+  line-height: 1.5;
+}
+.cx-inv__block > .cx-icon { position: absolute; left: var(--conx-space-400); top: calc(var(--conx-space-300) + (1lh - 0.875rem) / 2); }
+.cx-inv__foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--conx-space-300);
+  margin: 0 calc(-1 * var(--conx-space-500)) calc(-1 * var(--conx-space-500));
+  padding: var(--conx-space-400) var(--conx-space-500);
+  border-top: 1px solid var(--conx-border);
+  background: var(--conx-surface);
+}
+.cx-inv__confirm { flex: 1 1 100%; margin: 0; font-size: var(--conx-text-lg); text-align: right; }
+.cx-inv .cx-pv--sms .cx-iphone { --w: 16rem; }
+
+/* List builder: questions left, live count right */
+.cx-lb { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: var(--conx-space-500); align-items: start; }
+.cx-lb__form { display: grid; gap: var(--conx-space-500); }
+.cx-lb__rules { display: grid; gap: var(--conx-space-300); margin: 0; padding: 0; border: 0; min-width: 0; }
+.cx-lb__legend { margin-bottom: var(--conx-space-200); padding: 0; font-size: var(--conx-text-lg); font-weight: var(--conx-weight-semibold); }
+.cx-lb__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--conx-space-300); align-items: center; }
+.cx-lb__error { margin: 0; color: var(--conx-critical-text); }
+.cx-lb__side { position: sticky; top: calc(var(--conx-topbar-height, 3.5rem) + var(--conx-space-400)); display: grid; gap: var(--conx-space-300); }
+.cx-lb__count { display: grid; margin: 0; }
+.cx-lb__count strong { font-size: 2.5rem; line-height: 1.1; font-weight: var(--conx-weight-semibold); }
+.cx-lb__hint { font-size: var(--conx-text-lg); color: var(--conx-text-secondary); }
+.cx-lb__note { margin: 0; color: var(--conx-text-secondary); }
+.cx-starters { display: grid; gap: var(--conx-space-300); }
+.cx-starters__row { display: flex; flex-wrap: wrap; gap: var(--conx-space-200); margin: 0; }
+
+@media (max-width: 1024px) {
+  .cx-lb { grid-template-columns: 1fr; }
+  .cx-lb__side { position: static; }
+  .cx-rc__three { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .cx-due__row { grid-template-columns: 1fr auto; }
+  .cx-due__act { grid-column: 1 / -1; justify-content: flex-start; }
+  .cx-inv__row { grid-template-columns: 1fr; }
+  .cx-lb__row { grid-template-columns: 1fr auto; }
+  .cx-lb__row > :nth-child(2) { grid-column: 1; }
+}

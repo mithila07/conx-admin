@@ -372,6 +372,8 @@
 }
 .cx-ptable__menu {
   display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
   justify-content: flex-end;
   white-space: nowrap;
   text-align: right;
@@ -1248,4 +1250,16 @@
 
 .cx-pt__viewhead .cx-pt__viewnote {
   margin: 0;
+}
+
+/* Saved views with a "More" menu after the fifth (pharmacy counter pass) */
+.cx-tabs__wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  min-width: 0;
+}
+.cx-tabs__wrap > .cx-tabs {
+  flex: 0 1 auto;
+  min-width: 0;
 }

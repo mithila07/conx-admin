@@ -139,7 +139,7 @@
 }
 .cx-money__delta.is-success { color: var(--conx-success-text); }
 .cx-money__delta.is-critical { color: var(--conx-critical-text); }
-.cx-money__delta.is-neutral { color: var(--conx-text-secondary); }
+.cx-money__delta { color: var(--conx-text-secondary); }
 
 .cx-money__split {
   font-size: var(--conx-text-sm);

@@ -50,7 +50,11 @@ function summary(f: FilterDef): string {
  */
 export function FilterBar({ search, onSearch, searchPlaceholder, searchLabel = 'Search patients', filters, onChange, onClear, resultLabel }: Props) {
   const [open, setOpen] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
   const applied = filters.filter(isOn);
+  // Three filters show; the rest wait behind "More filters", unless one of them is in use
+  const extra = filters.slice(3);
+  const shown = more ? filters : [...filters.slice(0, 3), ...extra.filter(isOn)];
 
   const chips = applied.flatMap((f) =>
     f.kind === 'multi'
@@ -64,7 +68,7 @@ export function FilterBar({ search, onSearch, searchPlaceholder, searchLabel = '
         <SearchInput label={searchLabel} placeholder={searchPlaceholder} value={search} onChange={onSearch} />
       </div>
       <div className="cx-fbar__row" role="group" aria-label="Filters">
-        {filters.map((f) => {
+        {shown.map((f) => {
           const on = isOn(f);
           return (
             <span key={f.id} className="cx-fbar__item">
@@ -101,6 +105,12 @@ export function FilterBar({ search, onSearch, searchPlaceholder, searchLabel = '
             </span>
           );
         })}
+        {extra.length > 0 && (
+          <button type="button" className="cx-filter" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            {more ? 'Fewer filters' : 'More filters'}
+            <Icon name={more ? 'angle-small-up' : 'angle-small-down'} size={14} />
+          </button>
+        )}
         {applied.length > 0 && (
           <button type="button" className="cx-link cx-fbar__clear" onClick={onClear}>
             Clear all

@@ -44,6 +44,7 @@ export type ActionItem = {
   team?: Team; // Super Admin only
   href: string; // opens the filtered list
   ageDays?: number; // EXTENSION: oldest first within a severity
+  action?: string; // EXTENSION: the verb on the row's button ("Chase", "Rebook")
 };
 
 export type JourneyStage = 'booked' | 'attended' | 'saved' | 'outcome' | 'follow-up';
@@ -752,6 +753,8 @@ export type RecallAudience = {
   asOf: string;
   usedBy: string[];
   archived: boolean;
+  /** EXTENSION (17 Dec 2026): saved as a draft from the list builder, not ready to invite. */
+  draft?: boolean;
 };
 
 export type RecallData = {

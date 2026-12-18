@@ -7,27 +7,27 @@
 }
 
 /* The figure is the trigger: a dotted underline says "there's more here" without a chip */
+.cx-basis-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+/* ⓘ: a 24 px target round a 14 px icon, quiet until hovered */
 .cx-basis {
   all: unset;
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.25em;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  color: var(--conx-icon-secondary);
   cursor: help;
-  border-radius: var(--conx-radius-sm);
-  text-decoration: underline dotted;
-  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
-  transition:
-    text-decoration-color var(--conx-duration-fast) var(--conx-ease-out),
-    background-color var(--conx-duration-fast) var(--conx-ease-out);
 }
-
 .cx-basis:hover {
-  text-decoration-color: currentColor;
+  background: var(--conx-surface-hover);
+  color: var(--conx-text);
 }
-
 .cx-basis:focus-visible {
   outline: 2px solid var(--conx-focus-ring);
   outline-offset: 2px;

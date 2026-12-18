@@ -32,12 +32,12 @@ export function useRecall() {
   };
 }
 
-/** Opportunities, Campaigns and Audiences: three pages of one area, each with its own address. */
+/** Who's due, Sent and My lists: three pages of one area, each with its own address. */
 export function RecallTabs() {
   const items = [
-    { to: '/pm/recall', label: 'Opportunities', end: true },
-    { to: '/pm/recall/campaigns', label: 'Campaigns', end: false },
-    { to: '/pm/recall/audiences', label: 'Audiences', end: false },
+    { to: '/pm/recall', label: 'Who’s due', end: true },
+    { to: '/pm/recall/sent', label: 'Sent', end: false },
+    { to: '/pm/recall/lists', label: 'My lists', end: false },
   ];
   return (
     <nav className="cx-tabs cx-rc__tabs" aria-label="Recall">
@@ -49,6 +49,9 @@ export function RecallTabs() {
     </nav>
   );
 }
+
+/** "due flu vaccination (NHS)": the service name in sentence case. (NHS) and (private) stay, so two flu rows differ. */
+export const dueWhat = (name: string) => name.replace(/^./, (c) => c.toLowerCase()).replace(/^nhs/, 'NHS');
 
 export const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 export const fmtDayTime = (iso: string) => `${new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;

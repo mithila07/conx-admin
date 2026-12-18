@@ -367,10 +367,10 @@ function money(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Built {
   const unit = monthly ? 'month' : 'week';
   const pc = change(earned, compare === 'group-average' ? groupEarned : earnedBefore);
   const causes: [keyof ReportWeek['lost'], string][] = [
-    ['no-show', 'Did not attend'],
-    ['late-cancel', 'Late cancellation'],
-    ['unsaved', 'Unsaved consultations'],
-    ['unpaid', 'Unpaid orders'],
+    ['no-show', 'No-shows'],
+    ['late-cancel', 'Cancelled late'],
+    ['unsaved', 'Notes not finished'],
+    ['unpaid', 'Orders not paid'],
     ['refund', 'Refunds'],
   ];
   const lostRows = causes.map(([k, name]) => ({ name, value: Math.round(sum(cur, (w) => w.lost[k])), compare: Math.round(sum(prev, (w) => w.lost[k])) })).sort((a, b) => b.value - a.value);
@@ -479,7 +479,7 @@ function clinical(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Buil
 
   return {
     tiles: [
-      metric('dna', 'Did not attend', round1(nowDna), 'percent', false, cmp(dnaRate(prev), mean(cur, (w) => w.groupDnaRate) * 100), words),
+      metric('dna', 'No-shows', round1(nowDna), 'percent', false, cmp(dnaRate(prev), mean(cur, (w) => w.groupDnaRate) * 100), words),
       metric('wait', 'Wait for an appointment', round1(mean(cur, (w) => w.waitMedianDays)), 'days', false, cmp(mean(prev, (w) => w.waitMedianDays), mean(cur, (w) => w.groupWaitMedianDays)), words),
       metric('saved', 'Notes saved', round1(savedRate(cur)), 'percent', true, cmp(savedRate(prev), 92), words),
       metric('outcome', 'Outcome recorded', round1(outcomeRate(cur)), 'percent', true, cmp(outcomeRate(prev), 88), words),
@@ -487,7 +487,7 @@ function clinical(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Buil
     charts: [
       {
         id: 'dna',
-        title: `Did not attend ${dna.length > 1 && dna[dna.length - 1].value <= dna[0].value ? 'fell' : 'rose'} to ${pct(dna[dna.length - 1]?.value ?? nowDna)} in ${by[by.length - 1]?.long.replace('Week of ', 'the week of ') ?? 'the period'}`,
+        title: `No-shows ${dna.length > 1 && dna[dna.length - 1].value <= dna[0].value ? 'fell' : 'rose'} to ${pct(dna[dna.length - 1]?.value ?? nowDna)} in ${by[by.length - 1]?.long.replace('Week of ', 'the week of ') ?? 'the period'}`,
         subtitle: `% of appointments not attended, by ${monthly ? 'month' : 'week'}${words ? `, against ${words}` : ''}. National average ${pct(natDna)}`,
         kind: 'trend',
         trend: dna,
@@ -561,7 +561,7 @@ function clinical(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Buil
         table: trendTable(saved, pct),
         footer: (
           <a href={CONX_UNSAVED} target="_blank" rel="noreferrer" className="cx-link">
-            Unsaved consultations in ConX <Icon name="arrow-up-right-from-square" size={11} />
+            Notes not finished in ConX <Icon name="arrow-up-right-from-square" size={11} />
           </a>
         ),
       },

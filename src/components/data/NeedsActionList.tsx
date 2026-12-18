@@ -87,7 +87,7 @@ export function NeedsActionList({
       </div>
       {state === 'ready' && items.length > 0 && (
         <span className="cx-needs__count">
-          <span className="cx-num">{filtered.length}</span> to fix
+          <span className="cx-num">{filtered.length}</span> to do
         </span>
       )}
     </div>
@@ -162,13 +162,13 @@ export function NeedsActionList({
                 exit={{ opacity: 0, transition: fade }}
                 transition={spring}
               >
-                <Link to={item.href} className={`cx-needs__row is-${item.severity}`}>
+                <Link to={item.href} className={`cx-needs__row is-${item.severity}`} title={showValue ? item.basis : undefined}>
                   <span className="cx-needs__sev" aria-hidden="true">
                     <Icon name={SEVERITY_ICON[item.severity]} size={14} />
                   </span>
                   <span className="cx-needs__main">
                     <span className="cx-needs__title">{item.title}</span>
-                    {showValue && item.basis && <span className="cx-needs__basis">{item.basis}</span>}
+                    {!showValue && (
                     <span className="cx-needs__meta">
                       {SEVERITY_WORD[item.severity] && (
                         <span className={`cx-needs__sev-word is-${item.severity}`}>{SEVERITY_WORD[item.severity]}</span>
@@ -179,12 +179,17 @@ export function NeedsActionList({
                         </span>
                       )}
                     </span>
+                    )}
                   </span>
                   {showValue && item.valueGbp !== undefined && (
-                    <span className="cx-needs__gbp cx-num">{formatGbp(item.valueGbp)}</span>
+                    <span className="cx-needs__gbp cx-num">{formatGbp(Math.round(item.valueGbp))}</span>
                   )}
                   {item.team && <StatusBadge tone={TEAM_TONE[item.team]} label={TEAM_LABEL[item.team]} />}
-                  <Icon name="angle-small-right" size={16} className="cx-needs__go" />
+                  {item.action ? (
+                    <span className="cx-needs__action">{item.action}</span>
+                  ) : (
+                    <Icon name="angle-small-right" size={16} className="cx-needs__go" />
+                  )}
                 </Link>
               </motion.li>
             ))}

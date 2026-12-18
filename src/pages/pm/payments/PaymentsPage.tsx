@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { InfoNote } from '../../../components/ui/Money';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -14,10 +15,10 @@ import { PeriodControl, type PeriodValue } from '../../../components/shell/Perio
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
-import { formatMoney, plural } from '../../../lib/format';
+import { plural, formatGbp } from '../../../lib/format';
 import { fmtDateTime } from '../../../lib/patients';
 import { PRESET_LABELS, formatRange, inSentence, presetRange } from '../../../lib/period';
-import { applyChanges, inRange, previousRange, useAppointmentChanges } from '../../../lib/appointments';
+import { applyChanges, inRange, useAppointmentChanges } from '../../../lib/appointments';
 import { applyOrderChanges, useOrderChanges } from '../../../lib/orders';
 import { FOR_LABEL, METHOD_LABEL, PAY_STATUS, PAY_VIEWS, amountText, buildLedger, counts, downloadText, inPayView, isRefund, isTaken, ledgerCsv, sourceHref, type LedgerRow, type PayView } from '../../../lib/payments';
 import { sampleBranches } from '../../../lib/sample';
@@ -64,15 +65,6 @@ export function PaymentsPage() {
   }, [state, appts.data, orders.data, notes.data, extra.data, apChanges, orChanges]);
 
   const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
-  // Like for like: the same number of days into the period before, so 3 days of December meet 1 to 3 November
-  const prevFull = previousRange(period.period);
-  const today = presetRange('today').from;
-  const end = period.period.to < today ? period.period.to : today;
-  const days = Math.round((Date.parse(end) - Date.parse(period.period.from)) / 86400000);
-  const prevEndDate = new Date(Date.parse(prevFull.from) + days * 86400000).toISOString().slice(0, 10);
-  const prev = { from: prevFull.from, to: prevEndDate < prevFull.to ? prevEndDate : prevFull.to };
-  const short = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const prevLabel = period.period.preset === 'custom' && end === period.period.to ? 'the period before' : `${short(prev.from)} to ${short(prev.to)}`;
 
   const view = (PAY_VIEWS.find((v) => v.id === params.get('view'))?.id ?? 'all') as PayView;
   const meta = PAY_VIEWS.find((v) => v.id === view)!;
@@ -153,13 +145,8 @@ export function PaymentsPage() {
   const takenIn = (p: { from: string; to: string }, m?: 'online' | 'in-pharmacy') => sum(all.filter((r) => isTaken(r) && inRange(r.at, p) && (!m || r.method === m)));
   const refundsIn = (p: { from: string; to: string }) => all.filter((r) => counts(r) && isRefund(r) && inRange(r.at, p));
   const taken = takenIn(period.period);
-  const online = takenIn(period.period, 'online');
-  const till = takenIn(period.period, 'in-pharmacy');
   const refunded = -sum(refundsIn(period.period));
-  const refundCount = refundsIn(period.period).length;
   const unpaid = all.filter((r) => r.status === 'unpaid');
-  const net = taken - refunded;
-  const netBefore = takenIn(prev) + sum(refundsIn(prev));
 
   const open = all.find((r) => r.id === id) ?? null;
   const action = (params.get('do') as PayAction | null) ?? null;
@@ -187,11 +174,17 @@ export function PaymentsPage() {
       <PageHeader
         title="Payments"
         subtitle={`${branch} · Every pound in and out: appointments, orders, document fees and sick notes`}
-        period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={['previous-period']} />}
+        period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={[]} />}
         actions={
           <>
-            <Button label="Export CSV" variant="secondary" icon={<Icon name="download" size={14} />} onClick={exportCsv} isDisabled={state !== 'ready'} />
-            <MoreMenu label="More for payments" variant="secondary" items={[{ label: 'Payment settings', href: PAYMENT_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />
+            <MoreMenu
+              label="More for payments"
+              variant="secondary"
+              items={[
+                { label: 'Download as CSV', onClick: exportCsv, icon: <Icon name="download" size={14} /> },
+                { label: 'Payment settings', href: PAYMENT_SETTINGS, icon: <Icon name="settings" size={14} /> },
+              ]}
+            />
           </>
         }
       />
@@ -214,22 +207,16 @@ export function PaymentsPage() {
             <SummaryTile
               label={`Taken ${inSentence(periodLabel)}`}
               loading={loading}
-              value={formatMoney(taken)}
+              value={formatGbp(taken)}
               basis="Payments in the period, before refunds. Online and in pharmacy are counted apart. Failed attempts are left out."
-              sub={
-                <span className="cx-num">
-                  {formatMoney(online)} online · {formatMoney(till)} in pharmacy
-                </span>
-              }
             />
             <SummaryTile
               label="Refunded"
               loading={loading}
-              value={formatMoney(refunded)}
+              value={formatGbp(refunded)}
               basis="Refunds made in the period, whenever the payment was taken."
               sub={
                 <>
-                  <span>{plural(refundCount, 'refund')}</span>
                   <button type="button" className="cx-link" onClick={() => update({ view: 'refunds' })}>
                     Refunds <Icon name="arrow-right" size={11} />
                   </button>
@@ -237,29 +224,17 @@ export function PaymentsPage() {
               }
             />
             <SummaryTile
-              label="Patients owe"
+              label="Owes us"
               loading={loading}
               tone="neutral"
-              value={formatMoney(sum(unpaid))}
+              value={formatGbp(sum(unpaid))}
               basis="Owed by patients for appointments and orders, whatever the date. NHS services aren’t included: the NHS pays those."
               sub={
                 <>
-                  <span>{plural(unpaid.length, 'payment')} owed, any date</span>
                   <button type="button" className="cx-link" onClick={() => update({ view: 'unpaid' })}>
-                    Unpaid <Icon name="arrow-right" size={11} />
+                    Owes us <Icon name="arrow-right" size={11} />
                   </button>
                 </>
-              }
-            />
-            <SummaryTile
-              label="Net"
-              loading={loading}
-              value={formatMoney(net)}
-              basis="Taken less refunded, in the period. Compared with the same days of the period before."
-              sub={
-                <span className="cx-num">
-                  {formatMoney(netBefore)} on {prevLabel}
-                </span>
               }
             />
           </div>
@@ -283,11 +258,11 @@ export function PaymentsPage() {
               resultLabel={loading ? undefined : plural(rows.length, 'row')}
             />
             <div id="cx-pay-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">
+              <InfoNote>
                 {meta.note}
                 {!meta.allTime && ` Period: ${inSentence(periodLabel)}.`}
                 {viewLink && <> {viewLink}</>}
-              </p>
+              </InfoNote>
               {!loading && rows.length === 0 ? (
                 <EmptyView
                   icon={filtersOn ? 'search' : 'credit-card'}
@@ -343,7 +318,6 @@ export function PaymentsPage() {
                                     <Link to={{ pathname: `/pm/payments/${r.id}`, search: setParam(search, 'do', null) }} className="cx-ptable__name cx-num">
                                       {fmtDateTime(r.at)}
                                     </Link>
-                                    <span className="cx-ptable__sub cx-num">{r.ref}</span>
                                   </span>
                                 </TableCell>
                                 <TableCell>
@@ -385,6 +359,7 @@ export function PaymentsPage() {
                                 </TableCell>
                                 <TableCell>
                                   <span className="cx-ptable__cell cx-ptable__menu">
+                                    {r.status === 'unpaid' && <Button label="Take payment" variant="secondary" size="sm" onClick={() => goRow(r)} />}
                                     <MoreMenu
                                       label={`More actions for ${r.ref}`}
                                       variant="ghost"

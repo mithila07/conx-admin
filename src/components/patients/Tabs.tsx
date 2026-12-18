@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
+import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Icon } from '../ui/Icon';
 
 export type TabItem = { id: string; label: string; count?: number; /** Shows the count as a warning when above 0. */ warn?: boolean };
@@ -49,7 +50,24 @@ export function Tabs({ label, items, current, onChange, controls }: Props) {
   );
 }
 
-/** Saved views above a list: the same tabs, always with counts. */
+/**
+ * Saved views above a list: the same tabs, always with counts. At most five show; the rest sit
+ * under "More" (pharmacy counter pass 7). A view chosen from More takes the fifth place.
+ */
 export function SavedViews(props: Props) {
-  return <Tabs {...props} />;
+  const MAX = 5;
+  if (props.items.length <= MAX) return <Tabs {...props} />;
+  const at = props.items.findIndex((t) => t.id === props.current);
+  const visible = at < MAX - 1 ? props.items.slice(0, MAX - 1) : [...props.items.slice(0, MAX - 2), props.items[at]];
+  const rest = props.items.filter((t) => !visible.includes(t));
+  return (
+    <div className="cx-tabs__wrap">
+      <Tabs {...props} items={visible} />
+      <DropdownMenu
+        hasChevron
+        button={{ label: 'More', variant: 'ghost', size: 'sm' }}
+        items={rest.map((t) => ({ label: t.count !== undefined ? `${t.label} (${t.count})` : t.label, onClick: () => props.onChange(t.id) }))}
+      />
+    </div>
+  );
 }

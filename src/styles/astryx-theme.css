@@ -12,6 +12,14 @@
   :root {
     color-scheme: light;
 
+    /* Type sizes: 14 px is the smallest anywhere, body 16 px (pharmacy counter pass, 17 Dec 2026) */
+    --font-size-4xs: 0.875rem;
+    --font-size-3xs: 0.875rem;
+    --font-size-2xs: 0.875rem;
+    --font-size-xs: 0.875rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
     /* Type: our font, everywhere */
     --font-family-body: var(--conx-font);
     --font-family-heading: var(--conx-font);
