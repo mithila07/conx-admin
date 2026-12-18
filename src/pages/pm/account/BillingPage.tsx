@@ -140,7 +140,7 @@ export function BillingPage() {
                       <TableCell>
                         <span className="cx-acc__links">
                           <Link to={u.href} className="cx-link">
-                            {u.href.includes('communications') ? 'Communications' : u.href.includes('sick-notes') ? 'Sick notes' : 'Payments'}
+                            {u.href.includes('communications') ? 'Messages' : u.href.includes('sick-notes') ? 'Sick notes' : 'Payments'}
                           </Link>
                           {u.href.includes('communications') && <SettingsLink to="notifications">Notifications</SettingsLink>}
                         </span>
