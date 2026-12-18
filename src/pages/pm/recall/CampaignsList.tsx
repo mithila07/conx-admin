@@ -82,8 +82,8 @@ export function CampaignsList() {
               <EmptyView
                 icon="megaphone"
                 title={view.id === 'all' ? 'No campaigns yet' : `No ${view.label.toLowerCase()} campaigns`}
-                body="Start from a service on Opportunities: the patients due and the price are filled in for you."
-                action={<Button label="See opportunities" variant="secondary" onClick={() => navigate('/pm/recall')} />}
+                body="Start from a service on Who’s due: the patients due and the price are filled in for you."
+                action={<Button label="See who’s due" variant="secondary" onClick={() => navigate('/pm/recall')} />}
                 compact
               />
             ) : (

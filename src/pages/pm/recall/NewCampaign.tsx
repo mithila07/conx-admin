@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -12,14 +12,14 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import type { PatientsPage as PatientsData, RecallCampaign, RecallChannel } from '../../../types/contract';
 import { Modal } from '../../../components/astryx/Modal';
 import { MoneyInput } from '../../../components/astryx/MoneyInput';
+import { SearchInput } from '../../../components/astryx/SearchInput';
 import { errorStatus } from '../../../components/astryx/status';
-import { FundingBadge } from '../../../components/data/FundingBadge';
 import { Toast, type ToastData } from '../../../components/patients/bits';
 import { Icon } from '../../../components/ui/Icon';
 import { StatusMark } from '../../../components/ui/StatusMark';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
-import { formatCount, formatMoney, plural } from '../../../lib/format';
+import { formatCount, formatGbp, formatMoney, plural } from '../../../lib/format';
 import { TIMES, num } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { recallActive } from '../../../lib/addons';
@@ -66,6 +66,52 @@ const SOURCES: Record<string, string> = {
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** New campaign: four steps on one page with a running summary. Nothing is sent until step 4 (recall-design.md 4.2). */
+type Choice = { id: string; label: string; help: string; icon: string; off?: string | null };
+
+/** Two or three big choices as cards with an icon and a radio: one look for every "which kind" question in the builder. Arrow keys move between them. */
+function ChoiceCards({ label, value, onChange, options }: { label: string; value: string; onChange: (id: string) => void; options: Choice[] }) {
+  const open = options.filter((o) => !o.off);
+  return (
+    <div className="cx-rcn__modes" role="radiogroup" aria-label={label}>
+      {options.map((m) => {
+        const on = value === m.id;
+        return (
+          <button
+            key={m.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-disabled={!!m.off}
+            tabIndex={on ? 0 : -1}
+            className={`cx-rcn__mode ${on ? 'is-on' : ''}`}
+            onClick={() => !m.off && onChange(m.id)}
+            onKeyDown={(e) => {
+              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) || open.length < 2) return;
+              e.preventDefault();
+              const i = open.findIndex((o) => o.id === value);
+              const next = open[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + open.length) % open.length];
+              onChange(next.id);
+              const group = e.currentTarget.parentElement;
+              requestAnimationFrame(() => {
+                group?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+              });
+            }}
+          >
+            <span className="cx-rcn__modeicon">
+              <Icon name={m.icon} size={16} />
+            </span>
+            <span className="cx-rcn__modetext">
+              <span className="cx-rcn__modelabel">{m.label}</span>
+              <span className="cx-rcn__modehelp">{m.off ?? m.help}</span>
+            </span>
+            <span className="cx-rcn__modedot" aria-hidden="true" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function NewCampaign() {
   const r = useRecall();
   const navigate = useNavigate();
@@ -99,7 +145,7 @@ export function NewCampaign() {
     const t = new Date(r.now);
     t.setDate(t.getDate() + 1);
     setDraft({
-      name: from && segment ? `${from.name}: ${segment.label}` : from ? (params.get('draft') ? from.name : `${from.name} (copy)`) : svc ? `${svc.name}, ${purpose === 'care' ? 'due now' : 'offer'}` : source ? `${SOURCES[source] ?? 'Chosen patients'}` : '',
+      name: from && segment ? `${from.name}: ${segment.label}` : from ? (params.get('draft') ? from.name : `${from.name} (copy)`) : svc ? `${svc.name} · ${r.now.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : source ? `${SOURCES[source] ?? 'Chosen patients'}` : '',
       serviceId,
       audienceId: params.get('audience') ?? (from && !from.serviceId ? from.audienceId : null),
       patientCount: segment && from ? from.followUp[segment.key] : count,
@@ -170,10 +216,51 @@ export function NewCampaign() {
     return { firstName: first, fullName: p.name, label: `${first} ${rest[rest.length - 1]?.[0] ?? ''}., ${p.age}` };
   }, [patients.data, opp]);
 
+  const [mode, setMode] = useState<'service' | 'audience'>(params.get('audience') ? 'audience' : 'service');
+  const [collapsed, setCollapsed] = useState(!!params.get('service'));
+  const [showAll, setShowAll] = useState(false);
+  const [query, setQuery] = useState('');
+  const [nameEdited, setNameEdited] = useState(false);
+  const month = r.now.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+  const byValue = [...r.rows.filter((o) => o.offered)].sort((x, y) => y.value - x.value);
+  const shownServices = query ? byValue.filter((o) => o.name.toLowerCase().includes(query.toLowerCase())) : showAll ? byValue : byValue.slice(0, 5);
+  const savedAudiences = (r.data?.audiences ?? []).filter((x) => !x.archived);
+  const autoFor = (id: string) => (r.data?.campaigns ?? []).some((c) => c.serviceId === id && c.status === 'always-on');
+  // The purpose is set by the service: NHS is a health reminder, private with no course of treatment is an offer. Only a private course allows both.
+  const bothAllowed = svc ? careAllowed(svc) && svc.funding !== 'nhs' : !draft?.serviceId;
+  const reachedN = Number.isFinite(reached) ? reached : 0;
+  const leftOut = audience ? audience.excluded.reduce((t, x) => t + (Number.isFinite(x.n) ? x.n : 0), 0) : 0;
+  // Invite only as many as this week's free slots can take, ticked by default when there are more patients than slots
+  const pacedFor = useRef<string | null>(null);
+  useEffect(() => {
+    const key = draft ? `${draft.serviceId}|${draft.audienceId}` : null;
+    if (!draft || !audience || key === pacedFor.current) return;
+    pacedFor.current = key;
+    if (draft.when === 'once') setDraft((d) => (d ? { ...d, firstN: audience.contactable > free && free > 0 ? suggestN : null } : d));
+  }, [draft, audience, free, suggestN]);
+
+  // The purpose follows the service once it has loaded: NHS is always a health reminder, a private service with no course is always an offer
+  useEffect(() => {
+    if (!draft || !svc || bothAllowed) return;
+    const fixed = svc.funding === 'nhs' ? 'care' : 'offer';
+    if (draft.purpose !== fixed) setDraft((d) => (d ? { ...d, purpose: fixed, templates: defaultTemplates(fixed, svc.name.toLowerCase().replace(/ \((nhs|private)\)/, ''), isRepeat(opp?.rule)) } : d));
+  }, [draft, svc, bothAllowed, opp]);
+
+  const pickService = (serviceId: string) => {
+    const s = r.services?.find((x) => x.id === serviceId);
+    const care = careAllowed(s);
+    set({ serviceId, audienceId: null, purpose: care ? 'care' : 'offer', when: care ? 'always-on' : 'once', ...(nameEdited ? {} : { name: `${s?.name ?? 'Campaign'} · ${month}` }), templates: defaultTemplates(care ? 'care' : 'offer', (s?.name ?? 'service').toLowerCase().replace(/ \((nhs|private)\)/, ''), isRepeat(r.rows.find((o) => o.serviceId === serviceId)?.rule)) });
+  };
+  const pickAudience = (audienceId: string) => {
+    const x = savedAudiences.find((y) => y.id === audienceId);
+    set({ audienceId, serviceId: null, when: 'once', ...(nameEdited ? {} : { name: `${x?.name ?? 'Audience'} · ${month}` }) });
+  };
+  const setPurpose = (p: Draft['purpose']) => set({ purpose: p, templates: defaultTemplates(p, (svc?.name ?? 'appointment').toLowerCase().replace(/ \((nhs|private)\)/, ''), isRepeat(opp?.rule)) });
+
   if (!recallActive()) {
     return (
       <div className="cx-pt cx-rc">
-        <Banner status="info" title="Recall isn’t switched on for this branch" description="You can see who is due on Opportunities, and request Recall there." endContent={<Link to="/pm/recall" className="cx-link">Opportunities</Link>} />
+        <Banner status="info" title="Recall isn’t switched on for this branch" description="You can see who is due on Who’s due, and request Recall there." endContent={<Link to="/pm/recall" className="cx-link">Who’s due</Link>} />
       </div>
     );
   }
@@ -270,8 +357,7 @@ export function NewCampaign() {
 
   const loading = !draft || r.state === 'loading';
   const pts = (n: number) => `${formatCount(n)} ${n === 1 ? 'patient' : 'patients'}`;
-  const sendLabel = !draft ? 'Send' : draft.when === 'always-on' ? 'Start always-on' : draft.sendAt === 'now' ? `Send to ${pts(reached)}` : `Schedule for ${fmtDayTime(`${draft.date}T${draft.time}:00`)}`;
-  const offered = r.rows.filter((o) => o.offered);
+  const sendLabel = !draft ? 'Send' : draft.when === 'always-on' ? 'Send automatically' : draft.sendAt === 'now' ? `Send to ${pts(reached)}` : `Schedule for ${fmtDayTime(`${draft.date}T${draft.time}:00`)}`;
 
   return (
     <div className="cx-pt cx-rc cx-rcn">
@@ -280,7 +366,7 @@ export function NewCampaign() {
       </Link>
       <header className="cx-rcn__head">
         <h1 className="cx-rcn__title">{params.get('draft') ? 'Finish your draft' : 'New campaign'}</h1>
-        <p className="cx-rcn__lede">Invite patients to book. Nothing is sent until you press {draft?.when === 'always-on' ? 'Start always-on' : 'Send'} at the end.</p>
+        <p className="cx-rcn__lede">Invite patients to book. Nothing is sent until you press {draft?.when === 'always-on' ? 'Send automatically' : 'Send'} at the end.</p>
       </header>
 
       {loading ? (
@@ -292,10 +378,10 @@ export function NewCampaign() {
       ) : (
         <div className="cx-rcn__layout">
           <div className="cx-rcn__steps">
-            {/* ---------- 1. Who ---------- */}
+            {/* ---------- 1. Who (brief 5.2a) ---------- */}
             <section className="cx-pt__card cx-rcn__step" aria-labelledby="rcn-1">
               <h2 id="rcn-1" className="cx-rcn__steptitle">
-                <span className="cx-rcn__n">1</span> Who
+                <span className="cx-rcn__n">1</span> Who are you inviting?
               </h2>
               {draft.patientCount !== null ? (
                 <p className="cx-rcn__picked">
@@ -304,54 +390,97 @@ export function NewCampaign() {
                     <strong className="cx-num">{formatCount(draft.patientCount)}</strong> patients from {draft.source}.
                   </span>
                 </p>
-              ) : (
-                <div className="cx-rcn__grid">
-                  <Selector
-                    label="Service they’re due"
-                    value={draft.serviceId ?? ''}
-                    onChange={(serviceId) => {
-                      const s = r.services?.find((x) => x.id === serviceId);
-                      const care = careAllowed(s);
-                      set((d) => ({ serviceId, audienceId: null, purpose: care ? 'care' : 'offer', when: care ? 'always-on' : 'once', name: d.name && touched ? d.name : `${s?.name ?? ''}, ${care ? 'due now' : 'offer'}`, templates: defaultTemplates(care ? 'care' : 'offer', (s?.name ?? 'service').toLowerCase().replace(/ \((nhs|private)\)/, ''), isRepeat(r.rows.find((o) => o.serviceId === serviceId)?.rule)) }));
-                    }}
-                    options={offered.map((o) => ({ value: o.serviceId, label: o.name, details: `${formatCount(o.contactable)} you can contact · ${formatMoney(o.value)}` }))}
-                    placeholder="Choose a service"
-                  />
-                  <Selector
-                    label="Or a saved audience"
-                    value={draft.audienceId ?? ''}
-                    onChange={(audienceId) => set({ audienceId, serviceId: null, when: 'once' })}
-                    options={(r.data?.audiences ?? []).filter((a) => !a.archived).map((a) => ({ value: a.id, label: a.name, details: `${pts(a.count)}` }))}
-                    placeholder="Choose an audience"
-                  />
-                </div>
-              )}
-              {opp && (
-                <p className="cx-rcn__rule">
-                  <FundingBadge funding={opp.funding} /> Due because: {opp.rule.toLowerCase()}.
+              ) : collapsed && svc ? (
+                <p className="cx-rcn__picked">
+                  <Icon name="users-alt" size={16} />
+                  <span>
+                    Inviting <strong className="cx-num">{pts(reachedN)}</strong> due {svc.name.replace(/^./, (c) => c.toLowerCase())}.
+                  </span>
+                  <Button label="Change" variant="secondary" size="sm" onClick={() => setCollapsed(false)} />
                 </p>
+              ) : (
+                <>
+                  <ChoiceCards
+                    label="Who are you inviting?"
+                    value={mode}
+                    onChange={(v) => setMode(v as 'service' | 'audience')}
+                    options={[
+                      { id: 'service', label: 'Patients due a service', help: 'Most campaigns start here', icon: 'calendar-clock' },
+                      { id: 'audience', label: 'A saved audience', help: 'For anything else', icon: 'users-alt' },
+                    ]}
+                  />
+
+                  {mode === 'service' ? (
+                    <div className="cx-rcn__pick">
+                      {byValue.length > 8 && <SearchInput label="Find a service" placeholder="Find a service" value={query} onChange={setQuery} />}
+                      <RadioList label="Service they’re due" isLabelHidden value={draft.serviceId ?? ''} onChange={pickService}>
+                        {shownServices.map((o) => (
+                          <RadioListItem
+                            key={o.serviceId}
+                            value={o.serviceId}
+                            label={<span className="cx-rcn__row-t">{o.name}</span>}
+                            description={<span className="cx-rcn__row-d">{o.rule}</span>}
+                            endContent={
+                              <span className="cx-rcn__row-n">
+                                {autoFor(o.serviceId) && <span className="cx-rcn__tag is-auto">Sending automatically</span>}
+                                <span className="cx-num"><strong>{formatCount(o.dueNow)}</strong> due</span>
+                                <span className="cx-num cx-rcn__row-gbp">worth {formatGbp(o.value)}</span>
+                              </span>
+                            }
+                          />
+                        ))}
+                      </RadioList>
+                      {!query && byValue.length > 5 && (
+                        <Button label={showAll ? 'Show fewer' : `Show ${byValue.length - 5} more`} variant="ghost" size="sm" onClick={() => setShowAll(!showAll)} />
+                      )}
+                      {query && shownServices.length === 0 && <p className="cx-rcn__none">No service matches “{query}”.</p>}
+                    </div>
+                  ) : (
+                    <div className="cx-rcn__pick">
+                      {savedAudiences.length > 0 ? (
+                        <RadioList label="Saved audience" isLabelHidden value={draft.audienceId ?? ''} onChange={pickAudience}>
+                          {savedAudiences.map((x) => (
+                            <RadioListItem
+                              key={x.id}
+                              value={x.id}
+                              label={<span className="cx-rcn__row-t">{x.name}</span>}
+                              description={<span className="cx-rcn__row-d">{x.rules.map((y) => y.text).join(' · ')}</span>}
+                              endContent={<span className="cx-rcn__row-n cx-num"><strong>{formatCount(x.count)}</strong> patients</span>}
+                            />
+                          ))}
+                        </RadioList>
+                      ) : (
+                        <p className="cx-rcn__none">No saved audiences yet.</p>
+                      )}
+                      <Link to="/pm/recall/audiences" className="cx-link cx-rcn__newlist">
+                        <Icon name="plus" size={14} /> Make a new audience
+                      </Link>
+                    </div>
+                  )}
+                </>
               )}
 
-              <RadioList label="Purpose" value={draft.purpose} onChange={(p) => set({ purpose: p as Draft['purpose'], templates: defaultTemplates(p as Draft['purpose'], (svc?.name ?? 'appointment').toLowerCase().replace(/ \((nhs|private)\)/, ''), isRepeat(opp?.rule)) })}>
-                {(['care', 'offer'] as const).map((p) => (
-                  <RadioListItem
-                    key={p}
-                    value={p}
-                    label={PURPOSE[p].label}
-                    isDisabled={p === 'care' && !careAllowed(svc)}
-                    description={p === 'care' && !careAllowed(svc) ? `${svc?.name} is a private service with no course of treatment, so it can only be sent as an Offer.` : PURPOSE[p].help}
-                  />
-                ))}
-              </RadioList>
-
-              {audience && (
-                <div className="cx-rcn__reach" aria-live="polite">
-                  <p className="cx-rcn__reachhead">
-                    <span className="cx-num cx-rcn__reachn">{formatCount(audience.contactable)}</span> of <span className="cx-num">{formatCount(audience.due)}</span> {draft.patientCount !== null || aud ? 'patients' : 'due'} can be invited
+              {audience && (draft.patientCount !== null || (collapsed && draft.serviceId) || (mode === 'service' ? draft.serviceId : draft.audienceId)) && (
+                <div className="cx-rcn__result" aria-live="polite">
+                  <p className="cx-rcn__result-n">
+                    <span className="cx-num">{formatCount(reachedN)}</span> {reachedN === 1 ? 'patient' : 'patients'} will get this campaign
                   </p>
-                  {audience.excluded.length > 0 && (
+                  {bothAllowed ? (
+                    <RadioList label="Is this a health reminder or a special offer?" value={draft.purpose} orientation="horizontal" onChange={(v) => setPurpose(v as Draft['purpose'])}>
+                      <RadioListItem value="care" label="Health reminder" />
+                      <RadioListItem value="offer" label="Special offer" />
+                    </RadioList>
+                  ) : (
+                    <p className="cx-rcn__purpose">
+                      <span className={`cx-rcn__tag ${draft.purpose === 'care' ? 'is-care' : 'is-offer'}`}>{PURPOSE[draft.purpose].label}</span>
+                      <span>{draft.purpose === 'care' ? 'Goes to everyone due who hasn’t opted out.' : 'Goes only to patients who agreed to offers.'}</span>
+                    </p>
+                  )}
+                  {leftOut > 0 && (
                     <details className="cx-rcn__excluded">
-                      <summary>Who’s left out, and why</summary>
+                      <summary>
+                        <span className="cx-num">{formatCount(leftOut)}</span> left out{draft.purpose === 'offer' ? ' because they haven’t said yes to offers' : ''} · See who
+                      </summary>
                       <ul>
                         {audience.excluded.map((x) => (
                           <li key={x.label}>
@@ -362,20 +491,26 @@ export function NewCampaign() {
                       </ul>
                     </details>
                   )}
+                  {audience.contactable > suggestN && draft.when === 'once' && (
+                    <Switch
+                      label={`Invite ${formatCount(draft.firstN ?? suggestN)} now, the rest next week`}
+                      description={`You have ${formatCount(free)} free slots this week.`}
+                      value={draft.firstN !== null}
+                      onChange={(on) => set({ firstN: on ? suggestN : null })}
+                    />
+                  )}
                 </div>
               )}
-              {audience && audience.contactable > suggestN && draft.when === 'once' && (
-                <div className="cx-rcn__firstn">
-                  <Switch
-                    label={`Invite only the first ${formatCount(draft.firstN ?? suggestN)}, soonest due`}
-                    description={`Suggested from your ${formatCount(free)} free slots this week${est?.rate ? ` and a ${Math.round(est.rate * 100)}% booking rate` : ''}. Invite the rest later.`}
-                    value={draft.firstN !== null}
-                    onChange={(on) => set({ firstN: on ? suggestN : null })}
-                  />
-                  {draft.firstN !== null && <NumberInput label="How many" width={120} min={1} max={audience.contactable} value={draft.firstN} onChange={(v) => set({ firstN: Math.min(audience.contactable, num(v) || 1) })} />}
-                </div>
-              )}
-              <TextInput label="Campaign name" description="Only your team sees this." value={draft.name} status={errorStatus(touched ? (nameError ?? undefined) : undefined)} onChange={(name) => set({ name })} />
+              <TextInput
+                label="Campaign name"
+                description="So your team can recognise it. Patients don’t see it."
+                value={draft.name}
+                status={errorStatus(touched ? (nameError ?? undefined) : undefined)}
+                onChange={(name) => {
+                  setNameEdited(true);
+                  set({ name });
+                }}
+              />
             </section>
 
             {/* ---------- 2. Message ---------- */}
@@ -446,7 +581,7 @@ export function NewCampaign() {
                                   onChange={(v: string) => mail({ [k]: v.slice(0, EMAIL_LIMITS[k]) })}
                                 />
                               ))}
-                              <TextArea label="Message" rows={6} maxLength={EMAIL_LIMITS.body} value={draft.templates.email.body} onChange={(body: string) => mail({ body })} description={`${draft.templates.email.body.length} of ${EMAIL_LIMITS.body} characters. Fill-ins: {first name}, {pharmacy}, {next free date}, {price}.`} />
+                              <TextArea label="Message" rows={6} maxLength={EMAIL_LIMITS.body} value={draft.templates.email.body} onChange={(body: string) => mail({ body })} description={`${draft.templates.email.body.length} of ${EMAIL_LIMITS.body} characters. Insert: {first name}, {pharmacy}, {next free date}, {price}.`} />
                               <TextInput label="Button" description="Always opens this service’s booking page." value={draft.templates.email.button} status={errorStatus(!draft.templates.email.button.trim() ? 'Fill this in.' : undefined)} onChange={(v: string) => mail({ button: v.slice(0, EMAIL_LIMITS.button) })} />
                               <div className="cx-rcn__testmail">
                                 <TextInput label="Send test email to" value={testTo} onChange={setTestTo} />
@@ -455,7 +590,7 @@ export function NewCampaign() {
                               </div>
                             </>
                           ) : (
-                            <TextArea label={`${CHANNEL[c].label} message`} rows={4} value={draft.templates[c].body} onChange={(body: string) => tpl(c, { body })} description="Fill-ins: {first name}, {pharmacy}, {service}, {booking link}. Reply STOP is added for you." />
+                            <TextArea label={`${CHANNEL[c].label} message`} rows={4} value={draft.templates[c].body} onChange={(body: string) => tpl(c, { body })} description="Insert: {first name}, {pharmacy}, {service}, {booking link}. Reply STOP is added for you." />
                           )}
                           {c === 'sms' && (
                             <p className={`cx-rcn__seg cx-num ${seg.segments > 1 ? 'is-warn' : ''}`}>
@@ -490,43 +625,15 @@ export function NewCampaign() {
                 <span className="cx-rcn__n">3</span> When
               </h2>
               {/* Two choices as cards: the decision is the whole step, so it gets the most room */}
-              <div className="cx-rcn__modes" role="radiogroup" aria-label="When to send">
-                {(
-                  [
-                    { id: 'always-on', label: 'Always-on', help: 'Patients due now are invited first, then each patient as they become due. Set it once.', icon: 'arrows-repeat', off: !draft.serviceId ? 'Needs a service with a due rule. Choose one in step 1.' : null },
-                    { id: 'once', label: 'Once', help: 'One send to these patients, now or at a time you choose.', icon: 'paper-plane', off: null },
-                  ] as const
-                ).map((m) => {
-                  const on = draft.when === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      aria-disabled={!!m.off}
-                      tabIndex={on ? 0 : -1}
-                      className={`cx-rcn__mode ${on ? 'is-on' : ''}`}
-                      onClick={() => !m.off && set({ when: m.id })}
-                      onKeyDown={(e) => {
-                        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && draft.serviceId) {
-                          e.preventDefault();
-                          set({ when: draft.when === 'once' ? 'always-on' : 'once' });
-                        }
-                      }}
-                    >
-                      <span className="cx-rcn__modeicon">
-                        <Icon name={m.icon} size={16} />
-                      </span>
-                      <span className="cx-rcn__modetext">
-                        <span className="cx-rcn__modelabel">{m.label}</span>
-                        <span className="cx-rcn__modehelp">{m.off ?? m.help}</span>
-                      </span>
-                      <span className="cx-rcn__modedot" aria-hidden="true" />
-                    </button>
-                  );
-                })}
-              </div>
+              <ChoiceCards
+                label="When to send"
+                value={draft.when}
+                onChange={(when) => set({ when: when as Draft['when'] })}
+                options={[
+                  { id: 'always-on', label: 'Send automatically', help: 'Patients due now are invited first, then each patient as they become due. Set it once.', icon: 'arrows-repeat', off: !draft.serviceId ? 'Needs a service with a due rule. Choose one in step 1.' : null },
+                  { id: 'once', label: 'Once', help: 'One send to these patients, now or at a time you choose.', icon: 'paper-plane' },
+                ]}
+              />
 
               <div className="cx-rcn__group">
                 <h3 className="cx-rcn__grouptitle">Schedule</h3>
@@ -564,7 +671,7 @@ export function NewCampaign() {
                     )}
                     {opp?.alwaysOnCampaignId && (
                       <p className="cx-rcn__already" role="note">
-                        <Icon name="info" size={14} /> {opp.name} already has an always-on campaign, so patients won’t get two invites.{' '}
+                        <Icon name="info" size={14} /> {opp.name} is already sending automatically, so patients won’t get two invites.{' '}
                         <Link to={`/pm/recall/campaigns/${opp.alwaysOnCampaignId}`} className="cx-link">
                           See its results
                         </Link>
@@ -620,18 +727,18 @@ export function NewCampaign() {
 
               {draft.channels.some((c) => c !== 'email') && (
                 <div className="cx-rcn__group">
-                <h3 className="cx-rcn__grouptitle">Monthly budget</h3>
+                <h3 className="cx-rcn__grouptitle">Spend up to, a month on texts</h3>
                 <div className="cx-rcn__budget">
                   <MoneyInput
                     label="Budget"
                     description={`${formatCount(est?.split.find((x) => x.channel === 'sms')?.patients ?? 0)} SMS about ${formatMoney(est?.costGbp ?? 0)} this month at ${r.settings?.pricePence.sms ?? 4}p each; ${formatCount(est?.split.find((x) => x.channel === 'email')?.patients ?? 0)} emails free.`}
                     value={draft.budgetGbp}
-                    error={!draft.budgetGbp ? 'Set a budget: SMS costs money.' : undefined}
+                    error={!draft.budgetGbp ? 'Set how much to spend: texts cost money.' : undefined}
                     onChange={(n) => set({ budgetGbp: n })}
                   />
-                  <RadioList label="When the budget runs out" value={draft.whenSpent} onChange={(v) => set({ whenSpent: v as Draft['whenSpent'] })}>
+                  <RadioList label="When the spend limit is reached" value={draft.whenSpent} onChange={(v) => set({ whenSpent: v as Draft['whenSpent'] })}>
                     <RadioListItem value="email-then-pause" label="Send by email where we can, pause the rest" description="Email is free. Paid messages start again on the 1st." />
-                    <RadioListItem value="pause" label="Pause the campaign" description="Nothing more is sent until the 1st, or until you raise the budget." />
+                    <RadioListItem value="pause" label="Pause the campaign" description="Nothing more is sent until the 1st, or until you raise the spend limit." />
                   </RadioList>
                 </div>
                 </div>
@@ -706,7 +813,7 @@ export function NewCampaign() {
                 </div>
                 <div>
                   <dt>When</dt>
-                  <dd>{draft.when === 'always-on' ? `Always-on, ${draft.daysBeforeDue} days before due` : draft.sendAt === 'now' ? `Now${draft.pace ? `, over ${draft.paceDays} days` : ''}` : fmtDayTime(`${draft.date}T${draft.time}:00`)}</dd>
+                  <dd>{draft.when === 'always-on' ? `Send automatically, ${draft.daysBeforeDue} days before due` : draft.sendAt === 'now' ? `Now${draft.pace ? `, over ${draft.paceDays} days` : ''}` : fmtDayTime(`${draft.date}T${draft.time}:00`)}</dd>
                 </div>
               </dl>
               <div className="cx-rcn__money">
@@ -718,7 +825,7 @@ export function NewCampaign() {
                 <div>
                   <span className="cx-rcn__mlabel">Costs about</span>
                   <span className="cx-num cx-rcn__mvalue is-cost">{formatMoney(est?.costGbp ?? 0)}</span>
-                  <span className="cx-rcn__msub">{draft.budgetGbp && draft.channels.some((c) => c !== 'email') ? `of a ${formatMoney(draft.budgetGbp)} monthly budget; email free. ` : 'Email is free. '}{draft.when === 'always-on' ? 'For patients due now, then as more become due' : `${formatCount(est?.messages ?? 0)} invites${draft.reminderIfNotBooked ? ', and a reminder to those who don’t book' : ''}`}</span>
+                  <span className="cx-rcn__msub">{draft.budgetGbp && draft.channels.some((c) => c !== 'email') ? `of a ${formatMoney(draft.budgetGbp)} monthly spend limit; email free. ` : 'Email is free. '}{draft.when === 'always-on' ? 'For patients due now, then as more become due' : `${formatCount(est?.messages ?? 0)} invites${draft.reminderIfNotBooked ? ', and a reminder to those who don’t book' : ''}`}</span>
                 </div>
               </div>
               {failing.length > 0 || nameError ? (
@@ -732,7 +839,7 @@ export function NewCampaign() {
               )}
               <Button label={sendLabel} variant="primary" isDisabled={!ready} onClick={() => setConfirm(true)} className="cx-rcn__send" />
               <Button label="Save as draft" variant="ghost" onClick={saveDraft} />
-              <SettingsLink to="recall" reason="Sender name, quiet hours, monthly cap">
+              <SettingsLink to="recall" reason="Sender name, don’t text between, spend limit">
                 Recall settings
               </SettingsLink>
             </div>
@@ -749,7 +856,7 @@ export function NewCampaign() {
       <Modal
         isOpen={confirm}
         onClose={() => setConfirm(false)}
-        title={draft?.when === 'always-on' ? 'Start always-on?' : draft?.sendAt === 'now' ? `Send to ${pts(reached)}?` : 'Schedule this campaign?'}
+        title={draft?.when === 'always-on' ? 'Send automatically?' : draft?.sendAt === 'now' ? `Send to ${pts(reached)}?` : 'Schedule this campaign?'}
         width={480}
         footer={
           <>

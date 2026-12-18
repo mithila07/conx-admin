@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { NavLink, useOutletContext } from 'react-router-dom';
+import { useLocation, useOutletContext } from 'react-router-dom';
+import { Tab, TabList } from '@astryxdesign/core';
+import { Icon } from '../../../components/ui/Icon';
 import type { RecallData, RecallSettings, ServiceSetting } from '../../../types/contract';
 import { opportunityRows, useRecallChanges, withChanges } from '../../../lib/recall';
 import { useSetting } from '../../../lib/settings';
@@ -32,21 +34,21 @@ export function useRecall() {
   };
 }
 
-/** Opportunities, Campaigns and Audiences: three pages of one area, each with its own address. */
+/** Who's due, Campaigns and Audiences: three pages of one area, each with its own address. Astryx link tabs with icons. */
 export function RecallTabs() {
+  const { pathname } = useLocation();
   const items = [
-    { to: '/pm/recall', label: 'Opportunities', end: true },
-    { to: '/pm/recall/campaigns', label: 'Campaigns', end: false },
-    { to: '/pm/recall/audiences', label: 'Audiences', end: false },
+    { to: '/pm/recall', label: 'Who’s due', icon: 'calendar-clock' },
+    { to: '/pm/recall/campaigns', label: 'Campaigns', icon: 'megaphone' },
+    { to: '/pm/recall/audiences', label: 'Audiences', icon: 'users-alt' },
   ];
+  const current = items.slice(1).find((i) => pathname.startsWith(i.to))?.to ?? items[0].to;
   return (
-    <nav className="cx-tabs cx-rc__tabs" aria-label="Recall">
+    <TabList aria-label="Recall" value={current} onChange={() => {}} hasDivider className="cx-tablist cx-rc__tabs">
       {items.map((i) => (
-        <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `cx-tab ${isActive ? 'is-on' : ''}`}>
-          {i.label}
-        </NavLink>
+        <Tab key={i.to} value={i.to} label={i.label} href={i.to} icon={<Icon name={i.icon} size={16} />} />
       ))}
-    </nav>
+    </TabList>
   );
 }
 

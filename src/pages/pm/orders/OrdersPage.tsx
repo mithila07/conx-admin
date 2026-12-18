@@ -85,7 +85,7 @@ export function OrdersPage() {
       kind: 'multi',
       value: list('pay'),
       options: [
-        { value: 'unpaid', label: 'Unpaid' },
+        { value: 'unpaid', label: 'Owes us' },
         { value: 'paid', label: 'Paid' },
         { value: 'refunded', label: 'Refunded or part refunded' },
       ],
@@ -192,10 +192,10 @@ export function OrdersPage() {
         <>
           <div className="cx-pt__tiles">
             <SummaryTile
-              label="Awaiting payment"
+              label="Not paid yet"
               loading={loading}
               value={formatMoney(sum(unpaid, (o) => o.payment.balanceGbp))}
-              basis="Order totals less what's been paid, for every unpaid order whatever its date."
+              basis="Order totals less what's been paid, for every order not paid yet, whatever its date."
               sub={
                 <>
                   <span>{plural(unpaid.length, 'order')}, any date</span>
@@ -210,7 +210,7 @@ export function OrdersPage() {
               loading={loading}
               tone={overdue.length ? 'critical' : 'neutral'}
               value={formatMoney(sum(overdue, (o) => o.payment.balanceGbp))}
-              basis={`Unpaid for more than ${after} days, counted from the order date.`}
+              basis={`Not paid for more than ${after} days, counted from the order date.`}
               sub={
                 <>
                   <span>
@@ -223,7 +223,7 @@ export function OrdersPage() {
               }
             />
             <SummaryTile
-              label="Ready to collect"
+              label="Ready for collection"
               loading={loading}
               value={String(count('ready'))}
               basis="Dispensed and waiting at the counter, any date."
@@ -367,7 +367,7 @@ export function OrdersPage() {
                                 <TableCell>
                                   <span className="cx-ptable__cell cx-or__badges">
                                     <StatusBadge tone={STAGE[o.stage].tone} label={STAGE[o.stage].label} />
-                                    {o.stage === 'collected' && owes(o) && <StatusBadge tone="warning" label="Collected unpaid" />}
+                                    {o.stage === 'collected' && owes(o) && <StatusBadge tone="warning" label="Collected, not paid" />}
                                     {od !== null && <StatusBadge tone="critical" label={`Overdue · ${od} days`} />}
                                   </span>
                                 </TableCell>
@@ -406,7 +406,7 @@ export function OrdersPage() {
       <footer className="cx-pt__footer">
         <SampleDataNote>
           <span>
-            Sample data for design review. All names and figures are made up. An unpaid order is overdue after {after} days. Online and in-pharmacy payments are counted apart; refunds are for online payments only.
+            Sample data for design review. All names and figures are made up. An order not paid yet is overdue after {after} days. Online and in-pharmacy payments are counted apart; refunds are for online payments only.
           </span>
         </SampleDataNote>
       </footer>

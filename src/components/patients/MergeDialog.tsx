@@ -191,7 +191,7 @@ export function MergeDialog({ open, a, b, onMerge, onClose }: Props) {
       onClose={onClose}
       width={720}
       isLocked={step === 'merging'}
-      title={step === 'confirm' ? 'Merge these records?' : step === 'done' ? 'Records merged' : 'Review possible duplicate'}
+      title={step === 'confirm' ? 'Merge these records?' : step === 'done' ? 'Records merged' : 'Check if it’s the same person'}
       footer={footer}
     >
       <MergeBody a={a} b={b} step={step} keepId={keepId} onKeep={setKeepId} picks={picks} onPick={(k, v) => setPicks((p) => ({ ...p, [k]: v }))} />

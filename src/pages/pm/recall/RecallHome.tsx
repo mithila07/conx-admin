@@ -360,7 +360,7 @@ export function RecallHome() {
                   </Link>
                 </header>
                 {running.length === 0 ? (
-                  <p className="cx-rc__cardhelp">Nothing is running. Always-on campaigns invite each patient as they become due, so you set them up once.</p>
+                  <p className="cx-rc__cardhelp">Nothing is running. Campaigns sent automatically invite each patient as they become due, so you set them up once.</p>
                 ) : (
                   <ul className="cx-rc__runlist">
                     {running.map((c) => {

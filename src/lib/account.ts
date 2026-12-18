@@ -79,7 +79,7 @@ export function pageName(path: string) {
     appointments: 'Appointments',
     orders: 'Orders',
     'sick-notes': 'Sick notes',
-    communications: 'Communications',
+    communications: 'Messages',
     payments: 'Payments',
     reports: 'Reports',
     settings: 'Settings',

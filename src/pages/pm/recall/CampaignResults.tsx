@@ -23,7 +23,7 @@ const STAGES: { key: keyof Pick<RecallCampaign, 'sent' | 'delivered' | 'opened' 
   { key: 'opened', label: 'Opened', lost: 'didn’t open' },
   { key: 'tapped', label: 'Tapped the link', lost: 'didn’t tap' },
   { key: 'booked', label: 'Booked', lost: 'didn’t book' },
-  { key: 'attended', label: 'Attended', lost: 'didn’t attend yet' },
+  { key: 'attended', label: 'Came in', lost: 'didn’t attend yet' },
 ];
 
 /** SMS opens can't be measured, so Opened shows only when email is one of the channels (and then counts email). */
@@ -144,7 +144,7 @@ export function CampaignResults() {
               basis={`Messages sent, at ${r.settings?.pricePence.sms ?? 4}p an SMS. Email is free. SMS ${formatCount(c?.byChannel.find((x) => x.channel === 'sms')?.sent ?? 0)}, email ${formatCount(c?.byChannel.find((x) => x.channel === 'email')?.sent ?? 0)}.`}
               sub={
                 <span className="cx-num">
-                  {c?.budgetMonthlyGbp ? `${formatMoney(monthSpent)} of the ${formatMoney(c.budgetMonthlyGbp)} budget this month` : 'Email only, no budget needed'} · {c && c.booked ? formatMoney(c.spentGbp / c.booked) : '£0.00'} a booking
+                  {c?.budgetMonthlyGbp ? `${formatMoney(monthSpent)} of the ${formatMoney(c.budgetMonthlyGbp)} spend limit this month` : 'Email only, no spend limit needed'} · {c && c.booked ? formatMoney(c.spentGbp / c.booked) : '£0.00'} a booking
                 </span>
               }
             />

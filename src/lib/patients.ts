@@ -45,9 +45,9 @@ export const VIEWS: { id: PatientViewId; label: string; note: string }[] = [
   { id: 'all', label: 'All', note: 'Every patient at this branch, latest visit first.' },
   { id: 'new', label: 'New', note: 'Added this month, newest first.' },
   { id: 'due-back', label: 'Due back', note: 'A repeat service is due within 30 days or overdue. Oldest due date first.' },
-  { id: 'lapsed', label: 'Lapsed', note: `No visit or order for ${LAPSED_MONTHS} months. Highest lifetime spend first.` },
-  { id: 'owes', label: 'Owes money', note: 'Unpaid orders or consultations. Largest amount first.' },
-  { id: 'duplicates', label: 'Possible duplicates', note: 'Same phone and date of birth, or same email and name. Strongest match first.' },
+  { id: 'lapsed', label: 'Not seen for a year', note: `No visit or order for ${LAPSED_MONTHS} months. Highest lifetime spend first.` },
+  { id: 'owes', label: 'Owes us', note: 'Orders not paid or consultations. Largest amount first.' },
+  { id: 'duplicates', label: 'Same person twice?', note: 'Same phone and date of birth, or same email and name. Strongest match first.' },
 ];
 
 const lastDays = (r: PatientRow) => (r.lastVisit ? daysBetween(r.lastVisit.date, TODAY) : null);
@@ -213,9 +213,9 @@ export function recordFor(row: PatientRow, full: PatientRecord | null, branch: s
   const price = row.visits ? Math.round(row.lifetimeSpendGbp / row.visits) : 0;
   const channel = row.paid[0] ?? 'in-pharmacy';
   const history: PatientRecord['history'] = row.lastVisit
-    ? [{ date: row.lastVisit.date, type: 'appointment', item: row.lastVisit.service, status: 'Attended', priceGbp: price, paid: channel, conxUrl: `${CONX_URL}/patients/${row.id}` }]
+    ? [{ date: row.lastVisit.date, type: 'appointment', item: row.lastVisit.service, status: 'Came in', priceGbp: price, paid: channel, conxUrl: `${CONX_URL}/patients/${row.id}` }]
     : [];
-  if (row.owesGbp > 0) history.unshift({ date: row.lastVisit?.date ?? row.added, type: 'order', item: 'Pharmacy order', status: 'Awaiting payment', priceGbp: row.owesGbp, paid: null, conxUrl: `${CONX_URL}/patients/${row.id}` });
+  if (row.owesGbp > 0) history.unshift({ date: row.lastVisit?.date ?? row.added, type: 'order', item: 'Pharmacy order', status: 'Not paid yet', priceGbp: row.owesGbp, paid: null, conxUrl: `${CONX_URL}/patients/${row.id}` });
   return {
     id: row.id,
     name: row.name,

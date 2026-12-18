@@ -3151,7 +3151,7 @@
    },
    {
     "id": "dna",
-    "label": "Did not attend rate",
+    "label": "No-show rate",
     "unit": "percent",
     "value": 3.6,
     "group": 6.1,

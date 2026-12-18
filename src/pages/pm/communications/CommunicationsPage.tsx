@@ -97,7 +97,7 @@ export function CommunicationsPage() {
   };
 
   useEffect(() => {
-    document.title = 'Communications · ConX admin';
+    document.title = 'Messages · ConX admin';
   }, []);
   useEffect(() => {
     if (state === 'ready') restoreSettingsReturn(pathname + search);
@@ -147,7 +147,7 @@ export function CommunicationsPage() {
   return (
     <div className="cx-pt cx-cm">
       <PageHeader
-        title="Communications"
+        title="Messages"
         subtitle={`${branch} · Every message to patients, calls and notes, and enquiries from your website`}
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={[]} />}
         actions={
@@ -169,7 +169,7 @@ export function CommunicationsPage() {
 
       {state === 'error' ? (
         <div className="cx-pt__card">
-          <ErrorView what="Communications" onRetry={retry} />
+          <ErrorView what="Messages" onRetry={retry} />
         </div>
       ) : state === 'empty' ? (
         <div className="cx-pt__card">
@@ -222,8 +222,8 @@ export function CommunicationsPage() {
             />
           </div>
 
-          <section className="cx-pt__card cx-pt__list" aria-label="Communications">
-            <SavedViews label="Communications" controls="cx-cm-panel" current={view} onChange={(v) => update({ view: v === 'messages' ? null : v, channel: null, kind: null, status: null })} items={VIEWS.map((v) => ({ id: v.id, label: v.label, count: loading ? undefined : counts[v.id], warn: v.warn }))} />
+          <section className="cx-pt__card cx-pt__list" aria-label="Messages">
+            <SavedViews label="Messages" controls="cx-cm-panel" current={view} onChange={(v) => update({ view: v === 'messages' ? null : v, channel: null, kind: null, status: null })} items={VIEWS.map((v) => ({ id: v.id, label: v.label, count: loading ? undefined : counts[v.id], warn: v.warn }))} />
             <FilterBar search={params.get('q') ?? ''} onSearch={(v) => update({ q: v || null })} searchLabel="Search communications" searchPlaceholder={view === 'enquiries' ? 'Search name or subject' : 'Search patient or message'} filters={filters} onChange={onFilter} onClear={clear} resultLabel={loading ? undefined : resultLabel} />
             <div id="cx-cm-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
               <p className="cx-pt__viewnote">

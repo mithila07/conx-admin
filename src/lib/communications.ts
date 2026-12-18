@@ -52,7 +52,7 @@ const FIRST_LINE: Record<MessageKind, (x: string) => string> = {
   cancelled: (s) => `Your ${s} appointment is cancelled.`,
   reminder: (s) => `A reminder: your ${s} appointment is tomorrow.`,
   aftercare: (s) => `After your ${s}: what to do next.`,
-  'order-ready': () => 'Your order is ready to collect.',
+  'order-ready': () => 'Your order is ready for collection.',
   'sick-note': (s) => s,
   staff: (s) => s,
 };

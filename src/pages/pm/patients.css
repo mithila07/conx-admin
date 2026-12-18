@@ -75,8 +75,9 @@
 }
 
 .cx-ptile {
-  display: grid;
-  align-content: start;
+  /* A column, so the actions at the foot line up across a row of tiles. */
+  display: flex;
+  flex-direction: column;
   gap: var(--conx-space-100);
   min-width: 0;
   padding: var(--conx-space-400) var(--conx-space-500);
@@ -101,11 +102,19 @@
   color: var(--conx-critical-text);
 }
 .cx-ptile__sub {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0.125rem;
-  justify-items: start;
   font-size: var(--conx-text-md);
   color: var(--conx-text-secondary);
+}
+.cx-ptile__sub > .cx-link:first-child,
+.cx-ptile__sub > :not(.cx-link):not(:has(.cx-link)) + .cx-link,
+.cx-ptile__sub > :last-child:has(> .cx-link):not(.cx-link) {
+  margin-top: auto;
+  padding-top: var(--conx-space-100);
 }
 .cx-ptile__sub .cx-link {
   display: inline-flex;
@@ -128,52 +137,13 @@
 
 /* ---------------- Tabs and saved views ---------------- */
 
-.cx-tabs {
-  display: flex;
-  gap: var(--conx-space-100);
-  padding: 0 var(--conx-space-300);
-  border-bottom: 1px solid var(--conx-border);
-  overflow-x: auto;
-  scrollbar-width: none;
+/* Astryx TabList (components/patients/Tabs.tsx, Recall tabs). Only the inset, the violet selected label and the count pill are ours. */
+.cx-tablist {
+  padding-inline: var(--conx-space-300);
 }
-
-.cx-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--conx-space-200);
-  padding: var(--conx-space-300) var(--conx-space-300);
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: var(--conx-weight-medium);
-  color: var(--conx-text-secondary);
-  white-space: nowrap;
-  cursor: pointer;
-  border-radius: var(--conx-radius-md) var(--conx-radius-md) 0 0;
-  transition: color var(--conx-duration-fast) var(--conx-ease-out);
-}
-.cx-tab:hover {
-  color: var(--conx-text);
-}
-.cx-tab::after {
-  content: '';
-  position: absolute;
-  inset: auto var(--conx-space-300) -1px;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: transparent;
-}
-.cx-tab.is-on {
+.cx-tablist [aria-selected='true'],
+.cx-tablist [aria-current='page'] {
   color: var(--conx-emphasis);
-  font-weight: var(--conx-weight-semibold);
-}
-.cx-tab.is-on::after {
-  background: var(--conx-emphasis);
-}
-.cx-tab:focus-visible {
-  outline: 2px solid var(--conx-focus-ring);
-  outline-offset: -2px;
 }
 
 .cx-tab__count {
@@ -190,11 +160,11 @@
   font-weight: var(--conx-weight-semibold);
   line-height: 1.5;
 }
-.cx-tab.is-on .cx-tab__count {
+.cx-tablist [aria-selected='true'] .cx-tab__count {
   background: var(--conx-selected-bg);
   color: var(--conx-selected-text);
 }
-.cx-tab .cx-tab__count.is-warn {
+.cx-tab__count.is-warn {
   background: var(--conx-warning-bg);
   color: var(--conx-warning-text);
 }
@@ -997,7 +967,7 @@
   color: var(--conx-selected-text);
 }
 
-.cx-add__tabs .cx-tabs {
+.cx-add__tabs .cx-tablist {
   padding: 0;
 }
 .cx-add__manual {

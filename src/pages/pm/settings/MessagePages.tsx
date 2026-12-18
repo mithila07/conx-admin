@@ -268,7 +268,7 @@ export function MessageTemplatesPage({ def, branchId, branch }: PageProps) {
                 }} />
 </>
 }>
-              <p className="cx-set__dialogtext">Your team won't be able to send it any more. Messages already sent stay in Communications.</p>
+              <p className="cx-set__dialogtext">Your team won't be able to send it any more. Messages already sent stay in Messages.</p>
             </Dialog>
           </>
         );

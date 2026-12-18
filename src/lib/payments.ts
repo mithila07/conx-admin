@@ -18,7 +18,7 @@ export const PAY_STATUS: Record<PaymentStatus, { label: string; tone: Tone }> = 
   paid: { label: 'Paid', tone: 'success' },
   'part-refunded': { label: 'Part refunded', tone: 'info' },
   refunded: { label: 'Refunded', tone: 'neutral' },
-  unpaid: { label: 'Unpaid', tone: 'warning' },
+  unpaid: { label: 'Owes us', tone: 'warning' },
   failed: { label: 'Failed', tone: 'critical' },
 };
 
@@ -31,7 +31,7 @@ export const FOR_LABEL: Record<PaymentFor, string> = {
 
 export const METHOD_LABEL = { online: 'Online (card)', 'in-pharmacy': 'In pharmacy' } as const;
 
-export const REFUND_REASONS = ['Cancelled by patient', 'Did not attend', 'Product unavailable', 'Charged in error', 'Other'];
+export const REFUND_REASONS = ['Cancelled by patient', 'No-show', 'Product unavailable', 'Charged in error', 'Other'];
 
 /** Larger than any real payment: shown as "Check this amount" and left out of every total. */
 export const IMPOSSIBLE_GBP = 100_000;
@@ -93,7 +93,7 @@ function fromAppointment(a: Appointment): LedgerRow[] {
         refundOf: id,
         refundableGbp: 0,
         takenBy: 'Aisha Patel',
-        reason: a.status === 'did-not-attend' ? 'Did not attend' : 'Cancelled by patient',
+        reason: a.status === 'did-not-attend' ? 'No-show' : 'Cancelled by patient',
       });
     }
   }
@@ -208,7 +208,7 @@ export const PAY_VIEWS: { id: PayView; label: string; note: string; allTime?: bo
   { id: 'online', label: 'Online', note: 'Paid by card when booking or ordering, and refunds back to the card.' },
   { id: 'in-pharmacy', label: 'In pharmacy', note: 'Taken at the till. Refunds for these are made at the till too.' },
   { id: 'refunds', label: 'Refunds', note: 'Money given back in the period. Each one links to the payment it refunds.' },
-  { id: 'unpaid', label: 'Unpaid', note: 'Owed by patients for appointments and orders, whatever the date. Oldest first.', allTime: true, warn: true },
+  { id: 'unpaid', label: 'Owes us', note: 'Owed by patients for appointments and orders, whatever the date. Oldest first.', allTime: true, warn: true },
 ];
 
 export function inPayView(r: LedgerRow, v: PayView) {

@@ -77,7 +77,7 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
         <EmptyView
           icon="tags"
           title="Set your prices to see what the branch earned"
-          body="Every £ on Home is your price × what was delivered. Once your services have prices, earned, lost and untapped money show here."
+          body="Every £ on Home is your price × what was delivered. Once your services have prices, what you earned, lost and could earn shows here."
           action={<Button label="Set prices" variant="primary" href="/pm/settings/consultation-prices" />}
         />
       </section>
@@ -90,7 +90,7 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
   const segs = [
     { key: 'earned', label: 'Earned', gbp: earned.gbp },
     { key: 'lost', label: 'Lost', gbp: lost.gbp },
-    { key: 'untapped', label: 'Untapped, at least', gbp: untapped.gbp },
+    { key: 'untapped', label: 'You could earn, at least', gbp: untapped.gbp },
   ];
 
   return (
@@ -147,7 +147,7 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
         <div
           className="cx-money__bar"
           role="img"
-          aria-label={`Earned ${formatGbp(earned.gbp)}, lost ${formatGbp(lost.gbp)}, untapped at least ${formatGbp(untapped.gbp)}. Kept ${Math.round(kept)}%.`}
+          aria-label={`Earned ${formatGbp(earned.gbp)}, lost ${formatGbp(lost.gbp)}, could earn at least ${formatGbp(untapped.gbp)}. Kept ${Math.round(kept)}%.`}
         >
           {segs.map((s, i) => (
             <motion.span

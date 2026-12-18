@@ -1,8 +1,7 @@
 /* Recall (recall-design.md). Flat like every page but Home: white surfaces, hairline borders. */
 
-.cx-rc__tabs {
-  padding: 0;
-  margin-top: calc(var(--conx-space-200) * -1);
+.cx-tablist.cx-rc__tabs {
+  padding-inline: 0;
 }
 
 .cx-rc__back {
@@ -172,7 +171,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--conx-space-400);
-  align-items: start;
+  /* Cards in a row share one height. */
+  align-items: stretch;
 }
 .cx-rc__pair.is-wide {
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
@@ -387,7 +387,8 @@
 }
 .cx-rc__template {
   display: grid;
-  align-content: start;
+  /* Name, rules, count: the rules row stretches so every count sits on the same line. */
+  grid-template-rows: auto 1fr auto;
   gap: var(--conx-space-100);
   width: 100%;
   height: 100%;
@@ -1699,3 +1700,107 @@
   .cx-rcn__days button { min-width: 2.75rem; height: 2.75rem; }
 }
 
+
+/* ---------- New campaign, step 1 "Who" (brief 5.2a) ---------- */
+.cx-rcn__pick {
+  display: grid;
+  justify-items: start;
+  gap: var(--conx-space-200);
+}
+.cx-rcn__pick > [role='radiogroup'],
+.cx-rcn__pick > div:has(> [role='radiogroup']) {
+  justify-self: stretch;
+}
+.cx-rcn__row-t {
+  font-size: var(--conx-text-md);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-rcn__row-d {
+  display: block;
+  overflow: hidden;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cx-rcn__row-n {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+  white-space: nowrap;
+}
+.cx-rcn__row-n strong {
+  color: var(--conx-text);
+}
+.cx-rcn__row-gbp {
+  min-width: 6.5rem;
+  text-align: right;
+  color: var(--conx-text);
+}
+.cx-rcn__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem var(--conx-space-200);
+  border-radius: var(--conx-radius-full);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+}
+.cx-rcn__tag.is-auto {
+  background: var(--conx-info-bg);
+  color: var(--conx-info-text);
+}
+.cx-rcn__tag.is-care {
+  background: var(--conx-success-bg);
+  color: var(--conx-success-text);
+}
+.cx-rcn__tag.is-offer {
+  background: var(--conx-warning-bg);
+  color: var(--conx-warning-text);
+}
+.cx-rcn__none {
+  margin: 0;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-rcn__newlist {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+}
+.cx-rcn__result {
+  display: grid;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-400) var(--conx-space-500);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface-secondary);
+}
+.cx-rcn__result-n {
+  margin: 0;
+  font-size: var(--conx-text-md);
+  color: var(--conx-text-secondary);
+}
+.cx-rcn__result-n .cx-num {
+  margin-right: var(--conx-space-100);
+  font-size: var(--conx-text-3xl, 2rem);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.02em;
+  color: var(--conx-text);
+}
+.cx-rcn__purpose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+  margin: 0;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+@media (max-width: 700px) {
+  .cx-rcn__row-n {
+    flex-wrap: wrap;
+    gap: var(--conx-space-150);
+  }
+}

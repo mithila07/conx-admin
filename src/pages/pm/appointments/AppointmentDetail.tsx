@@ -147,7 +147,7 @@ export function AppointmentDetail({ appt: a, action, onAction, onClose, ctx }: {
             )}
           </span>
           {can.cancel && <Button label="Cancel appointment" variant="secondary" onClick={() => onAction('cancel')} />}
-          {can.dna && <Button label="Did not attend" variant="secondary" onClick={() => onAction('dna')} />}
+          {can.dna && <Button label="No-show" variant="secondary" onClick={() => onAction('dna')} />}
           {can.refund && <Button label="Refund" variant="secondary" onClick={() => onAction('refund')} />}
           {can.resend && <Button label="Resend" variant="secondary" onClick={() => onAction('resend')} />}
           {can.assign ? (
@@ -398,7 +398,7 @@ function Step({ a, action, ctx, title, subtitle, onBack, onDone }: { a: Appointm
       break;
 
     case 'dna': {
-      heading = 'Mark as did not attend';
+      heading = 'Mark as a no-show';
       const deposit = a.payment.depositPaidGbp;
       const back = rules && a.payment.method === 'online' ? Math.round(deposit * rules.dna.depositPct) / 100 : 0;
       body = (
@@ -413,10 +413,10 @@ function Step({ a, action, ctx, title, subtitle, onBack, onDone }: { a: Appointm
         </>
       );
       confirm = {
-        label: 'Mark as did not attend',
+        label: 'Mark as a no-show',
         tone: 'destructive',
         run: () => {
-          changeAppointment(a.id, (x) => ({ status: 'did-not-attend', payment: { ...x.payment, balanceGbp: 0, refundDueGbp: back } }), a, { who, change: 'Marked as did not attend', at });
+          changeAppointment(a.id, (x) => ({ status: 'did-not-attend', payment: { ...x.payment, balanceGbp: 0, refundDueGbp: back } }), a, { who, change: 'Marked as a no-show', at });
           done(`${a.patient.name} marked as did not attend`);
         },
       };

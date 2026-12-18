@@ -133,7 +133,7 @@
    "gbp": 68,
    "compareGbp": 88,
    "compareLabel": "last week",
-   "basis": "No-shows and late cancellations × price (£40), consultations never saved × price (£10), unpaid orders written off (£6) and refunds paid (£12)."
+   "basis": "No-shows and bookings cancelled late × price (£40), notes never finished × price (£10), orders not paid yet written off (£6) and refunds paid (£12)."
   },
   "untapped": {
    "gbp": 268,
@@ -145,7 +145,7 @@
    "gbp": 168,
    "compareGbp": 95,
    "compareLabel": "last week",
-   "basis": "Unsaved consultations still within the time limit, no-shows not yet rebooked and unpaid orders."
+   "basis": "Notes not finished, still within the time limit, no-shows not yet rebooked and orders not paid yet."
   }
  },
  "recover": [
@@ -169,7 +169,7 @@
   },
   {
    "id": "r2",
-   "title": "2 unpaid orders overdue",
+   "title": "2 orders overdue for payment",
    "count": 2,
    "valueGbp": 14.27,
    "severity": "warning",

@@ -112,7 +112,7 @@ export function PatientsPage() {
       options: [
         { value: 'online', label: 'Paid online' },
         { value: 'in-pharmacy', label: 'Paid in pharmacy' },
-        { value: 'owes', label: 'Owes money' },
+        { value: 'owes', label: 'Owes us' },
       ],
     },
     { id: 'age', label: 'Age', kind: 'range', min: 0, max: 120, value: [params.get('ageMin') ?? '', params.get('ageMax') ?? ''] },

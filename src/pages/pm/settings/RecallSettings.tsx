@@ -50,7 +50,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             />
             <p className="cx-set__help">Patients over the limit are held back and invited later. Reminders before an appointment don’t count.</p>
             <div className="cx-set__grid is-four">
-              <Selector label="Quiet from" value={v.quiet.from} onChange={(from) => s.set((x) => ({ ...x, quiet: { ...x.quiet, from } }))} options={TIMES.map((t) => ({ value: t, label: t }))} />
+              <Selector label="Don’t text between" value={v.quiet.from} onChange={(from) => s.set((x) => ({ ...x, quiet: { ...x.quiet, from } }))} options={TIMES.map((t) => ({ value: t, label: t }))} />
               <Selector label="Until" value={v.quiet.to} onChange={(to) => s.set((x) => ({ ...x, quiet: { ...x.quiet, to } }))} options={TIMES.map((t) => ({ value: t, label: t }))} />
             </div>
             <p className="cx-set__help">
@@ -72,7 +72,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             </ul>
           </Block>
 
-          <Block heading="Account-wide monthly limit" help="Optional. Caps every campaign together. Each campaign also has its own monthly budget; when the limit is reached, each one does what it’s set to when its budget runs out. You’re emailed at 80%.">
+          <Block heading="Account-wide monthly limit" help="Optional. Caps every campaign together. Each campaign also has its own monthly spend limit; when the limit is reached, each one does what it’s set to when its spend limit runs out. You’re emailed at 80%.">
             <Switch label="Limit what Recall spends each month" value={v.spendCapGbp !== null} onChange={(on) => s.set((x) => ({ ...x, spendCapGbp: on ? (x.spendCapGbp ?? 60) : null }))} />
             {v.spendCapGbp !== null && (
               <div className="cx-set__grid is-four">
@@ -82,7 +82,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             <p className="cx-set__note cx-num">
               {v.spendCapGbp !== null
                 ? `${formatMoney(v.spendCapGbp)} sends about ${Math.floor((v.spendCapGbp * 100) / v.pricePence.sms).toLocaleString('en-GB')} SMS invites a month (at ${v.pricePence.sms}p each). Email is free.`
-                : 'No limit: each campaign stops at its own monthly budget.'}
+                : 'No limit: each campaign stops at its own monthly spend limit.'}
             </p>
             {v.spendCapGbp === 0 && <Banner status="warning" title="A £0 limit stops every SMS invite." description="Only email invites will go out." />}
           </Block>
