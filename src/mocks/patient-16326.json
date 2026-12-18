@@ -42,7 +42,7 @@
    "date": "2026-12-02",
    "type": "appointment",
    "item": "Blood pressure check",
-   "status": "Attended",
+   "status": "Came in",
    "priceGbp": 10,
    "paid": "in-pharmacy",
    "conxUrl": "https://conx.example.com/appointments/88214"
@@ -51,7 +51,7 @@
    "date": "2026-11-15",
    "type": "appointment",
    "item": "Weight management",
-   "status": "Attended",
+   "status": "Came in",
    "priceGbp": 120,
    "paid": "online",
    "conxUrl": "https://conx.example.com/appointments/87640"
@@ -60,7 +60,7 @@
    "date": "2026-11-03",
    "type": "order",
    "item": "Ibuprofen 400mg × 24",
-   "status": "Awaiting payment",
+   "status": "Not paid yet",
    "priceGbp": 20.42,
    "paid": null,
    "conxUrl": "https://conx.example.com/orders/5521"
@@ -69,7 +69,7 @@
    "date": "2026-10-09",
    "type": "appointment",
    "item": "Flu vaccination",
-   "status": "Attended",
+   "status": "Came in",
    "priceGbp": 20,
    "paid": "online",
    "conxUrl": "https://conx.example.com/appointments/85102"
@@ -78,7 +78,7 @@
    "date": "2026-09-01",
    "type": "appointment",
    "item": "Blood pressure check",
-   "status": "Did not attend",
+   "status": "No-show",
    "priceGbp": 10,
    "paid": null,
    "conxUrl": "https://conx.example.com/appointments/83377"
@@ -87,7 +87,7 @@
    "date": "2026-08-14",
    "type": "appointment",
    "item": "Blood pressure check",
-   "status": "Attended",
+   "status": "Came in",
    "priceGbp": 10,
    "paid": "in-pharmacy",
    "conxUrl": "https://conx.example.com/appointments/82001"
@@ -96,7 +96,7 @@
    "date": "2026-06-22",
    "type": "appointment",
    "item": "Pharmacy First",
-   "status": "Attended",
+   "status": "Came in",
    "priceGbp": 15,
    "paid": "in-pharmacy",
    "conxUrl": "https://conx.example.com/appointments/79410"
@@ -105,7 +105,7 @@
    "date": "2026-05-18",
    "type": "appointment",
    "item": "Pharmacy First",
-   "status": "Attended",
+   "status": "Came in",
    "priceGbp": 15,
    "paid": "in-pharmacy",
    "conxUrl": "https://conx.example.com/appointments/77012"
@@ -224,7 +224,7 @@
    "date": "2026-11-21T09:12",
    "who": "Megan Lloyd",
    "kind": "call",
-   "detail": "Called about the unpaid order. Will pay when collecting on Friday."
+   "detail": "Called about the order not paid yet. Will pay when collecting on Friday."
   },
   {
    "date": "2026-11-15T14:26",

@@ -74,7 +74,7 @@ const EMPTY: Record<ViewId, [string, string]> = {
   all: ['No appointments in the period', 'Your website and staff can book patients in, or book in ConX.'],
 };
 
-const PAY: Record<string, string> = { online: 'Paid online', deposit: 'Deposit', 'in-pharmacy': 'Pay in pharmacy', unpaid: 'Unpaid', refunded: 'Refunded', nhs: 'NHS' };
+const PAY: Record<string, string> = { online: 'Paid online', deposit: 'Deposit', 'in-pharmacy': 'Pay in pharmacy', unpaid: 'Owes us', refunded: 'Refunded', nhs: 'NHS' };
 function payKind(a: Appointment) {
   const p = a.payment;
   if (p.refundedGbp > 0 || p.refundDueGbp > 0) return 'refunded';
@@ -229,7 +229,7 @@ export function AppointmentsPage() {
     { id: 'type', label: 'Type', kind: 'multi', value: list('type'), options: Object.entries(KIND).map(([value, k]) => ({ value, label: k.label })) },
     { id: 'status', label: 'Status', kind: 'multi', value: list('status'), options: Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label })) },
     { id: 'pay', label: 'Payment', kind: 'multi', value: list('pay'), options: Object.entries(PAY).map(([value, label]) => ({ value, label })) },
-    { id: 'through', label: 'Booked through', kind: 'multi', value: list('through'), options: Object.entries(THROUGH).map(([value, label]) => ({ value, label })) },
+    { id: 'through', label: 'Booked by', kind: 'multi', value: list('through'), options: Object.entries(THROUGH).map(([value, label]) => ({ value, label })) },
   ];
   const onFilter = (fid: string, v: FilterValue) => set({ [fid]: Array.isArray(v) ? v.join(',') || null : v || null });
 
@@ -355,7 +355,7 @@ export function AppointmentsPage() {
               }
             />
             <SummaryTile
-              label={`Did not attend ${inSentence(periodLabel)}`}
+              label={`No-shows ${inSentence(periodLabel)}`}
               loading={loading}
               tone={dnas(period).length ? 'critical' : 'neutral'}
               value={
@@ -695,7 +695,7 @@ function ListRow({ a, now, go, href }: { a: Appointment; now: Date; go: (a: Appo
               ...(can.takePayment ? [{ label: 'Take payment', onClick: () => go(a, 'take-payment') }] : []),
               ...(can.resend ? [{ label: 'Resend confirmation or reminder', onClick: () => go(a, 'resend') }] : []),
               ...(can.refund && refundableAppt(a) > 0 ? [{ label: 'Refund', onClick: () => go(a, 'refund') }] : []),
-              ...(can.dna ? [{ label: 'Mark as did not attend', onClick: () => go(a, 'dna') }] : []),
+              ...(can.dna ? [{ label: 'Mark as a no-show', onClick: () => go(a, 'dna') }] : []),
               ...(can.cancel ? [{ label: 'Cancel appointment', variant: 'destructive' as const, onClick: () => go(a, 'cancel') }] : []),
             ]}
           />
@@ -742,7 +742,7 @@ function ByService({ all, offered, period, now, open }: { all: Appointment[]; of
         <TableHeader>
           <TableRow isHeaderRow>
             <TableHeaderCell scope="col">Service</TableHeaderCell>
-            {['Total', 'Unassigned', 'Completed', 'Cancelled', 'Did not attend', '£ value'].map((h) => (
+            {['Total', 'Unassigned', 'Completed', 'Cancelled', 'No-show', '£ value'].map((h) => (
               <TableHeaderCell key={h} scope="col" className="cx-table__num">
                 {h}
               </TableHeaderCell>
@@ -775,7 +775,7 @@ function ByService({ all, offered, period, now, open }: { all: Appointment[]; of
                 <Count n={r.cancelled} label={`${r.cancelled} cancelled`} onClick={() => open({ v: 'all', service: r.sid, status: 'cancelled' })} />
               </TableCell>
               <TableCell className="cx-table__num">
-                <Count n={r.dna} label={`${r.dna} did not attend`} onClick={() => open({ v: 'all', service: r.sid, status: 'did-not-attend' })} />
+                <Count n={r.dna} label={`${r.dna} no-shows`} onClick={() => open({ v: 'all', service: r.sid, status: 'did-not-attend' })} />
               </TableCell>
               <TableCell className="cx-table__num">
                 <span className="cx-num">{formatMoney(r.value)}</span>

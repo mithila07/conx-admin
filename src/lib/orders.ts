@@ -28,7 +28,7 @@ export function paymentText(o: Order): string {
   if (p.status === 'refunded') return `Refunded ${formatMoney(p.refundedGbp)}`;
   if (p.status === 'part-refunded') return `Paid online · refunded ${formatMoney(p.refundedGbp)}`;
   if (o.stage === 'cancelled') return 'Not paid';
-  if (p.status === 'unpaid') return p.paidGbp > 0 ? `${formatMoney(p.balanceGbp)} to pay` : 'Unpaid';
+  if (p.status === 'unpaid') return p.paidGbp > 0 ? `${formatMoney(p.balanceGbp)} to pay` : 'Owes us';
   return p.method === 'online' ? 'Paid online' : 'Paid in pharmacy';
 }
 
@@ -51,7 +51,7 @@ export const STAGE_VIEWS: { id: StageView; label: string; note: string; empty: s
   { id: 'all', label: 'All', note: 'Open orders of any date, and closed ones from the period. Newest first.', empty: 'No orders yet. Orders appear after consultations and shop purchases.' },
   { id: 'to-pay', label: 'To pay', note: 'Every order with money still to pay, whatever its stage or date. Oldest first.', empty: 'Nothing to pay. Every order is paid.', warn: true },
   { id: 'to-dispense', label: 'To dispense', note: 'Not dispensed yet. Oldest first.', empty: "Nothing to dispense. New orders appear here once they're placed." },
-  { id: 'ready', label: 'Ready', note: 'Dispensed and waiting for the patient. Oldest first.', empty: "No orders ready to collect. Orders appear here once they're dispensed." },
+  { id: 'ready', label: 'Ready', note: 'Dispensed and waiting for the patient. Oldest first.', empty: "No orders ready for collection. Orders appear here once they're dispensed." },
   { id: 'collected', label: 'Collected', note: 'With the patient, in the period. Newest first.', empty: 'Nothing collected in this period.', inPeriod: true },
   { id: 'cancelled', label: 'Cancelled', note: 'Closed without collection, in the period. Newest first.', empty: 'Nothing cancelled in this period.', inPeriod: true },
 ];

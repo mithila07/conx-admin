@@ -27,42 +27,63 @@ export type NavConfig = {
 const pm = (id: string) => `/pm/${id}`;
 const sa = (id: string) => `/admin/${id}`;
 
+/** Grouped by the job, not the data type (plain-pharmacy-pass.md §3). Badges count only what can be acted on today. */
 export const pmNav: NavConfig = {
   groups: [
     {
       id: 'main',
+      items: [{ id: 'home', label: 'Home', icon: 'home', href: pm('home') }],
+    },
+    {
+      id: 'today',
+      label: 'Today',
       items: [
-        { id: 'home', label: 'Home', icon: 'home', href: pm('home') },
-        { id: 'patients', label: 'Patients', icon: 'users', href: pm('patients') },
         {
           id: 'appointments',
           label: 'Appointments',
           icon: 'calendar',
           href: pm('appointments'),
-          badge: { count: 3, label: '3 questionnaires waiting review today' },
+          badge: { count: 3, label: '3 need a pharmacist today' },
         },
         {
           id: 'orders',
           label: 'Orders',
           icon: 'box-open',
           href: pm('orders'),
-          badge: { count: 2, label: '2 overdue unpaid orders', tone: 'critical' },
+          badge: { count: 2, label: '2 orders overdue for payment', tone: 'critical' },
         },
         // Shown only while the add-on is active (PmLayout takes it out otherwise)
+        { id: 'sick-notes', label: 'Sick notes', icon: 'file-medical', href: pm('sick-notes') },
+      ],
+    },
+    {
+      id: 'patients',
+      label: 'Patients',
+      items: [
+        { id: 'patients', label: 'Patients', icon: 'users', href: pm('patients') },
         {
-          id: 'sick-notes',
-          label: 'Sick notes',
-          icon: 'file-medical',
-          href: pm('sick-notes'),
+          id: 'recall',
+          label: 'Recall',
+          icon: 'megaphone',
+          href: pm('recall'),
+          badge: { count: 4, label: '4 audiences ready to invite' },
         },
-        { id: 'recall', label: 'Recall', icon: 'megaphone', href: pm('recall') },
-        { id: 'communications', label: 'Communications', icon: 'comments', href: pm('communications') },
+        { id: 'communications', label: 'Messages', icon: 'comments', href: pm('communications') },
+      ],
+    },
+    {
+      id: 'money',
+      label: 'Money',
+      items: [
         { id: 'payments', label: 'Payments', icon: 'credit-card', href: pm('payments') },
         { id: 'reports', label: 'Reports', icon: 'chart-histogram', href: pm('reports') },
       ],
     },
   ],
-  footer: [{ id: 'settings', label: 'Settings', icon: 'settings', href: pm('settings') }],
+  footer: [
+    { id: 'settings', label: 'Settings', icon: 'settings', href: pm('settings') },
+    { id: 'help', label: 'Help', icon: 'interrogation', href: pm('help') },
+  ],
 };
 
 export const adminNav: NavConfig = {

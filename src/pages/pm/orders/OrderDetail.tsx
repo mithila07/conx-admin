@@ -28,13 +28,13 @@ type Ctx = {
   toast: (text: string) => void;
 };
 
-const REASONS = ['Patient no longer needs it', 'Duplicate order', 'Out of stock', 'Prescriber changed the prescription', 'Unpaid for too long', 'Other'];
+const REASONS = ['Patient no longer needs it', 'Duplicate order', 'Out of stock', 'Prescriber changed the prescription', 'Not paid for too long', 'Other'];
 
 /** Who is told when an order is ready, from Settings › Notifications. */
 function readyChannels(notes: NotificationSettings | null) {
   const row = notes?.rows.find((r) => r.id === 'order');
   const ch = [row?.email && 'Email', row?.sms && 'SMS'].filter(Boolean) as string[];
-  return { ch, text: ch.length ? `${ch.join(' and ')}: “Your order is ready to collect”` : 'Nothing: the “Order ready to collect” message is off' };
+  return { ch, text: ch.length ? `${ch.join(' and ')}: “Your order is ready for collection”` : 'Nothing: the “Order ready for collection” message is off' };
 }
 
 /** What Refund can still give back: online payments only. */
@@ -194,7 +194,7 @@ export function OrderDetail({ order: o, action, onAction, onClose, ctx }: { orde
             <ul className="cx-od__list cx-num">
               {o.messages.map((m, i) => (
                 <li key={i}>
-                  <span>“Ready to collect” by {m.channel === 'sms' ? 'SMS' : 'email'}</span>
+                  <span>“Ready for collection” by {m.channel === 'sms' ? 'SMS' : 'email'}</span>
                   <span className="cx-od__sub">{fmtDateTime(m.sentAt)}</span>
                 </li>
               ))}
@@ -334,8 +334,8 @@ function ActionStep({ order: o, action, ctx, onBack, onDone, title }: { order: O
         run: () => {
           if (!all) return setTried(true);
           const sent = ctx.now.toISOString();
-          changeOrder(o, () => ({ stage: 'ready', messages: [...o.messages, ...ready.ch.map((c) => ({ kind: 'ready' as const, channel: (c === 'SMS' ? 'sms' : 'email') as 'sms' | 'email', sentAt: sent }))] }), who, 'Dispensed. Ready to collect', ctx.now);
-          done(`${o.number} is ready to collect${ready.ch.length ? `. ${o.patient.name} has been told` : ''}`);
+          changeOrder(o, () => ({ stage: 'ready', messages: [...o.messages, ...ready.ch.map((c) => ({ kind: 'ready' as const, channel: (c === 'SMS' ? 'sms' : 'email') as 'sms' | 'email', sentAt: sent }))] }), who, 'Dispensed. Ready for collection', ctx.now);
+          done(`${o.number} is ready for collection${ready.ch.length ? `. ${o.patient.name} has been told` : ''}`);
         },
       };
       break;

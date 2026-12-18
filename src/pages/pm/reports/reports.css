@@ -34,16 +34,27 @@
 /* Index cards */
 .cx-rp__cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  /* Three a row on six tracks, so a short last row stretches to fill it rather than leaving a gap. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--conx-space-400);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.cx-rp__cards > li {
+  grid-column: span 2;
+}
+.cx-rp__cards > li:nth-child(3n + 1):nth-last-child(2),
+.cx-rp__cards > li:nth-child(3n + 1):nth-last-child(2) ~ li {
+  grid-column: span 3;
+}
+.cx-rp__cards > li:nth-child(3n + 1):last-child {
+  grid-column: 1 / -1;
+}
 .cx-rp__card {
   position: relative;
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: var(--conx-space-200);
   height: 100%;
   padding: var(--conx-space-400);
@@ -111,7 +122,8 @@ a.cx-rp__card:focus-visible {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--conx-space-400);
-  align-items: start;
+  /* Cards in a row share one height. */
+  align-items: stretch;
 }
 .cx-rp__links {
   display: inline-flex;
@@ -119,6 +131,13 @@ a.cx-rp__card:focus-visible {
   gap: var(--conx-space-200) var(--conx-space-400);
 }
 @media (max-width: 1100px) {
+  .cx-rp__cards > li,
+  .cx-rp__cards > li:nth-child(n) {
+    grid-column: span 3;
+  }
+  .cx-rp__cards > li:nth-child(2n + 1):last-child {
+    grid-column: 1 / -1;
+  }
   .cx-rp__tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -267,4 +286,10 @@ a.cx-rp__card:focus-visible {
   .cx-page-header__controls {
     display: none !important;
   }
+}
+
+/* The figure sits at the foot of its card, level across the row. */
+.cx-rp__card .cx-rp__fig,
+.cx-rp__card .cx-rp__none {
+  margin-top: auto;
 }

@@ -102,9 +102,9 @@ function forBranch(data: PmHome, branchId: string): PmHome {
 
 const LEAK_LABEL: Record<LeakCause, { label: string; basis: string; icon: string; action: string; href: string }> = {
   'no-show': { label: 'No-shows', basis: 'Booked patients who didn’t attend × the price of the service they booked.', icon: 'user-time', action: 'Rebook them', href: '/pm/appointments?filter=dna' },
-  'late-cancel': { label: 'Late cancellations', basis: 'Cancellations inside the cut-off × the price of the service.', icon: 'calendar-xmark', action: 'See who cancelled', href: '/pm/appointments?filter=late-cancel' },
+  'late-cancel': { label: 'Cancelled late', basis: 'Cancellations inside the cut-off × the price of the service.', icon: 'calendar-xmark', action: 'See who cancelled', href: '/pm/appointments?filter=late-cancel' },
   unsaved: { label: 'Unsaved notes', basis: 'Consultations never saved, so there is no claimable record × price.', icon: 'document', action: 'Finish the notes', href: '/pm/appointments?filter=unsaved' },
-  unpaid: { label: 'Unpaid orders', basis: 'Orders written off as unpaid after the overdue limit.', icon: 'receipt', action: 'Chase payment', href: '/pm/orders?filter=overdue' },
+  unpaid: { label: 'Orders not paid', basis: 'Orders written off as not paid after the overdue limit.', icon: 'receipt', action: 'Chase payment', href: '/pm/orders?filter=overdue' },
   refund: { label: 'Refunds', basis: 'Refunds paid back to patients.', icon: 'rotate-left', action: 'See refunds', href: '/pm/payments?filter=refunds' },
 };
 
@@ -215,7 +215,7 @@ export function PmHomePage() {
             items={data?.recover ?? []}
             state={cardState}
             showValue
-            allClearNote="Unpaid orders, unsaved consultations and no-shows to rebook appear here, with their £."
+            allClearNote="Orders not paid, unfinished notes and no-shows to rebook appear here, with their £."
           />
         </Cell>
 
@@ -553,7 +553,7 @@ function AgainstGroup({ loading, group, periodLabel }: { loading: boolean; group
       max: 100,
       fmt: pct0,
       gap: (d: number) => `${Math.abs(Math.round(d))} pts`,
-      basis: 'Earned ÷ (earned + lost + untapped).',
+      basis: 'Earned ÷ (earned + lost + could earn).',
     },
   ];
 

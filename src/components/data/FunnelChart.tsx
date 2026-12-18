@@ -10,7 +10,7 @@ export type FunnelStage = { stage: JourneyStage; count: number | null };
 
 const STAGE_LABEL: Record<JourneyStage, string> = {
   booked: 'Booked',
-  attended: 'Attended',
+  attended: 'Came in',
   saved: 'Notes saved',
   outcome: 'Outcome recorded',
   'follow-up': 'Follow-up',

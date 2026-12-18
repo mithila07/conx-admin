@@ -228,7 +228,7 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
               label="Offered at this branch"
               value={x.offered}
               isDisabled={!def.canEdit || (!x.offered && readiness(x, rooms).some((c) => !c.done))}
-              disabledMessage={!x.offered ? `Can't be offered yet. ${readiness(x, rooms).filter((c) => !c.done).map((c) => c.fix).join(' ')}` : undefined}
+              disabledMessage={!x.offered ? `Can’t be booked yet. ${readiness(x, rooms).filter((c) => !c.done).map((c) => c.fix).join(' ')}` : undefined}
               onChange={(on) => {
                 if (!on && upcoming.length > 0) setOff(true);
                 else if (on && x.price.privatePriceGbp === 0 && hasPrivatePrice(x)) setFree(x);
@@ -707,7 +707,7 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                       <>
                         To invite them as soon as they're due, by text, WhatsApp or email:{' '}
                         <Link className="cx-link" to={`/pm/recall/campaigns/new?service=${x.id}`}>
-                          Start an always-on Recall invite
+                          Send a Recall invite automatically
                         </Link>
                       </>
                     ) : (

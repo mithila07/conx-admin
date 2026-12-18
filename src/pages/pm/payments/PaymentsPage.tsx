@@ -246,7 +246,7 @@ export function PaymentsPage() {
                 <>
                   <span>{plural(unpaid.length, 'payment')} owed, any date</span>
                   <button type="button" className="cx-link" onClick={() => update({ view: 'unpaid' })}>
-                    Unpaid <Icon name="arrow-right" size={11} />
+                    Owes us <Icon name="arrow-right" size={11} />
                   </button>
                 </>
               }

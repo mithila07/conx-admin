@@ -1731,7 +1731,7 @@
  "audiences": [
   {
    "id": "did-not-attend-30",
-   "name": "Did not attend, last 30 days",
+   "name": "No-shows, last 30 days",
    "rules": [
     {
      "category": "bookings",
@@ -1751,7 +1751,7 @@
   },
   {
    "id": "lapsed-12m",
-   "name": "Lapsed, no visit in 12 months",
+   "name": "Not seen for a year",
    "rules": [
     {
      "category": "visits",

@@ -73,7 +73,7 @@ function ServiceList({ def, branchId }: PageProps) {
     { id: 'funding', label: 'Funding', kind: 'multi', options: [{ value: 'nhs', label: 'NHS' }, { value: 'private', label: 'Private' }], value: f.funding },
     { id: 'types', label: 'Appointment type', kind: 'multi', options: KINDS.map((k) => ({ value: k.kind, label: k.label })), value: f.types },
     { id: 'online', label: 'Online booking', kind: 'single', options: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], value: f.online },
-    { id: 'ready', label: 'Readiness', kind: 'single', options: [{ value: 'ready', label: 'Ready' }, { value: 'not-ready', label: 'Not ready' }], value: f.ready },
+    { id: 'ready', label: 'Can be booked', kind: 'single', options: [{ value: 'ready', label: 'Ready' }, { value: 'not-ready', label: 'Can’t be booked yet' }], value: f.ready },
   ];
 
   return (
@@ -124,7 +124,7 @@ function ServiceList({ def, branchId }: PageProps) {
                   { id: 'all', label: 'All', count: found.length },
                   { id: 'on', label: 'Offered', count: found.filter((x) => inView(x, 'on')).length },
                   { id: 'off', label: 'Not offered', count: found.filter((x) => inView(x, 'off')).length },
-                  { id: 'not-ready', label: 'Not ready', count: found.filter((x) => inView(x, 'not-ready')).length },
+                  { id: 'not-ready', label: 'Can’t be booked yet', count: found.filter((x) => inView(x, 'not-ready')).length },
                 ]}
               />
               <FilterBar
@@ -167,7 +167,7 @@ function ServiceList({ def, branchId }: PageProps) {
                 noun={['service', 'services']}
                 onClear={() => setPicked([])}
                 actions={[
-                  { label: 'Offer', onClick: () => setBulk({ kind: 'offer', ids: picked }) },
+                  { label: 'Special offer', onClick: () => setBulk({ kind: 'offer', ids: picked }) },
                   { label: 'Stop offering', onClick: () => setBulk({ kind: 'stop', ids: picked }) },
                 ]}
                 more={[
@@ -318,7 +318,7 @@ function ServiceList({ def, branchId }: PageProps) {
                               isLabelHidden
                               value={x.offered}
                               isDisabled={readOnly || (g.length > 0 && !x.offered)}
-                              disabledMessage={g.length ? `Can't be offered yet. ${g.map((c) => c.fix).join(' ')}` : undefined}
+                              disabledMessage={g.length ? `Can’t be booked yet. ${g.map((c) => c.fix).join(' ')}` : undefined}
                               onChange={(on) => {
                                 if (!on && upcoming(x.id).length > 0) setOff(x);
                                 else if (on && x.price.privatePriceGbp === 0) setFree(x);

@@ -90,7 +90,7 @@ export function GoalsAndStreak({ goals, streakWeeks, weeks, nextMilestoneWeeks =
           <p>
             {money
               ? 'Pick up to 3 goals in pounds for this week, such as “Recover every overdue order” or “Earn £1,000 from services”. Progress shows here.'
-              : 'Pick up to 3 goals for this week, such as “Close every unsaved consultation by Friday” or “Review questionnaires within 24 hours”. Progress shows here.'}
+              : 'Pick up to 3 goals for this week, such as “Close every unfinished note by Friday” or “Review questionnaires within 24 hours”. Progress shows here.'}
           </p>
           <Button label="Choose this week's goals" variant="secondary" onClick={onChooseGoals} />
         </div>
@@ -161,8 +161,8 @@ export function GoalsAndStreak({ goals, streakWeeks, weeks, nextMilestoneWeeks =
                 ? `${toMilestone} more for the ${nextMilestoneWeeks}-week milestone.`
                 : `${nextMilestoneWeeks}-week milestone reached.`}{' '}
               {money
-                ? 'A week counts when it ends with no unsaved consultations, no unpaid orders overdue and every no-show rebooked.'
-                : 'A clean week ends with no unsaved consultations and no questionnaire older than 24 hours.'}
+                ? 'A week counts when it ends with no unfinished notes, no orders overdue for payment and every no-show rebooked.'
+                : 'A clean week ends with no unfinished notes and no questionnaire older than 24 hours.'}
             </p>
           </div>
         </div>

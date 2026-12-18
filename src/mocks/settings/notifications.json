@@ -31,14 +31,14 @@
         "moment": "Prescription ready",
         "email": true,
         "sms": false,
-        "preview": "Hi Sam, your prescription is ready to collect from Riverside Pharmacy, 14 Weir Street. We're open until 18:00 today."
+        "preview": "Hi Sam, your prescription is ready for collection from Riverside Pharmacy, 14 Weir Street. We're open until 18:00 today."
       },
       {
         "id": "order",
-        "moment": "Order ready to collect",
+        "moment": "Order ready for collection",
         "email": true,
         "sms": false,
-        "preview": "Hi Sam, your order is ready to collect from Riverside Pharmacy. Bring this message with you."
+        "preview": "Hi Sam, your order is ready for collection from Riverside Pharmacy. Bring this message with you."
       }
     ],
     "smsPricePence": 4

@@ -31,10 +31,10 @@ const RULES: Record<Category, { label: string; options: string[] }> = {
 };
 
 const TEMPLATES: { name: string; rules: RecallAudience['rules'] }[] = [
-  { name: 'Lapsed patients', rules: [{ category: 'visits', text: 'Last visit more than 12 months ago' }, { category: 'contact', text: 'Agreed to offers' }] },
+  { name: 'Not seen for a year', rules: [{ category: 'visits', text: 'Last visit more than 12 months ago' }, { category: 'contact', text: 'Agreed to offers' }] },
   { name: 'Birthdays this month', rules: [{ category: 'visits', text: 'Birthday this month' }, { category: 'contact', text: 'Agreed to offers' }] },
   { name: 'New patients, first 30 days', rules: [{ category: 'visits', text: 'First visit in the last 30 days' }] },
-  { name: 'Did not attend, last 30 days', rules: [{ category: 'bookings', text: 'Missed an appointment in the last 30 days' }, { category: 'bookings', text: 'Not booked again since' }] },
+  { name: 'No-shows, last 30 days', rules: [{ category: 'bookings', text: 'Missed an appointment in the last 30 days' }, { category: 'bookings', text: 'Not booked again since' }] },
   { name: 'Used one service, not another', rules: [{ category: 'visits', text: 'Used Weight management' }, { category: 'visits', text: 'Never used Ear wax removal' }] },
 ];
 
@@ -92,7 +92,7 @@ export function AudiencesPage() {
         <h2 id="cx-rc-templates" className="cx-rc__cardtitle">
           Start from a template
         </h2>
-        <p className="cx-rc__cardhelp">For lists that aren’t one service. For patients due a service, start from Opportunities instead: it’s quicker and the price is filled in.</p>
+        <p className="cx-rc__cardhelp">For lists that aren’t one service. For patients due a service, start from Who’s due instead: it’s quicker and the price is filled in.</p>
         <ul className="cx-rc__templates">
           {TEMPLATES.map((t) => (
             <li key={t.name}>
