@@ -6,15 +6,13 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
-import { FileInput } from '@astryxdesign/core/FileInput';
+import { usualText } from '../../../lib/rooms';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
-import { TextArea } from '@astryxdesign/core/TextArea';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { MoneyInput } from '../../../components/astryx/MoneyInput';
 import { errorStatus } from '../../../components/astryx/status';
 import { JourneySteps } from '../../../components/settings/JourneySteps';
@@ -27,12 +25,10 @@ import {
   MOMENTS,
   STEP_NAMES,
   changedNames,
-  ROLE_NAMES,
-  alertable,
   amount,
   branchMessageDefaults,
-  deliverers,
   hasPrivatePrice,
+  PGD_CHECKS,
   pgdExpired,
   readiness,
   serviceErrors,
@@ -43,7 +39,7 @@ import { useMock } from '../../../lib/useMock';
 import { recallActive } from '../../../lib/addons';
 import { UpcomingBookings } from './UpcomingBookings';
 import { day, money, num, useSetting } from '../../../lib/settings';
-import type { AppointmentsPage as AppointmentsData, MessageTemplates, NotificationSettings, RefundRules, RotaSetup, ServiceSetting, SettingsUser } from '../../../types/contract';
+import type { AppointmentsPage as AppointmentsData, MessageTemplates, NotificationSettings, RefundRules, RotaSetup, ServiceSetting } from '../../../types/contract';
 import { Averages, Block, Dialog, Frame, type PageProps } from './frame';
 import { FreeDialog, StopText } from './ServiceList';
 
@@ -61,8 +57,6 @@ const LEGACY_ANCHOR: Record<string, string> = {
   'svc-price': 'price',
   'svc-messages': 'messages',
   'svc-followup': 'follow-up',
-  'svc-website': 'website',
-  'svc-alerts': 'alerts',
 };
 
 /** Jump links above the sections. The one in view is marked, so the page answers "where am I". */
@@ -171,7 +165,6 @@ function fill(body: string, branch: string) {
 
 export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
   const s = useSetting<ServiceSetting[]>(def.id, branchId);
-  const usersS = useSetting<SettingsUser[]>('users-and-roles', branchId);
   const rota = useSetting<RotaSetup>('rota-setup', branchId);
   const notes = useSetting<NotificationSettings>('notifications', branchId);
   const tpl = useSetting<MessageTemplates>('message-templates', branchId);
@@ -190,7 +183,6 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
 
   const x = s.value?.find((y) => y.id === serviceId) ?? null;
   const rooms = rota.value?.mode === 'rooms';
-  const users = usersS.value ?? [];
   const errs = x ? serviceErrors(x) : {};
   const up = (fn: (y: ServiceSetting) => ServiceSetting) => s.set((xs) => xs.map((y) => (y.id === serviceId ? fn(y) : y)));
   const mine = (h: { what?: string }) => !!x && !!h.what?.includes(x.name);
@@ -262,10 +254,9 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
         const priced = hasPrivatePrice(x);
         const p = x.price;
         const msgOn = (m: string, ch: 'email' | 'sms') => x.messages.moments.find((r) => r.moment === m)?.[ch] ?? false;
-        const smsCount = x.messages.moments.filter((r) => r.sms).length + x.messages.reminders.filter((r) => r.channel === 'sms').length;
+        const smsCount = x.messages.moments.filter((r) => r.sms).length + x.messages.reminders.filter((r) => r.channel !== 'email').length;
         const templates = [...(tpl.value?.own ?? []), ...(tpl.value?.shared ?? [])].filter((t) => t.channel === 'email');
         const chosenTemplate = templates.find((t) => t.id === x.messages.aftercare.templateId);
-        const people = deliverers(users);
         const sections = [
           ...(notDone.length ? [{ id: 'ready', label: 'Ready to offer' }] : []),
           { id: 'who-and-how', label: 'Who and how' },
@@ -274,8 +265,6 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
           { id: 'price', label: 'Price and payment' },
           { id: 'messages', label: 'Patient messages' },
           { id: 'follow-up', label: 'Follow-up' },
-          { id: 'website', label: 'On your website' },
-          { id: 'alerts', label: 'Team alerts' },
         ];
         let n = 0;
         const next = () => ++n;
@@ -291,7 +280,7 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
           <div className="cx-svc__page">
             <JumpLinks items={sections} />
 
-            {pgdExpired(x) && (
+            {PGD_CHECKS && pgdExpired(x) && (
               <Banner
                 status="error"
                 title={`The PGD for this service expired on ${day(x.readiness.pgdExpiresOn!)}. New bookings are paused.`}
@@ -317,10 +306,10 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
               </Section>
             )}
 
-            <Section id="who-and-how" n={next()} heading="Who and how" help="How patients see a clinician, and who can deliver it.">
+            <Section id="who-and-how" n={next()} heading="Who and how" help="How patients see a clinician, and for how long.">
               <fieldset className="cx-svc__fieldset" data-invalid={errs.types ? true : undefined}>
                 <legend className="cx-set__strong">Appointment types</legend>
-                <p className="cx-set__help">Tick at least one. The length sets the slot in the calendar.</p>
+                <p className="cx-set__help">Tick at least one.</p>
                 <div className="cx-svc__types-edit">
                   {KINDS.map((k) => {
                     const t = x.types.find((y) => y.kind === k.kind);
@@ -333,24 +322,10 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                           onChange={(on) =>
                             up((y) => ({
                               ...y,
-                              types: on ? KINDS.filter((q) => q.kind === k.kind || y.types.some((z) => z.kind === q.kind)).map((q) => y.types.find((z) => z.kind === q.kind) ?? { kind: q.kind, lengthMins: q.defaultMins }) : y.types.filter((z) => z.kind !== k.kind),
+                              types: on ? KINDS.filter((q) => q.kind === k.kind || y.types.some((z) => z.kind === q.kind)).map((q) => y.types.find((z) => z.kind === q.kind) ?? { kind: q.kind, lengthMins: y.types[0]?.lengthMins ?? q.defaultMins }) : y.types.filter((z) => z.kind !== k.kind),
                             }))
                           }
                         />
-                        {t && (
-                          <NumberInput
-                            label={`${k.label}: length`}
-                            isLabelHidden
-                            units="minutes"
-                            width={150}
-                            min={5}
-                            max={240}
-                            isDisabled={readOnly}
-                            value={Number.isNaN(t.lengthMins) ? null : t.lengthMins}
-                            status={errorStatus(errs[`length-${k.kind}`])}
-                            onChange={(v) => up((y) => ({ ...y, types: y.types.map((z) => (z.kind === k.kind ? { ...z, lengthMins: num(v) } : z)) }))}
-                          />
-                        )}
                       </div>
                     );
                   })}
@@ -362,6 +337,21 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                 )}
               </fieldset>
 
+              {x.types.length > 0 && (
+                <NumberInput
+                  label="Appointment length"
+                  description="The same for every appointment type. It sets the slot in the calendar."
+                  units="minutes"
+                  width={180}
+                  min={5}
+                  max={240}
+                  isDisabled={readOnly}
+                  value={Number.isNaN(x.types[0].lengthMins) ? null : x.types[0].lengthMins}
+                  status={errorStatus(errs.length)}
+                  onChange={(v) => up((y) => ({ ...y, types: y.types.map((z) => ({ ...z, lengthMins: num(v) })) }))}
+                />
+              )}
+
               {rooms ? (
                 <CheckboxList
                   label="Rooms"
@@ -370,32 +360,11 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                   isDisabled={readOnly}
                   onChange={(roomIds) => up((y) => ({ ...y, roomIds }))}
                 >
-                  {(rota.value?.rooms ?? []).map((r) => (
-                    <CheckboxListItem key={r.id} value={r.id} label={r.name} description={`${r.capacity} ${r.capacity === 1 ? 'patient' : 'patients'} at once`} />
+                  {(rota.value?.rooms ?? []).filter((r) => r.inUse).map((r) => (
+                    <CheckboxListItem key={r.id} value={r.id} label={r.name} description={usualText(r)} />
                   ))}
                 </CheckboxList>
               ) : null}
-
-              <CheckboxList
-                label="Clinicians who deliver it"
-                description={people.length ? 'Only team members who have finished the training for this service in iLM can be chosen.' : undefined}
-                value={x.clinicianIds}
-                isDisabled={readOnly}
-                onChange={(clinicianIds) => up((y) => ({ ...y, clinicianIds }))}
-              >
-                {people.map((u) => {
-                  const trained = x.readiness.trainedUserIds.includes(u.id);
-                  return (
-                    <CheckboxListItem
-                      key={u.id}
-                      value={u.id}
-                      label={u.name}
-                      isDisabled={!trained}
-                      description={`${ROLE_NAMES[u.role] ?? u.role}${u.status === 'invited' ? ', invited' : ''}${trained ? '' : ". Hasn't finished the iLM training for this service"}`}
-                    />
-                  );
-                })}
-              </CheckboxList>
 
               <div className="cx-svc__readonly">
                 <p className="cx-set__strong">Who can have it</p>
@@ -406,13 +375,6 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
             </Section>
 
             <Section id="booking-rules" n={next()} heading="Booking rules" help="When and how often patients can book it.">
-              <Switch
-                label="Patients can book online"
-                description={x.booking.online ? 'On your website and booking page.' : 'Patients book by calling or coming in. Your team can still book it in ConX.'}
-                value={x.booking.online}
-                isDisabled={readOnly}
-                onChange={(online) => up((y) => ({ ...y, booking: { ...y.booking, online } }))}
-              />
               <div className="cx-set__grid">
                 <div className="cx-svc__pair">
                   <NumberInput label="Shortest notice" min={0} isDisabled={readOnly} value={Number.isNaN(x.booking.minNotice.amount) ? null : x.booking.minNotice.amount} status={errorStatus(errs.minNotice)} onChange={(v) => up((y) => ({ ...y, booking: { ...y.booking, minNotice: { ...y.booking.minNotice, amount: num(v) } } }))} />
@@ -446,6 +408,13 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                   value={x.journey.questionnaireOptional}
                   isDisabled={readOnly}
                   onChange={(questionnaireOptional) => up((y) => ({ ...y, journey: { ...y.journey, questionnaireOptional } }))}
+                />
+                <Switch
+                  label="Patients can skip booking"
+                  description="They finish without choosing a time, and your team books them in."
+                  value={!!x.journey.skipBooking}
+                  isDisabled={readOnly}
+                  onChange={(skipBooking) => up((y) => ({ ...y, journey: { ...y.journey, skipBooking } }))}
                 />
                 <Switch
                   label="Patients check their answers before submitting"
@@ -638,7 +607,7 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                         </span>
                         <Selector label={`Reminder ${i + 1}: unit`} isLabelHidden width={110} isDisabled={readOnly} value={r.unit} onChange={(unit: string) => setR({ unit: unit as 'hours' | 'days' })} options={[{ value: 'hours', label: r.amount === 1 ? 'hour' : 'hours' }, { value: 'days', label: r.amount === 1 ? 'day' : 'days' }]} />
                         <span className="cx-rule__words">before, by</span>
-                        <Selector label={`Reminder ${i + 1}: sent by`} isLabelHidden width={110} isDisabled={readOnly} value={r.channel} onChange={(channel: string) => setR({ channel: channel as 'email' | 'sms' })} options={[{ value: 'email', label: 'email' }, { value: 'sms', label: 'SMS' }]} />
+                        <Selector label={`Reminder ${i + 1}: sent by`} isLabelHidden width={150} isDisabled={readOnly} value={r.channel} onChange={(channel: string) => setR({ channel: channel as 'email' | 'sms' | 'both' })} options={[{ value: 'email', label: 'email' }, { value: 'sms', label: 'SMS' }, { value: 'both', label: 'email and SMS' }]} />
                         {!readOnly && <Button label={`Remove reminder ${i + 1}`} isIconOnly variant="ghost" icon={<Icon name="trash" size={14} />} onClick={() => up((y) => ({ ...y, messages: { ...y.messages, reminders: y.messages.reminders.filter((_, j) => j !== i) } }))} />}
                       </li>
                     );
@@ -730,70 +699,6 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
               />
             </Section>
 
-            <Section id="website" n={next()} heading="On your website" help="How this service is listed on your website and booking page.">
-              <div className="cx-set__split">
-                <div className="cx-set__form">
-                  <Switch label="Show on your website and booking page" value={x.website.show} isDisabled={readOnly} onChange={(show) => up((y) => ({ ...y, website: { ...y.website, show } }))} />
-                  <TextInput label="Name patients see" value={x.website.displayName} isDisabled={readOnly || !x.website.show} status={errorStatus(errs.displayName)} onChange={(v: string) => up((y) => ({ ...y, website: { ...y.website, displayName: v.slice(0, 60) } }))} />
-                  <TextArea
-                    label="Short description"
-                    rows={3}
-                    maxLength={160}
-                    value={x.website.description}
-                    isDisabled={readOnly || !x.website.show}
-                    onChange={(description) => up((y) => ({ ...y, website: { ...y.website, description } }))}
-                  />
-                  <FileInput
-                    label="Image"
-                    description="A landscape photo works best. JPG or PNG."
-                    mode="dropzone"
-                    accept="image/*"
-                    value={null}
-                    isDisabled={readOnly || !x.website.show}
-                    onChange={(files) => {
-                      const f = Array.isArray(files) ? files[0] : files;
-                      if (f) up((y) => ({ ...y, website: { ...y.website, imageUrl: f.name } }));
-                    }}
-                  />
-                  {x.website.imageUrl && (
-                    <p className="cx-set__help">
-                      Added: {x.website.imageUrl}.{' '}
-                      <button type="button" className="cx-link" onClick={() => up((y) => ({ ...y, website: { ...y.website, imageUrl: null } }))}>
-                        Remove
-                      </button>
-                    </p>
-                  )}
-                  <Switch label="Feature on your home page" value={x.website.featured} isDisabled={readOnly || !x.website.show} onChange={(featured) => up((y) => ({ ...y, website: { ...y.website, featured } }))} />
-                </div>
-                <div className="cx-set__previewpane">
-                  <p className="cx-set__strong">How patients see it</p>
-                  {x.website.show ? (
-                    <div className="cx-svc__card" aria-label="Preview of the service card">
-                      <div className="cx-svc__cardimg">{x.website.imageUrl ? <Icon name="picture" size={22} /> : <Icon name="stethoscope" size={22} />}</div>
-                      <div className="cx-svc__cardbody">
-                        {x.website.featured && <Badge variant="info" label="Featured" />}
-                        <p className="cx-svc__cardname">{x.website.displayName || x.name}</p>
-                        <p className="cx-svc__carddesc">{x.website.description}</p>
-                        <p className="cx-svc__cardprice cx-num">{x.funding === 'nhs' ? 'Free on the NHS for eligible patients' : p.privatePriceGbp === null ? 'Price to be confirmed' : `From ${money(p.privatePriceGbp)}`}</p>
-                        <span className="cx-svc__cardbtn" aria-hidden="true">
-                          Book now
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="cx-set__help">Hidden. Patients can't find it on your website, though your team can still book it.</p>
-                  )}
-                </div>
-              </div>
-            </Section>
-
-            <Section id="alerts" n={next()} heading="Team alerts" help="Who gets an email when a patient books this service.">
-              <CheckboxList label="Email them when a patient books" isLabelHidden value={x.alertUserIds} isDisabled={readOnly} onChange={(alertUserIds) => up((y) => ({ ...y, alertUserIds }))}>
-                {alertable(users).map((u) => (
-                  <CheckboxListItem key={u.id} value={u.id} label={u.name} description={ROLE_NAMES[u.role] ?? u.role} />
-                ))}
-              </CheckboxList>
-            </Section>
 
             {/* ---------- Dialogs ---------- */}
 
@@ -831,7 +736,7 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                         {st.kind === 'signup-pds' && 'The patient enters their details, and ConX checks them against NHS records.'}
                         {st.kind === 'questionnaire' && `${x.journey.questionnaire?.name ?? 'The questionnaire'}.${x.journey.questionnaireOptional ? ' They can skip it.' : ''}`}
                         {st.kind === 'book' &&
-                          `They choose ${x.types.map((t) => `${KINDS.find((k) => k.kind === t.kind)!.label.toLowerCase()} (${amount(t.lengthMins, 'minutes')})`).join(', ')}, then a time from ${amount(x.booking.minNotice.amount, x.booking.minNotice.unit)} to ${amount(x.booking.maxAhead.amount, x.booking.maxAhead.unit)} ahead.${priced && p.privatePriceGbp !== null ? (p.payment === 'full-online' ? ` They pay ${money(p.privatePriceGbp)}.` : p.payment === 'deposit-online' && p.depositGbp !== null ? ` They pay a ${money(p.depositGbp)} deposit.` : ' They pay at the pharmacy.') : ''}`}
+                          `${x.journey.skipBooking ? 'They can skip this and be booked in by your team. Otherwise they' : 'They'} choose ${x.types.map((t) => KINDS.find((k) => k.kind === t.kind)!.label.toLowerCase()).join(', ')}${x.types[0] ? ` (${amount(x.types[0].lengthMins, 'minutes')})` : ''}, then a time from ${amount(x.booking.minNotice.amount, x.booking.minNotice.unit)} to ${amount(x.booking.maxAhead.amount, x.booking.maxAhead.unit)} ahead.${priced && p.privatePriceGbp !== null ? (p.payment === 'full-online' ? ` They pay ${money(p.privatePriceGbp)}.` : p.payment === 'deposit-online' && p.depositGbp !== null ? ` They pay a ${money(p.depositGbp)} deposit.` : ' They pay at the pharmacy.') : ''}`}
                       </p>
                     </li>,
                   ];

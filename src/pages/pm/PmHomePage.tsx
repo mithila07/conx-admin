@@ -1,14 +1,13 @@
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import type { LeakCause, LoadState, Money, PmHome } from '../../types/contract';
+import type { ConxCostLine, LoadState, Money, PmHome } from '../../types/contract';
 import { Cell } from '../../components/layout/Dashboard';
 import { PageHeader } from '../../components/shell/PageHeader';
 import { PeriodControl, type PeriodValue } from '../../components/shell/PeriodControl';
 import { NeedsActionList } from '../../components/data/NeedsActionList';
-import { ChartCard } from '../../components/data/ChartCard';
-import { ComparisonBarChart } from '../../components/data/charts';
+import { ServiceHistory } from '../../components/data/ServiceHistory';
 import { SetupChecklist } from '../../components/data/SetupChecklist';
 import { GoalsAndStreak, type WeekMark } from '../../components/data/GoalsAndStreak';
 import { MilestoneShelf } from '../../components/data/MilestoneShelf';
@@ -23,7 +22,7 @@ import { ErrorView, LoadingRegion, SampleDataNote, Skeleton } from '../../compon
 import { useMock } from '../../lib/useMock';
 import { PRESET_LABELS, formatRange, presetRange, inSentence } from '../../lib/period';
 import { formatGbp } from '../../lib/format';
-import { fade, springFill, STAGGER } from '../../lib/motion';
+import { fade, springFill } from '../../lib/motion';
 import { sampleBranches } from '../../lib/sample';
 import type { PmContext } from './PmLayout';
 import { Patients, RecallDue, TeamGoals } from './PmPeople';
@@ -81,11 +80,36 @@ function forBranch(data: PmHome, branchId: string): PmHome {
       untapped: m(data.money.untapped),
       toRecover: m(data.money.toRecover),
     },
+    consultations: {
+      ...data.consultations,
+      saved: n(data.consultations.saved),
+      compareDue: data.consultations.compareDue === null ? null : n(data.consultations.compareDue),
+      savedGbp: n(data.consultations.savedGbp),
+      unsaved: n(data.consultations.unsaved),
+      unsavedGbp: n(data.consultations.unsavedGbp),
+      didNotAttend: n(data.consultations.didNotAttend),
+      cancelledLate: n(data.consultations.cancelledLate),
+      neverStartedGbp: n(data.consultations.neverStartedGbp),
+      prescriptions: n(data.consultations.prescriptions),
+      bookedOnline: n(data.consultations.bookedOnline),
+    },
     recover: data.recover.map((r) => ({ ...r, valueGbp: r.valueGbp && n(r.valueGbp) })),
-    conxValue: { ...data.conxValue, incomeGbp: n(data.conxValue.incomeGbp) },
+    conxValue: (() => {
+      const income = data.conxValue.income.map((l) => ({ ...l, count: n(l.count), gbp: n(l.gbp) }));
+      return {
+        incomeGbp: income.reduce((s, l) => s + l.gbp, 0),
+        income,
+        // Monthly charges stay as they are; usage scales with the branch
+        costs: data.conxValue.costs.map((c) => (c.count === undefined ? c : { ...c, count: n(c.count), gbp: Math.round(n(c.count) * (c.unitGbp ?? 0) * 100) / 100 })),
+      };
+    })(),
     leaks: data.leaks.map((l) => ({ ...l, lostGbp: n(l.lostGbp) })),
     opportunities: data.opportunities.map((o) => ({ ...o, valueGbp: n(o.valueGbp) })),
-    incomeByService: data.incomeByService.map((s) => ({ ...s, thisWeek: n(s.thisWeek), lastWeek: n(s.lastWeek) })),
+    incomeByService: data.incomeByService.map((s) => {
+      const conditions = s.conditions?.map((c) => ({ ...c, weeks: c.weeks.map(n) }));
+      const weeks = s.weeks.map((w, i) => (conditions ? conditions.reduce((t, c) => t + (c.weeks[i] ?? 0), 0) : n(w)));
+      return { ...s, conditions, weeks, thisWeek: weeks[weeks.length - 1] ?? 0, lastWeek: weeks[weeks.length - 2] ?? 0 };
+    }),
     goals: data.goals.map((g) => ({ ...g, targetGbp: n(g.targetGbp), doneGbp: Math.min(n(g.doneGbp), n(g.targetGbp)) })),
     patients: {
       ...data.patients,
@@ -99,14 +123,6 @@ function forBranch(data: PmHome, branchId: string): PmHome {
     teamGoals: data.teamGoals.map((g) => ({ ...g, targetGbp: n(g.targetGbp), doneGbp: n(g.doneGbp) })),
   };
 }
-
-const LEAK_LABEL: Record<LeakCause, { label: string; basis: string; icon: string; action: string; href: string }> = {
-  'no-show': { label: 'No-shows', basis: 'Booked patients who didn’t attend × the price of the service they booked.', icon: 'user-time', action: 'Rebook them', href: '/pm/appointments?filter=dna' },
-  'late-cancel': { label: 'Cancelled late', basis: 'Cancellations inside the cut-off × the price of the service.', icon: 'calendar-xmark', action: 'See who cancelled', href: '/pm/appointments?filter=late-cancel' },
-  unsaved: { label: 'Unsaved notes', basis: 'Consultations never saved, so there is no claimable record × price.', icon: 'document', action: 'Finish the notes', href: '/pm/appointments?filter=unsaved' },
-  unpaid: { label: 'Orders not paid', basis: 'Orders written off as not paid after the overdue limit.', icon: 'receipt', action: 'Chase payment', href: '/pm/orders?filter=overdue' },
-  refund: { label: 'Refunds', basis: 'Refunds paid back to patients.', icon: 'rotate-left', action: 'See refunds', href: '/pm/payments?filter=refunds' },
-};
 
 /* ---------------- Page ---------------- */
 
@@ -126,7 +142,7 @@ export function PmHomePage() {
   const header = (
     <PageHeader
       title="Home"
-      subtitle={`${data && !loading ? data.branch.name : 'This branch'}: what it earned, what it lost, who came in and how it could earn more.`}
+      subtitle={`${data && !loading ? data.branch.name : 'This branch'}: what you delivered, what it was worth and what can still come in.`}
       period={<PeriodControl value={period} onChange={setPeriod} compareOptions={['previous-period']} />}
     />
   );
@@ -151,18 +167,8 @@ export function PmHomePage() {
   const weeks: WeekMark[] = (data?.weeks ?? []).map((w, i, all) => (all.length - 1 - i > liveWeeks && w !== 'current' ? 'not-clean' : w));
   const streak = Math.min(data?.streakWeeks ?? 0, liveWeeks);
 
-  // Income by service: price × consultations
-  const services = (data?.incomeByService ?? [])
-    .map((s) => ({ ...s, now: s.priceGbp * s.thisWeek, before: s.priceGbp * s.lastWeek }))
-    .sort((a, b) => b.now - a.now);
-  const byChange = [...services].sort((a, b) => b.now - b.before - (a.now - a.before));
-  const riser = byChange[0];
-  const faller = byChange[byChange.length - 1];
-  const servicesTitle = !riser
-    ? 'Service income'
-    : riser.now > riser.before
-      ? `${riser.name} rose most, up ${formatGbp(riser.now - riser.before)} on last week${faller && faller.now < faller.before ? `; ${faller.name} fell most` : ''}`
-      : 'Service income held steady against last week';
+  // Day 5 review: a branch still being set up has earned nothing yet
+  const milestones = (data?.milestones ?? []).map((m) => (showSetup ? { ...m, earnedOn: null, progress: undefined } : m));
 
   let i = 0;
 
@@ -180,7 +186,19 @@ export function PmHomePage() {
         )}
 
         <Cell span="12" i={i++}>
-          <MoneySummary money={data?.money ?? null} periodLabel={periodLabel} state={cardState} onRetry={retry} />
+          <MoneySummary
+            money={data?.money ?? null}
+            consultations={data?.consultations}
+            services={data?.incomeByService}
+            recoverCount={data?.recover.length}
+            periodLabel={periodLabel}
+            state={cardState}
+            onRetry={retry}
+          />
+        </Cell>
+
+        <Cell span="12" i={i++}>
+          <ServiceHistory services={state === 'empty' ? [] : (data?.incomeByService ?? [])} weeks={data?.serviceWeeks ?? []} state={loading ? 'loading' : 'ready'} />
         </Cell>
 
         <Cell span="5" i={i++}>
@@ -199,7 +217,8 @@ export function PmHomePage() {
           />
         </Cell>
 
-        <Cell span="7" i={i++}>
+        {/* Recover and Earn more share the column beside the ConX value card, so both show every row */}
+        <Cell span="7" i={i++} className="cx-pm__stack">
           <NeedsActionList
             id="recover"
             title={
@@ -216,23 +235,18 @@ export function PmHomePage() {
             state={cardState}
             showValue
             allClearNote="Orders not paid, unfinished notes and no-shows to rebook appear here, with their £."
+            limit={Infinity}
           />
+          <OpportunityList items={data?.opportunities ?? []} state={cardState} limit={Infinity} />
         </Cell>
 
-        <Cell span="5" i={i++}>
+        <Cell span="5" i={i++} className="cx-pm__stack">
           <ConxValue loading={loading} value={data?.conxValue} periodLabel={periodLabel} />
-        </Cell>
-
-        <Cell span="7" i={i++}>
-          <Leaks loading={loading} leaks={data?.leaks ?? []} periodLabel={periodLabel} />
-        </Cell>
-
-        <Cell span="5" i={i++}>
           <AgainstGroup loading={loading} group={data?.group} periodLabel={periodLabel} />
         </Cell>
 
         <Cell span="7" i={i++}>
-          <OpportunityList items={data?.opportunities ?? []} state={cardState} limit={3} />
+          <TeamGoals loading={loading} goals={state === 'empty' ? [] : (data?.teamGoals ?? [])} periodLabel={periodLabel} />
         </Cell>
 
         <Cell span="5" i={i++} className="cx-pm__goals">
@@ -246,45 +260,9 @@ export function PmHomePage() {
         </Cell>
 
         <Cell span="12" i={i++}>
-          <TeamGoals loading={loading} goals={state === 'empty' ? [] : (data?.teamGoals ?? [])} periodLabel={periodLabel} />
-        </Cell>
-
-        <Cell span="12" i={i++}>
-          <ChartCard
-            title={servicesTitle}
-            subtitle={`Price × consultations by service, ${inSentence(periodLabel)} vs last week. Prices are sample prices.`}
-            state={loading ? 'loading' : services.length ? 'ready' : 'empty'}
-            emptyNote="Services appear here once they have a saved consultation this week."
-            ink="violet"
-            legend={[
-              { label: periodLabel, kind: 'series' },
-              { label: 'Last week', kind: 'compare' },
-            ]}
-            table={{
-              columns: ['Service', 'Price', periodLabel, 'Last week'],
-              rows: services.map((s) => [s.name, formatGbp(s.priceGbp), `${formatGbp(s.now)} (${s.thisWeek})`, `${formatGbp(s.before)} (${s.lastWeek})`]),
-            }}
-            source="ConX consultations × your price list"
-            footer={
-              <Link to="/pm/settings/services?show=on" className="cx-link">
-                See all services <Icon name="arrow-right" size={12} />
-              </Link>
-            }
-          >
-            <ComparisonBarChart
-              data={services.slice(0, 8).map((s) => ({ name: s.name, value: s.now, compare: s.before }))}
-              valueLabel={periodLabel}
-              compareLabel="Last week"
-              ink="--conx-soft-violet-ink"
-              format={formatGbp}
-            />
-          </ChartCard>
-        </Cell>
-
-        <Cell span="12" i={i++}>
           <MilestoneShelf
-            items={data?.milestones ?? []}
-            subtitle="Earned for keeping the branch paid, never for volume or speed."
+            items={milestones}
+            staff={(data?.staffMilestones ?? []).map((p) => (showSetup ? { ...p, items: p.items.map((m) => ({ ...m, earnedOn: null, progress: undefined })) } : p))}
             state={loading ? 'loading' : 'ready'}
           />
         </Cell>
@@ -325,13 +303,14 @@ function ConxValue({ loading, value, periodLabel }: { loading: boolean; value?: 
       </section>
     );
   }
-  const { incomeGbp, planCostGbp } = value;
+  const { incomeGbp, income, costs } = value;
+  const planCostGbp = Math.round(costs.reduce((s, c) => s + c.gbp, 0) * 100) / 100;
   const multiple = planCostGbp > 0 ? incomeGbp / planCostGbp : 0;
   const share = incomeGbp > 0 ? Math.min(1, planCostGbp / incomeGbp) : 1;
   const net = incomeGbp - planCostGbp;
   const rows = [
-    { key: 'income', label: 'Income through ConX', gbp: incomeGbp, basis: 'Saved consultations booked or delivered in ConX × your prices.' },
-    { key: 'cost', label: 'ConX plan cost', gbp: planCostGbp, basis: "This branch's ConX plan from the Healthya price book, per week." },
+    { key: 'income', label: 'Income through ConX', gbp: incomeGbp, pence: false, basis: 'Saved consultations booked or delivered in ConX × your prices.' },
+    { key: 'cost', label: 'What ConX cost', gbp: planCostGbp, pence: true, basis: 'Your ConX prices from Settings › Plan and billing, before VAT. Monthly charges are one week\'s share.' },
   ];
 
   return (
@@ -344,7 +323,7 @@ function ConxValue({ loading, value, periodLabel }: { loading: boolean; value?: 
               : `ConX brought in less than it costs ${inSentence(periodLabel)}`}
           </h2>
           <p className="cx-card__subtitle">
-            Is ConX paying off? {periodLabel}. Plan cost from the Healthya price book.
+            Is ConX paying off? {periodLabel}, before VAT, at the prices on Plan and billing.
           </p>
         </div>
       </div>
@@ -353,7 +332,7 @@ function ConxValue({ loading, value, periodLabel }: { loading: boolean; value?: 
         <div
           className="cx-conxv__ring"
           role="img"
-          aria-label={`Income through ConX ${formatGbp(incomeGbp)}. The plan cost of ${formatGbp(planCostGbp)} is ${Math.round(share * 100)}% of it.`}
+          aria-label={`Income through ConX ${formatGbp(incomeGbp)}. The plan cost of ${gbp2(planCostGbp)} is ${Math.round(share * 100)}% of it.`}
         >
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <motion.circle
@@ -386,17 +365,38 @@ function ConxValue({ loading, value, periodLabel }: { loading: boolean; value?: 
               <span className="cx-conxv__dot" aria-hidden="true" />
               <span className="cx-conxv__label">{r.label}</span>
               <Basis basis={r.basis} className="cx-conxv__gbp" label={`${r.label} ${formatGbp(r.gbp)}. How it was worked out`}>
-                <Gbp value={r.gbp} />
+                <Gbp value={r.gbp} pence={r.pence} />
               </Basis>
             </li>
           ))}
         </ul>
       </div>
 
+      <Breakdown
+        title="What came in"
+        total={formatGbp(incomeGbp)}
+        scale={incomeGbp}
+        reduce={!!reduce}
+        lines={income.map((l, i) => ({ id: l.id, label: l.label, detail: `${l.count.toLocaleString('en-GB')} saved, at your prices`, gbp: l.gbp, amount: formatGbp(l.gbp), tone: `in-${i}` }))}
+      />
+      <Breakdown
+        title="What ConX cost"
+        total={gbp2(planCostGbp)}
+        scale={incomeGbp}
+        reduce={!!reduce}
+        note={incomeGbp > 0 ? `Drawn to the same scale: ${Math.max(1, Math.round((planCostGbp / incomeGbp) * 100))}p of every £1 that came in.` : undefined}
+        lines={costs.map((c, i) => ({ id: c.id, label: c.label, detail: <CostDetail c={c} />, gbp: c.gbp, amount: c.unitGbp === null ? 'No charge' : gbp2(c.gbp), tone: c.unitGbp === null ? 'free' : `cost-${i}` }))}
+        more={
+          <Link className="cx-link cx-conxv__more" to="/pm/settings/plan-and-billing?tab=usage">
+            See this month on Plan and billing
+          </Link>
+        }
+      />
+
       <p className="cx-conxv__net">
         {net >= 0 ? 'After the plan cost, ConX left you' : 'ConX cost you'}{' '}
-        <Basis basis={`Income through ConX ${formatGbp(incomeGbp)} − plan cost ${formatGbp(planCostGbp)}.`}>
-          <strong className="cx-num">{formatGbp(Math.abs(net))}</strong>
+        <Basis basis={`Income through ConX ${formatGbp(incomeGbp)} − plan cost ${gbp2(planCostGbp)}.`}>
+          <strong className="cx-num">{gbp2(Math.abs(net))}</strong>
         </Basis>{' '}
         {net >= 0 ? `${inSentence(periodLabel)}.` : `more than it brought in ${inSentence(periodLabel)}.`}
       </p>
@@ -404,85 +404,60 @@ function ConxValue({ loading, value, periodLabel }: { loading: boolean; value?: 
   );
 }
 
-/* ---------------- Where money leaks ---------------- */
+type BreakdownLine = { id: string; label: string; detail: ReactNode; gbp: number; amount: string; tone: string };
 
-function Leaks({ loading, leaks, periodLabel }: { loading: boolean; leaks: PmHome['leaks']; periodLabel: string }) {
-  const reduce = useReducedMotion();
-  const sorted = [...leaks].sort((a, b) => b.lostGbp - a.lostGbp);
-  const total = sorted.reduce((n, l) => n + l.lostGbp, 0);
-  const pc = (v: number) => `${v.toLocaleString('en-GB', { maximumFractionDigits: 1 })}%`;
-
+/**
+ * One side of the ConX sum: a bar split into its parts, then the parts with the same swatches.
+ * Both bars share one scale (what came in), so the cost bar shows how small it is beside the income.
+ */
+function Breakdown({ title, total, scale, lines, note, more, reduce }: { title: string; total: string; scale: number; lines: BreakdownLine[]; note?: string; more?: ReactNode; reduce: boolean }) {
   return (
-    <section className="cx-card cx-leaks" aria-labelledby="cx-leaks-title">
-      <div className="cx-card__header">
-        <div>
-          <h2 className="cx-card__title" id="cx-leaks-title">
-            {loading || sorted.length === 0
-              ? 'Where money was lost'
-              : total > 0
-                ? `${formatGbp(total)} lost ${inSentence(periodLabel)}`
-                : `Nothing lost ${inSentence(periodLabel)}`}
-          </h2>
-          <p className="cx-card__subtitle">Where the money went, biggest first. Each one opens the list that fixes it.</p>
-        </div>
-      </div>
-
-      {loading ? (
-        <LoadingRegion label="money lost">
-          {[0, 1, 2, 3].map((k) => (
-            <Skeleton key={k} height={36} />
+    <section className="cx-conxv__part" aria-label={`${title}, ${total}`}>
+      <h3 className="cx-conxv__subhead">
+        <span>{title}</span>
+        <strong className="cx-num">{total}</strong>
+      </h3>
+      <div className="cx-conxv__bar" aria-hidden="true">
+        {lines
+          .filter((l) => l.gbp > 0)
+          .map((l, i) => (
+            <motion.span
+              key={l.id}
+              className={`cx-conxv__seg is-${l.tone}`}
+              initial={{ width: reduce ? `${(l.gbp / scale) * 100}%` : 0 }}
+              animate={{ width: `${(l.gbp / scale) * 100}%` }}
+              transition={reduce ? fade : { ...springFill, delay: 0.3 + i * 0.06 }}
+            />
           ))}
-        </LoadingRegion>
-      ) : sorted.length === 0 ? (
-        <p className="cx-card__subtitle">Causes appear here once the branch has its first booking.</p>
-      ) : (
-        <ul className="cx-leaks__list">
-          {sorted.map((l, k) => {
-            const meta = LEAK_LABEL[l.cause];
-            const side = (avg: number) => (l.rate - avg > 0.05 ? 'more' : l.rate - avg < -0.05 ? 'less' : 'same');
-            const g = side(l.groupAverageRate);
-            const n = side(l.nationalAverageRate);
-            const worse = g === 'more' && n === 'more';
-            const better = g === 'less' && n === 'less';
-            const word = { more: 'More than', less: 'Less than', same: 'Same as' };
-            const verdict =
-              g === n
-                ? `${word[g]} your group and the national average`
-                : `${word[g]} your group, ${word[n].toLowerCase()} the national average`;
-            return (
-              <motion.li
-                key={l.cause}
-                className="cx-leak"
-                initial={{ opacity: 0, y: reduce ? 0 : 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={reduce ? fade : { ...springFill, delay: 0.1 + k * STAGGER }}
-              >
-                <span className="cx-leak__icon" aria-hidden="true">
-                  <Icon name={meta.icon} size={14} />
-                </span>
-                <span className="cx-leak__main">
-                  <span className="cx-leak__name">{meta.label}</span>
-                  <span className={`cx-leak__verdict ${worse ? 'is-worse' : better ? 'is-better' : ''}`}>
-                    <Icon name={worse ? 'arrow-trend-up' : better ? 'check' : 'minus-small'} size={11} />
-                    {verdict}
-                  </span>
-                </span>
-                <Basis
-                  basis={`${meta.basis} It happened on ${pc(l.rate)} of bookings here; your group averages ${pc(l.groupAverageRate)} and all ConX pharmacies average ${pc(l.nationalAverageRate)}.`}
-                  className="cx-leak__gbp"
-                  label={`${meta.label} ${formatGbp(l.lostGbp)}. How it was worked out`}
-                >
-                  {formatGbp(l.lostGbp)}
-                </Basis>
-                <Link to={meta.href} className="cx-link cx-leak__action">
-                  {meta.action} <Icon name="arrow-right" size={12} />
-                </Link>
-              </motion.li>
-            );
-          })}
-        </ul>
-      )}
+      </div>
+      {note && <p className="cx-conxv__note">{note}</p>}
+      <ul className="cx-conxv__lines">
+        {lines.map((l) => (
+          <li key={l.id}>
+            <span className={`cx-conxv__swatch is-${l.tone}`} aria-hidden="true" />
+            <span className="cx-conxv__what">
+              {l.label}
+              <span className="cx-conxv__detail cx-num">{l.detail}</span>
+            </span>
+            <span className={`cx-conxv__amt cx-num${l.tone === 'free' ? ' is-free' : ''}`}>{l.amount}</span>
+          </li>
+        ))}
+      </ul>
+      {more}
     </section>
+  );
+}
+
+const gbp2 = (v: number) => v.toLocaleString('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** How a ConX charge was worked out: a week's share of a monthly price, or count × price (a discount shows the old price struck through). */
+function CostDetail({ c }: { c: ConxCostLine }) {
+  if (c.monthlyGbp !== undefined) return <>{formatGbp(c.monthlyGbp)} a month, a week&rsquo;s share</>;
+  if (c.unitGbp === null) return <>{c.count?.toLocaleString('en-GB')}, free on your plan</>;
+  return (
+    <>
+      {c.count?.toLocaleString('en-GB')} × {c.wasUnitGbp !== undefined && <s aria-label={`was ${gbp2(c.wasUnitGbp)}`}>{gbp2(c.wasUnitGbp)}</s>} {gbp2(c.unitGbp!)}
+    </>
   );
 }
 

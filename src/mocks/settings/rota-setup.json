@@ -12,18 +12,248 @@
   ],
   "value": {
     "mode": "pharmacy",
+    "perDay": {
+      "mon": 2,
+      "tue": 2,
+      "wed": 2,
+      "thu": 2,
+      "fri": 2,
+      "sat": null,
+      "sun": null
+    },
     "rooms": [
       {
         "id": "r1",
         "name": "Consultation room 1",
-        "services": "All services",
-        "capacity": 1
+        "services": "all",
+        "inUse": true,
+        "week": {
+          "mon": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "tue": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "wed": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "thu": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "fri": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "sat": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:00"
+              }
+            ]
+          }
+        }
       },
       {
         "id": "r2",
         "name": "Vaccination room",
-        "services": "Flu and travel vaccinations",
-        "capacity": 2
+        "services": [
+          "flu-nhs",
+          "flu-private",
+          "travel-vacc",
+          "pneumonia-vaccination-private",
+          "japanese-encephalitis-vaccination"
+        ],
+        "inUse": true,
+        "week": {
+          "mon": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "13:00"
+              },
+              {
+                "start": "14:00",
+                "end": "17:00"
+              }
+            ]
+          },
+          "tue": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "13:00"
+              },
+              {
+                "start": "14:00",
+                "end": "17:00"
+              }
+            ]
+          },
+          "wed": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "13:00"
+              },
+              {
+                "start": "14:00",
+                "end": "17:00"
+              }
+            ]
+          },
+          "thu": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "13:00"
+              },
+              {
+                "start": "14:00",
+                "end": "17:00"
+              }
+            ]
+          },
+          "fri": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "13:00"
+              },
+              {
+                "start": "14:00",
+                "end": "17:00"
+              }
+            ]
+          },
+          "sat": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "16:00"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "r4",
+        "name": "Room 3",
+        "services": [
+          "bp-check",
+          "weight"
+        ],
+        "inUse": true,
+        "week": {
+          "tue": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "16:00"
+              }
+            ]
+          },
+          "thu": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "16:00"
+              }
+            ]
+          }
+        },
+        "from": "2027-01-05"
+      },
+      {
+        "id": "r3",
+        "name": "Consultation room 2",
+        "services": "all",
+        "inUse": false,
+        "week": {
+          "mon": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "tue": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "wed": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "thu": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          },
+          "fri": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "18:00"
+              }
+            ]
+          }
+        }
       }
     ],
     "shift": {
@@ -31,6 +261,277 @@
       "end": "17:30",
       "breakStart": "13:00",
       "breakEnd": "13:30"
+    },
+    "changes": [
+      {
+        "id": "rc1",
+        "from": "2026-12-29",
+        "to": "2026-12-31",
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "perDay": 1,
+        "note": "Between Christmas and New Year",
+        "by": "Aisha Patel",
+        "at": "2026-12-02T09:10:00",
+        "times": [
+          {
+            "start": "10:00",
+            "end": "16:00"
+          }
+        ]
+      }
+    ],
+    "hoursByDay": {
+      "mon": {
+        "open": true,
+        "times": [
+          {
+            "start": "09:00",
+            "end": "13:00"
+          },
+          {
+            "start": "14:00",
+            "end": "17:30"
+          }
+        ]
+      },
+      "tue": {
+        "open": true,
+        "times": [
+          {
+            "start": "09:00",
+            "end": "13:00"
+          },
+          {
+            "start": "14:00",
+            "end": "17:30"
+          }
+        ]
+      },
+      "wed": {
+        "open": true,
+        "times": [
+          {
+            "start": "09:00",
+            "end": "13:00"
+          },
+          {
+            "start": "14:00",
+            "end": "17:30"
+          }
+        ]
+      },
+      "thu": {
+        "open": true,
+        "times": [
+          {
+            "start": "09:00",
+            "end": "13:00"
+          },
+          {
+            "start": "14:00",
+            "end": "17:30"
+          }
+        ]
+      },
+      "fri": {
+        "open": true,
+        "times": [
+          {
+            "start": "09:00",
+            "end": "13:00"
+          },
+          {
+            "start": "14:00",
+            "end": "17:30"
+          }
+        ]
+      },
+      "sat": {
+        "open": true,
+        "times": [
+          {
+            "start": "09:00",
+            "end": "17:00"
+          }
+        ]
+      }
+    },
+    "weeks": {
+      "2027-01-04": {
+        "hours": {
+          "sat": {
+            "open": false,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:00"
+              }
+            ]
+          }
+        },
+        "perDay": {
+          "mon": 3
+        }
+      }
+    },
+    "roomDays": {
+      "2026-12-10": {
+        "r1": {
+          "times": [
+            {
+              "start": "09:00",
+              "end": "12:30"
+            },
+            {
+              "start": "13:30",
+              "end": "18:00"
+            }
+          ]
+        }
+      }
+    },
+    "usualRota": {
+      "u2": {
+        "from": "2026-12-14",
+        "until": "2027-06-30",
+        "week": {
+          "mon": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          },
+          "tue": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          },
+          "wed": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          },
+          "thu": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          },
+          "fri": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          }
+        }
+      },
+      "u3": {
+        "from": "2026-12-14",
+        "until": "2027-06-30",
+        "week": {
+          "tue": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          },
+          "wed": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          },
+          "thu": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          },
+          "fri": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:30"
+              }
+            ]
+          },
+          "sat": {
+            "open": true,
+            "times": [
+              {
+                "start": "09:00",
+                "end": "17:00"
+              }
+            ]
+          }
+        }
+      },
+      "u5": {
+        "from": "2026-12-14",
+        "until": "2027-03-31",
+        "week": {
+          "wed": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "16:00"
+              }
+            ]
+          },
+          "thu": {
+            "open": true,
+            "times": [
+              {
+                "start": "10:00",
+                "end": "16:00"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "personDays": {
+      "2026-12-17": {
+        "u2": {
+          "off": true
+        }
+      }
     }
   }
 }

@@ -33,6 +33,22 @@
         "markupPct": 250
       }
     ],
-    "minimumGbp": 3.0
+    "minimumGbp": 3.0,
+    "own": [
+      {
+        "dmdId": "1071411000001101",
+        "name": "Sildenafil 100mg tablets",
+        "pack": "4 tablets",
+        "tariffGbp": 1.16,
+        "priceGbp": 14.99
+      },
+      {
+        "dmdId": "1110411000001102",
+        "name": "Ulipristal 30mg tablets",
+        "pack": "1 tablet",
+        "tariffGbp": 14.05,
+        "priceGbp": 24.99
+      }
+    ]
   }
 }

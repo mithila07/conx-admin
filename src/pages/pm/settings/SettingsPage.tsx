@@ -6,13 +6,15 @@ import { DEFAULT_SETTING, settingById } from '../../../lib/settings';
 import { sampleBranches } from '../../../lib/sample';
 import type { PmContext } from '../PmLayout';
 import type { PageProps } from './frame';
-import { NotificationsPage, MessageTemplatesPage, PlanPage } from './MessagePages';
+import { NotificationsPage, MessageTemplatesPage } from './MessagePages';
+import { PlanBillingPage } from './PlanBilling';
 import { DiscountCodesPage, PaymentMethodsPage, RefundRulesPage } from './PaymentPages';
 import { OpeningHoursPage, PharmacyDetailsPage } from './PharmacyPages';
 import { ConsultationPricesPage, DocumentFeesPage, MedicinePricingPage } from './PricePages';
 import { ShopProductsPage } from './ServicePages';
 import { ServicesPage } from './ServiceList';
-import { RotaSetupPage, TeamAlertsPage, UsersPage } from './TeamPages';
+import { RotaSetupPage, TeamAlertsPage } from './TeamPages';
+import { UsersPage } from './UsersPage';
 import { RecallSettingsPage } from './RecallSettings';
 import '../patients.css';
 import './settings.css';
@@ -34,7 +36,7 @@ const PAGES: Record<string, ComponentType<PageProps>> = {
   'message-templates': MessageTemplatesPage,
   recall: RecallSettingsPage,
   'team-alerts': TeamAlertsPage,
-  'plan-and-products': PlanPage,
+  'plan-and-billing': PlanBillingPage,
 };
 
 /**

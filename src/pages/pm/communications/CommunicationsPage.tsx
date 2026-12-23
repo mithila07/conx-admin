@@ -200,8 +200,8 @@ export function CommunicationsPage() {
               value={formatMoney(sms.length * smsGbp)}
               basis={`${sms.length} SMS at ${Math.round(smsGbp * 100)}p each, billed to your account. Email is free.`}
               sub={
-                <SettingsLink to="plan-and-products" reason={`${Math.round(smsGbp * 100)}p a message`}>
-                  Plan and products
+                <SettingsLink to="plan-and-billing" reason={`${Math.round(smsGbp * 100)}p a message`}>
+                  Plan and billing
                 </SettingsLink>
               }
             />

@@ -12,7 +12,7 @@ import './calendar.css';
  */
 
 export type Column = { id: string; name: string; kind: 'person' | 'room' | 'unassigned' };
-export type Away = { id: string; personId: string; start: string; end: string; reason: UnavailabilityReason; note: string | null };
+export type Away = { id: string; personId: string; start: string; end: string; reason: UnavailabilityReason; note: string | null; /** Rooms: what the room is closed for, such as Cleaning. */ label?: string };
 type Range = [number, number];
 
 /** Minutes on screen per pixel row: one minute is this many pixels. */
@@ -62,6 +62,9 @@ function gaps(from: number, to: number, covered: Range[]): Range[] {
   if (at < to) out.push([at, to]);
   return out.filter(([a, b]) => b > a);
 }
+
+/** Outside the day's opening times, including the gap between two of them. */
+const closedParts = (h: ReturnType<typeof hoursOn>, from: number, to: number) => gaps(from, to, h.times.map((t) => [minutesOf(t.start), minutesOf(t.end)] as Range));
 
 /** Side-by-side lanes for bookings that overlap in one column. */
 function lanes(list: Appointment[]) {
@@ -222,8 +225,7 @@ function DayColumn({ c, day, h, from, to, y, height, ticks, nowLine, live, p }: 
   const mine = live.filter((a) => a.start.startsWith(day) && (c.kind === 'unassigned' ? !a.clinician : c.kind === 'room' ? a.room?.id === c.id : a.clinician?.id === c.id));
   const placed = lanes(mine);
   const shifts = p.shifts.filter((s) => s.personId === c.id && s.date === day).map((s) => [minutesOf(s.start), minutesOf(s.end)] as Range);
-  const openFrom = h.open ? minutesOf(h.start) : to;
-  const openTo = h.open ? minutesOf(h.end) : to;
+  const shut = closedParts(h, from, to);
   const away = p.away.filter((b) => b.personId === c.id && b.start.startsWith(day));
   const free = p.free.filter((s) => s.personId === c.id && isoLocal(s.start) === day);
 
@@ -234,14 +236,15 @@ function DayColumn({ c, day, h, from, to, y, height, ticks, nowLine, live, p }: 
         <Closed a={from} b={to} y={y} why={h.why ?? 'Closed'} />
       ) : (
         <>
-          <Closed a={from} b={openFrom} y={y} why="Closed" />
-          <Closed a={openTo} b={to} y={y} why="Closed" />
-          {c.kind === 'person' && gaps(openFrom, openTo, shifts).map(([a, b]) => <NoRota key={a} a={a} b={b} y={y} label="Not on the rota" onRota={p.onRota} />)}
+          {shut.map(([a, b]) => (
+            <Closed key={a} a={a} b={b} y={y} why="Closed" />
+          ))}
+          {c.kind !== 'unassigned' && gaps(from, to, [...shifts, ...shut]).map(([a, b]) => <NoRota key={a} a={a} b={b} y={y} label={c.kind === 'room' ? 'Room not open' : 'Not on the rota'} onRota={p.onRota} />)}
         </>
       )}
       {away.map((b) => (
-        <div key={b.id} className="cx-cal__away" style={{ top: y(mins(b.start)), height: (mins(b.end) - mins(b.start)) * PX }} title={`${REASON[b.reason]}${b.note ? `: ${b.note}` : ''}, ${b.start.slice(11, 16)} to ${b.end.slice(11, 16)}`}>
-          <span>{REASON[b.reason]}</span>
+        <div key={b.id} className="cx-cal__away" style={{ top: y(mins(b.start)), height: (mins(b.end) - mins(b.start)) * PX }} title={`${b.label ?? REASON[b.reason]}${b.note ? `: ${b.note}` : ''}, ${b.start.slice(11, 16)} to ${b.end.slice(11, 16)}`}>
+          <span>{b.label ?? REASON[b.reason]}</span>
         </div>
       ))}
       {free.map((s) => {
@@ -271,8 +274,7 @@ function DayColumn({ c, day, h, from, to, y, height, ticks, nowLine, live, p }: 
 
 function WeekColumn({ h, from, to, y, height, ticks, nowLine, live, p }: ColProps & { h: ReturnType<typeof hoursOn> & { day: string } }) {
   const day = h.day;
-  const openFrom = h.open ? minutesOf(h.start) : to;
-  const openTo = h.open ? minutesOf(h.end) : to;
+  const shut = closedParts(h, from, to);
   const onShift = p.shifts.filter((s) => s.date === day).map((s) => [minutesOf(s.start), minutesOf(s.end)] as Range);
   const mine = live.filter((a) => a.start.startsWith(day));
   const placed = lanes(mine);
@@ -288,9 +290,10 @@ function WeekColumn({ h, from, to, y, height, ticks, nowLine, live, p }: ColProp
         <Closed a={from} b={to} y={y} why={h.why ?? 'Closed'} />
       ) : (
         <>
-          <Closed a={from} b={openFrom} y={y} why="Closed" />
-          <Closed a={openTo} b={to} y={y} why="Closed" />
-          {gaps(openFrom, openTo, onShift).map(([a, b]) => (
+          {shut.map(([a, b]) => (
+            <Closed key={a} a={a} b={b} y={y} why="Closed" />
+          ))}
+          {gaps(from, to, [...onShift, ...shut]).map(([a, b]) => (
             <NoRota key={a} a={a} b={b} y={y} label="No one on the rota" onRota={p.onRota} />
           ))}
         </>

@@ -3,10 +3,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SETTING_GROUPS, searchSettings } from '../../lib/settings';
 import { SearchInput } from '../astryx/SearchInput';
 import { Icon } from '../ui/Icon';
+import { useMock } from '../../lib/useMock';
+import { billingNeedsAction, billingReview } from '../../lib/billing';
+import type { PlanAndBilling, SettingFile } from '../../types/contract';
 import logoUrl from '../../assets/conx-logo.svg';
 
 /**
- * The list's headings. Team alerts and Plan and products are one setting each, so they share a
+ * The list's headings. Team alerts and Plan and billing are one setting each, so they share a
  * heading: every setting sits under one, and no heading repeats the setting's own name.
  */
 const SECTIONS = [
@@ -42,6 +45,9 @@ export function SettingsNav({ current, base = '/pm/settings', initialQuery = '',
   const forWhat = params.get('for');
   const keep = only ? `?${new URLSearchParams({ only: only.join(','), ...(forWhat ? { for: forWhat } : {}) })}` : '';
   const hits = searchSettings(q).filter((h) => !only || only.includes(h.def.id));
+  // A red dot on Plan and billing when it needs the manager
+  const bill = useMock<SettingFile<PlanAndBilling>>('settings/plan-and-billing');
+  const billDot = billingNeedsAction(bill.data ? billingReview(bill.data.value, params.get('billing')) : null);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -101,7 +107,14 @@ export function SettingsNav({ current, base = '/pm/settings', initialQuery = '',
                         <Link to={`${base}/${def.id}${keep}`} className={`cx-setnav__item ${on ? 'is-on' : ''}`} aria-current={on ? 'page' : undefined}>
                           <Icon name={def.icon} size={15} />
                           <span className="cx-setnav__text">
-                            <span>{def.title}</span>
+                            <span>
+                              {def.title}
+                              {def.id === 'plan-and-billing' && billDot && (
+                                <span className="cx-setnav__dot">
+                                  <span className="cx-visually-hidden">, needs attention</span>
+                                </span>
+                              )}
+                            </span>
                             {oldName && <span className="cx-setnav__was">Was “{oldName}”</span>}
                             {/* Shown on the index page below 1200 wide */}
                             <span className="cx-setnav__desc">{def.summary}</span>

@@ -7,12 +7,12 @@
     {
       "by": "Aisha Patel",
       "at": "2026-12-01T09:30:00",
-      "what": "Invited Sofia Marques"
+      "what": "Added Sofia Marques"
     },
     {
       "by": "Aisha Patel",
       "at": "2026-08-31T09:00:00",
-      "what": "Deactivated Ben Whitaker"
+      "what": "Disabled Ben Whitaker"
     }
   ],
   "value": [
@@ -21,8 +21,12 @@
       "name": "Aisha Patel",
       "email": "aisha.patel@riversidepharmacy.example",
       "mobile": "07700 900101",
-      "role": "manager",
+      "joinedOn": "2026-10-22",
+      "roles": [
+        "customer-support-manager"
+      ],
       "status": "active",
+      "sms": true,
       "lastSignedIn": "2026-12-08T08:41:00",
       "healthyaSupport": false,
       "ilm": {
@@ -35,8 +39,12 @@
       "name": "Priya Shah",
       "email": "priya.shah@riversidepharmacy.example",
       "mobile": "07700 900102",
-      "role": "prescriber",
+      "joinedOn": "2026-10-22",
+      "roles": [
+        "prescriber"
+      ],
       "status": "active",
+      "sms": true,
       "lastSignedIn": "2026-12-08T08:55:00",
       "healthyaSupport": false,
       "ilm": {
@@ -49,8 +57,13 @@
       "name": "Daniel Okoye",
       "email": "daniel.okoye@riversidepharmacy.example",
       "mobile": "07700 900103",
-      "role": "pharmacist",
+      "joinedOn": "2026-10-26",
+      "roles": [
+        "non-prescriber",
+        "customer-support"
+      ],
       "status": "active",
+      "sms": false,
       "lastSignedIn": "2026-12-07T17:12:00",
       "healthyaSupport": false,
       "ilm": {
@@ -63,8 +76,12 @@
       "name": "Megan Lloyd",
       "email": "megan.lloyd@riversidepharmacy.example",
       "mobile": "07700 900104",
-      "role": "counter",
+      "joinedOn": "2026-11-02",
+      "roles": [
+        "customer-support"
+      ],
       "status": "active",
+      "sms": false,
       "lastSignedIn": "2026-12-05T12:30:00",
       "healthyaSupport": false,
       "ilm": {
@@ -77,8 +94,12 @@
       "name": "Sofia Marques",
       "email": "sofia.marques@riversidepharmacy.example",
       "mobile": "07700 900105",
-      "role": "nurse",
-      "status": "invited",
+      "joinedOn": "2026-12-01",
+      "roles": [
+        "non-prescriber"
+      ],
+      "status": "active",
+      "sms": false,
       "lastSignedIn": null,
       "healthyaSupport": false,
       "ilm": null
@@ -88,8 +109,12 @@
       "name": "Ben Whitaker",
       "email": "ben.whitaker@riversidepharmacy.example",
       "mobile": "07700 900106",
-      "role": "hcsw",
-      "status": "deactivated",
+      "joinedOn": "2026-08-03",
+      "roles": [
+        "customer-support"
+      ],
+      "status": "disabled",
+      "sms": false,
       "lastSignedIn": "2026-08-30T14:05:00",
       "healthyaSupport": false,
       "ilm": {
@@ -99,11 +124,13 @@
     },
     {
       "id": "u0",
-      "name": "Healthya support",
+      "name": "Tom Reid",
       "email": "support@healthya.example",
       "mobile": "",
-      "role": "support",
+      "joinedOn": "2026-10-22",
+      "roles": [],
       "status": "active",
+      "sms": false,
       "lastSignedIn": "2026-11-27T11:02:00",
       "healthyaSupport": true,
       "ilm": null

@@ -3,6 +3,7 @@
  * times and amounts, and the checks run before saving. Shared by the list and the service page.
  */
 import type { Appointment, AppointmentKind, JourneyStepKind, MessageMoment, NotificationSettings, ServiceSetting, SettingsUser } from '../types/contract';
+import { isClinical } from './users';
 import { TODAY, day, money } from './settings';
 
 export const KINDS: { kind: AppointmentKind; label: string; icon: string; defaultMins: number }[] = [
@@ -14,22 +15,12 @@ export const kindLabel = (k: AppointmentKind) => KINDS.find((x) => x.kind === k)
 
 export const MOMENTS: { moment: MessageMoment; label: string }[] = [
   { moment: 'confirmed', label: 'Booking confirmed' },
-  { moment: 'moved', label: 'Booking moved' },
+  { moment: 'moved', label: 'Booking rescheduled' },
   { moment: 'cancelled', label: 'Booking cancelled' },
   { moment: 'aftercare', label: 'Aftercare' },
 ];
 
 /** Roles that can deliver a consultation. */
-export const CLINICAL_ROLES = ['prescriber', 'pharmacist', 'nurse'];
-export const ROLE_NAMES: Record<string, string> = {
-  manager: 'Manager',
-  prescriber: 'Pharmacist prescriber',
-  pharmacist: 'Pharmacist',
-  nurse: 'Nurse',
-  hcsw: 'Healthcare support worker',
-  counter: 'Counter and support staff',
-  support: 'Healthya support',
-};
 
 /** "1 day", "2 hours", "3 months". */
 export const amount = (n: number, unit: string) => {
@@ -42,6 +33,12 @@ export const pgdExpired = (x: ServiceSetting) => !!x.readiness.pgdExpiresOn && x
 export const hasPrivatePrice = (x: ServiceSetting) => x.funding === 'private' || x.journey.privateIfNotNhsEligible === true;
 
 export type Check = { id: string; done: boolean; label: string; short: string; fix: string };
+
+/**
+ * PGD signing and iLM training come with the iLM link (phase 2, 2027). Until then they aren't checked,
+ * shown or filtered on. Turn this on to bring them back everywhere at once.
+ */
+export const PGD_CHECKS = false;
 
 /** The "Ready to offer" checklist. A service can't be offered until every item is done. */
 export function readiness(x: ServiceSetting, rooms: boolean): Check[] {
@@ -69,7 +66,10 @@ export function readiness(x: ServiceSetting, rooms: boolean): Check[] {
       short: rooms ? 'No room' : 'No one assigned',
       fix: rooms ? 'Choose a room under Who and how.' : 'Choose who delivers it under Who and how.',
     },
-  ];
+  ]
+    .filter((c) => PGD_CHECKS || (c.id !== 'pgd' && c.id !== 'trained'))
+    // Who delivers it is no longer chosen per service; only rooms are.
+    .filter((c) => rooms || c.id !== 'assigned');
   if (hasPrivatePrice(x)) {
     checks.push({ id: 'price', done: x.price.privatePriceGbp !== null && Number.isFinite(x.price.privatePriceGbp), label: 'Price set', short: 'No price', fix: 'Set a price under Price and payment.' });
   }
@@ -82,7 +82,7 @@ export const isReady = (x: ServiceSetting, rooms: boolean) => gaps(x, rooms).len
 export function serviceErrors(x: ServiceSetting): Record<string, string> {
   const e: Record<string, string> = {};
   if (x.types.length === 0) e.types = 'Tick at least one way to see patients.';
-  for (const t of x.types) if (!(t.lengthMins >= 5)) e[`length-${t.kind}`] = 'At least 5 minutes.';
+  if (x.types.some((t) => !(t.lengthMins >= 5))) e.length = 'At least 5 minutes.';
   const b = x.booking;
   if (!(b.minNotice.amount >= 0)) e.minNotice = 'Enter 0 or more.';
   if (!(b.maxAhead.amount >= 1)) e.maxAhead = 'Enter 1 or more.';
@@ -105,7 +105,6 @@ export function serviceErrors(x: ServiceSetting): Record<string, string> {
   });
   if (!(x.messages.aftercare.afterAmount >= 0)) e.aftercare = 'Enter 0 or more.';
   if (x.followUp.dueBack && !(x.followUp.dueBack.amount >= 1)) e.dueBack = 'Enter 1 or more.';
-  if (x.website.show && !x.website.displayName.trim()) e.displayName = 'Enter the name patients see.';
   return e;
 }
 
@@ -121,13 +120,13 @@ export function branchMessageDefaults(n: NotificationSettings | null): ServiceSe
       { moment: 'cancelled', email: c.email, sms: false },
       { moment: 'aftercare', email: true, sms: false },
     ],
-    reminders: [{ amount: 1, unit: 'days', channel: r.sms && !r.email ? 'sms' : 'email' }],
+    reminders: [{ amount: 1, unit: 'days', channel: r.sms && r.email ? 'both' : r.sms ? 'sms' : 'email' }],
     aftercare: { afterAmount: 2, afterUnit: 'hours', templateId: null },
   };
 }
 
-/** Team members who can be chosen to deliver a service: clinical roles, not deactivated. */
-export const deliverers = (users: SettingsUser[]) => users.filter((u) => CLINICAL_ROLES.includes(u.role) && u.status !== 'deactivated' && !u.healthyaSupport);
+/** Team members who can be chosen to deliver a service: clinical roles, not disabled. */
+export const deliverers = (users: SettingsUser[]) => users.filter((u) => isClinical(u) && u.status === 'active' && !u.healthyaSupport);
 /** Team members who can get an email alert. */
 export const alertable = (users: SettingsUser[]) => users.filter((u) => u.status === 'active' && !u.healthyaSupport);
 

@@ -80,7 +80,7 @@ function Row({ step, index, count, disabled, error, onLabel, onMove, reduced }: 
 
 /**
  * The steps a patient goes through to book, in order. Drag by the handle, or use Move up and
- * Move down. Book appointment is always last and can't be moved. Rows follow the pointer 1:1
+ * Move down. Every step can move, Book appointment included. Rows follow the pointer 1:1
  * and settle on a critically damped spring; with reduced motion they cross-fade instead.
  */
 export function JourneySteps({ steps, onChange, disabled = false, errors = {} }: Props) {
@@ -99,10 +99,9 @@ export function JourneySteps({ steps, onChange, disabled = false, errors = {} }:
     const same = get(want.dir);
     (same && !same.disabled && same.getAttribute('aria-disabled') !== 'true' ? same : get(want.dir === 'up' ? 'down' : 'up'))?.focus();
   });
-  const movable = steps.filter((s) => s.kind !== 'book');
-  const book = steps.find((s) => s.kind === 'book');
+  const movable = steps;
 
-  const reorder = (kinds: JourneyStepKind[]) => onChange([...kinds.map((k) => movable.find((s) => s.kind === k)!), ...(book ? [book] : [])]);
+  const reorder = (kinds: JourneyStepKind[]) => onChange(kinds.map((k) => movable.find((s) => s.kind === k)!));
   const move = (i: number, by: -1 | 1) => {
     const kinds = movable.map((s) => s.kind);
     const j = i + by;
@@ -129,31 +128,6 @@ export function JourneySteps({ steps, onChange, disabled = false, errors = {} }:
           />
         ))}
       </Reorder.Group>
-      {book && (
-        <div className="cx-journey__step is-fixed">
-          <span className="cx-journey__handle is-off" aria-hidden="true">
-            <Icon name="lock" size={13} />
-          </span>
-          <span className="cx-journey__num cx-num" aria-hidden="true">
-            {steps.length}
-          </span>
-          <div className="cx-journey__fields" data-invalid={errors.book ? true : undefined}>
-            <p className="cx-journey__kind">
-              <span className="cx-visually-hidden">Step {steps.length}: </span>
-              {STEP_NAMES.book} <span className="cx-set__muted">· always last</span>
-            </p>
-            <TextInput
-              label="Label patients see"
-              value={book.label}
-              isDisabled={disabled}
-             
-              status={errors.book ? { type: 'error', message: errors.book } : undefined}
-              onChange={(v: string) => onChange(steps.map((x) => (x.kind === 'book' ? { ...x, label: v.slice(0, 40) } : x)))}
-            />
-          </div>
-          <span className="cx-journey__move" aria-hidden="true" />
-        </div>
-      )}
       <p className="cx-visually-hidden cx-journey__said" role="status">
         {said}
       </p>

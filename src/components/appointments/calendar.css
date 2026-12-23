@@ -432,3 +432,130 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.cx-rota__need {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+  color: var(--conx-text-secondary);
+}
+.cx-rota__need.is-short {
+  color: var(--conx-warning-text);
+}
+
+/* Rooms week by week: a cell opens a popover for that day only */
+.cx-roomweek {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-200);
+}
+.cx-roomweek__state {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  margin: 0;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-roomweek__state strong {
+  color: var(--conx-warning-text);
+}
+.cx-roomweek__closeweek {
+  margin-top: var(--conx-space-100);
+  align-self: flex-start;
+}
+.cx-roomweek__cell {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--conx-space-100);
+  border: 1px solid transparent;
+  border-radius: var(--conx-radius-sm);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.cx-roomweek__cell:hover {
+  border-color: var(--conx-border-hover);
+  background: var(--conx-surface-hover);
+}
+.cx-roomweek__cell:focus-visible {
+  outline: 2px solid var(--conx-focus-ring);
+  outline-offset: 1px;
+}
+.cx-roomweek__cell.is-changed {
+  border-color: var(--conx-warning-fill);
+}
+.cx-roomweek__tag {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-warning-text);
+}
+.cx-roomweek__pop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-200);
+}
+.cx-roomweek__pop h3 {
+  margin: 0;
+  font-size: var(--conx-text-md);
+}
+.cx-roomweek__pop .cx-set__help {
+  margin: 0;
+}
+.cx-roomweek__only {
+  margin: 0;
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-warning-text);
+}
+.cx-roomweek__part {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--conx-space-200);
+}
+.cx-roomweek__part > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.cx-roomweek__parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-roomweek__parts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--conx-text-sm);
+}
+.cx-roomweek__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--conx-space-200);
+}
+@media (pointer: coarse) {
+  .cx-roomweek__cell {
+    min-height: 44px;
+  }
+}
+.cx-roomweek__cell > * {
+  display: block;
+}
+.cx-roomweek__cell.is-locked {
+  cursor: default;
+}
+.cx-roomweek__cell.is-locked:hover {
+  border-color: transparent;
+  background: none;
+}
+.cx-rota__editcell .cx-rota__shift strong,
+.cx-rota__editcell .cx-rota__away {
+  display: block;
+}
+.cx-rota__editcell .cx-rota__off {
+  display: block;
+  min-height: 40px;
+}

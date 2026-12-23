@@ -7,7 +7,6 @@ import type { ActionItem, Metric } from '../../types/contract';
 import type { FunnelStage } from '../../components/data/FunnelChart';
 import type { Product } from '../../components/data/ProductList';
 import type { Goal, WeekMark } from '../../components/data/GoalsAndStreak';
-import type { Milestone } from '../../components/data/MilestoneShelf';
 import type { SetupStep } from '../../components/data/SetupChecklist';
 
 export const metrics: Record<string, Metric> = {
@@ -174,10 +173,3 @@ export const goals: Goal[] = [
 ];
 
 export const weeks: WeekMark[] = ['not-clean', 'clean', 'clean', 'paused', 'clean', 'clean', 'not-clean', 'clean', 'clean', 'clean', 'clean', 'current'];
-
-export const milestones: Milestone[] = [
-  { id: 'm1', label: 'First Pharmacy First consultation', icon: 'stethoscope', earnedOn: '2026-10-14' },
-  { id: 'm2', label: 'All switched-on services ready', icon: 'badge-check', earnedOn: '2026-11-02' },
-  { id: 'm3', label: '12-week clean streak', icon: 'flame', earnedOn: null, progress: '4 of 12 weeks' },
-  { id: 'm4', label: 'First Recall campaign', icon: 'megaphone', earnedOn: null, progress: 'Needs Recall' },
-];

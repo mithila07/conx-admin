@@ -1,18 +1,25 @@
 import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { OverflowList } from '@astryxdesign/core/OverflowList';
+import { Popover } from '@astryxdesign/core/Popover';
 import type { ReactNode } from 'react';
 import { inSentence } from '../../lib/period';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
 import type { LoadState, Money, PmHome } from '../../types/contract';
-import { fade, springFill } from '../../lib/motion';
 import { formatGbp } from '../../lib/format';
 import { Icon } from '../ui/Icon';
-import { Basis, Gbp, Num } from '../ui/Money';
+import { Basis, Gbp } from '../ui/Money';
 import { EmptyView, ErrorView, LoadingRegion, Skeleton } from '../ui/States';
 import './moneysummary.css';
 
 type Props = {
   money: PmHome['money'] | null;
+  /** How the appointments became consultations. Left out: only the £ figures show. */
+  consultations?: PmHome['consultations'];
+  /** What was delivered, for the counts by service. */
+  services?: { name: string; thisWeek: number }[];
+  /** Things on the Recover list. */
+  recoverCount?: number;
   periodLabel: string; // "This week"
   state?: LoadState;
   onRetry?: () => void;
@@ -36,19 +43,17 @@ export function moneyDelta(m: Money, higherIsBetter: boolean | null): { label: s
 }
 
 /**
- * The page's one highlighted card: what the branch earned, lost and left untapped,
- * and how much of the possible total it kept.
+ * The page's one highlighted card: how the appointments became consultations and what each step
+ * was worth, then what the branch earned, lost and can still get back.
  */
-export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, recoverHref = '#recover' }: Props) {
-  const reduce = useReducedMotion();
-
+export function MoneySummary({ money, consultations, services = [], recoverCount, periodLabel, state = 'ready', onRetry, recoverHref = '#recover' }: Props) {
   if (state === 'loading' || (state === 'ready' && !money)) {
     return (
       <section className="cx-money">
         <LoadingRegion label="money this week">
           <Skeleton width="30%" height={16} />
           <div className="cx-money__figures">
-            {[0, 1, 2].map((k) => (
+            {[0, 1, 2, 3].map((k) => (
               <div key={k} className="cx-money__fig">
                 <Skeleton width="40%" height={12} />
                 <Skeleton width="70%" height={40} />
@@ -56,7 +61,8 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
               </div>
             ))}
           </div>
-          <Skeleton height={14} />
+          <Skeleton width="40%" height={16} />
+          <Skeleton height={132} />
         </LoadingRegion>
       </section>
     );
@@ -85,13 +91,7 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
   }
 
   const { earned, lost, untapped, toRecover } = money;
-  const possible = earned.gbp + lost.gbp + untapped.gbp;
-  const kept = possible > 0 ? (earned.gbp / possible) * 100 : 0;
-  const segs = [
-    { key: 'earned', label: 'Earned', gbp: earned.gbp },
-    { key: 'lost', label: 'Lost', gbp: lost.gbp },
-    { key: 'untapped', label: 'You could earn, at least', gbp: untapped.gbp },
-  ];
+  const used = services.filter((s) => s.thisWeek > 0).sort((a, b) => b.thisWeek - a.thisWeek);
 
   return (
     <section className="cx-money" aria-labelledby="cx-money-title">
@@ -100,18 +100,28 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
           <h2 className="cx-money__title" id="cx-money-title">
             Money {inSentence(periodLabel)}
           </h2>
-          <p className="cx-money__sub">Your prices × what was delivered, compared with {earned.compareLabel}. Hover a figure to see how it was worked out.</p>
+          <p className="cx-money__sub">Your prices × what was delivered, compared with {earned.compareLabel}. Hover a £ to see how it was worked out.</p>
         </div>
-        <Link to={recoverHref} className="cx-money__recover">
-          <span className="cx-money__recover-icon" aria-hidden="true">
-            <Icon name="hand-holding-usd" size={16} />
-          </span>
-          <span>
-            <span className="cx-money__recover-value cx-num">{formatGbp(toRecover.gbp)}</span> still to recover
-          </span>
-          <Icon name="arrow-small-right" size={14} className="cx-money__recover-go" />
-        </Link>
+        {consultations && (
+          <dl className="cx-money__facts">
+            <div>
+              <dt>Average time</dt>
+              <dd>
+                <strong className="cx-num">{consultations.averageMins} min</strong>{' '}
+                {consultations.remote === 0 ? 'all face to face' : `${consultations.remote} by video or phone`}
+              </dd>
+            </div>
+            <div>
+              <dt>Services used</dt>
+              <dd>
+                <strong className="cx-num">{used.length}</strong> of {consultations.servicesOn} switched on
+              </dd>
+            </div>
+          </dl>
+        )}
       </div>
+
+      {consultations && <Week c={consultations} services={used} periodLabel={periodLabel} />}
 
       <div className="cx-money__figures">
         <Figure
@@ -120,56 +130,182 @@ export function MoneySummary({ money, periodLabel, state = 'ready', onRetry, rec
           money={earned}
           delta={moneyDelta(earned, true)}
           extra={
-            <span className="cx-money__split cx-num">
-              Online {formatGbp(earned.onlineGbp)} · In pharmacy {formatGbp(earned.inPharmacyGbp)}
-            </span>
+            consultations && (
+              <span className="cx-money__split cx-num">
+                {formatGbp(consultations.savedGbp)} consultations, {formatGbp(earned.gbp - consultations.savedGbp)} orders
+              </span>
+            )
           }
         />
-        <Figure kind="lost" label="Lost" money={lost} delta={moneyDelta(lost, false)} extra={<span className="cx-money__split">Money that's gone</span>} />
+        <Figure
+          kind="lost"
+          label="Lost"
+          money={lost}
+          delta={moneyDelta(lost, false)}
+          extra={<span className="cx-money__split">No-shows and unsaved notes</span>}
+        />
+        <Figure
+          kind="recover"
+          label="Can still come in"
+          money={toRecover}
+          delta={null}
+          extra={
+            <>
+              {recoverCount !== undefined && (
+                <span className="cx-money__split">
+                  {recoverCount} {recoverCount === 1 ? 'thing' : 'things'} to do
+                </span>
+              )}
+              <Link to={recoverHref} className="cx-link cx-money__go">
+                See what to do <Icon name="arrow-right" size={12} />
+              </Link>
+            </>
+          }
+        />
         <Figure
           kind="untapped"
-          label="Untapped"
+          label="You could earn"
           prefix="at least"
           money={untapped}
           delta={moneyDelta(untapped, null)}
-          extra={<span className="cx-money__split">A minimum, never a promise</span>}
+          extra={<span className="cx-money__split">From services you offer</span>}
         />
       </div>
-
-      <div className="cx-money__kept">
-        <p className="cx-money__kept-line">
-          Kept{' '}
-          <strong>
-            <Num value={kept} decimals={0} suffix="%" />
-          </strong>{' '}
-          of what the branch could have earned {inSentence(periodLabel)}
-        </p>
-        <div
-          className="cx-money__bar"
-          role="img"
-          aria-label={`Earned ${formatGbp(earned.gbp)}, lost ${formatGbp(lost.gbp)}, could earn at least ${formatGbp(untapped.gbp)}. Kept ${Math.round(kept)}%.`}
-        >
-          {segs.map((s, i) => (
-            <motion.span
-              key={s.key}
-              className={`cx-money__seg is-${s.key}`}
-              style={{ flexGrow: s.gbp, flexBasis: 0 }}
-              initial={{ scaleX: reduce ? 1 : 0, opacity: reduce ? 0 : 1 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={reduce ? fade : { ...springFill, delay: 0.25 + i * 0.12 }}
-            />
-          ))}
-        </div>
-        <ul className="cx-money__key" aria-hidden="true">
-          {segs.map((s) => (
-            <li key={s.key}>
-              <span className={`cx-money__dot is-${s.key}`} />
-              {s.label} <strong className="cx-num">{formatGbp(s.gbp)}</strong>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
+  );
+}
+
+/* ---------------- How the appointments became consultations ---------------- */
+
+function Week({ c, services, periodLabel }: { c: PmHome['consultations']; services: NonNullable<Props['services']>; periodLabel: string }) {
+  const neverStarted = c.didNotAttend + c.cancelledLate;
+  const started = c.saved + c.unsaved;
+  const due = started + neverStarted;
+  const diff = c.compareDue === null ? null : due - c.compareDue;
+  const share = (n: number) => `${due > 0 ? Math.round((n / due) * 100) : 0}% of the ${due}`;
+
+  const steps: { key: string; count: number; label: string; share: string; note?: string; loss?: { gbp: number; basis: string; text: string; link: string; href: string } }[] = [
+    {
+      key: 'due',
+      count: due,
+      label: 'Appointments scheduled',
+      share: `Booked for ${inSentence(periodLabel)}`,
+      note: `${c.bookedOnline} online, ${due - c.bookedOnline} in the pharmacy`,
+    },
+    {
+      key: 'started',
+      count: started,
+      label: 'Consultations started',
+      share: share(started),
+      note: 'Every appointment started',
+      loss: neverStarted
+        ? {
+            gbp: c.neverStartedGbp,
+            basis: `The price of the ${neverStarted} that never started: ${c.didNotAttend} didn’t attend and ${c.cancelledLate} cancelled late.`,
+            text: `lost: ${neverStarted} didn’t come`,
+            link: 'Rebook',
+            href: '/pm/appointments?view=list&v=rebook',
+          }
+        : undefined,
+    },
+    {
+      key: 'saved',
+      count: c.saved,
+      label: 'Completed and saved',
+      share: share(c.saved),
+      note: 'Every consultation was saved',
+      loss: c.unsaved
+        ? {
+            gbp: c.unsavedGbp,
+            basis: `The price of the ${c.unsaved} started and not saved. Without saved notes there is nothing to claim.`,
+            text: `waiting: ${c.unsaved} not saved`,
+            link: 'Finish notes',
+            href: '/pm/appointments?view=list&v=past',
+          }
+        : undefined,
+    },
+    {
+      key: 'prescription',
+      count: c.prescriptions,
+      label: 'Prescriptions issued',
+      share: `From the ${c.saved} completed`,
+      note: 'No fee of their own',
+    },
+  ];
+
+  return (
+    <div className="cx-week">
+      <ol className="cx-week__steps" aria-label={`Consultations ${inSentence(periodLabel)}`}>
+        {steps.map((s) => (
+          <li key={s.key} className="cx-step">
+            <strong className="cx-step__count cx-num">{s.count}</strong>
+            <span className="cx-step__what">
+              <span className="cx-step__label">{s.label}</span>
+              {s.key === 'due' && diff !== null ? (
+                <span className={`cx-money__delta cx-num is-${diff > 0 ? 'success' : diff < 0 ? 'critical' : 'neutral'}`}>
+                  <Icon name={diff > 0 ? 'arrow-trend-up' : diff < 0 ? 'arrow-trend-down' : 'minus-small'} size={12} />
+                  {diff === 0 ? `No change vs ${c.compareLabel}` : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} vs ${c.compareLabel}`}
+                </span>
+              ) : (
+                <span className="cx-step__share cx-num">{s.share}</span>
+              )}
+            </span>
+            <span className="cx-step__line">
+              {s.loss ? (
+                <>
+                  <span className="cx-step__loss">
+                    <Basis basis={s.loss.basis} label={`${formatGbp(s.loss.gbp)} ${s.loss.text}. How it was worked out`}>
+                      <strong className="cx-num">{formatGbp(s.loss.gbp)}</strong>
+                    </Basis>{' '}
+                    {s.loss.text}
+                  </span>
+                  <Link to={s.loss.href} className="cx-link cx-money__go">
+                    {s.loss.link} <Icon name="arrow-right" size={12} />
+                  </Link>
+                </>
+              ) : (
+                <span className="cx-step__share">{s.note}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      {services.length > 0 && (
+        <div className="cx-week__foot">
+          <span className="cx-step__share">Completed by service</span>
+          {/* One line: services that don't fit go behind the three-dot button */}
+          <OverflowList
+            className="cx-week__services"
+            gap={2}
+            minVisibleItems={1}
+            overflowRenderer={(hidden) => (
+              <Popover
+                label="More services"
+                alignment="end"
+                content={
+                  <ul className="cx-week__more">
+                    {hidden.map(({ index }) => (
+                      <li key={services[index].name}>
+                        {services[index].name} <strong className="cx-num">{services[index].thisWeek}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                }
+              >
+                <IconButton label={`Show ${hidden.length} more ${hidden.length === 1 ? 'service' : 'services'}`} icon={<Icon name="menu-dots" size={14} />} variant="secondary" size="sm" />
+              </Popover>
+            )}
+          >
+            {services.map((s) => (
+              <span key={s.name} className="cx-week__pill">
+                {s.name} <strong className="cx-num">{s.thisWeek}</strong>
+              </span>
+            ))}
+          </OverflowList>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -181,7 +317,7 @@ function Figure({
   delta,
   extra,
 }: {
-  kind: 'earned' | 'lost' | 'untapped';
+  kind: 'earned' | 'lost' | 'recover' | 'untapped';
   label: string;
   prefix?: string;
   money: Money;

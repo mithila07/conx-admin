@@ -1,0 +1,420 @@
+{
+  "lastChanged": {
+    "by": "Martin Hale",
+    "at": "2026-09-14T11:20:00",
+    "what": "Changed the billing email"
+  },
+  "history": [
+    {
+      "by": "Martin Hale",
+      "at": "2026-09-14T11:20:00",
+      "what": "Changed the billing email"
+    },
+    {
+      "by": "Aisha Patel",
+      "at": "2026-06-03T09:05:00",
+      "what": "Set up Direct Debit with Barclays ••56"
+    }
+  ],
+  "value": {
+    "accountOwner": "Martin Hale",
+    "plan": {
+      "name": "ConX for pharmacy",
+      "since": "2026-03-22",
+      "monthlyGbp": 90,
+      "pharmacies": [
+        "Riverside Pharmacy",
+        "Hillcrest Pharmacy",
+        "Market Street Pharmacy"
+      ]
+    },
+    "prices": [
+      {
+        "id": "licence",
+        "what": "ConX licence",
+        "priceGbp": 90,
+        "unit": "month",
+        "note": "Fixed"
+      },
+      {
+        "id": "nhs",
+        "what": "NHS consultations",
+        "priceGbp": null,
+        "unit": "each",
+        "note": "No charge"
+      },
+      {
+        "id": "pgd",
+        "what": "Private consultations under a PGD",
+        "priceGbp": 1.5,
+        "unit": "each",
+        "wasGbp": 2.0,
+        "note": "Charged monthly",
+        "help": "A private consultation that a clinician completes under a PGD in ConX."
+      },
+      {
+        "id": "ip",
+        "what": "Private consultations by a prescriber",
+        "priceGbp": 1.5,
+        "unit": "each",
+        "note": "Charged monthly",
+        "help": "A private consultation that an independent prescriber completes in ConX."
+      },
+      {
+        "id": "sms",
+        "what": "Text messages (SMS)",
+        "priceGbp": 0.04,
+        "unit": "each",
+        "note": "Charged monthly. Email is free",
+        "help": "Each text sent to a patient: confirmations, reminders and Recall invites."
+      },
+      {
+        "id": "recall",
+        "what": "Recall",
+        "priceGbp": 25,
+        "unit": "month",
+        "note": "Fixed"
+      },
+      {
+        "id": "ilm",
+        "what": "iLM PGDs",
+        "priceGbp": null,
+        "unit": "each",
+        "note": "No charge"
+      }
+    ],
+    "vatPct": 20,
+    "billingDay": 21,
+    "period": {
+      "from": "2026-11-22",
+      "to": "2026-12-21",
+      "asOf": "2026-12-08"
+    },
+    "nextPaymentOn": "2026-12-21",
+    "usage": [
+      {
+        "id": "pgd",
+        "what": "Private consultations (PGD)",
+        "count": 21,
+        "unitGbp": 1.5,
+        "lastMonthGbp": 28.5,
+        "href": "/pm/appointments?view=list&p=this-month",
+        "linkLabel": "Appointments"
+      },
+      {
+        "id": "ip",
+        "what": "Private consultations (prescriber)",
+        "count": 6,
+        "unitGbp": 1.5,
+        "lastMonthGbp": 12.0,
+        "href": "/pm/appointments?view=list&p=this-month",
+        "linkLabel": "Appointments"
+      },
+      {
+        "id": "sms",
+        "what": "Text messages",
+        "count": 296,
+        "unitGbp": 0.04,
+        "lastMonthGbp": 9.2,
+        "href": "/pm/communications?channel=sms",
+        "linkLabel": "Messages",
+        "split": [
+          {
+            "label": "Reminders and confirmations",
+            "count": 170,
+            "href": "/pm/communications?channel=sms"
+          },
+          {
+            "label": "Recall invites",
+            "count": 126,
+            "href": "/pm/recall/campaigns"
+          }
+        ]
+      },
+      {
+        "id": "nhs",
+        "what": "NHS consultations",
+        "count": 84,
+        "unitGbp": null,
+        "lastMonthGbp": null,
+        "href": "/pm/appointments?view=list&p=this-month",
+        "linkLabel": "Appointments"
+      }
+    ],
+    "failed": null,
+    "details": {
+      "businessName": "Riverside Pharmacy Ltd",
+      "address": "14 Riverside Walk\nKingston upon Thames\nKT1 1QN",
+      "emails": [
+        "accounts@riversidepharmacy.co.uk"
+      ],
+      "vatNumber": "GB 284 6619 31",
+      "poRef": ""
+    },
+    "invoices": [
+      {
+        "id": "inv-10422",
+        "number": "HY-10422",
+        "date": "2026-12-21",
+        "from": "2026-11-22",
+        "to": "2026-12-21",
+        "status": "upcoming",
+        "lines": [
+          {
+            "what": "ConX licence",
+            "gbp": 90.0
+          },
+          {
+            "what": "Private consultations (PGD), 21 at £1.50",
+            "gbp": 31.5
+          },
+          {
+            "what": "Private consultations (prescriber), 6 at £1.50",
+            "gbp": 9.0
+          },
+          {
+            "what": "Text messages, 296 at 4p",
+            "gbp": 11.84
+          },
+          {
+            "what": "Recall",
+            "gbp": 25.0
+          }
+        ],
+        "vatGbp": 33.47
+      },
+      {
+        "id": "inv-10388",
+        "number": "HY-10388",
+        "date": "2026-11-21",
+        "from": "2026-10-22",
+        "to": "2026-11-21",
+        "status": "paid",
+        "lines": [
+          {
+            "what": "ConX licence",
+            "gbp": 90.0
+          },
+          {
+            "what": "Private consultations (PGD), 19 at £1.50",
+            "gbp": 28.5
+          },
+          {
+            "what": "Private consultations (prescriber), 8 at £1.50",
+            "gbp": 12.0
+          },
+          {
+            "what": "Text messages, 230 at 4p",
+            "gbp": 9.2
+          },
+          {
+            "what": "Recall",
+            "gbp": 25.0
+          }
+        ],
+        "vatGbp": 32.94
+      },
+      {
+        "id": "inv-10351",
+        "number": "HY-10351",
+        "date": "2026-10-21",
+        "from": "2026-09-22",
+        "to": "2026-10-21",
+        "status": "paid",
+        "lines": [
+          {
+            "what": "ConX licence",
+            "gbp": 90.0
+          },
+          {
+            "what": "Private consultations (PGD), 17 at £1.50",
+            "gbp": 25.5
+          },
+          {
+            "what": "Private consultations (prescriber), 7 at £1.50",
+            "gbp": 10.5
+          },
+          {
+            "what": "Text messages, 212 at 4p",
+            "gbp": 8.48
+          },
+          {
+            "what": "Recall",
+            "gbp": 25.0
+          }
+        ],
+        "vatGbp": 31.9
+      },
+      {
+        "id": "inv-10307",
+        "number": "HY-10307",
+        "date": "2026-09-21",
+        "from": "2026-08-22",
+        "to": "2026-09-21",
+        "status": "paid",
+        "lines": [
+          {
+            "what": "ConX licence",
+            "gbp": 90.0
+          },
+          {
+            "what": "Private consultations (PGD), 15 at £1.50",
+            "gbp": 22.5
+          },
+          {
+            "what": "Private consultations (prescriber), 6 at £1.50",
+            "gbp": 9.0
+          },
+          {
+            "what": "Text messages, 198 at 4p",
+            "gbp": 7.92
+          },
+          {
+            "what": "Recall",
+            "gbp": 25.0
+          }
+        ],
+        "vatGbp": 30.88
+      },
+      {
+        "id": "inv-10266",
+        "number": "HY-10266",
+        "date": "2026-08-21",
+        "from": "2026-07-22",
+        "to": "2026-08-21",
+        "status": "refunded",
+        "lines": [
+          {
+            "what": "ConX licence",
+            "gbp": 90.0
+          },
+          {
+            "what": "Private consultations (PGD), 14 at £1.50",
+            "gbp": 21.0
+          },
+          {
+            "what": "Private consultations (prescriber), 5 at £1.50",
+            "gbp": 7.5
+          },
+          {
+            "what": "Text messages, 180 at 4p",
+            "gbp": 7.2
+          },
+          {
+            "what": "Recall",
+            "gbp": 25.0
+          }
+        ],
+        "vatGbp": 30.14
+      },
+      {
+        "id": "inv-10221",
+        "number": "HY-10221",
+        "date": "2026-07-21",
+        "from": "2026-06-22",
+        "to": "2026-07-21",
+        "status": "paid",
+        "lines": [
+          {
+            "what": "ConX licence",
+            "gbp": 90.0
+          },
+          {
+            "what": "Private consultations (PGD), 12 at £1.50",
+            "gbp": 18.0
+          },
+          {
+            "what": "Private consultations (prescriber), 4 at £1.50",
+            "gbp": 6.0
+          },
+          {
+            "what": "Text messages, 161 at 4p",
+            "gbp": 6.44
+          },
+          {
+            "what": "Recall",
+            "gbp": 25.0
+          }
+        ],
+        "vatGbp": 29.09
+      }
+    ],
+    "priceChanges": [
+      {
+        "on": "2027-02-01",
+        "what": "Text messages",
+        "fromGbp": 0.04,
+        "toGbp": 0.05
+      },
+      {
+        "on": "2026-06-01",
+        "what": "Private consultations under a PGD",
+        "fromGbp": 2.0,
+        "toGbp": 1.5
+      },
+      {
+        "on": "2026-03-22",
+        "what": "ConX licence",
+        "fromGbp": 0,
+        "toGbp": 90
+      }
+    ],
+    "products": [
+      {
+        "id": "conx",
+        "name": "ConX",
+        "line": "Private and NHS consultations",
+        "state": "in-use",
+        "priceGbp": 90
+      },
+      {
+        "id": "ilm",
+        "name": "iLM",
+        "line": "PGD sign-off and team training",
+        "state": "in-use",
+        "priceGbp": null
+      },
+      {
+        "id": "recall",
+        "name": "Recall",
+        "line": "Reminds patients when a service is due",
+        "state": "in-use",
+        "priceGbp": 25
+      },
+      {
+        "id": "webx",
+        "name": "WebX",
+        "line": "Your own booking website",
+        "state": "available",
+        "priceGbp": 30,
+        "from": true
+      },
+      {
+        "id": "mypharmacy",
+        "name": "myPharmacy",
+        "line": "Repeat prescriptions from the patient's phone",
+        "state": "available",
+        "priceGbp": 20,
+        "from": true
+      }
+    ],
+    "methods": [
+      {
+        "kind": "direct-debit",
+        "bank": "Barclays",
+        "last2": "56",
+        "holder": "Riverside Pharmacy Ltd",
+        "id": "m1",
+        "isDefault": true
+      },
+      {
+        "kind": "card",
+        "brand": "Visa",
+        "last4": "4242",
+        "expires": "08/28",
+        "id": "m2",
+        "isDefault": false
+      }
+    ]
+  }
+}

@@ -25,76 +25,72 @@
       {
         "day": "mon",
         "open": true,
-        "start": "09:00",
-        "end": "18:00",
-        "breaks": [
+        "times": [
           {
-            "start": "13:00",
-            "end": "13:30"
+            "start": "09:00",
+            "end": "18:00"
           }
         ]
       },
       {
         "day": "tue",
         "open": true,
-        "start": "09:00",
-        "end": "18:00",
-        "breaks": [
+        "times": [
           {
-            "start": "13:00",
-            "end": "13:30"
+            "start": "09:00",
+            "end": "18:00"
           }
         ]
       },
       {
         "day": "wed",
         "open": true,
-        "start": "09:00",
-        "end": "18:00",
-        "breaks": [
+        "times": [
           {
-            "start": "13:00",
-            "end": "13:30"
+            "start": "09:00",
+            "end": "18:00"
           }
         ]
       },
       {
         "day": "thu",
         "open": true,
-        "start": "09:00",
-        "end": "18:00",
-        "breaks": [
+        "times": [
           {
-            "start": "13:00",
-            "end": "13:30"
+            "start": "09:00",
+            "end": "18:00"
           }
         ]
       },
       {
         "day": "fri",
         "open": true,
-        "start": "09:00",
-        "end": "18:00",
-        "breaks": [
+        "times": [
           {
-            "start": "13:00",
-            "end": "13:30"
+            "start": "09:00",
+            "end": "18:00"
           }
         ]
       },
       {
         "day": "sat",
         "open": true,
-        "start": "09:00",
-        "end": "17:00",
-        "breaks": []
+        "times": [
+          {
+            "start": "09:00",
+            "end": "17:00"
+          }
+        ]
       },
       {
         "day": "sun",
         "open": false,
-        "start": "10:00",
-        "end": "16:00",
-        "breaks": []
+        "times": [
+          {
+            "start": "10:00",
+            "end": "16:00"
+          }
+        ]
       }
     ],
     "bankHolidays": [

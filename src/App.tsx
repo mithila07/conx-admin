@@ -20,7 +20,6 @@ import { NewCampaign } from './pages/pm/recall/NewCampaign';
 import { AudiencesPage } from './pages/pm/recall/AudiencesPage';
 import { ReportsPage } from './pages/pm/reports/ReportsPage';
 import { ProfilePage } from './pages/pm/account/ProfilePage';
-import { BillingPage } from './pages/pm/account/BillingPage';
 import { ProductsPage } from './pages/pm/account/ProductsPage';
 import { HelpPage } from './pages/pm/help/HelpPage';
 import { RequestPage } from './pages/pm/help/RequestPage';
@@ -73,7 +72,7 @@ const router = createBrowserRouter(
       <Route path="reports/:id" element={<ReportsPage />} />
       <Route path="account" element={<Navigate to="profile" replace />} />
       <Route path="account/profile" element={<ProfilePage />} />
-      <Route path="account/billing" element={<BillingPage />} />
+      <Route path="account/billing" element={<Navigate to="/pm/settings/plan-and-billing" replace />} />
       <Route path="account/products" element={<ProductsPage />} />
       <Route path="help" element={<HelpPage />} />
       <Route path="help/articles/:id" element={<HelpPage />} />

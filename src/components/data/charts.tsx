@@ -429,3 +429,98 @@ export function CurveAreaChart({
     </div>
   );
 }
+
+/* ---------------- History: one smooth area, one point per week, a week can be picked ---------------- */
+
+type HistoryProps = {
+  data: { label: string; value: number }[];
+  valueLabel: string;
+  average: number;
+  /** Index of the picked week. */
+  selected: number;
+  onSelect: (index: number) => void;
+  format?: (n: number) => string;
+  height?: number;
+};
+
+/** The axis labels live outside (the week picker), so each point sits in the middle of an equal column. */
+export function HistoryAreaChart({ data, valueLabel, average, selected, onSelect, format = formatCount, height = 216 }: HistoryProps) {
+  const t = useCssVars(TOKENS);
+  const reduce = useReducedMotion();
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const color = t['--conx-soft-violet-ink'];
+  const averageText = format(average);
+
+  return (
+    <div style={{ width: '100%', height }} role="img" aria-label={`${valueLabel} by week: ${data.map((d) => `${d.label} ${format(d.value)}`).join(', ')}. Average ${averageText}.`}>
+      <ResponsiveContainer>
+        <ComposedChart
+          data={data}
+          accessibilityLayer={false}
+          margin={{ top: 28, right: 0, bottom: 4, left: 0 }}
+          onClick={(s) => {
+            const i = Number(s?.activeTooltipIndex);
+            if (s?.activeTooltipIndex != null && Number.isInteger(i)) onSelect(i);
+          }}
+        >
+          <defs>
+            <linearGradient id={`${uid}-wash`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.34} />
+              <stop offset="100%" stopColor={color} stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} stroke={t['--conx-chart-grid']} strokeDasharray="3 5" />
+          <XAxis dataKey="label" hide scale="band" />
+          <YAxis tickLine={false} axisLine={false} allowDecimals={false} width={40} tickCount={4} tickFormatter={(n: number) => format(n)} tick={{ fill: t['--conx-text-secondary'], fontSize: 11 }} />
+          <Tooltip
+            cursor={{ fill: color, fillOpacity: 0.08 }}
+            content={({ active, payload, label }) =>
+              active && payload?.length ? (
+                <TooltipCard
+                  title={String(label)}
+                  format={format}
+                  rows={[
+                    { name: valueLabel, value: Number(payload[0]?.payload.value), kind: 'series' },
+                    { name: 'Average', value: average, kind: 'compare' },
+                  ]}
+                />
+              ) : null
+            }
+          />
+          {/* An invisible bar makes each week one full-height column to hover and click */}
+          <Bar dataKey="value" fill="transparent" isAnimationActive={false} />
+          <Area
+            type="monotone"
+            dataKey="value"
+            stroke={color}
+            strokeWidth={2.5}
+            fill={`url(#${uid}-wash)`}
+            isAnimationActive={!reduce}
+            animationDuration={450}
+            animationEasing="ease-out"
+            dot={(p: { cx?: number; cy?: number; index?: number; value?: unknown }) => {
+              const { cx, cy, index = 0 } = p;
+              if (cx === undefined || cy === undefined) return <g key={index} />;
+              const on = index === selected;
+              return (
+                <g key={index}>
+                  {on && <circle cx={cx} cy={cy} r={11} fill={color} fillOpacity={0.18} />}
+                  <circle cx={cx} cy={cy} r={on ? 5.5 : 4} fill={on ? color : t['--conx-surface']} stroke={on ? t['--conx-surface'] : color} strokeWidth={2} />
+                  <text x={cx} y={cy - 14} textAnchor="middle" fill={on ? t['--conx-text'] : t['--conx-text-secondary']} fontSize={on ? 14 : 12} fontWeight={on ? 700 : 500}>
+                    {format(data[index]?.value ?? 0)}
+                  </text>
+                </g>
+              );
+            }}
+            activeDot={false}
+          />
+          <ReferenceLine
+            y={average}
+            stroke={t['--conx-chart-compare']}
+            strokeDasharray="5 4"
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

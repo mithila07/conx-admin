@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { MoneyInput } from '../../../components/astryx/MoneyInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { errorStatus } from '../../../components/astryx/status';
@@ -6,7 +7,11 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import { Button } from '@astryxdesign/core/Button';
 import { Switch } from '@astryxdesign/core/Switch';
 import { useNavigate } from 'react-router-dom';
-import type { ConsultationPrices, DocumentFees, MarkupBand, MedicinePricing } from '../../../types/contract';
+import { Typeahead, createStaticSource } from '@astryxdesign/core/Typeahead';
+import type { SearchableItem } from '@astryxdesign/core/Typeahead';
+import { DMD, type DmdPack } from '../../../lib/dmd';
+import { Icon } from '../../../components/ui/Icon';
+import type { ConsultationPrices, DocumentFees, MarkupBand, MedicinePricing, OwnMedicinePrice } from '../../../types/contract';
 import { EmptyView } from '../../../components/ui/States';
 import { money, num, ticked, useSetting } from '../../../lib/settings';
 import { Averages, Block, Frame, type PageProps } from './frame';
@@ -37,12 +42,12 @@ export function ConsultationPricesPage({ def, branchId }: PageProps) {
               {rows.length === 0 ? (
                 <EmptyView compact icon="tags" title="No private services yet" body="Switch a private service on in Services and its price shows here." action={<Button label="Open Services" variant="secondary" onClick={() => navigate('/pm/settings/services')} />} />
               ) : (
-                <Table verticalAlign="top">
+                <Table verticalAlign="middle">
                   <TableHeader>
 <TableRow isHeaderRow>
                     <TableHeaderCell scope="col">Service</TableHeaderCell>
                     <TableHeaderCell scope="col">Your price</TableHeaderCell>
-                    <TableHeaderCell scope="col">What patients pay</TableHeaderCell>
+                    <TableHeaderCell scope="col" className="cx-table__num">What patients pay</TableHeaderCell>
                     <TableHeaderCell scope="col" className="cx-table__num">Group average</TableHeaderCell>
                     <TableHeaderCell scope="col" className="cx-table__num">National average</TableHeaderCell>
                     <TableHeaderCell scope="col" className="cx-table__num">NHS fee</TableHeaderCell>
@@ -62,19 +67,19 @@ export function ConsultationPricesPage({ def, branchId }: PageProps) {
                               <MoneyInput label={`Price for ${r.service}`} isLabelHidden min={0} value={Number.isNaN(r.priceGbp) ? null : r.priceGbp} error={r.priceGbp > 0 ? undefined : 'Enter a price above £0.'} onChange={(e) => s.set((x) => ({ ...x, rows: x.rows.map((y) => (y.id === r.id ? { ...y, priceGbp: num(e) } : y)) }))} />
                             </span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="cx-table__num">
                             <span className="cx-num">
                               {r.priceGbp > 0 ? money(r.priceGbp) : '—'}
                               {changed && <span className="cx-set__was"> was {money(before)}</span>}
                             </span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="cx-table__num">
                             <span className="cx-num">{money(r.groupAverageGbp)}</span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="cx-table__num">
                             <span className="cx-num">{money(r.nationalAverageGbp)}</span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="cx-table__num">
                             <span className="cx-num">{r.nhsFeeGbp === null ? <span className="cx-set__muted">None</span> : money(r.nhsFeeGbp)}</span>
                           </TableCell>
                         </TableRow>
@@ -116,15 +121,125 @@ const bandWords = (b: MarkupBand) => (b.toGbp === null ? `over £${b.fromGbp}` :
 /** A cost inside the band, to show the price a patient pays. */
 const sampleCost = (b: MarkupBand) => (b.toGbp === null ? Math.round(b.fromGbp * 1.6) : b.fromGbp === 0 ? Math.round(b.toGbp * 0.8) : Math.round((b.fromGbp + b.toGbp) / 2));
 const sells = (cost: number, pct: number, min: number) => Math.max(cost * (1 + pct / 100), min || 0);
+/** What the markup bands and minimum price make of a cost. */
+const byMarkup = (v: MedicinePricing, cost: number) => {
+  const b = v.bands.find((x) => cost >= x.fromGbp && (x.toGbp === null || cost < x.toGbp)) ?? v.bands[v.bands.length - 1];
+  return Math.round(sells(cost, b && b.markupPct >= 0 ? b.markupPct : 0, v.minimumGbp) * 100) / 100;
+};
+type PackItem = SearchableItem<DmdPack>;
+
+/** Own prices for chosen dm+d packs: search the list, see the Drug Tariff price, set a price. */
+function OwnPrices({ v, set, readOnly }: { v: MedicinePricing; set: (fn: (x: MedicinePricing) => MedicinePricing) => void; readOnly: boolean }) {
+  const own = v.own ?? [];
+  const source = useMemo(() => {
+    const taken = new Set(own.map((o) => o.dmdId));
+    return createStaticSource<PackItem>(
+      DMD.filter((d) => !taken.has(d.id)).map((d) => ({ id: d.id, label: `${d.name}, ${d.pack}`, auxiliaryData: d })),
+      { keywords: (i) => [i.auxiliaryData!.name, i.id] },
+    );
+  }, [own]);
+  const setOwn = (fn: (o: OwnMedicinePrice[]) => OwnMedicinePrice[]) => set((x) => ({ ...x, own: fn(x.own ?? []) }));
+  const add = (item: PackItem | null) => {
+    const d = item?.auxiliaryData;
+    if (!d) return;
+    setOwn((o) => [...o, { dmdId: d.id, name: d.name, pack: d.pack, tariffGbp: d.tariffGbp, priceGbp: byMarkup(v, d.tariffGbp) }]);
+  };
+
+  return (
+    <Block heading="Your own prices" help="For these medicines patients pay the price you set here, not the markup.">
+      {!readOnly && (
+        <div className="cx-medprice__add">
+          <Typeahead<PackItem>
+            label="Add a medicine"
+            description="Search the dm+d by name or code. The Drug Tariff price shows beside each pack."
+            placeholder="Type a medicine name"
+            searchSource={source}
+            value={null}
+            onChange={add}
+            minQueryLength={2}
+            maxMenuItems={8}
+            emptySearchText="No pack in the dm+d matches that."
+            startIcon={<Icon name="search" size={14} />}
+            renderItem={(i) => (
+              <span className="cx-medprice__opt">
+                <span>
+                  {i.auxiliaryData!.name}
+                  <span className="cx-set__sub">{i.auxiliaryData!.pack}</span>
+                </span>
+                <span className="cx-num cx-set__muted">Drug Tariff {money(i.auxiliaryData!.tariffGbp)}</span>
+              </span>
+            )}
+          />
+        </div>
+      )}
+      {own.length === 0 ? (
+        <p className="cx-set__help">No own prices yet. Every medicine follows the markup above.</p>
+      ) : (
+        <Table verticalAlign="middle">
+          <TableHeader>
+            <TableRow isHeaderRow>
+              <TableHeaderCell scope="col">Medicine</TableHeaderCell>
+              <TableHeaderCell scope="col" className="cx-table__num">Drug Tariff</TableHeaderCell>
+              <TableHeaderCell scope="col" className="cx-table__num">With your markup</TableHeaderCell>
+              <TableHeaderCell scope="col">Your price</TableHeaderCell>
+              <TableHeaderCell scope="col">
+                <span className="cx-visually-hidden">Remove</span>
+              </TableHeaderCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {own.map((o) => {
+              const ok = o.priceGbp > 0;
+              const below = ok && o.priceGbp < o.tariffGbp;
+              return (
+                <TableRow key={o.dmdId}>
+                  <TableCell>
+                    <span className="cx-set__strong">{o.name}</span>
+                    <span className="cx-set__sub">
+                      {o.pack}. dm+d {o.dmdId}
+                    </span>
+                  </TableCell>
+                  <TableCell className="cx-table__num">
+                    <span className="cx-num">{money(o.tariffGbp)}</span>
+                  </TableCell>
+                  <TableCell className="cx-table__num">
+                    <span className="cx-num">{money(byMarkup(v, o.tariffGbp))}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span className="cx-set__cellfield is-money" data-invalid={ok ? undefined : ''}>
+                      <MoneyInput
+                        label={`Your price for ${o.name}, ${o.pack}`}
+                        isLabelHidden
+                        min={0}
+                        isDisabled={readOnly}
+                        value={Number.isNaN(o.priceGbp) ? null : o.priceGbp}
+                        error={ok ? undefined : 'Enter a price above £0.'}
+                        onChange={(e) => setOwn((xs) => xs.map((y) => (y.dmdId === o.dmdId ? { ...y, priceGbp: num(e) } : y)))}
+                      />
+                    </span>
+                    {below && <span className="cx-set__sub">Below the Drug Tariff price.</span>}
+                  </TableCell>
+                  <TableCell className="cx-table__num">
+                    {!readOnly && <Button label={`Remove ${o.name}`} isIconOnly variant="ghost" size="sm" icon={<Icon name="trash" size={14} />} onClick={() => setOwn((xs) => xs.filter((y) => y.dmdId !== o.dmdId))} />}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      )}
+    </Block>
+  );
+}
 
 export function MedicinePricingPage({ def, branchId }: PageProps) {
   const s = useSetting<MedicinePricing>(def.id, branchId);
   const v = s.value;
-  const errors = v ? v.bands.filter((b) => !(b.markupPct >= 0)).length + (v.minimumGbp >= 0 ? 0 : 1) : 0;
+  const errors = v ? v.bands.filter((b) => !(b.markupPct >= 0)).length + (v.minimumGbp >= 0 ? 0 : 1) + (v.own ?? []).filter((o) => !(o.priceGbp > 0)).length : 0;
 
   return (
     <Frame def={def} s={s} errors={errors}>
-      {(v) => {
+      {(v, { readOnly }) => {
         const odd = v.bands.map((b, i) => (i > 0 && b.markupPct > v.bands[i - 1].markupPct ? [b, v.bands[i - 1]] : null)).filter(Boolean) as [MarkupBand, MarkupBand][];
         return (
           <>
@@ -178,6 +293,8 @@ export function MedicinePricingPage({ def, branchId }: PageProps) {
                 </p>
               )}
             </Block>
+
+            <OwnPrices v={v} set={s.set} readOnly={readOnly} />
           </>
         );
       }}

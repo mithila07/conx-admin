@@ -99,7 +99,7 @@ export function ProfilePage() {
             <div className="cx-acc__fields">
               <TextInput label="Name" value={draft.name} onChange={(v: string) => set('name', v)} status={tried && errors.name ? errorStatus(errors.name) : undefined} autoComplete="name" />
               <TextInput label="Email" type="email" value={draft.email} onChange={(v: string) => set('email', v)} status={tried && errors.email ? errorStatus(errors.email) : undefined} description="You sign in with this" autoComplete="email" />
-              <TextInput label="Mobile" type="tel" value={draft.mobile} onChange={(v: string) => set('mobile', v)} status={tried && errors.mobile ? errorStatus(errors.mobile) : undefined} description="For two-step sign-in codes" autoComplete="tel" />
+              <TextInput label="Mobile" type="tel" value={draft.mobile} onChange={(v: string) => set('mobile', v)} status={tried && errors.mobile ? errorStatus(errors.mobile) : undefined} description="For your sign-in OTP" autoComplete="tel" />
             </div>
           </Section>
 
@@ -139,7 +139,7 @@ export function ProfilePage() {
           </Section>
 
           <Section heading="Your emails from ConX">
-            <p className="cx-acc__p">Emails about your account, such as sign-in codes and password changes, always reach you.</p>
+            <p className="cx-acc__p">Emails about your account, such as OTPs and password changes, always reach you.</p>
             <SettingsLink to="team-alerts" reason="Branch alerts are set for the whole team">
               Team alerts
             </SettingsLink>

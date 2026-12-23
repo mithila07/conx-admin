@@ -21,7 +21,7 @@ const noop = () => undefined;
 
 /** Review-only: the six custom Settings components, each in every state. Shown on /dev/components. */
 export function SettingsGallery({ Section }: { Section: (p: { id: string; title: string; note?: ReactNode; children: ReactNode }) => ReactNode }) {
-  const [day, setDay] = useState<HoursValue>({ open: true, start: '09:00', end: '18:00', breaks: [{ start: '13:00', end: '13:30' }] });
+  const [day, setDay] = useState<HoursValue>({ open: true, times: [{ start: '09:00', end: '13:00' }, { start: '13:30', end: '18:00' }] });
   const [hours, setHours] = useState(24);
   const [pct, setPct] = useState(100);
   const [steps, setSteps] = useState<JourneyStep[]>([
@@ -71,24 +71,24 @@ export function SettingsGallery({ Section }: { Section: (p: { id: string; title:
         </Spec>
       </Section>
 
-      <Section id="s-hours" title="Settings: hours row" note="One day: open or closed, two times in 15-minute steps, and breaks.">
-        <Spec label="Open, with a break (live)">
+      <Section id="s-hours" title="Settings: hours row" note="One day: open or closed, two times in 15-minute steps, and up to three more opening times.">
+        <Spec label="Open, with two times (live)">
           <HoursRow label="Monday" value={day} onChange={setDay} />
         </Spec>
         <Spec label="Closed">
-          <HoursRow label="Sunday" value={{ open: false, start: '10:00', end: '16:00' }} onChange={noop} />
+          <HoursRow label="Sunday" value={{ open: false, times: [{ start: '10:00', end: '16:00' }] }} onChange={noop} />
         </Spec>
         <Spec label="Error: closes before it opens">
-          <HoursRow label="Saturday" value={{ open: true, start: '17:00', end: '09:00' }} onChange={noop} />
+          <HoursRow label="Saturday" value={{ open: true, times: [{ start: '17:00', end: '09:00' }] }} onChange={noop} />
         </Spec>
-        <Spec label="Error: break outside the hours">
-          <HoursRow label="Friday" value={{ open: true, start: '09:00', end: '12:00', breaks: [{ start: '13:00', end: '13:30' }] }} onChange={noop} />
+        <Spec label="Error: two times overlap">
+          <HoursRow label="Friday" value={{ open: true, times: [{ start: '09:00', end: '14:00' }, { start: '13:00', end: '17:00' }] }} onChange={noop} />
         </Spec>
-        <Spec label="Bank holiday: a date, no breaks">
-          <HoursRow label="Good Friday" sub="Fri 26 Mar 2027" allowBreaks={false} value={{ open: true, start: '10:00', end: '16:00' }} onChange={noop} />
+        <Spec label="Bank holiday: a date, one time only">
+          <HoursRow label="Good Friday" sub="Fri 26 Mar 2027" allowMore={false} value={{ open: true, times: [{ start: '10:00', end: '16:00' }] }} onChange={noop} />
         </Spec>
         <Spec label="Read only">
-          <HoursRow label="Monday" disabled value={{ open: true, start: '09:00', end: '18:00', breaks: [{ start: '13:00', end: '13:30' }] }} onChange={noop} />
+          <HoursRow label="Monday" disabled value={{ open: true, times: [{ start: '09:00', end: '13:00' }, { start: '13:30', end: '18:00' }] }} onChange={noop} />
         </Spec>
       </Section>
 
