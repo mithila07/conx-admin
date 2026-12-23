@@ -11,7 +11,7 @@ import { NOTE_TYPE } from './sicknotes';
 
 export const KIND_LABEL: Record<MessageKind, string> = {
   confirmation: 'Booking confirmed',
-  moved: 'Booking moved',
+  moved: 'Booking rescheduled',
   cancelled: 'Booking cancelled',
   reminder: 'Reminder, 1 day before',
   aftercare: 'Aftercare',
@@ -42,7 +42,7 @@ const KIND_OF: Record<string, MessageKind> = {
   'Booking confirmed': 'confirmation',
   'Reminder, 1 day before': 'reminder',
   'Booking cancelled': 'cancelled',
-  'Booking moved': 'moved',
+  'Booking rescheduled': 'moved',
   Aftercare: 'aftercare',
 };
 

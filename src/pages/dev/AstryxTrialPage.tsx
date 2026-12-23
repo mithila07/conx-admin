@@ -27,7 +27,7 @@ import { TimeInput } from '@astryxdesign/core/TimeInput';
 
 import usersMock from '../../mocks/settings/users-and-roles.json';
 import hoursMock from '../../mocks/settings/opening-hours.json';
-import { ROLES } from '../pm/settings/TeamPages';
+import { ROLES } from '../../lib/users';
 import { day } from '../../lib/settings';
 import { findByNhsNumber, formatNhsTyped, isValidNhsNumber, nhsDigits, SAMPLE_NUMBERS, type PdsResult } from '../../lib/pds';
 import { Icon } from '../../components/ui/Icon';
@@ -50,7 +50,7 @@ type User = {
 const ROLE_OPTIONS = ROLES.map((r) => ({ value: r.id, label: r.label, description: r.can }));
 
 function UsersTrial() {
-  const [users, setUsers] = useState<User[]>(() => (usersMock.value as User[]).filter((u) => !u.healthyaSupport));
+  const [users, setUsers] = useState<User[]>(() => usersMock.value.filter((u) => !u.healthyaSupport).map((u) => ({ ...u, role: u.id === 'u1' ? 'manager' : u.roles[0] }) as User));
   const [view, setView] = useState('active');
   const count = (s: string) => users.filter((u) => u.status === s).length;
   const rows = useMemo(() => users.filter((u) => u.status === view), [users, view]);
@@ -59,8 +59,7 @@ function UsersTrial() {
     <div className="cx-trial__stack">
       <SegmentedControl label="Show users" value={view} onChange={setView}>
         <SegmentedControlItem value="active" label={`Active · ${count('active')}`} />
-        <SegmentedControlItem value="invited" label={`Invited · ${count('invited')}`} />
-        <SegmentedControlItem value="deactivated" label={`Deactivated · ${count('deactivated')}`} />
+        <SegmentedControlItem value="disabled" label={`Disabled · ${count('disabled')}`} />
       </SegmentedControl>
       <Table<User>
         data={rows}
@@ -108,7 +107,7 @@ function UsersTrial() {
             header: 'iLM modules done',
             align: 'end',
             width: pixel(150),
-            renderCell: (u) => (u.ilm ? <span className="cx-num">{`${u.ilm.done} of ${u.ilm.total}`}</span> : <Badge variant="info" label="Invited" />),
+            renderCell: (u) => (u.ilm ? <span className="cx-num">{`${u.ilm.done} of ${u.ilm.total}`}</span> : <Badge variant="info" label="Not started" />),
           },
           {
             key: 'lastSignedIn',
@@ -126,11 +125,11 @@ function UsersTrial() {
                 <MoreMenu
                   label={`Actions for ${u.name}`}
                   items={
-                    u.status === 'deactivated'
-                      ? [{ label: 'Reactivate', onClick: () => setUsers((all) => all.map((x) => (x.id === u.id ? { ...x, status: 'active' } : x))) }]
+                    u.status === 'disabled'
+                      ? [{ label: 'Enable', onClick: () => setUsers((all) => all.map((x) => (x.id === u.id ? { ...x, status: 'active' } : x))) }]
                       : [
                           { label: 'Send password reset', onClick: () => {} },
-                          { label: 'Deactivate', onClick: () => setUsers((all) => all.map((x) => (x.id === u.id ? { ...x, status: 'deactivated' } : x))) },
+                          { label: 'Disable', onClick: () => setUsers((all) => all.map((x) => (x.id === u.id ? { ...x, status: 'disabled' } : x))) },
                         ]
                   }
                 />
@@ -263,7 +262,7 @@ type Hours = { day: string; open: boolean; start: string; end: string; breaks: {
 const DAY_NAMES: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 
 function HoursTrial() {
-  const [week, setWeek] = useState<Hours[]>(() => hoursMock.value.week as Hours[]);
+  const [week, setWeek] = useState<Hours[]>(() => hoursMock.value.week.map((d) => ({ day: d.day, open: d.open, ...d.times[0], breaks: [] })));
   const patch = (i: number, p: Partial<Hours>) => setWeek((w) => w.map((d, j) => (j === i ? { ...d, ...p } : d)));
   const time = (v: string | undefined, fallback: string) => (v ? v.slice(0, 5) : fallback);
 

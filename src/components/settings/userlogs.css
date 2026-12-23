@@ -1,0 +1,173 @@
+/* Logs and activities: logs on the left, the chosen log on the right. Fixed size; only the entries scroll. */
+
+.cx-modal__body:has(> .cx-userlog) {
+  padding: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--conx-border);
+}
+
+.cx-userlog {
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  height: min(38rem, calc(100dvh - 10rem));
+  min-height: 0;
+  font-size: var(--conx-text-md);
+}
+
+.cx-userlog__nav {
+  padding: var(--conx-space-300) var(--conx-space-200);
+  border-right: 1px solid var(--conx-border);
+  background: var(--conx-surface-secondary);
+  overflow-y: auto;
+}
+
+.cx-userlog__main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.cx-userlog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-400);
+  min-height: 4.25rem;
+  padding: var(--conx-space-300) var(--conx-space-500);
+  border-bottom: 1px solid var(--conx-border);
+}
+.cx-userlog__head h3 {
+  margin: 0;
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-userlog__head p {
+  margin: 0;
+  color: var(--conx-text-secondary);
+}
+
+.cx-userlog__scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cx-userlog__scroll:focus-visible {
+  outline: 2px solid var(--conx-emphasis);
+  outline-offset: -2px;
+}
+.cx-userlog__loading {
+  display: grid;
+  gap: var(--conx-space-400);
+  padding: var(--conx-space-500);
+}
+
+.cx-userlog__day h4 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: var(--conx-space-300) var(--conx-space-500) var(--conx-space-150);
+  background: var(--conx-surface);
+  color: var(--conx-text-secondary);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+}
+.cx-userlog__day ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--conx-space-500) var(--conx-space-200);
+}
+.cx-userlog__day li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-200) 0;
+}
+.cx-userlog__day li + li {
+  border-top: 1px solid var(--conx-border);
+}
+.cx-userlog__day time,
+.cx-userlog__detail {
+  color: var(--conx-text-secondary);
+}
+.cx-userlog__what {
+  font-weight: var(--conx-weight-medium);
+}
+.cx-userlog__detail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+  text-align: right;
+}
+.cx-userlog__detail .cx-icon {
+  color: var(--conx-success-icon);
+}
+.cx-userlog__detail.is-failed,
+.cx-userlog__detail.is-failed .cx-icon {
+  color: var(--conx-critical-text);
+}
+
+.cx-userlog__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200) var(--conx-space-400);
+  min-height: 3.25rem;
+  padding: var(--conx-space-200) var(--conx-space-500);
+  border-top: 1px solid var(--conx-border);
+  color: var(--conx-text-secondary);
+}
+
+/* Narrow: the logs sit in one row above the entries */
+@media (max-width: 760px) {
+  .cx-userlog {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .cx-userlog__nav {
+    padding: var(--conx-space-200);
+    border-right: 0;
+    border-bottom: 1px solid var(--conx-border);
+    overflow-x: auto;
+  }
+  .cx-userlog__nav :has(> li) {
+    display: flex;
+    flex-direction: row;
+    width: max-content;
+  }
+  .cx-userlog__head {
+    flex-wrap: wrap;
+    padding-inline: var(--conx-space-400);
+  }
+  .cx-userlog__day h4,
+  .cx-userlog__day ul,
+  .cx-userlog__foot {
+    padding-inline: var(--conx-space-400);
+  }
+}
+
+/* ListItem's inner button would show the browser's own box */
+.cx-userlog__nav button {
+  white-space: nowrap;
+  padding: var(--conx-space-100) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.cx-userlog__nav li {
+  color: var(--conx-text);
+}
+.cx-userlog__nav li:has([aria-current]),
+.cx-userlog__nav li:has([aria-pressed='true']),
+.cx-userlog__nav li[aria-selected='true'],
+.cx-userlog__nav li[aria-current] {
+  color: var(--conx-emphasis);
+  font-weight: var(--conx-weight-semibold);
+}
+
+.cx-modal__header:has(+ .cx-modal__body > .cx-userlog) {
+  padding: var(--conx-space-400) var(--conx-space-400) var(--conx-space-300) var(--conx-space-500);
+}

@@ -3,6 +3,7 @@ import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { Link } from 'react-router-dom';
+import { roleNames } from '../../../lib/users';
 import type { PharmacyDetails, SettingsUser, SickNoteSettings } from '../../../types/contract';
 import { MoneyInput } from '../../../components/astryx/MoneyInput';
 import { money, num, useSetting } from '../../../lib/settings';
@@ -18,7 +19,7 @@ export function SickNoteSettingsPage({ def, branchId, branch }: PageProps) {
   const users = useSetting<SettingsUser[]>('users-and-roles', branchId);
   const pharmacy = useSetting<PharmacyDetails>('pharmacy-details', branchId);
   const page = { ...def, id: 'services', title: 'Sick notes', effect: 'Changes show on your website within a few minutes. Requests already made carry on as they are.' };
-  const people = (users.value ?? []).filter((u) => u.status === 'active');
+  const people = (users.value ?? []).filter((u) => u.status === 'active' && !u.healthyaSupport);
   const p = pharmacy.value;
 
   return (
@@ -129,7 +130,7 @@ export function SickNoteSettingsPage({ def, branchId, branch }: PageProps) {
                       <TableRow key={u.id}>
                         <TableCell>
                           <span className="cx-set__strong">{u.name}</span>
-                          <span className="cx-set__sub">{u.role}</span>
+                          <span className="cx-set__sub">{roleNames(u)}</span>
                         </TableCell>
                         {(['issued', 'declined'] as const).map((k) => (
                           <TableCell key={k}>

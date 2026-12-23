@@ -1522,84 +1522,6 @@
    Step 3, When: two mode cards, then titled groups. The schedule reads
    as one sentence with a compact day picker in place of seven ticks.
    ====================================================================== */
-.cx-rcn__modes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--conx-space-300);
-}
-.cx-rcn__mode {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--conx-space-300);
-  padding: var(--conx-space-400);
-  border: 1px solid var(--conx-border);
-  border-radius: var(--conx-radius-lg);
-  background: var(--conx-surface);
-  font: inherit;
-  text-align: left;
-  color: var(--conx-text);
-  cursor: pointer;
-  transition: border-color var(--conx-duration-fast), background var(--conx-duration-fast);
-}
-.cx-rcn__mode:hover:not([aria-disabled='true']) {
-  border-color: var(--conx-border-hover);
-}
-.cx-rcn__mode.is-on {
-  border-color: var(--conx-emphasis);
-  background: var(--conx-selected-bg);
-  box-shadow: inset 0 0 0 1px var(--conx-emphasis);
-}
-.cx-rcn__mode[aria-disabled='true'] {
-  cursor: not-allowed;
-  background: var(--conx-surface-secondary);
-}
-.cx-rcn__mode[aria-disabled='true'] .cx-rcn__modelabel,
-.cx-rcn__mode[aria-disabled='true'] .cx-rcn__modeicon {
-  color: var(--conx-text-disabled);
-}
-.cx-rcn__mode:focus-visible {
-  outline: 2px solid var(--conx-focus-ring);
-  outline-offset: 2px;
-}
-.cx-rcn__modeicon {
-  display: inline-grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--conx-radius-md);
-  background: var(--conx-soft-violet);
-  color: var(--conx-soft-violet-text);
-}
-.cx-rcn__mode.is-on .cx-rcn__modeicon {
-  background: var(--conx-primary);
-  color: var(--conx-on-primary);
-}
-.cx-rcn__modetext {
-  display: grid;
-  gap: var(--conx-space-050);
-}
-.cx-rcn__modelabel {
-  font-size: var(--conx-text-md);
-  font-weight: var(--conx-weight-semibold);
-}
-.cx-rcn__modehelp {
-  font-size: var(--conx-text-sm);
-  line-height: 1.45;
-  color: var(--conx-text-secondary);
-}
-.cx-rcn__modedot {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-top: 0.15rem;
-  border: 1.5px solid var(--conx-border-strong);
-  border-radius: 50%;
-  background: var(--conx-surface);
-}
-.cx-rcn__mode.is-on .cx-rcn__modedot {
-  border: 5px solid var(--conx-primary);
-}
-
 .cx-rcn__group {
   display: grid;
   gap: var(--conx-space-300);
@@ -1693,7 +1615,6 @@
 }
 
 @media (max-width: 767px) {
-  .cx-rcn__modes { grid-template-columns: minmax(0, 1fr); }
   .cx-rcn__row { grid-template-columns: minmax(0, 1fr); }
 }
 @media (pointer: coarse) {

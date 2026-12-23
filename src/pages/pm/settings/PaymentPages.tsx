@@ -141,7 +141,7 @@ export function RefundRulesPage({ def, branchId }: PageProps) {
 
             <Block heading="What a patient gets back" help={`Worked out from the rules above, for a ${money(price)} service with a ${money(deposit)} deposit. It updates as you change them.`}>
               {ok ? (
-                <Table verticalAlign="top">
+                <Table verticalAlign="middle">
                   <TableHeader>
 <TableRow isHeaderRow>
                     <TableHeaderCell scope="col">What happened</TableHeaderCell>
@@ -155,12 +155,12 @@ export function RefundRulesPage({ def, branchId }: PageProps) {
                       return (
                         <TableRow key={h}>
                           <TableCell>Cancelled {h < 1 ? '30 minutes' : hoursWords(h)} before</TableCell>
-                          <TableCell>
+                          <TableCell className="cx-table__num">
                             <span className="cx-num">
                               {money((price * pct) / 100)} back <span className="cx-set__muted">({pct}%)</span>
                             </span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="cx-table__num">
                             <span className="cx-num">{money((deposit * pct) / 100)} back</span>
                           </TableCell>
                         </TableRow>
@@ -168,12 +168,12 @@ export function RefundRulesPage({ def, branchId }: PageProps) {
                     })}
                     <TableRow>
                       <TableCell>No-show</TableCell>
-                      <TableCell>
+                      <TableCell className="cx-table__num">
                         <span className="cx-num">
                           {money((price * v.dna.fullPct) / 100)} back <span className="cx-set__muted">({v.dna.fullPct}%)</span>
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="cx-table__num">
                         <span className="cx-num">{money((deposit * v.dna.depositPct) / 100)} back</span>
                       </TableCell>
                     </TableRow>
@@ -182,7 +182,7 @@ export function RefundRulesPage({ def, branchId }: PageProps) {
               ) : (
                 <p className="cx-set__help">Fix the rules above to see the examples.</p>
               )}
-              <p className="cx-set__help">Refunds go back to the card used online. Money taken at the pharmacy is refunded at the till, not here.</p>
+              <p className="cx-set__help is-wide">Refunds go back to the card used online. Money taken at the pharmacy is refunded at the till, not here.</p>
             </Block>
           </>
         );

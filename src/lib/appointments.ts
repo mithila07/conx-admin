@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Appointment, AppointmentKind, AppointmentStatus, BookedThrough, OpeningHours, Period, RefundRules, Tone, UnavailabilityReason } from '../types/contract';
+import type { Appointment, AppointmentKind, AppointmentStatus, BookedThrough, OpeningHours, Period, RefundRules, Tone, UnavailabilityReason, RotaSetup } from '../types/contract';
 import { formatMoney } from './format';
 
 /*
@@ -86,17 +86,53 @@ export function previousRange(p: Pick<Period, 'from' | 'to'>) {
   return { from: isoDay(addDays(from, -days)), to: isoDay(addDays(from, -1)) };
 }
 
-/** Opening hours for a date, with bank holidays and closures applied. */
-export function hoursOn(day: string, oh: OpeningHours | null): { open: boolean; start: string; end: string; why: string | null } {
-  const closed = (why: string) => ({ open: false, start: '09:00', end: '18:00', why });
-  if (!oh) return { open: true, start: '09:00', end: '18:00', why: null };
+type DayHours = { open: boolean; start: string; end: string; times: { start: string; end: string }[]; why: string | null };
+
+/** Opening hours for a date, with bank holidays and closures applied. start and end are the first opening and last closing. */
+export function hoursOn(day: string, oh: OpeningHours | null): DayHours {
+  const closed = (why: string): DayHours => ({ open: false, start: '09:00', end: '18:00', times: [], why });
+  const open = (times: DayHours['times'], why: string | null = null): DayHours => ({ open: true, start: times[0].start, end: times[times.length - 1].end, times, why });
+  if (!oh) return open([{ start: '09:00', end: '18:00' }]);
   const closure = oh.closures.find((c) => c.date === day);
-  if (closure) return closed(`Closed: ${closure.reason}`);
+  if (closure) return closure.open && closure.times?.length ? open(closure.times, closure.reason) : closed(`Closed: ${closure.reason}`);
   const bh = oh.bankHolidays.find((b) => b.date === day);
-  if (bh) return bh.open ? { open: true, start: bh.start ?? '10:00', end: bh.end ?? '14:00', why: bh.name } : closed(`Closed: ${bh.name}`);
+  if (bh) return bh.open ? open([{ start: bh.start ?? '10:00', end: bh.end ?? '16:00' }], bh.name) : closed(`Closed: ${bh.name}`);
   const w = oh.week.find((d) => d.day === DAY_KEYS[new Date(`${day}T00:00:00`).getDay()]);
-  return w && w.open ? { open: true, start: w.start, end: w.end, why: null } : closed('Closed');
+  return w && w.open ? open(w.times) : closed('Closed');
 }
+
+/** The Monday of a date's week. */
+export const mondayOf = (day: string) => {
+  const d = new Date(`${day}T00:00:00`);
+  return isoDay(addDays(d, -((d.getDay() + 6) % 7)));
+};
+
+/**
+ * Working hours and clinician count for a date. A change for some dates wins, then a changed week,
+ * then the usual week. With none set, the working hours are the opening hours.
+ */
+export function rotaOn(day: string, rota: RotaSetup | null, oh: OpeningHours | null = null) {
+  const weekday = DAY_KEYS[new Date(`${day}T00:00:00`).getDay()];
+  const hits = (rota?.mode === 'pharmacy' ? (rota.changes ?? []) : []).filter((c) => day >= c.from && day <= c.to && c.days.includes(weekday));
+  const timesChange = [...hits].reverse().find((c) => c.times?.length);
+  const countChange = [...hits].reverse().find((c) => c.perDay != null);
+  // Clinician led has no working hours to set: shifts fill in from the opening hours
+  const pharmacy = rota?.mode === 'pharmacy';
+  const week = pharmacy ? rota?.weeks?.[mondayOf(day)] : undefined;
+  const opening = hoursOn(day, oh);
+  const usual = week?.hours[weekday] ?? (pharmacy ? rota?.hoursByDay?.[weekday] : undefined) ?? { open: opening.open, times: opening.times.length ? opening.times : [{ start: opening.start, end: opening.end }] };
+  const count = countChange ? countChange.perDay! : week && weekday in week.perDay ? (week.perDay[weekday] ?? null) : (rota?.perDay?.[weekday] ?? null);
+  return {
+    times: timesChange?.times ?? (usual.open ? usual.times : []),
+    perDay: count,
+    timesChanged: timesChange ?? null,
+    countChanged: countChange ?? null,
+    weekChanged: !!week && (weekday in week.hours || weekday in week.perDay),
+  };
+}
+
+/** "09:00 to 13:00 and 14:00 to 18:00" */
+export const hoursText = (h: Pick<DayHours, 'times'>) => h.times.map((t) => `${t.start} to ${t.end}`).join(' and ');
 
 /* ---------------- Payment ---------------- */
 
@@ -203,18 +239,20 @@ export function freeSlots(shifts: Shift[], blocks: Block[], rows: Appointment[],
     if (s.date < p.from || s.date > p.to) continue;
     const h = hoursOn(s.date, oh);
     if (!h.open) continue;
-    const from = Math.max(minutesOf(s.start), minutesOf(h.start));
-    const to = Math.min(minutesOf(s.end), minutesOf(h.end));
     const busy = [
       ...rows.filter((a) => a.clinician?.id === s.personId && a.start.startsWith(s.date) && a.status !== 'cancelled').map((a) => [new Date(a.start).getTime(), endOf(a).getTime()]),
       ...blocks.filter((b) => b.personId === s.personId && b.start.startsWith(s.date)).map((b) => [new Date(b.start).getTime(), new Date(b.end).getTime()]),
     ];
-    for (let m = from; m + slot <= to; m += slot) {
-      const t = new Date(`${s.date}T${hm(m)}:00`);
-      const e = t.getTime() + slot * 60000;
-      if (t < now) continue;
-      if (busy.some(([b0, b1]) => b0 < e && b1 > t.getTime())) continue;
-      out.push({ personId: s.personId, start: t });
+    for (const open of h.times) {
+      const from = Math.max(minutesOf(s.start), minutesOf(open.start));
+      const to = Math.min(minutesOf(s.end), minutesOf(open.end));
+      for (let m = from; m + slot <= to; m += slot) {
+        const t = new Date(`${s.date}T${hm(m)}:00`);
+        const e = t.getTime() + slot * 60000;
+        if (t < now) continue;
+        if (busy.some(([b0, b1]) => b0 < e && b1 > t.getTime())) continue;
+        out.push({ personId: s.personId, start: t });
+      }
     }
   }
   return out;

@@ -168,6 +168,14 @@
   --conx-soft-violet: #f5f2ff;
   --conx-soft-violet-2: #e5deff;
   --conx-soft-violet-ink: #9270f4;
+
+  /* Payment brand marks: the card schemes' own colours, used only inside their logos */
+  --conx-brand-visa: #1434cb;
+  --conx-brand-mc-red: #ea001b;
+  --conx-brand-mc-yellow: #f79f1a;
+  --conx-brand-mc-overlap: #ff5f01;
+  --conx-brand-amex: #2557d6;
+  --conx-brand-on-amex: #ffffff;
   --conx-soft-violet-text: #5b21b6;      /* 9.0:1 on white */
   --conx-soft-sun: #fef7e1;
   --conx-soft-sun-2: #ffeaa5;

@@ -10,12 +10,11 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { errorStatus } from '../../../components/astryx/status';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import type { ConsultationPrices, MessageTemplate, MessageTemplates, NotificationSettings, PlanAndProducts, SettingFile } from '../../../types/contract';
+import type { ConsultationPrices, MessageTemplate, MessageTemplates, NotificationSettings, SettingFile } from '../../../types/contract';
 import { EmptyView } from '../../../components/ui/States';
 import { TODAY, day, text, ticked, useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
-import { Block, Dialog, Frame, type PageProps } from './frame';
+import { Dialog, Frame, type PageProps } from './frame';
 import { Selector } from '@astryxdesign/core/Selector';
 
 /* ---------------- Notifications ---------------- */
@@ -273,82 +272,6 @@ export function MessageTemplatesPage({ def, branchId, branch }: PageProps) {
           </>
         );
       }}
-    </Frame>
-  );
-}
-
-/* ---------------- Plan and products ---------------- */
-
-const PRODUCT = {
-  'in-use': { tone: 'success', label: 'In use', icon: 'check' },
-  requested: { tone: 'info', label: 'Requested', icon: 'clock' },
-  'not-in-use': { tone: 'neutral', label: 'Not in use', icon: undefined },
-} as const;
-
-export function PlanPage({ def, branchId }: PageProps) {
-  const s = useSetting<PlanAndProducts>(def.id, branchId);
-  return (
-    <Frame def={def} s={s} readOnlyNote={<Banner status="info" title="The account owner manages billing. You can see what this pharmacy uses." />}>
-      {(v) => (
-        <>
-          <Block heading="Plan">
-            <dl className="cx-set__preview">
-              <div>
-                <dt>Plan</dt>
-                <dd>{v.plan}</dd>
-              </div>
-              <div>
-                <dt>Next invoice</dt>
-                <dd className="cx-num">{day(v.nextInvoice)}</dd>
-              </div>
-              <div>
-                <dt>Account owner</dt>
-                <dd>{v.accountOwner}</dd>
-              </div>
-            </dl>
-            <div>
-              <Button label="Manage billing" variant="secondary" icon={<Icon name="arrow-up-right-from-square" size={14} />} isDisabled />
-              <p className="cx-set__help">Only {v.accountOwner}, the account owner, can open Billing.</p>
-            </div>
-          </Block>
-
-          <div className="cx-set__card is-flush">
-            <div className="cx-set__toolbar">
-              <p className="cx-set__cardtitle">Healthya products</p>
-              <p className="cx-set__help">What this pharmacy uses today.</p>
-            </div>
-            <Table verticalAlign="top">
-              <TableHeader>
-<TableRow isHeaderRow>
-                <TableHeaderCell scope="col">Product</TableHeaderCell>
-                <TableHeaderCell scope="col">What it does</TableHeaderCell>
-                <TableHeaderCell scope="col">Status</TableHeaderCell>
-              </TableRow>
-</TableHeader>
-              <TableBody>
-                {v.products.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell>
-                      <span className="cx-set__strong">{p.name}</span>
-                    </TableCell>
-                    <TableCell>{p.line}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={PRODUCT[p.state].tone}
-                        label={PRODUCT[p.state].label}
-                        icon={PRODUCT[p.state].icon ? <Icon name={PRODUCT[p.state].icon!} size={12} /> : undefined}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            <p className="cx-set__tablenote">
-              To ask for a product, use the products bar on <Link to="/pm/home" className="cx-link">Home</Link>.
-            </p>
-          </div>
-        </>
-      )}
     </Frame>
   );
 }

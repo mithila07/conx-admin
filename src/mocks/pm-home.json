@@ -1,519 +1,946 @@
 {
- "branch": {
-  "id": "riverside",
-  "name": "Riverside Pharmacy"
- },
- "branches": [
-  {
-   "id": "riverside",
-   "name": "Riverside Pharmacy"
+  "branch": {
+    "id": "riverside",
+    "name": "Riverside Pharmacy"
   },
-  {
-   "id": "branch-b",
-   "name": "Branch B (sample)"
-  },
-  {
-   "id": "branch-c",
-   "name": "Branch C (sample)"
-  }
- ],
- "daysLive": 60,
- "setup": [
-  {
-   "step": "Add your team",
-   "doneOn": "2026-11-28"
-  },
-  {
-   "step": "Set opening hours",
-   "doneOn": "2026-11-29"
-  },
-  {
-   "step": "Set up rota and rooms",
-   "doneOn": "2026-12-01"
-  },
-  {
-   "step": "Switch on services and set prices",
-   "doneOn": null
-  },
-  {
-   "step": "Sign PGDs in iLM",
-   "doneOn": null
-  },
-  {
-   "step": "Take your first booking",
-   "doneOn": null
-  }
- ],
- "products": [
-  {
-   "id": "conx",
-   "name": "ConX",
-   "state": "in-use",
-   "capabilities": [
-    "Private and NHS consultations under PGD",
-    "Questionnaires before the appointment",
-    "Notes, outcomes and claims in one record"
-   ],
-   "valueLine": "£655 of this week's income came through ConX.",
-   "ssoUrl": "https://sso.example.com/conx"
-  },
-  {
-   "id": "ilm",
-   "name": "iLM",
-   "state": "in-use",
-   "capabilities": [
-    "Sign PGDs and SOPs online",
-    "Training records for every team member",
-    "Reminders before a sign-off expires"
-   ],
-   "valueLine": "Your team has unlocked 28 of 42 modules.",
-   "ssoUrl": "https://sso.example.com/ilm",
-   "team": [
+  "branches": [
     {
-     "user": "Pharmacist (sample)",
-     "unlocked": 14,
-     "total": 18
+      "id": "riverside",
+      "name": "Riverside Pharmacy"
     },
     {
-     "user": "Pharmacy technician (sample)",
-     "unlocked": 9,
-     "total": 12
+      "id": "branch-b",
+      "name": "Branch B (sample)"
     },
     {
-     "user": "Dispenser (sample)",
-     "unlocked": 5,
-     "total": 12
+      "id": "branch-c",
+      "name": "Branch C (sample)"
     }
-   ]
+  ],
+  "daysLive": 60,
+  "setup": [
+    {
+      "step": "Add your team",
+      "doneOn": "2026-11-28"
+    },
+    {
+      "step": "Set opening hours",
+      "doneOn": "2026-11-29"
+    },
+    {
+      "step": "Set up rota and rooms",
+      "doneOn": "2026-12-01"
+    },
+    {
+      "step": "Switch on services and set prices",
+      "doneOn": null
+    },
+    {
+      "step": "Sign PGDs in iLM",
+      "doneOn": null
+    },
+    {
+      "step": "Take your first booking",
+      "doneOn": null
+    }
+  ],
+  "products": [
+    {
+      "id": "conx",
+      "name": "ConX",
+      "state": "in-use",
+      "capabilities": [
+        "Private and NHS consultations under PGD",
+        "Questionnaires before the appointment",
+        "Notes, outcomes and claims in one record"
+      ],
+      "valueLine": "£655 of this week's income came through ConX.",
+      "ssoUrl": "https://sso.example.com/conx"
+    },
+    {
+      "id": "ilm",
+      "name": "iLM",
+      "state": "in-use",
+      "capabilities": [
+        "Sign PGDs and SOPs online",
+        "Training records for every team member",
+        "Reminders before a sign-off expires"
+      ],
+      "valueLine": "Your team has unlocked 28 of 42 modules.",
+      "ssoUrl": "https://sso.example.com/ilm",
+      "team": [
+        {
+          "user": "Pharmacist (sample)",
+          "unlocked": 14,
+          "total": 18
+        },
+        {
+          "user": "Pharmacy technician (sample)",
+          "unlocked": 9,
+          "total": 12
+        },
+        {
+          "user": "Dispenser (sample)",
+          "unlocked": 5,
+          "total": 12
+        }
+      ]
+    },
+    {
+      "id": "webx",
+      "name": "WebX",
+      "state": "not-in-use",
+      "capabilities": [
+        "Your own booking website",
+        "Patients book and pay online",
+        "Found in local search"
+      ],
+      "valueLine": "10 of this week's 34 bookings came online, from your free booking page."
+    },
+    {
+      "id": "recall",
+      "name": "Recall",
+      "state": "requested",
+      "capabilities": [
+        "Reminds patients when a service is due",
+        "Texts and emails sent from ConX",
+        "Bookings land in your calendar"
+      ],
+      "valueLine": "Requested on 1 Dec. Nothing is added to your bill until the account owner agrees."
+    },
+    {
+      "id": "mypharmacy",
+      "name": "myPharmacy",
+      "state": "not-in-use",
+      "capabilities": [
+        "Patients order repeat prescriptions from their phone",
+        "Reminders when a prescription is due",
+        "Patients book consultations in the app"
+      ],
+      "valueLine": "34 repeat orders came through the app this week"
+    }
+  ],
+  "money": {
+    "earned": {
+      "gbp": 740,
+      "compareGbp": 570,
+      "compareLabel": "last week",
+      "basis": "28 saved consultations × the price you set for each service (£655), plus paid orders (£85).",
+      "onlineGbp": 312,
+      "inPharmacyGbp": 428
+    },
+    "lost": {
+      "gbp": 347,
+      "compareGbp": 392,
+      "compareLabel": "last week",
+      "basis": "No-shows (£169) and bookings cancelled late (£25) × price, consultations not saved × price (£135), unpaid orders written off (£6) and refunds paid (£12). Some of it can still come back."
+    },
+    "untapped": {
+      "gbp": 268,
+      "compareGbp": 240,
+      "compareLabel": "last week",
+      "basis": "Travel vaccinations and ear wax removal are switched on but had no consultations. Similar branches' weekly average × your price. A minimum, not a promise."
+    },
+    "toRecover": {
+      "gbp": 468,
+      "compareGbp": 410,
+      "compareLabel": "last week",
+      "basis": "Bookings paused by an expired PGD (£150), notes to finish (£135), overdue orders (£14) and no-shows to rebook (£169)."
+    }
   },
-  {
-   "id": "webx",
-   "name": "WebX",
-   "state": "not-in-use",
-   "capabilities": [
-    "Your own booking website",
-    "Patients book and pay online",
-    "Found in local search"
-   ],
-   "valueLine": "None of this week's 31 bookings came online."
+  "consultations": {
+    "saved": 28,
+    "compareDue": 25,
+    "compareLabel": "last week",
+    "savedGbp": 655,
+    "unsaved": 2,
+    "unsavedGbp": 135,
+    "didNotAttend": 3,
+    "cancelledLate": 1,
+    "neverStartedGbp": 194,
+    "prescriptions": 15,
+    "bookedOnline": 10,
+    "averageMins": 6,
+    "remote": 0,
+    "servicesOn": 35
   },
-  {
-   "id": "recall",
-   "name": "Recall",
-   "state": "requested",
-   "capabilities": [
-    "Reminds patients when a service is due",
-    "Texts and emails sent from ConX",
-    "Bookings land in your calendar"
-   ],
-   "valueLine": "Requested on 1 Dec. Nothing is added to your bill until the account owner agrees."
+  "recover": [
+    {
+      "id": "r0",
+      "title": "Emergency contraception bookings paused: PGD expired",
+      "count": 1,
+      "valueGbp": 150,
+      "severity": "critical",
+      "href": "/pm/settings/services/ehc#ready",
+      "basis": "Your usual 5 a week × your price of £30, at risk until a clinician signs the new PGD in iLM."
+    },
+    {
+      "id": "r1",
+      "title": "2 consultations started but not saved",
+      "count": 2,
+      "valueGbp": 135,
+      "severity": "critical",
+      "href": "/pm/appointments?view=list&v=past",
+      "basis": "1 weight management (£120) and 1 Pharmacy First (£15)"
+    },
+    {
+      "id": "r2",
+      "title": "2 orders overdue for payment",
+      "count": 2,
+      "valueGbp": 14.27,
+      "severity": "warning",
+      "href": "/pm/orders?filter=overdue",
+      "basis": "2 overdue orders, £14.27 in all, as on Orders."
+    },
+    {
+      "id": "r3",
+      "title": "3 patients didn't attend: rebook",
+      "count": 3,
+      "valueGbp": 169,
+      "severity": "warning",
+      "href": "/pm/appointments?view=list&v=rebook",
+      "basis": "The price of the 3 appointments missed this week, as on Appointments."
+    }
+  ],
+  "conxValue": {
+    "incomeGbp": 655,
+    "income": [
+      { "id": "private", "label": "Private consultations", "count": 7, "gbp": 340 },
+      { "id": "nhs", "label": "NHS consultations", "count": 21, "gbp": 315 }
+    ],
+    "costs": [
+      { "id": "licence", "label": "ConX licence", "monthlyGbp": 90, "gbp": 20.77 },
+      { "id": "recall", "label": "Recall", "monthlyGbp": 25, "gbp": 5.77 },
+      { "id": "private", "label": "Private consultations", "count": 7, "unitGbp": 1.5, "wasUnitGbp": 2, "gbp": 10.5 },
+      { "id": "sms", "label": "Text messages", "count": 70, "unitGbp": 0.04, "gbp": 2.8 },
+      { "id": "nhs", "label": "NHS consultations", "count": 21, "unitGbp": null, "gbp": 0 }
+    ]
   },
-  {
-   "id": "mypharmacy",
-   "name": "myPharmacy",
-   "state": "not-in-use",
-   "capabilities": [
-    "Patients order repeat prescriptions from their phone",
-    "Reminders when a prescription is due",
-    "Patients book consultations in the app"
-   ],
-   "valueLine": "34 repeat orders came through the app this week"
-  }
- ],
- "money": {
-  "earned": {
-   "gbp": 740,
-   "compareGbp": 570,
-   "compareLabel": "last week",
-   "basis": "28 saved consultations × the price you set for each service (£655), plus paid orders (£85).",
-   "onlineGbp": 312,
-   "inPharmacyGbp": 428
+  "leaks": [
+    {
+      "cause": "no-show",
+      "lostGbp": 169,
+      "rate": 8.8,
+      "groupAverageRate": 5.4,
+      "nationalAverageRate": 4.8
+    },
+    {
+      "cause": "late-cancel",
+      "lostGbp": 25,
+      "rate": 2.9,
+      "groupAverageRate": 2.1,
+      "nationalAverageRate": 2.6
+    },
+    {
+      "cause": "unsaved",
+      "lostGbp": 135,
+      "rate": 6.7,
+      "groupAverageRate": 4.1,
+      "nationalAverageRate": 3.9
+    },
+    {
+      "cause": "unpaid",
+      "lostGbp": 6,
+      "rate": 4.0,
+      "groupAverageRate": 3.0,
+      "nationalAverageRate": 3.4
+    },
+    {
+      "cause": "refund",
+      "lostGbp": 12,
+      "rate": 1.2,
+      "groupAverageRate": 1.5,
+      "nationalAverageRate": 1.4
+    }
+  ],
+  "opportunities": [
+    {
+      "kind": "idle-service",
+      "title": "Mole check: switched on, no bookings this week",
+      "valueGbp": 84,
+      "basis": "Similar branches average 2.4 a week × your price of £35.",
+      "action": {
+        "label": "Check its booking page",
+        "href": "/pm/settings/services/mole-check#website"
+      }
+    },
+    {
+      "kind": "idle-service",
+      "title": "Men’s health MOT: switched on, no bookings this week",
+      "valueGbp": 90,
+      "basis": "Similar branches average 1.8 a week × your price of £50.",
+      "action": {
+        "label": "Check its booking page",
+        "href": "/pm/settings/services/men-s-health-mot#website"
+      }
+    },
+    {
+      "kind": "free-capacity",
+      "title": "6 clinician hours free on Thursday and Friday",
+      "valueGbp": 90,
+      "basis": "At least 1 Pharmacy First an hour × £15. Free hours come from your rota.",
+      "action": {
+        "label": "Open rota",
+        "href": "/pm/appointments?view=rota"
+      }
+    },
+    {
+      "kind": "price-below-average",
+      "title": "Your flu vaccination price is £2 below the group average",
+      "valueGbp": 10,
+      "basis": "5 flu vaccinations this week × £2, the gap to the group average price.",
+      "action": {
+        "label": "Set price",
+        "href": "/pm/settings/services/flu-private#price"
+      }
+    },
+    {
+      "kind": "trending-service",
+      "title": "Hay fever is trending across ConX and you're registered for it",
+      "valueGbp": 48,
+      "basis": "Similar branches average 4 a week × the usual price of £12. Not switched on here yet.",
+      "action": {
+        "label": "Switch on",
+        "href": "/pm/settings/services/hay-fever"
+      }
+    },
+    {
+      "kind": "product",
+      "title": "Get found by new patients with WebX, your own full website",
+      "valueGbp": 63,
+      "basis": "Your free booking page takes bookings from patients who already know you. A full website brings patients searching nearby: similar branches gain 3 bookings a week × your average £21.",
+      "action": {
+        "label": "Request WebX",
+        "href": "/pm/account/products"
+      }
+    }
+  ],
+  "serviceWeeks": [
+    "2026-10-26",
+    "2026-11-02",
+    "2026-11-09",
+    "2026-11-16",
+    "2026-11-23",
+    "2026-11-30"
+  ],
+  "incomeByService": [
+    {
+      "id": "weight",
+      "name": "Weight management",
+      "priceGbp": 120,
+      "funding": "private",
+      "thisWeek": 2,
+      "lastWeek": 2,
+      "weeks": [
+        1,
+        2,
+        2,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "pharmacy-first",
+      "name": "Pharmacy First",
+      "priceGbp": 15,
+      "funding": "nhs",
+      "thisWeek": 12,
+      "lastWeek": 8,
+      "weeks": [
+        5,
+        7,
+        9,
+        10,
+        8,
+        12
+      ],
+      "conditions": [
+        {
+          "name": "Sore throat",
+          "weeks": [
+            2,
+            3,
+            3,
+            4,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "Urinary tract infection",
+          "weeks": [
+            1,
+            2,
+            3,
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Sinusitis",
+          "weeks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Earache",
+          "weeks": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Infected insect bite",
+          "weeks": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flu-private",
+      "name": "Flu vaccination",
+      "priceGbp": 20,
+      "funding": "private",
+      "thisWeek": 5,
+      "lastWeek": 2,
+      "weeks": [
+        6,
+        5,
+        4,
+        3,
+        2,
+        5
+      ]
+    },
+    {
+      "id": "contraception",
+      "name": "Contraception",
+      "priceGbp": 25,
+      "funding": "nhs",
+      "thisWeek": 3,
+      "lastWeek": 2,
+      "weeks": [
+        1,
+        2,
+        2,
+        3,
+        2,
+        3
+      ],
+      "conditions": [
+        {
+          "name": "Repeat supply",
+          "weeks": [
+            1,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "First supply",
+          "weeks": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bp-check",
+      "name": "Blood pressure check",
+      "priceGbp": 10,
+      "funding": "nhs",
+      "thisWeek": 6,
+      "lastWeek": 5,
+      "weeks": [
+        3,
+        4,
+        5,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "group": {
+    "incomePerConsultationGbp": 23.39,
+    "groupAverageGbp": 27.1,
+    "nationalAverageGbp": 25.4,
+    "keptShare": 54.6,
+    "groupKeptShare": 61,
+    "nationalKeptShare": 57
   },
-  "lost": {
-   "gbp": 68,
-   "compareGbp": 88,
-   "compareLabel": "last week",
-   "basis": "No-shows and bookings cancelled late × price (£40), notes never finished × price (£10), orders not paid yet written off (£6) and refunds paid (£12)."
+  "goals": [
+    {
+      "id": "g1",
+      "label": "Rebook last week's no-shows",
+      "targetGbp": 45,
+      "doneGbp": 45
+    },
+    {
+      "id": "g2",
+      "label": "Recover every overdue order",
+      "targetGbp": 30,
+      "doneGbp": 12
+    },
+    {
+      "id": "g3",
+      "label": "Earn £1,000 from services",
+      "targetGbp": 1000,
+      "doneGbp": 655
+    }
+  ],
+  "streakWeeks": 4,
+  "weeks": [
+    "not-clean",
+    "clean",
+    "clean",
+    "paused",
+    "clean",
+    "clean",
+    "not-clean",
+    "clean",
+    "clean",
+    "clean",
+    "clean",
+    "current"
+  ],
+  "milestones": [
+    {
+      "id": "s1",
+      "group": "essential",
+      "label": "Create a patient",
+      "icon": "patient-created",
+      "earnedOn": "2026-10-24",
+      "why": "Every booking and consultation starts from a patient record.",
+      "action": "Go to Patients",
+      "href": "/pm/patients"
+    },
+    {
+      "id": "s2",
+      "group": "essential",
+      "label": "Book a patient in",
+      "icon": "patient-booked",
+      "earnedOn": "2026-10-24",
+      "why": "A booking puts the patient on the calendar and the team on the rota.",
+      "action": "Go to Appointments",
+      "href": "/pm/appointments"
+    },
+    {
+      "id": "s3",
+      "group": "essential",
+      "label": "Send a pre-assessment",
+      "icon": "pre-assessment-sent",
+      "earnedOn": null,
+      "why": "The guided pathway begins before the patient arrives.",
+      "action": "Go to Appointments",
+      "href": "/pm/appointments?view=list"
+    },
+    {
+      "id": "s4",
+      "group": "essential",
+      "label": "Review a pre-assessment",
+      "icon": "pre-assessment-reviewed",
+      "earnedOn": null,
+      "why": "The pharmacist sees the answers before the patient sits down.",
+      "action": "Go to Appointments",
+      "href": "/pm/appointments?view=list"
+    },
+    {
+      "id": "s5",
+      "group": "essential",
+      "label": "Start a consultation",
+      "icon": "consultation-started",
+      "earnedOn": "2026-10-24",
+      "why": "Consultations are started from the day’s appointments.",
+      "action": "Go to Appointments",
+      "href": "/pm/appointments"
+    },
+    {
+      "id": "s6",
+      "group": "essential",
+      "label": "Complete a consultation",
+      "icon": "consultation-completed",
+      "earnedOn": "2026-10-24",
+      "why": "The notes are saved and the branch can be paid for the work.",
+      "action": "Go to Appointments",
+      "href": "/pm/appointments"
+    },
+    {
+      "id": "m4",
+      "group": "later",
+      "label": "First online booking",
+      "icon": "online-booking",
+      "earnedOn": "2026-10-27"
+    },
+    {
+      "id": "m2",
+      "group": "later",
+      "label": "Every switched-on service priced",
+      "icon": "services-priced",
+      "earnedOn": "2026-11-02"
+    },
+    {
+      "id": "m1",
+      "group": "later",
+      "label": "First £500 week",
+      "icon": "first-500",
+      "earnedOn": "2026-11-09"
+    },
+    {
+      "id": "m3",
+      "group": "later",
+      "label": "12 weeks with nothing left to recover",
+      "icon": "clean-weeks",
+      "earnedOn": null,
+      "progress": "4 of 12 weeks"
+    }
+  ],
+  "patients": {
+    "newCount": 9,
+    "returningCount": 17,
+    "compareNewCount": 6,
+    "compareReturningCount": 15,
+    "compareLabel": "last week",
+    "groupNewShare": 28,
+    "nationalNewShare": 31,
+    "sources": [
+      {
+        "source": "pmr",
+        "patients": 5,
+        "incomeGbp": 130
+      },
+      {
+        "source": "repeat-prescription",
+        "patients": 5,
+        "incomeGbp": 120
+      },
+      {
+        "source": "walk-in",
+        "patients": 4,
+        "incomeGbp": 165
+      },
+      {
+        "source": "gp-referral",
+        "patients": 4,
+        "incomeGbp": 60
+      },
+      {
+        "source": "nhs-111",
+        "patients": 2,
+        "incomeGbp": 30
+      },
+      {
+        "source": "online-booking",
+        "patients": 6,
+        "incomeGbp": 150
+      }
+    ]
   },
-  "untapped": {
-   "gbp": 268,
-   "compareGbp": 240,
-   "compareLabel": "last week",
-   "basis": "Travel vaccinations and ear wax removal are switched on but had no consultations. Similar branches' weekly average × your price. A minimum, not a promise."
-  },
-  "toRecover": {
-   "gbp": 168,
-   "compareGbp": 95,
-   "compareLabel": "last week",
-   "basis": "Notes not finished, still within the time limit, no-shows not yet rebooked and orders not paid yet."
-  }
- },
- "recover": [
-  {
-   "id": "r0",
-   "title": "Emergency contraception bookings paused: PGD expired",
-   "count": 1,
-   "valueGbp": 150,
-   "severity": "critical",
-   "href": "/pm/settings/services/ehc#ready",
-   "basis": "Your usual 5 a week × your price of £30, at risk until a clinician signs the new PGD in iLM."
-  },
-  {
-   "id": "r1",
-   "title": "2 consultations started but not saved",
-   "count": 2,
-   "valueGbp": 135,
-   "severity": "critical",
-   "href": "/pm/appointments?filter=unsaved",
-   "basis": "1 weight management (£120) and 1 Pharmacy First (£15)"
-  },
-  {
-   "id": "r2",
-   "title": "2 orders overdue for payment",
-   "count": 2,
-   "valueGbp": 14.27,
-   "severity": "warning",
-   "href": "/pm/orders?filter=overdue",
-   "basis": "2 overdue orders, £14.27 in all, as on Orders."
-  },
-  {
-   "id": "r3",
-   "title": "3 patients didn't attend: rebook",
-   "count": 3,
-   "valueGbp": 169,
-   "severity": "warning",
-   "href": "/pm/appointments?filter=dna",
-   "basis": "The price of the 3 appointments missed this week, as on Appointments."
-  }
- ],
- "conxValue": {
-  "incomeGbp": 655,
-  "planCostGbp": 69
- },
- "leaks": [
-  {
-   "cause": "no-show",
-   "lostGbp": 15,
-   "rate": 3.2,
-   "groupAverageRate": 5.4,
-   "nationalAverageRate": 4.8
-  },
-  {
-   "cause": "late-cancel",
-   "lostGbp": 25,
-   "rate": 3.2,
-   "groupAverageRate": 2.1,
-   "nationalAverageRate": 2.6
-  },
-  {
-   "cause": "unsaved",
-   "lostGbp": 10,
-   "rate": 3.3,
-   "groupAverageRate": 4.1,
-   "nationalAverageRate": 3.9
-  },
-  {
-   "cause": "unpaid",
-   "lostGbp": 6,
-   "rate": 4.0,
-   "groupAverageRate": 3.0,
-   "nationalAverageRate": 3.4
-  },
-  {
-   "cause": "refund",
-   "lostGbp": 12,
-   "rate": 1.2,
-   "groupAverageRate": 1.5,
-   "nationalAverageRate": 1.4
-  }
- ],
- "opportunities": [
-  {
-   "kind": "idle-service",
-   "title": "Mole check: switched on, no bookings this week",
-   "valueGbp": 84,
-   "basis": "Similar branches average 2.4 a week × your price of £35.",
-   "action": {
-    "label": "Check its booking page",
-    "href": "/pm/settings/services/mole-check#website"
-   }
-  },
-  {
-   "kind": "idle-service",
-   "title": "Men’s health MOT: switched on, no bookings this week",
-   "valueGbp": 90,
-   "basis": "Similar branches average 1.8 a week × your price of £50.",
-   "action": {
-    "label": "Check its booking page",
-    "href": "/pm/settings/services/men-s-health-mot#website"
-   }
-  },
-  {
-   "kind": "free-capacity",
-   "title": "6 clinician hours free on Thursday and Friday",
-   "valueGbp": 90,
-   "basis": "At least 1 Pharmacy First an hour × £15. Free hours come from your rota.",
-   "action": {
-    "label": "Open rota",
-    "href": "/pm/appointments?view=rota"
-   }
-  },
-  {
-   "kind": "price-below-average",
-   "title": "Your flu vaccination price is £2 below the group average",
-   "valueGbp": 10,
-   "basis": "5 flu vaccinations this week × £2, the gap to the group average price.",
-   "action": {
-    "label": "Set price",
-    "href": "/pm/settings/services/flu-private#price"
-   }
-  },
-  {
-   "kind": "trending-service",
-   "title": "Hay fever is trending across ConX and you're registered for it",
-   "valueGbp": 48,
-   "basis": "Similar branches average 4 a week × the usual price of £12. Not switched on here yet.",
-   "action": {
-    "label": "Switch on",
-    "href": "/pm/settings/services/hay-fever"
-   }
-  },
-  {
-   "kind": "product",
-   "title": "Get found by new patients with WebX, your own full website",
-   "valueGbp": 63,
-   "basis": "Your free booking page takes bookings from patients who already know you. A full website brings patients searching nearby: similar branches gain 3 bookings a week × your average £21.",
-   "action": {
-    "label": "Request WebX",
-    "href": "/pm/account/products"
-   }
-  }
- ],
- "incomeByService": [
-  {
-   "name": "Weight management",
-   "priceGbp": 120,
-   "thisWeek": 2,
-   "lastWeek": 2
-  },
-  {
-   "name": "Pharmacy First",
-   "priceGbp": 15,
-   "thisWeek": 12,
-   "lastWeek": 8
-  },
-  {
-   "name": "Flu vaccination",
-   "priceGbp": 20,
-   "thisWeek": 5,
-   "lastWeek": 2
-  },
-  {
-   "name": "Contraception",
-   "priceGbp": 25,
-   "thisWeek": 3,
-   "lastWeek": 2
-  },
-  {
-   "name": "Blood pressure check",
-   "priceGbp": 10,
-   "thisWeek": 6,
-   "lastWeek": 5
-  }
- ],
- "group": {
-  "incomePerConsultationGbp": 23.39,
-  "groupAverageGbp": 27.1,
-  "nationalAverageGbp": 25.4,
-  "keptShare": 68.8,
-  "groupKeptShare": 74,
-  "nationalKeptShare": 71
- },
- "goals": [
-  {
-   "id": "g1",
-   "label": "Rebook last week's no-shows",
-   "targetGbp": 45,
-   "doneGbp": 45
-  },
-  {
-   "id": "g2",
-   "label": "Recover every overdue order",
-   "targetGbp": 30,
-   "doneGbp": 12
-  },
-  {
-   "id": "g3",
-   "label": "Earn £1,000 from services",
-   "targetGbp": 1000,
-   "doneGbp": 655
-  }
- ],
- "streakWeeks": 4,
- "weeks": [
-  "not-clean",
-  "clean",
-  "clean",
-  "paused",
-  "clean",
-  "clean",
-  "not-clean",
-  "clean",
-  "clean",
-  "clean",
-  "clean",
-  "current"
- ],
- "milestones": [
-  {
-   "id": "m1",
-   "label": "First £500 week",
-   "icon": "coins",
-   "earnedOn": "2026-11-09"
-  },
-  {
-   "id": "m2",
-   "label": "Every switched-on service priced",
-   "icon": "badge-check",
-   "earnedOn": "2026-11-02"
-  },
-  {
-   "id": "m3",
-   "label": "12 weeks with nothing left to recover",
-   "icon": "flame",
-   "earnedOn": null,
-   "progress": "4 of 12 weeks"
-  },
-  {
-   "id": "m4",
-   "label": "First online booking",
-   "icon": "megaphone",
-   "earnedOn": "2026-10-02"
-  }
- ],
- "patients": {
-  "newCount": 9,
-  "returningCount": 17,
-  "compareNewCount": 6,
-  "compareReturningCount": 15,
-  "compareLabel": "last week",
-  "groupNewShare": 28,
-  "nationalNewShare": 31,
-  "sources": [
-   {
-    "source": "pmr",
-    "patients": 9,
-    "incomeGbp": 240
-   },
-   {
-    "source": "repeat-prescription",
-    "patients": 7,
-    "incomeGbp": 160
-   },
-   {
-    "source": "walk-in",
-    "patients": 4,
-    "incomeGbp": 165
-   },
-   {
-    "source": "gp-referral",
-    "patients": 4,
-    "incomeGbp": 60
-   },
-   {
-    "source": "nhs-111",
-    "patients": 2,
-    "incomeGbp": 30
-   },
-   {
-    "source": "online-booking",
-    "patients": 0,
-    "incomeGbp": 0
-   }
+  "recall": [
+    {
+      "id": "rc1",
+      "service": "Weight management",
+      "reason": "Monthly review is due",
+      "due": 6,
+      "valueGbp": 720,
+      "basis": "6 patients × your price of £120.",
+      "href": "/pm/patients?view=due-back&service=Weight+management",
+      "serviceId": "weight"
+    },
+    {
+      "id": "rc2",
+      "service": "Flu vaccination",
+      "reason": "Had one last winter, not yet this winter",
+      "due": 22,
+      "valueGbp": 440,
+      "basis": "22 patients × your price of £20.",
+      "href": "/pm/patients?view=due-back&service=Flu+vaccination",
+      "serviceId": "flu-nhs"
+    },
+    {
+      "id": "rc3",
+      "service": "Blood pressure check",
+      "reason": "High reading, recheck is due",
+      "due": 14,
+      "valueGbp": 140,
+      "basis": "14 patients × your price of £10.",
+      "href": "/pm/patients?view=due-back&service=Blood+pressure+check",
+      "serviceId": "bp-check"
+    },
+    {
+      "id": "rc4",
+      "service": "Contraception",
+      "reason": "Supply runs out within 2 weeks",
+      "due": 5,
+      "valueGbp": 125,
+      "basis": "5 patients × your price of £25.",
+      "href": "/pm/patients?view=due-back&service=Contraception",
+      "serviceId": "contraception"
+    },
+    {
+      "id": "rc5",
+      "service": "Travel vaccinations",
+      "reason": "Second dose is due",
+      "due": 3,
+      "valueGbp": 135,
+      "basis": "3 patients × your price of £45.",
+      "href": "/pm/patients?view=due-back&service=Travel+vaccinations",
+      "serviceId": "travel-vacc"
+    }
+  ],
+  "teamGoals": [
+    {
+      "id": "t1",
+      "user": "Priya Shah",
+      "role": "Pharmacist",
+      "label": "Earn £400 from consultations",
+      "targetGbp": 400,
+      "doneGbp": 410,
+      "reward": "£25 gift card",
+      "basis": "Saved consultations Priya delivered × your prices."
+    },
+    {
+      "id": "t2",
+      "user": "Daniel Okoye",
+      "role": "Pharmacy technician",
+      "label": "Book 5 blood pressure rechecks",
+      "targetGbp": 50,
+      "doneGbp": 30,
+      "reward": "Early finish on Friday",
+      "basis": "Rechecks Daniel booked from the follow-up list × your price of £10."
+    },
+    {
+      "id": "t3",
+      "user": "Megan Lloyd",
+      "role": "Dispenser",
+      "label": "Recover every overdue order",
+      "targetGbp": 30,
+      "doneGbp": 12,
+      "reward": "Team lunch",
+      "basis": "Overdue orders Megan took payment for."
+    }
+  ],
+  "staffMilestones": [
+    {
+      "userId": "u2",
+      "name": "Priya Shah",
+      "role": "Pharmacist",
+      "items": [
+        {
+          "id": "p1",
+          "kind": "first",
+          "label": "Review a pre-assessment",
+          "icon": "pre-assessment-reviewed",
+          "earnedOn": "2026-10-24"
+        },
+        {
+          "id": "p2",
+          "kind": "first",
+          "label": "Start a consultation",
+          "icon": "consultation-started",
+          "earnedOn": "2026-10-24"
+        },
+        {
+          "id": "p3",
+          "kind": "first",
+          "label": "Complete a consultation",
+          "icon": "consultation-completed",
+          "earnedOn": "2026-10-24"
+        },
+        {
+          "id": "p4",
+          "kind": "service",
+          "label": "First flu vaccination",
+          "icon": "consultation-completed",
+          "earnedOn": "2026-10-27"
+        },
+        {
+          "id": "p5",
+          "kind": "service",
+          "label": "First travel consultation",
+          "icon": "consultation-completed",
+          "earnedOn": "2026-11-09"
+        },
+        {
+          "id": "p6",
+          "kind": "service",
+          "label": "First weight management review",
+          "icon": "consultation-completed",
+          "earnedOn": null
+        },
+        {
+          "id": "p7",
+          "kind": "count",
+          "label": "10 consultations completed",
+          "icon": "consultation-completed",
+          "earnedOn": "2026-11-02"
+        },
+        {
+          "id": "p8",
+          "kind": "count",
+          "label": "50 consultations completed",
+          "icon": "consultation-completed",
+          "earnedOn": null,
+          "progress": "38 of 50"
+        },
+        {
+          "id": "p9",
+          "kind": "count",
+          "label": "100 consultations completed",
+          "icon": "consultation-completed",
+          "earnedOn": null,
+          "progress": "38 of 100"
+        },
+        {
+          "id": "p10",
+          "kind": "quality",
+          "label": "A month with every note completed the same day",
+          "icon": "clean-weeks",
+          "earnedOn": "2026-11-30"
+        },
+        {
+          "id": "p11",
+          "kind": "quality",
+          "label": "A month with every did-not-attend recorded",
+          "icon": "clean-weeks",
+          "earnedOn": null,
+          "progress": "Since 1 Dec"
+        }
+      ]
+    },
+    {
+      "userId": "u3",
+      "name": "Daniel Okoye",
+      "role": "Pharmacy technician",
+      "items": [
+        {
+          "id": "d1",
+          "kind": "first",
+          "label": "Book a patient in",
+          "icon": "patient-booked",
+          "earnedOn": "2026-10-25"
+        },
+        {
+          "id": "d2",
+          "kind": "first",
+          "label": "Send a pre-assessment",
+          "icon": "pre-assessment-sent",
+          "earnedOn": "2026-11-03"
+        },
+        {
+          "id": "d3",
+          "kind": "first",
+          "label": "Start a consultation",
+          "icon": "consultation-started",
+          "earnedOn": null
+        },
+        {
+          "id": "d4",
+          "kind": "service",
+          "label": "First flu vaccination",
+          "icon": "consultation-completed",
+          "earnedOn": null
+        },
+        {
+          "id": "d5",
+          "kind": "count",
+          "label": "25 bookings made",
+          "icon": "patient-booked",
+          "earnedOn": "2026-11-21"
+        },
+        {
+          "id": "d6",
+          "kind": "count",
+          "label": "100 bookings made",
+          "icon": "patient-booked",
+          "earnedOn": null,
+          "progress": "47 of 100"
+        },
+        {
+          "id": "d7",
+          "kind": "quality",
+          "label": "A month with every did-not-attend recorded",
+          "icon": "clean-weeks",
+          "earnedOn": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "userId": "u4",
+      "name": "Megan Lloyd",
+      "role": "Dispenser",
+      "items": [
+        {
+          "id": "m1",
+          "kind": "first",
+          "label": "Create a patient",
+          "icon": "patient-created",
+          "earnedOn": "2026-11-12"
+        },
+        {
+          "id": "m2",
+          "kind": "first",
+          "label": "Book a patient in",
+          "icon": "patient-booked",
+          "earnedOn": "2026-11-12"
+        },
+        {
+          "id": "m3",
+          "kind": "first",
+          "label": "Send a pre-assessment",
+          "icon": "pre-assessment-sent",
+          "earnedOn": null
+        },
+        {
+          "id": "m4",
+          "kind": "count",
+          "label": "25 bookings made",
+          "icon": "patient-booked",
+          "earnedOn": null,
+          "progress": "9 of 25"
+        },
+        {
+          "id": "m5",
+          "kind": "count",
+          "label": "25 patients created",
+          "icon": "patient-created",
+          "earnedOn": null,
+          "progress": "14 of 25"
+        },
+        {
+          "id": "m6",
+          "kind": "quality",
+          "label": "A month with every patient's details checked with NHS",
+          "icon": "clean-weeks",
+          "earnedOn": null,
+          "progress": "Since 1 Dec"
+        }
+      ]
+    }
   ]
- },
- "recall": [
-  {
-   "id": "rc1",
-   "service": "Weight management",
-   "reason": "Monthly review is due",
-   "due": 6,
-   "valueGbp": 720,
-   "basis": "6 patients × your price of £120.",
-   "href": "/pm/patients?view=due-back&service=Weight+management",
-   "serviceId": "weight"
-  },
-  {
-   "id": "rc2",
-   "service": "Flu vaccination",
-   "reason": "Had one last winter, not yet this winter",
-   "due": 22,
-   "valueGbp": 440,
-   "basis": "22 patients × your price of £20.",
-   "href": "/pm/patients?view=due-back&service=Flu+vaccination",
-   "serviceId": "flu-nhs"
-  },
-  {
-   "id": "rc3",
-   "service": "Blood pressure check",
-   "reason": "High reading, recheck is due",
-   "due": 14,
-   "valueGbp": 140,
-   "basis": "14 patients × your price of £10.",
-   "href": "/pm/patients?view=due-back&service=Blood+pressure+check",
-   "serviceId": "bp-check"
-  },
-  {
-   "id": "rc4",
-   "service": "Contraception",
-   "reason": "Supply runs out within 2 weeks",
-   "due": 5,
-   "valueGbp": 125,
-   "basis": "5 patients × your price of £25.",
-   "href": "/pm/patients?view=due-back&service=Contraception",
-   "serviceId": "contraception"
-  },
-  {
-   "id": "rc5",
-   "service": "Travel vaccinations",
-   "reason": "Second dose is due",
-   "due": 3,
-   "valueGbp": 135,
-   "basis": "3 patients × your price of £45.",
-   "href": "/pm/patients?view=due-back&service=Travel+vaccinations",
-   "serviceId": "travel-vacc"
-  }
- ],
- "teamGoals": [
-  {
-   "id": "t1",
-   "user": "Priya Shah",
-   "role": "Pharmacist",
-   "label": "Earn £400 from consultations",
-   "targetGbp": 400,
-   "doneGbp": 410,
-   "reward": "£25 gift card",
-   "basis": "Saved consultations Priya delivered × your prices."
-  },
-  {
-   "id": "t2",
-   "user": "Daniel Okoye",
-   "role": "Pharmacy technician",
-   "label": "Book 5 blood pressure rechecks",
-   "targetGbp": 50,
-   "doneGbp": 30,
-   "reward": "Early finish on Friday",
-   "basis": "Rechecks Daniel booked from the follow-up list × your price of £10."
-  },
-  {
-   "id": "t3",
-   "user": "Megan Lloyd",
-   "role": "Dispenser",
-   "label": "Recover every overdue order",
-   "targetGbp": 30,
-   "doneGbp": 12,
-   "reward": "Team lunch",
-   "basis": "Overdue orders Megan took payment for."
-  }
- ]
 }

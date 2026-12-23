@@ -394,7 +394,7 @@ export function ComponentsPage() {
             <div className="dev-row">
               <Spec label="Items · pharmacy manager, Recover this week">
                 <NeedsActionList
-                  title="£168 can still come in this week"
+                  title="£468 can still come in this week"
                   subtitle="Recover this week. Biggest £ first; each opens the list that fixes it."
                   items={pm.recover}
                   showValue
@@ -451,7 +451,7 @@ export function ComponentsPage() {
             note="The page's one highlighted card. Hover or tab to a figure to see how it was worked out. Untapped is a minimum, never a promise."
           >
             <Spec label="Value" wide>
-              <MoneySummary money={pm.money} periodLabel="This week" />
+              <MoneySummary money={pm.money} consultations={pm.consultations} services={pm.incomeByService} recoverCount={pm.recover.length} periodLabel="This week" />
             </Spec>
             <div className="dev-row">
               <Spec label="No prices set">
@@ -701,7 +701,7 @@ export function ComponentsPage() {
               </Spec>
             </div>
             <Spec label="Milestones · earned, next up and locked" wide>
-              <MilestoneShelf items={pm.milestones ?? []} subtitle="Earned for keeping the branch paid, never for volume or speed." />
+              <MilestoneShelf items={pm.milestones ?? []} />
             </Spec>
             <div className="dev-row">
               <Spec label="Milestones · loading">

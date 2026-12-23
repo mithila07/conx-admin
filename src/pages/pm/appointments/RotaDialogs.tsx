@@ -4,11 +4,16 @@ import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import type { Appointment, OpeningHours, RotaSetup, UnavailabilityReason } from '../../../types/contract';
+import type { Appointment, DayId, OpeningHours, RotaChange, RotaSetup, UnavailabilityReason } from '../../../types/contract';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import { NumberInput } from '@astryxdesign/core/NumberInput';
+import { Switch } from '@astryxdesign/core/Switch';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { Modal } from '../../../components/astryx/Modal';
+import { HoursRow, hoursError, type HoursValue } from '../../../components/settings/HoursRow';
 import { formatRange } from '../../../lib/period';
 import { pmUser } from '../../../lib/sample';
-import { REASON, addDays, addShifts, addUnavailability, changeAppointment, fmtWeekday, fmtWhen, hm, hoursOn, isoDay, minutesOf, planAssign, type Block, type Shift } from '../../../lib/appointments';
+import { REASON, addDays, addShifts, addUnavailability, changeAppointment, fmtWeekday, fmtWhen, hm, hoursOn, hoursText, isoDay, minutesOf, planAssign, rotaOn, type Block, type Shift } from '../../../lib/appointments';
 
 type Person = { id: string; name: string };
 const dayLabel = (d: string) => fmtWeekday(new Date(`${d}T00:00:00`));
@@ -79,18 +84,32 @@ export function AssignAll({ todo, people, trainedFor, shifts, away, rows, now, o
 
 /* ---------------- Add shift ---------------- */
 
-export function AddShift({ people, days, oh, defaults, shifts, onClose, toast }: { people: Person[]; days: string[]; oh: OpeningHours | null; defaults: RotaSetup['shift'] | null; shifts: Shift[]; onClose: () => void; toast: (t: string) => void }) {
+export function AddShift({ people, days, oh, rota, shifts, onClose, toast }: { people: Person[]; days: string[]; oh: OpeningHours | null; rota: RotaSetup | null; shifts: Shift[]; onClose: () => void; toast: (t: string) => void }) {
   const open = days.filter((d) => hoursOn(d, oh).open);
   const [person, setPerson] = useState(people[0]?.id ?? '');
   const [day, setDay] = useState(open[0] ?? '');
-  const h = hoursOn(day, oh);
-  const clip = (t: string | undefined, fallback: string) => (t && t >= h.start && t <= h.end ? t : fallback);
-  const [start, setStart] = useState(clip(defaults?.start, h.start));
-  const [end, setEnd] = useState(clip(defaults?.end, h.end));
+  // Each day starts from its working hours: a change for that date, a changed week, or the usual week
+  const fill = (d: string): HoursValue => {
+    const t = d ? rotaOn(d, rota, oh).times : [];
+    const h = hoursOn(d, oh);
+    return { open: true, times: t.length ? t.map((x) => ({ ...x })) : [{ start: h.start, end: h.end }] };
+  };
+  const [value, setValue] = useState<HoursValue>(fill(open[0] ?? ''));
   const [tried, setTried] = useState(false);
+  const h = hoursOn(day, oh);
   const name = people.find((p) => p.id === person)?.name ?? '';
-  const clash = shifts.find((s) => s.personId === person && s.date === day && s.start < end && s.end > start);
-  const err = !day ? 'The pharmacy is closed every day this week.' : end <= start ? 'The end must be after the start.' : clash ? `${name} already has a shift then, ${clash.start} to ${clash.end}.` : null;
+  const from = day ? rotaOn(day, rota, oh) : null;
+  const clash = value.times.map((t) => shifts.find((s) => s.personId === person && s.date === day && s.start < t.end && s.end > t.start)).find(Boolean);
+  const outside = value.times.find((t) => t.start < h.start || t.end > h.end);
+  const err = !day
+    ? 'The pharmacy is closed every day this week.'
+    : hoursError(value)
+      ? hoursError(value)
+      : outside
+        ? `The pharmacy is open ${hoursText(h)} that day.`
+        : clash
+          ? `${name} already has a shift then, ${clash.start} to ${clash.end}.`
+          : null;
 
   return (
     <Modal
@@ -98,7 +117,7 @@ export function AddShift({ people, days, oh, defaults, shifts, onClose, toast }:
       onClose={onClose}
       title="Add shift"
       subtitle="Bookings can be made in a shift, inside opening hours."
-      width={520}
+      width={560}
       footer={
         <>
           <Button label="Cancel" variant="secondary" onClick={onClose} />
@@ -107,8 +126,8 @@ export function AddShift({ people, days, oh, defaults, shifts, onClose, toast }:
             variant="primary"
             onClick={() => {
               if (err) return setTried(true);
-              addShifts([{ personId: person, date: day, start, end }]);
-              toast(`Shift added: ${name}, ${dayLabel(day)}, ${start} to ${end}`);
+              addShifts(value.times.map((t) => ({ personId: person, date: day, start: t.start, end: t.end })));
+              toast(`Shift added: ${name}, ${dayLabel(day)}, ${value.times.map((t) => `${t.start} to ${t.end}`).join(' and ')}`);
               onClose();
             }}
           />
@@ -122,17 +141,15 @@ export function AddShift({ people, days, oh, defaults, shifts, onClose, toast }:
           value={day}
           onChange={(v: string) => {
             setDay(v);
-            const n = hoursOn(v, oh);
-            setStart((s) => (s >= n.start && s <= n.end ? s : n.start));
-            setEnd((e) => (e >= n.start && e <= n.end ? e : n.end));
+            setValue(fill(v));
           }}
-          options={open.map((d) => ({ value: d, label: `${dayLabel(d)} · open ${hoursOn(d, oh).start} to ${hoursOn(d, oh).end}` }))}
+          options={open.map((d) => ({ value: d, label: `${dayLabel(d)} · open ${hoursText(hoursOn(d, oh))}` }))}
           width="20rem"
         />
-        <div className="cx-ap__pair">
-          <Selector label="Start" value={start} onChange={(v: string) => setStart(v)} options={times(h.start, h.end)} width="9rem" />
-          <Selector label="End" value={end} onChange={(v: string) => setEnd(v)} options={times(h.start, h.end)} width="9rem" />
-        </div>
+        <HoursRow label="Times" noSwitch value={value} onChange={setValue} words={{ on: 'Working', off: 'Off', offLine: '', starts: 'starts', ends: 'ends' }} />
+        {from && (from.timesChanged || from.weekChanged) && (
+          <p className="cx-ap__hint">Times filled in from {from.timesChanged ? `the change for ${from.timesChanged.note || 'these dates'}` : 'the changed week in Rota setup'}.</p>
+        )}
         {tried && err && <p className="cx-od__err">{err}</p>}
       </div>
     </Modal>
@@ -255,6 +272,121 @@ export function AddUnavailability({ people, days, first, oh, onClose, toast }: {
         <Selector label="Reason" value={reason} onChange={(v: string) => setReason(v as UnavailabilityReason)} options={Object.entries(REASON).map(([value, label]) => ({ value, label }))} width="20rem" />
         {reason === 'other' && <TextInput label="What it is" value={note} onChange={(v: string) => setNote(v)} width="20rem" />}
         {tried && err && <p className="cx-od__err">{err}</p>}
+      </div>
+    </Modal>
+  );
+}
+
+/* ---------------- Change for some dates: the usual shift and count stay; these dates differ ---------------- */
+
+const WEEKDAY_KEYS: DayId[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const WEEK_CHIPS: [DayId, string][] = [
+  ['mon', 'Mon'],
+  ['tue', 'Tue'],
+  ['wed', 'Wed'],
+  ['thu', 'Thu'],
+  ['fri', 'Fri'],
+  ['sat', 'Sat'],
+  ['sun', 'Sun'],
+];
+const datesBetween = (from: string, to: string) => {
+  const out: string[] = [];
+  for (let d = new Date(`${from}T00:00:00`); isoDay(d) <= to && out.length < 400; d = addDays(d, 1)) out.push(isoDay(d));
+  return out;
+};
+
+export function ChangeDates({ rota, oh, first, today, onSave, onClose }: { rota: RotaSetup; oh: OpeningHours | null; first: string; today: string; onSave: (c: RotaChange, line: string) => void; onClose: () => void }) {
+  const pharmacy = rota.mode === 'pharmacy';
+  const [from, setFrom] = useState(first < today ? today : first);
+  const [to, setTo] = useState(isoDay(addDays(new Date(`${first < today ? today : first}T00:00:00`), 6)));
+  const [days, setDays] = useState<DayId[]>(WEEK_CHIPS.map(([d]) => d));
+  const [useShift, setUseShift] = useState(true);
+  const [shift, setShift] = useState<HoursValue>({ open: true, times: [{ start: rota.shift.start, end: rota.shift.end }] });
+  const [useCount, setUseCount] = useState(false);
+  const [count, setCount] = useState<number>(pharmacy ? (rota.perDay?.mon ?? 1) : 1);
+  const [note, setNote] = useState('');
+  const [tried, setTried] = useState(false);
+
+  const dates = from && to && to >= from ? datesBetween(from, to).filter((d) => days.includes(WEEKDAY_KEYS[new Date(`${d}T00:00:00`).getDay()])) : [];
+  const open = dates.filter((d) => hoursOn(d, oh).open);
+  const outside = useShift ? open.filter((d) => { const h = hoursOn(d, oh); return shift.times.some((t) => t.start < h.start || t.end > h.end); }) : [];
+  const err = !from || !to
+    ? 'Choose the first and last date.'
+    : from < today
+      ? 'Choose today or a later date.'
+      : to < from
+        ? 'The last date must be on or after the first.'
+        : days.length === 0
+          ? 'Choose at least one day of the week.'
+          : open.length === 0
+            ? 'The pharmacy is closed on every date you chose.'
+            : !useShift && !(pharmacy && useCount)
+              ? pharmacy ? 'Turn on working hours or number of clinicians.' : 'Turn on working hours.'
+              : useShift && hoursError(shift)
+                ? hoursError(shift)!
+                  : outside.length
+                    ? `The pharmacy opens ${hoursText(hoursOn(outside[0], oh))} on ${dayLabel(outside[0])}.`
+                    : pharmacy && useCount && !(count >= 1 && count <= 20)
+                      ? 'Enter a number of clinicians from 1 to 20.'
+                      : null;
+  const range = formatRange({ from, to });
+  const what = [useShift ? `working ${shift.times.map((t) => `${t.start} to ${t.end}`).join(' and ')}` : null, pharmacy && useCount ? `${count} ${count === 1 ? 'clinician' : 'clinicians'}` : null].filter(Boolean).join(', ');
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      title="Change for some dates"
+      subtitle="Your usual working hours and clinicians stay as they are. These dates use what you set here."
+      width={600}
+      footer={
+        <>
+          <Button label="Cancel" variant="secondary" onClick={onClose} />
+          <Button
+            label={open.length ? `Change ${open.length} ${open.length === 1 ? 'date' : 'dates'}` : 'Change dates'}
+            variant="primary"
+            onClick={() => {
+              if (err) return setTried(true);
+              onSave(
+                { id: `rc${Date.now()}`, from, to, days, times: useShift ? shift.times : undefined, perDay: pharmacy && useCount ? count : undefined, note: note.trim(), by: pmUser.name, at: new Date().toISOString() },
+                `${range}: ${what}`,
+              );
+              onClose();
+            }}
+          />
+        </>
+      }
+    >
+      <div className="cx-od cx-od__step">
+        <div className="cx-ap__pair">
+          <DateInput label="From" value={from as never} min={today as never} onChange={(v) => setFrom(String(v ?? ''))} />
+          <DateInput label="To" value={to as never} min={(from || today) as never} onChange={(v) => setTo(String(v ?? ''))} />
+        </div>
+        <div className="cx-ap__chips" role="group" aria-label="Days of the week">
+          <span className="cx-ap__chipslabel">On these days</span>
+          {WEEK_CHIPS.map(([d, label]) => (
+            <ToggleButton key={d} label={label} size="sm" isPressed={days.includes(d)} onPressedChange={(on) => setDays((x) => (on ? [...x, d] : x.filter((y) => y !== d)))} />
+          ))}
+        </div>
+        <TextInput label="What it’s for (optional)" description="For example Christmas week. Shown on the rota." value={note} onChange={(v: string) => setNote(v)} />
+
+        <Switch label="Different working hours" description="Fills in new shifts on these dates. Shifts already on the rota stay as they are." value={useShift} onChange={setUseShift} />
+        {useShift && <HoursRow label="Working hours" noSwitch value={shift} onChange={setShift} words={{ on: 'Working', off: 'Off', offLine: '', starts: 'starts', ends: 'ends' }} />}
+
+        {pharmacy && (
+          <>
+            <Switch label="Different number of clinicians" description="Sets how many online bookings patients can make on these dates." value={useCount} onChange={setUseCount} />
+            {useCount && <NumberInput label="Clinicians each day" min={1} max={20} width="8rem" value={Number.isNaN(count) ? null : count} onChange={(v) => setCount(Number(v))} />}
+          </>
+        )}
+
+        {!err && (
+          <p className="cx-ap__hint">
+            {open.length} open {open.length === 1 ? 'date' : 'dates'} from {range}
+            {dates.length > open.length ? `, leaving out ${dates.length - open.length} closed` : ''}: {what}.
+          </p>
+        )}
+        {(tried || outside.length > 0) && err && <p className="cx-od__err">{err}</p>}
       </div>
     </Modal>
   );

@@ -1,0 +1,138 @@
+/* Service history: the chart on the left, the services that drive it on the right. */
+
+.cx-history__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 1fr);
+  gap: var(--conx-space-600);
+  margin-top: var(--conx-space-300);
+}
+
+.cx-history__main {
+  display: grid;
+  align-content: start;
+  gap: var(--conx-space-200);
+  min-width: 0;
+}
+
+.cx-history__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--conx-space-200) var(--conx-space-400);
+}
+
+.cx-history__name {
+  font-size: var(--conx-text-md);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text-secondary);
+}
+
+.cx-history__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--conx-space-300);
+}
+.cx-history__now strong {
+  font-size: var(--conx-text-3xl);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.cx-history__diff {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+  color: var(--conx-text-secondary);
+}
+.cx-history__diff.is-up { color: var(--conx-success-text); }
+.cx-history__diff.is-down { color: var(--conx-critical-text); }
+
+.cx-history .recharts-surface { cursor: pointer; }
+
+/* The weeks are the chart's axis: each sits under its own point, past the 40px value axis */
+.cx-history__weeks { padding-left: 40px; }
+
+.cx-history__facts {
+  list-style: none;
+  margin: var(--conx-space-200) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--conx-space-200);
+}
+.cx-history__facts li {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-soft-violet);
+}
+.cx-history__facts .cx-chart__key { flex-shrink: 0; }
+.cx-history__facts .cx-icon {
+  flex-shrink: 0;
+  color: var(--conx-soft-violet-text);
+}
+
+.cx-history__side { min-width: 0; }
+
+.cx-history__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.75rem 3rem;
+  padding: 0 var(--conx-space-300) var(--conx-space-200);
+  border-bottom: 1px solid var(--conx-border-secondary);
+  margin-bottom: var(--conx-space-100);
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-history__cols span:not(:first-child) { text-align: right; }
+
+.cx-history__label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-050) var(--conx-space-200);
+}
+.cx-history__list .is-condition .cx-history__label {
+  padding-left: var(--conx-space-400);
+  color: var(--conx-text-secondary);
+}
+
+.cx-history__nums {
+  display: grid;
+  grid-template-columns: 3.75rem 3rem;
+  text-align: right;
+  color: var(--conx-text-secondary);
+}
+.cx-history__nums strong {
+  font-weight: var(--conx-weight-bold);
+  color: var(--conx-text);
+}
+
+.cx-history__all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+}
+
+@media (max-width: 1100px) {
+  .cx-history__body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .cx-history__facts { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Astryx leaves the row's inner button to a page reset we don't load */
+.cx-history__list button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}

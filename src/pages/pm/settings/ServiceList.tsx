@@ -28,7 +28,7 @@ type Bulk =
   | { kind: 'offer' | 'stop' | 'online-on' | 'online-off'; ids: string[] }
   | { kind: 'messages' | 'booking'; ids: string[]; from: string };
 
-const NO_FILTERS = { category: [] as string[], funding: [] as string[], types: [] as string[], online: '', ready: '' };
+const NO_FILTERS = { category: [] as string[], funding: [] as string[], types: [] as string[], online: '' };
 const PAGE_SIZE = 25;
 const NOW = '2026-12-03T11:20:00';
 
@@ -47,9 +47,9 @@ function ServiceList({ def, branchId }: PageProps) {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [f, setF] = useState(NO_FILTERS);
-  // ?show=off opens on Not offered (the Appointments service filter links here)
+  // ?show=on|off opens on Active or Disabled (the Appointments service filter links here)
   const [params] = useSearchParams();
-  const [view, setView] = useState(() => (['on', 'off', 'not-ready'].includes(params.get('show') ?? '') ? params.get('show')! : params.get('show') === 'all' ? 'all' : 'on'));
+  const [view, setView] = useState(() => (['on', 'off'].includes(params.get('show') ?? '') ? params.get('show')! : 'all'));
   const [picked, setPicked] = useState<string[]>([]);
   const [bulk, setBulk] = useState<Bulk | null>(null);
   const [off, setOff] = useState<ServiceSetting | null>(null);
@@ -73,22 +73,20 @@ function ServiceList({ def, branchId }: PageProps) {
     { id: 'funding', label: 'Funding', kind: 'multi', options: [{ value: 'nhs', label: 'NHS' }, { value: 'private', label: 'Private' }], value: f.funding },
     { id: 'types', label: 'Appointment type', kind: 'multi', options: KINDS.map((k) => ({ value: k.kind, label: k.label })), value: f.types },
     { id: 'online', label: 'Online booking', kind: 'single', options: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }], value: f.online },
-    { id: 'ready', label: 'Can be booked', kind: 'single', options: [{ value: 'ready', label: 'Ready' }, { value: 'not-ready', label: 'Can’t be booked yet' }], value: f.ready },
   ];
 
   return (
     <Frame def={def} s={s} saveWhat={() => changedNames(s.saved, s.value)}>
       {(list, { empty, readOnly }) => {
         const xs = empty ? [] : list;
-        const inView = (x: ServiceSetting, v: string) => (v === 'on' ? x.offered : v === 'off' ? !x.offered : v === 'not-ready' ? !isReady(x, rooms) : true);
+        const inView = (x: ServiceSetting, v: string) => (v === 'on' ? x.offered : v === 'off' ? !x.offered : true);
         const found = xs.filter(
           (x) =>
             x.name.toLowerCase().includes(q.trim().toLowerCase()) &&
             (!f.category.length || f.category.includes(x.category)) &&
             (!f.funding.length || f.funding.includes(x.funding)) &&
             (!f.types.length || x.types.some((t) => f.types.includes(t.kind))) &&
-            (!f.online || (f.online === 'on') === x.booking.online) &&
-            (!f.ready || (f.ready === 'ready') === isReady(x, rooms)),
+            (!f.online || (f.online === 'on') === x.booking.online),
         );
         const rows = found.filter((x) => inView(x, view));
         const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
@@ -105,7 +103,6 @@ function ServiceList({ def, branchId }: PageProps) {
           (!f.funding.length || f.funding.includes('private')) &&
           !f.types.length &&
           (!f.online || f.online === 'on') &&
-          f.ready !== 'not-ready' &&
           (view === 'all' || (view === 'on' && addOnOffered) || (view === 'off' && !addOnOffered));
         const lowest = notes.value ? Math.min(...notes.value.types.filter((t) => t.on).map((t) => t.priceGbp)) : null;
         const tickedHere = shown.filter((id) => picked.includes(id));
@@ -122,9 +119,8 @@ function ServiceList({ def, branchId }: PageProps) {
                 onChange={setView}
                 items={[
                   { id: 'all', label: 'All', count: found.length },
-                  { id: 'on', label: 'Offered', count: found.filter((x) => inView(x, 'on')).length },
-                  { id: 'off', label: 'Not offered', count: found.filter((x) => inView(x, 'off')).length },
-                  { id: 'not-ready', label: 'Can’t be booked yet', count: found.filter((x) => inView(x, 'not-ready')).length },
+                  { id: 'on', label: 'Active', count: found.filter((x) => inView(x, 'on')).length },
+                  { id: 'off', label: 'Disabled', count: found.filter((x) => inView(x, 'off')).length },
                 ]}
               />
               <FilterBar
@@ -191,11 +187,12 @@ function ServiceList({ def, branchId }: PageProps) {
                       </TableHeaderCell>
                       <TableHeaderCell scope="col">Service</TableHeaderCell>
                       <TableHeaderCell scope="col">Funding</TableHeaderCell>
-                      <TableHeaderCell scope="col">Types</TableHeaderCell>
+                      <TableHeaderCell scope="col">Appointment types</TableHeaderCell>
                       <TableHeaderCell scope="col" className="cx-table__num">Price</TableHeaderCell>
-                      <TableHeaderCell scope="col">Online booking</TableHeaderCell>
-                      <TableHeaderCell scope="col">Ready</TableHeaderCell>
-                      <TableHeaderCell scope="col">Offered</TableHeaderCell>
+                      <TableHeaderCell scope="col">Active</TableHeaderCell>
+                      <TableHeaderCell scope="col">
+                        <span className="cx-visually-hidden">Edit</span>
+                      </TableHeaderCell>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -231,16 +228,17 @@ function ServiceList({ def, branchId }: PageProps) {
                         <TableCell className="cx-table__num">
                           <span className="cx-num">{lowest !== null && Number.isFinite(lowest) ? `From ${money(lowest)}` : <span className="cx-set__muted">Set by type</span>}</span>
                         </TableCell>
-                        <TableCell>{addOnActive && notes.value?.website.show ? 'On' : <span className="cx-set__muted">Off</span>}</TableCell>
-                        <TableCell>{addOnActive ? <Badge variant="success" label="Ready" icon={<Icon name="check" size={12} />} /> : <span className="cx-set__muted">Not added</span>}</TableCell>
                         <TableCell className="cx-svc__offered">
                           {addOnActive ? (
-                            <span className={addOnOffered ? '' : 'cx-set__muted'}>{addOnOffered ? 'Offered' : 'Not offered'}</span>
+                            <span className={addOnOffered ? '' : 'cx-set__muted'}>{addOnOffered ? 'Active' : 'Disabled'}</span>
                           ) : addOnRequested ? (
                             <span className="cx-set__muted">Requested</span>
                           ) : (
                             <Button label="Request" variant="secondary" size="sm" onClick={() => setAddOnRequested(true)} />
                           )}
+                        </TableCell>
+                        <TableCell className="cx-svc__edit">
+                          {addOnActive && <Button label="Edit" variant="secondary" size="sm" icon={<Icon name="pencil" size={12} />} onClick={() => navigate('/pm/settings/services/sick-notes')} />}
                         </TableCell>
                       </TableRow>
                     )}
@@ -294,27 +292,9 @@ function ServiceList({ def, branchId }: PageProps) {
                               )}
                             </span>
                           </TableCell>
-                          <TableCell>
-                            {x.offered && x.booking.online && g.length > 0 ? (
-                              <span className="cx-svc__notset" title={`New bookings are paused until this is fixed: ${g[0].short}`}>
-                                <Icon name="pause" size={12} /> Paused: {g[0].short}
-                              </span>
-                            ) : x.booking.online ? (
-                              'On'
-                            ) : (
-                              <span className="cx-set__muted">Off</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {g.length === 0 ? (
-                              <Badge variant="success" label="Ready" icon={<Icon name="check" size={12} />} />
-                            ) : (
-                              <Badge variant="warning" label={g.length > 1 ? `${g[0].short} +${g.length - 1}` : g[0].short} icon={<Icon name="triangle-warning" size={12} />} />
-                            )}
-                          </TableCell>
                           <TableCell className="cx-svc__offered">
                             <Switch
-                              label={`Offer ${x.name}`}
+                              label={`${x.name} active`}
                               isLabelHidden
                               value={x.offered}
                               isDisabled={readOnly || (g.length > 0 && !x.offered)}
@@ -325,6 +305,9 @@ function ServiceList({ def, branchId }: PageProps) {
                                 else turn(x.id, on);
                               }}
                             />
+                          </TableCell>
+                          <TableCell className="cx-svc__edit">
+                            <Button label="Edit" variant="secondary" size="sm" icon={<Icon name="pencil" size={12} />} onClick={() => open(x.id)} />
                           </TableCell>
                         </TableRow>
                       );

@@ -1,31 +1,40 @@
 import { Banner } from '@astryxdesign/core/Banner';
-import { FileInput } from '@astryxdesign/core/FileInput';
 import { Thumbnail } from '@astryxdesign/core/Thumbnail';
 import { Button } from '@astryxdesign/core/Button';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { errorStatus } from '../../../components/astryx/status';
 import { Link, useNavigate } from 'react-router-dom';
+import { hoursText } from '../../../lib/appointments';
 import type { DayId, HoursDay, OpeningHours, PharmacyDetails } from '../../../types/contract';
-import { HoursRow, hoursError } from '../../../components/settings/HoursRow';
+import { HoursRow, hoursError, type HoursValue } from '../../../components/settings/HoursRow';
 import { Icon } from '../../../components/ui/Icon';
 import { TODAY, day, text, useSetting, weekdayDay, weekdayOf } from '../../../lib/settings';
 import { Block, Frame, type PageProps } from './frame';
 
 /* ---------------- Pharmacy details ---------------- */
 
-const POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i;
-
+/** Only the contact fields can be changed here, so only they are checked. */
 function detailErrors(v: PharmacyDetails) {
   const e: Partial<Record<keyof PharmacyDetails, string>> = {};
-  if (!v.tradingName.trim()) e.tradingName = 'Enter the name patients know the pharmacy by.';
-  if (v.gphcNumber && !/^\d{7}$/.test(v.gphcNumber)) e.gphcNumber = 'A GPhC premises number has 7 digits.';
-  if (!v.address1.trim()) e.address1 = 'Enter the first line of the address.';
-  if (!POSTCODE.test(v.postcode.trim())) e.postcode = 'Enter a full UK postcode, like NB1 2LD.';
   if (!/^[\d +()]{10,}$/.test(v.phone.trim())) e.phone = 'Enter a phone number, like 01632 960142.';
   if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = 'Enter an email address, like hello@pharmacy.co.uk.';
   if (v.website && !/^https?:\/\/\S+\.\S+$/.test(v.website.trim())) e.website = 'Start with https://';
   return e;
+}
+
+/** Details held by ConX: shown as plain facts, never as fields. */
+function Facts({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl className="cx-set__preview">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd className="cx-num">{value || 'Not set'}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function PharmacyDetailsPage({ def, branchId }: PageProps) {
@@ -42,21 +51,27 @@ export function PharmacyDetailsPage({ def, branchId }: PageProps) {
         });
         return (
           <>
+            <p className="cx-set__help">
+              You can change the contact details here. If anything else is wrong,{' '}
+              <Link to="/pm/help" className="cx-link">
+                contact support
+              </Link>
+              .
+            </p>
+
             <Block heading="Pharmacy" help="The names used on messages, receipts and your booking page.">
-              <div className="cx-set__grid">
-                <TextInput label="Trading name" description="The name patients know you by." {...field('tradingName')} />
-                <TextInput label="Legal name" description="The registered company or owner." {...field('legalName')} />
-                <TextInput label="GPhC premises number" description="7 digits, from the GPhC register." {...field('gphcNumber')} />
-              </div>
+              <Facts
+                rows={[
+                  ['Trading name', v.tradingName],
+                  ['Legal name', v.legalName],
+                  ['ODS code', v.odsCode],
+                  ['GPhC premises number', v.gphcNumber],
+                ]}
+              />
             </Block>
 
             <Block heading="Address">
-              <div className="cx-set__grid">
-                <TextInput label="Address line 1" {...field('address1')} />
-                <TextInput label="Address line 2 (optional)" {...field('address2')} />
-                <TextInput label="Town or city" {...field('town')} />
-                <TextInput label="Postcode" {...field('postcode')} />
-              </div>
+              <Facts rows={[['Address line 1', v.address1], ...(v.address2 ? ([['Address line 2', v.address2]] as [string, string][]) : []), ['Town or city', v.town], ['Postcode', v.postcode]]} />
             </Block>
 
             <Block heading="Contact" help="Patients see these on booking confirmations and your website.">
@@ -67,28 +82,15 @@ export function PharmacyDetailsPage({ def, branchId }: PageProps) {
               </div>
             </Block>
 
-            <Block heading="Logo" help="Shown on patient messages and the booking page. PNG or SVG, at least 400 pixels wide.">
-              <div className="cx-set__logo">
-                {v.logoName ? (
-                  <div className="cx-set__logofile">
-                    <Thumbnail alt="" />
-                    <span>{v.logoName}</span>
-                    <Button label="Remove" variant="ghost" onClick={() => s.set((x) => ({ ...x, logoName: null }))} />
-                  </div>
-                ) : (
-                  <p className="cx-set__help">No logo yet. Messages show the pharmacy name on its own.</p>
-                )}
-                <FileInput
-                  label="Upload a logo"
-                  mode="dropzone"
-                  accept="image/png,image/svg+xml"
-                  value={null}
-                  onChange={(files) => {
-                    const f = Array.isArray(files) ? files[0] : files;
-                    if (f) s.set((x) => ({ ...x, logoName: f.name }));
-                  }}
-                />
-              </div>
+            <Block heading="Logo" help="Shown on patient messages and the booking page.">
+              {v.logoName ? (
+                <div className="cx-set__logofile">
+                  <Thumbnail alt="" />
+                  <span>{v.logoName}</span>
+                </div>
+              ) : (
+                <p className="cx-set__help">No logo yet. Messages show the pharmacy name on its own.</p>
+              )}
             </Block>
           </>
         );
@@ -102,11 +104,15 @@ export function PharmacyDetailsPage({ def, branchId }: PageProps) {
 const DAYS: Record<DayId, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 const WEEKDAYS: DayId[] = ['tue', 'wed', 'thu', 'fri'];
 
-/** The hours that apply on a date: a closure, then a bank holiday, then the weekly hours. */
-function hoursOn(v: OpeningHours, date: string): { open: boolean; start: string; end: string; breaks: { start: string; end: string }[] } {
-  if (v.closures.some((c) => c.date === date)) return { open: false, start: '', end: '', breaks: [] };
+/** A bank holiday has one opening time. */
+const holidayHours = (b: OpeningHours['bankHolidays'][number]): HoursValue => ({ open: b.open, times: [{ start: b.start ?? '10:00', end: b.end ?? '16:00' }] });
+
+/** The hours that apply on a date: a special day, then a bank holiday, then the weekly hours. */
+function hoursOn(v: OpeningHours, date: string): HoursValue {
+  const sp = v.closures.find((c) => c.date === date);
+  if (sp) return sp.open && sp.times?.length ? { open: true, times: sp.times } : { open: false, times: [] };
   const bh = v.bankHolidays.find((b) => b.date === date);
-  if (bh) return { open: bh.open, start: bh.start ?? '09:00', end: bh.end ?? '17:00', breaks: [] };
+  if (bh) return holidayHours(bh);
   const d = v.week.find((w) => w.day === weekdayOf(date)) as HoursDay;
   return d;
 }
@@ -114,84 +120,123 @@ function hoursOn(v: OpeningHours, date: string): { open: boolean; start: string;
 const outside = (v: OpeningHours) =>
   v.booked.filter((b) => {
     const h = hoursOn(v, b.date);
-    return !h.open || b.time < h.start || b.time >= h.end || h.breaks.some((x) => b.time >= x.start && b.time < x.end);
+    return !h.open || !h.times.some((t) => b.time >= t.start && b.time < t.end);
   });
+
+/** A special day's hours: closed all day, or open at different times. */
+const specialHours = (c: OpeningHours['closures'][number]): HoursValue => ({ open: !!c.open, times: c.times?.length ? c.times : [{ start: '10:00', end: '16:00' }] });
 
 export function OpeningHoursPage({ def, branchId }: PageProps) {
   const s = useSetting<OpeningHours>(def.id, branchId);
   const navigate = useNavigate();
-  const v = s.value;
-  const errors = v
-    ? v.week.filter((d) => hoursError(d)).length +
-      v.bankHolidays.filter((b) => hoursError({ open: b.open, start: b.start ?? '09:00', end: b.end ?? '17:00' })).length +
-      v.closures.filter((c) => !c.date || !c.reason.trim()).length
+  const out = s.value && s.dirty ? outside(s.value) : [];
+  const errors = s.value
+    ? s.value.week.filter((d) => hoursError(d)).length +
+      s.value.bankHolidays.filter((b) => hoursError(holidayHours(b))).length +
+      s.value.closures.filter((c) => !c.date || !c.reason.trim() || (c.open && hoursError(specialHours(c)))).length +
+      (out.length ? 1 : 0)
     : 0;
 
   return (
     <Frame def={def} s={s} errors={errors}>
       {(v) => {
-        const setDay = (id: DayId, next: Partial<HoursDay>) => s.set((x) => ({ ...x, week: x.week.map((d) => (d.day === id ? { ...d, ...next } : d)) }));
+        const setHours = (fn: (x: OpeningHours) => OpeningHours) => s.set(fn);
+        const setDay = (id: DayId, next: Partial<HoursDay>) => setHours((x) => ({ ...x, week: x.week.map((d) => (d.day === id ? { ...d, ...next } : d)) }));
         const mon = v.week[0];
-        const out = s.dirty ? outside(v) : [];
         return (
           <>
             {out.length > 0 && (
               <Banner
-                status="warning"
-                title={`${out.length} booked ${out.length === 1 ? 'appointment falls' : 'appointments fall'} outside these hours`}
+                status="error"
+                title={`${out.length} ${out.length === 1 ? 'booking falls' : 'bookings fall'} outside these hours. Move ${out.length === 1 ? 'it' : 'them'} first.`}
                 description={
                   <>
                     <ul className="cx-set__list">
                       {out.map((b, i) => (
-                        <li key={i} className="cx-num">
-                          {weekdayDay(b.date)}, {b.time} · {b.service}
+                        <li key={i} className="cx-num cx-hours__clash">
+                          <span>
+                            {weekdayDay(b.date)}, {b.time} · {b.service}
+                          </span>
+                          <Button label="Move" variant="secondary" size="sm" onClick={() => navigate('/pm/appointments?view=list')} />
                         </li>
                       ))}
                     </ul>
-                    They stay booked. Move or cancel them in Appointments before you save, or keep them as they are.
+                    These hours can’t be saved while bookings sit outside them. Move them to another time in Appointments, then save.
                   </>
                 }
-                endContent={<Button label="Open Appointments" variant="secondary" size="sm" onClick={() => navigate('/pm/appointments')} />}
               />
             )}
 
-            <Block heading="Weekly hours" help="Patients can book inside these hours, outside any breaks.">
+            <Block heading="Weekly hours" help="When patients can book. If you close for part of the day, add another time: for example 09:00 to 13:00, then 14:00 to 18:00. Up to 4 times a day.">
               <div className="cx-hours__list">
                 {v.week.map((d) => (
                   <HoursRow key={d.day} label={DAYS[d.day]} value={d} onChange={(next) => setDay(d.day, next)} />
                 ))}
               </div>
               <div>
-                <Button label="Copy Monday to all weekdays" variant="ghost" icon={<Icon name="copy-alt" size={14} />} onClick={() => s.set((x) => ({ ...x, week: x.week.map((d) => (WEEKDAYS.includes(d.day) ? { ...d, open: mon.open, start: mon.start, end: mon.end, breaks: mon.breaks.map((b) => ({ ...b })) } : d)) }))} />
+                <Button
+                  label="Copy Monday to all weekdays"
+                  variant="ghost"
+                  icon={<Icon name="copy-alt" size={14} />}
+                  onClick={() => setHours((x) => ({ ...x, week: x.week.map((d) => (WEEKDAYS.includes(d.day) ? { ...d, open: mon.open, times: mon.times.map((t) => ({ ...t })) } : d)) }))}
+                />
               </div>
             </Block>
 
-            <Block heading="Bank holidays" help="England and Wales bank holidays for the next 12 months. These replace the weekly hours on the day.">
+            <Block heading="Bank holidays" help="England and Wales bank holidays for the next 12 months. The dates come from GOV.UK and update by themselves. Closed unless you choose to open.">
               <div className="cx-hours__list">
                 {v.bankHolidays.map((b, i) => (
                   <HoursRow
                     key={b.date}
                     label={b.name}
                     sub={weekdayDay(b.date)}
-                    allowBreaks={false}
-                    value={{ open: b.open, start: b.start ?? '10:00', end: b.end ?? '16:00' }}
-                    onChange={(n) => s.set((x) => ({ ...x, bankHolidays: x.bankHolidays.map((y, j) => (j === i ? { ...y, open: n.open, start: n.start, end: n.end } : y)) }))}
+                    allowMore={false}
+                    value={holidayHours(b)}
+                    onChange={(n) => setHours((x) => ({ ...x, bankHolidays: x.bankHolidays.map((y, j) => (j === i ? { ...y, open: n.open, ...n.times[0] } : y)) }))}
                   />
                 ))}
               </div>
             </Block>
 
-            <Block heading="Closures" help="One-off dates the pharmacy is closed all day, such as a stocktake or training day.">
-              {v.closures.length === 0 && <p className="cx-set__help">No closures planned.</p>}
-              {v.closures.map((c, i) => (
-                <div key={i} className="cx-set__row">
-                  <DateInput label="Date" value={(c.date || undefined) as never} status={errorStatus(c.date ? undefined : 'Choose a date.')} onChange={(e) => s.set((x) => ({ ...x, closures: x.closures.map((y, j) => (j === i ? { ...y, date: text(e ?? '') } : y)) }))} />
-                  <TextInput label="Reason" description="Shown to patients on the booking page." value={c.reason} status={errorStatus(c.reason.trim() ? undefined : 'Say why, in a few words.')} onChange={(e) => s.set((x) => ({ ...x, closures: x.closures.map((y, j) => (j === i ? { ...y, reason: text(e) } : y)) }))} />
-                  <Button label={`Remove closure ${i + 1}`} isIconOnly variant="ghost" icon={<Icon name="trash" size={14} />} onClick={() => s.set((x) => ({ ...x, closures: x.closures.filter((_, j) => j !== i) }))} />
-                </div>
-              ))}
+            <Block heading="Special days" help="One date with different hours, or closed all day, such as a stocktake or training day.">
+              {v.closures.length === 0 && <p className="cx-set__help">No special days planned.</p>}
+              {v.closures.map((c, i) => {
+                const setSpecial = (p: Partial<OpeningHours['closures'][number]>) => setHours((x) => ({ ...x, closures: x.closures.map((y, j) => (j === i ? { ...y, ...p } : y)) }));
+                return (
+                  <div key={i} className="cx-set__special">
+                    <div className="cx-set__row">
+                      <DateInput
+                        label="Date"
+                        value={(c.date || undefined) as never}
+                        status={errorStatus(c.date ? undefined : 'Choose a date.')}
+                        onChange={(e) => setSpecial({ date: text(e ?? '') })}
+                      />
+                      <TextInput
+                        label="Reason"
+                        description="Shown to patients on the booking page."
+                        value={c.reason}
+                        status={errorStatus(c.reason.trim() ? undefined : 'Say why, in a few words.')}
+                        onChange={(e) => setSpecial({ reason: text(e) })}
+                      />
+                      <Button
+                        label={`Remove special day ${i + 1}`}
+                        isIconOnly
+                        variant="ghost"
+                        icon={<Icon name="trash" size={14} />}
+                        onClick={() => setHours((x) => ({ ...x, closures: x.closures.filter((_, j) => j !== i) }))}
+                      />
+                    </div>
+                    <HoursRow label="Hours that day" value={specialHours(c)} onChange={(n) => setSpecial({ open: n.open, times: n.times })} />
+                  </div>
+                );
+              })}
               <div>
-                <Button label="Add a closure" variant="secondary" icon={<Icon name="plus" size={14} />} onClick={() => s.set((x) => ({ ...x, closures: [...x.closures, { date: '', reason: '' }] }))} />
+                <Button
+                  label="Add a special day"
+                  variant="secondary"
+                  icon={<Icon name="plus" size={14} />}
+                  onClick={() => setHours((x) => ({ ...x, closures: [...x.closures, { date: '', reason: '', open: false }] }))}
+                />
               </div>
             </Block>
 
@@ -200,16 +245,7 @@ export function OpeningHoursPage({ def, branchId }: PageProps) {
                 {v.week.map((d) => (
                   <div key={d.day}>
                     <dt>{DAYS[d.day]}</dt>
-                    <dd className="cx-num">
-                      {d.open ? (
-                        <>
-                          {d.start} to {d.end}
-                          {d.breaks.length > 0 && <span> · closed {d.breaks.map((b) => `${b.start} to ${b.end}`).join(' and ')}</span>}
-                        </>
-                      ) : (
-                        'Closed'
-                      )}
-                    </dd>
+                    <dd className="cx-num">{d.open ? d.times.map((t) => `${t.start} to ${t.end}`).join(' and ') : 'Closed'}</dd>
                   </div>
                 ))}
               </dl>
@@ -217,7 +253,12 @@ export function OpeningHoursPage({ def, branchId }: PageProps) {
                 <p className="cx-set__help">
                   <Icon name="calendar" size={12} /> Next changes:{' '}
                   {[
-                    ...v.closures.filter((c) => c.date >= TODAY).map((c) => ({ date: c.date, line: `closed ${day(c.date)} (${c.reason || 'no reason given'})` })),
+                    ...v.closures
+                      .filter((c) => c.date >= TODAY)
+                      .map((c) => ({
+                        date: c.date,
+                        line: c.open ? `${day(c.date)}, ${hoursText(specialHours(c))} (${c.reason || 'no reason given'})` : `closed ${day(c.date)} (${c.reason || 'no reason given'})`,
+                      })),
                     ...v.bankHolidays.filter((b) => b.date >= TODAY).map((b) => ({ date: b.date, line: b.open ? `${b.name}, ${b.start} to ${b.end}` : `closed ${b.name}` })),
                   ]
                     .sort((a, b) => a.date.localeCompare(b.date))
@@ -227,10 +268,15 @@ export function OpeningHoursPage({ def, branchId }: PageProps) {
                   .
                 </p>
               )}
-              <p className="cx-set__help">
-                The weekly rota is in <Link to="/pm/appointments" className="cx-link">Appointments</Link>, not here.
-              </p>
             </Block>
+
+            <p className="cx-set__note">
+              How you run the rota and the usual shift are in{' '}
+              <Link to="/pm/settings/rota-setup" className="cx-link">
+                Rota setup
+              </Link>
+              .
+            </p>
           </>
         );
       }}

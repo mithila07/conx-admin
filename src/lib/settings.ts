@@ -27,7 +27,7 @@ export const SETTING_GROUPS: { id: SettingGroup; label: string }[] = [
   { id: 'payments', label: 'Payments and refunds' },
   { id: 'messages', label: 'Patient messages' },
   { id: 'alerts', label: 'Team alerts' },
-  { id: 'plan', label: 'Plan and products' },
+  { id: 'plan', label: 'Plan and billing' },
 ];
 
 const def = (d: Partial<SettingDef> & Pick<SettingDef, 'id' | 'group' | 'title' | 'summary' | 'icon'>): SettingDef => ({
@@ -45,7 +45,7 @@ export const SETTINGS: SettingDef[] = [
     title: 'Pharmacy details',
     icon: 'shop',
     summary: 'The name, address and contact details patients see for this pharmacy.',
-    keywords: ['name', 'address', 'phone', 'email', 'website', 'logo', 'gphc', 'registration', 'contact', 'profile'],
+    keywords: ['name', 'address', 'phone', 'email', 'website', 'logo', 'gphc', 'ods', 'ods code', 'ods number', 'registration', 'contact', 'profile'],
     effect: 'Shows on new messages and your booking page as soon as you save.',
   }),
   def({
@@ -54,9 +54,9 @@ export const SETTINGS: SettingDef[] = [
     title: 'Opening hours',
     icon: 'clock',
     summary: 'When patients can book, and when the pharmacy is shown as open on your website.',
-    keywords: ['hours', 'open', 'closed', 'bank holidays', 'closures', 'breaks', 'lunch', 'times'],
+    keywords: ['hours', 'open', 'closed', 'bank holidays', 'special days', 'closures', 'breaks', 'lunch', 'times'],
     oldNames: ['Business hours', 'Rota Management'],
-    effect: 'Applies to new bookings straight away. Appointments already booked are not moved.',
+    effect: 'Applies to new bookings straight away. Bookings already made stay as they are.',
   }),
   def({
     id: 'users-and-roles',
@@ -64,7 +64,7 @@ export const SETTINGS: SettingDef[] = [
     title: 'Users and roles',
     icon: 'users',
     summary: 'Who can sign in at this pharmacy, and what each person can do.',
-    keywords: ['users', 'team', 'staff', 'invite', 'roles', 'permissions', 'deactivate', 'clinician', 'prescriber', 'nurse'],
+    keywords: ['users', 'team', 'staff', 'invite', 'add user', 'roles', 'permissions', 'disable', 'deactivate', 'reset password', 'sms', 'logs', 'activity', 'ncrs', 'audit', 'clinician', 'prescriber', 'customer support'],
     oldNames: ['System Users'],
     effect: 'A new role applies the next time the person signs in.',
   }),
@@ -73,10 +73,10 @@ export const SETTINGS: SettingDef[] = [
     group: 'team',
     title: 'Rota setup',
     icon: 'calendar-clock',
-    summary: 'How this pharmacy schedules its clinicians, its rooms and the usual shift.',
-    keywords: ['rota', 'rooms', 'shift', 'schedule', 'calendar', 'clinician led', 'pharmacy led'],
+    summary: 'How you run the rota, and the usual shift times. Set once; who works each week is in Appointments.',
+    keywords: ['rota', 'rooms', 'shift', 'default shift', 'usual shift', 'schedule', 'calendar', 'clinician led', 'pharmacy led', 'clinicians each day'],
     oldNames: ['Rota Management', 'Rota of Clinicians'],
-    effect: 'Applies to shifts added from now on. The current rota stays as it is.',
+    effect: 'Applies to new bookings and shifts straight away. Bookings already made stay as they are.',
   }),
   def({
     id: 'services',
@@ -199,13 +199,13 @@ export const SETTINGS: SettingDef[] = [
     effect: 'Applies to alerts sent from now on.',
   }),
   def({
-    id: 'plan-and-products',
+    id: 'plan-and-billing',
     group: 'plan',
-    title: 'Plan and products',
-    icon: 'apps',
-    summary: 'The Healthya products this pharmacy uses, and when the next invoice is due.',
-    keywords: ['plan', 'subscription', 'billing', 'invoice', 'products', 'healthya'],
-    oldNames: ['Subscription'],
+    title: 'Plan and billing',
+    icon: 'receipt',
+    summary: 'Your plan and prices, usage this month, how you pay, invoices and price changes.',
+    keywords: ['plan', 'subscription', 'billing', 'invoice', 'invoices', 'products', 'healthya', 'direct debit', 'card', 'payment method', 'usage', 'vat', 'price changes', 'pricing history'],
+    oldNames: ['Subscription', 'Plan and products', 'Pricing history', 'Billing and usage'],
     canEdit: false,
   }),
 ];
@@ -373,3 +373,4 @@ export const TIMES: string[] = Array.from({ length: 69 }, (_, i) => {
   const m = 360 + i * 15;
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 });
+

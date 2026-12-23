@@ -58,7 +58,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             </p>
           </Block>
 
-          <Block heading="Message prices" help="What each invite costs. Shown on Billing and usage.">
+          <Block heading="Message prices" help="What each invite costs. Shown on Plan and billing.">
             <ul className="cx-set__plainlist">
               <li>
                 <span className="cx-set__strong">SMS:</span> {v.pricePence.sms}p a message

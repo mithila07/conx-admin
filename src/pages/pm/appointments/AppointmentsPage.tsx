@@ -9,6 +9,10 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import type { Appointment, AppointmentsPage as AppointmentsData, NotificationSettings, OpeningHours, Period, RefundRules, RotaSetup, ServiceSetting, SettingsUser } from '../../../types/contract';
 import { CalendarGrid, type Column } from '../../../components/appointments/CalendarGrid';
 import { RotaGrid } from '../../../components/appointments/RotaGrid';
+import { RoomsWeek } from '../../../components/appointments/RoomsWeek';
+import { CLOSE_REASON, roomOn } from '../../../lib/rooms';
+import { lastDate, rotaShifts } from '../../../lib/people';
+import { PersonDayEditor, putPersonDay } from '../../../components/appointments/PersonDayEditor';
 import { FundingBadge } from '../../../components/data/FundingBadge';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { FilterBar, type FilterDef, type FilterValue } from '../../../components/patients/FilterBar';
@@ -33,11 +37,14 @@ import {
   fmtWeekday,
   fmtWhen,
   freeSlots,
+  hoursOn,
   inRange,
   inView,
   isoDay,
+  isoLocal,
   paymentText,
   previousRange,
+  rotaOn,
   serviceSetting,
   sortForView,
   useAppointmentChanges,
@@ -47,20 +54,19 @@ import {
 import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
-import { ROLES } from '../settings/TeamPages';
+import { isClinical, roleNames } from '../../../lib/users';
 import type { PmContext } from '../PmLayout';
 import { AppointmentDetail, actionsFor, refundableAppt, type AppointmentAction, type DetailCtx } from './AppointmentDetail';
-import { AddShift, AddUnavailability, AssignAll, CopyWeek } from './RotaDialogs';
+import { AddShift, AddUnavailability, AssignAll, ChangeDates, CopyWeek } from './RotaDialogs';
 import '../patients.css';
 import '../orders/orders.css';
 import './appointments.css';
 
 const APPOINTMENT_SETTINGS = '/pm/settings?only=services,opening-hours,rota-setup,refund-rules,notifications,team-alerts,users-and-roles&for=appointments';
 const FILTER_KEYS = ['q', 'service', 'clinician', 'type', 'status', 'pay', 'through'];
-const CLINICAL = ['prescriber', 'pharmacist', 'nurse', 'hcsw'];
 const MODE_LABEL = { clinician: 'Clinician led', pharmacy: 'Pharmacy led', rooms: 'Rooms' } as const;
 type Tab = 'calendar' | 'list' | 'by-service' | 'rota';
-type Dialog = null | 'assign-all' | 'add-shift' | 'copy-week' | 'add-away';
+type Dialog = null | 'assign-all' | 'add-shift' | 'copy-week' | 'add-away' | 'change-dates';
 
 /** What an empty saved view says. */
 const EMPTY: Record<ViewId, [string, string]> = {
@@ -167,14 +173,20 @@ export function AppointmentsPage() {
 
   /* The data, with changes made on screen */
   const all = useMemo(() => (data && state === 'ready' ? applyChanges(data.appointments, changes) : []), [data, state, changes]);
-  const shifts = useMemo(() => [...(data?.shifts ?? []), ...added.shifts], [data, added.shifts]);
+  const handAdded = useMemo(() => [...(data?.shifts ?? []), ...added.shifts], [data, added.shifts]);
+  // Usual rotas run up to a year ahead; changes for one day and shifts added by hand win over them
+  const teamIds = (users.value ?? []).filter((u) => isClinical(u) && u.status === 'active' && !u.healthyaSupport).map((u) => u.id).join(',');
+  const shifts = useMemo(
+    () => rotaShifts(rota.value, oh.value, handAdded, teamIds ? teamIds.split(',') : [], isoDay(addDays(now, -60)), lastDate(isoDay(now))),
+    [rota.value, oh.value, handAdded, teamIds, now],
+  );
   const away = useMemo(() => [...(data?.unavailability ?? []), ...added.blocks], [data, added.blocks]);
   const offered = (services.value ?? []).filter((s) => s.offered);
   const svcOf = (sid: string) => services.value?.find((s) => s.id === sid);
-  const team = (users.value ?? []).filter((u) => CLINICAL.includes(u.role) && u.status !== 'deactivated');
+  const team = (users.value ?? []).filter((u) => isClinical(u) && u.status === 'active' && !u.healthyaSupport);
   const people = team.map((u) => ({ id: u.id, name: u.name }));
   // Only people who have signed in and can work take bookings; an invite isn't enough
-  const assignable = team.filter((u) => u.status === 'active').map((u) => ({ id: u.id, name: u.name }));
+  const assignable = team.filter((u) => u.lastSignedIn).map((u) => ({ id: u.id, name: u.name }));
   const slot = Math.min(...(offered.length ? offered.flatMap((s) => s.types.map((t) => t.lengthMins)) : [15]));
   const mode = rota.value?.mode ?? 'pharmacy';
 
@@ -248,7 +260,7 @@ export function AppointmentsPage() {
     const live = all.filter((a) => a.status !== 'cancelled' && calDays.includes(a.start.slice(0, 10)));
     const base: Column[] =
       mode === 'rooms'
-        ? (rota.value?.rooms ?? []).map((r) => ({ id: r.id, name: r.name, kind: 'room' as const }))
+        ? (rota.value?.rooms ?? []).filter((r) => r.inUse).map((r) => ({ id: r.id, name: r.name, kind: 'room' as const }))
         : people.filter((p) => shifts.some((s) => s.personId === p.id && calDays.includes(s.date)) || live.some((a) => a.clinician?.id === p.id)).map((p) => ({ id: p.id, name: p.name, kind: 'person' as const }));
     const unassigned = live.some((a) => (mode === 'rooms' ? !a.room : !a.clinician));
     return [...base, ...(unassigned ? [{ id: 'unassigned', name: mode === 'rooms' ? 'No room yet' : 'Unassigned', kind: 'unassigned' as const }] : [])];
@@ -261,6 +273,14 @@ export function AppointmentsPage() {
 
   /* Rota */
   const rotaWeek = weekOf(calDate);
+  /* Rooms mode: each room's hours stand in for shifts, and its closures for time away, so the calendar shades them */
+  const roomDaysShown = [...new Set([...calDays, ...rotaWeek])];
+  const inUseRooms = (rota.value?.rooms ?? []).filter((r) => r.inUse);
+  const roomShifts = inUseRooms.flatMap((r) => roomDaysShown.flatMap((d) => roomOn(r, d, rota.value, oh.value).times.map((t) => ({ personId: r.id, date: d, start: t.start, end: t.end }))));
+  const roomAway = inUseRooms.flatMap((r) =>
+    roomDaysShown.flatMap((d) => roomOn(r, d, rota.value, oh.value).parts.map((x, i) => ({ id: `${r.id}-${d}-${i}`, personId: r.id, start: `${d}T${x.start}:00`, end: `${d}T${x.end}:00`, reason: 'other' as const, note: null, label: CLOSE_REASON[x.reason] }))),
+  );
+  const weekChanges = (rota.value?.changes ?? []).filter((ch) => ch.to >= rotaWeek[0] && ch.from <= rotaWeek[6]);
   const lastWeek = rotaWeek.map((d) => isoDay(addDays(new Date(`${d}T00:00:00`), -7)));
   const onShiftThisWeek = shifts.filter((s) => rotaWeek.includes(s.date)).length;
   const trainedAny = (uid: string) => offered.some((s) => s.readiness.trainedUserIds.includes(uid));
@@ -449,8 +469,8 @@ export function AppointmentsPage() {
                     days={calDays}
                     columns={calMode === 'day' ? shownColumns : columns}
                     oh={oh.value}
-                    shifts={shifts}
-                    away={away}
+                    shifts={mode === 'rooms' ? roomShifts : shifts}
+                    away={mode === 'rooms' ? roomAway : away}
                     rows={all}
                     free={free}
                     slot={slot}
@@ -564,34 +584,100 @@ export function AppointmentsPage() {
                     <h2 className="cx-ap__range cx-num">{formatRange({ from: rotaWeek[0], to: rotaWeek[6] })}</h2>
                   </div>
                   <div className="cx-ap__nav">
-                    <Button label="Copy last week" variant="secondary" size="sm" icon={<Icon name="copy-alt" size={12} />} onClick={() => setDialog('copy-week')} />
-                    <Button label="Add unavailability" variant="secondary" size="sm" icon={<Icon name="calendar-xmark" size={12} />} onClick={() => setDialog('add-away')} />
-                    <Button label="Add shift" variant="primary" size="sm" icon={<Icon name="time-add" size={12} />} onClick={() => setDialog('add-shift')} />
+                    {mode === 'pharmacy' && <Button label="Change for some dates" variant="secondary" size="sm" icon={<Icon name="calendar-pen" size={12} />} onClick={() => setDialog('change-dates')} />}
+                    {mode !== 'rooms' && (
+                      <>
+                        <Button label="Copy last week" variant="secondary" size="sm" icon={<Icon name="copy-alt" size={12} />} onClick={() => setDialog('copy-week')} />
+                        <Button label="Add time away" variant="secondary" size="sm" icon={<Icon name="calendar-xmark" size={12} />} onClick={() => setDialog('add-away')} />
+                        <Button label="Add shift" variant="primary" size="sm" icon={<Icon name="time-add" size={12} />} onClick={() => setDialog('add-shift')} />
+                      </>
+                    )}
                   </div>
                 </div>
                 <p className="cx-ap__caption">
                   <span>Scheduling mode: {MODE_LABEL[mode]}</span>
                   <SettingsLink to="rota-setup">Rota setup</SettingsLink>
                 </p>
+                {weekChanges.length > 0 && (
+                  <ul className="cx-ap__changes" aria-label="Changes for particular dates this week">
+                    {weekChanges.map((ch) => (
+                      <li key={ch.id}>
+                        <Icon name="calendar-pen" size={14} />
+                        <span>
+                          <strong>{ch.note || 'Changed dates'}</strong> <span className="cx-num">{formatRange({ from: ch.from, to: ch.to })}</span>
+                          {': '}
+                          {[ch.times?.length ? `working ${ch.times.map((t) => `${t.start} to ${t.end}`).join(' and ')}` : null, mode === 'pharmacy' && ch.perDay != null ? `${ch.perDay} ${ch.perDay === 1 ? 'clinician' : 'clinicians'} a day` : null].filter(Boolean).join(', ')}
+                        </span>
+                        <Button
+                          label="Remove"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            rota.commit((x) => ({ ...x, changes: (x.changes ?? []).filter((y) => y.id !== ch.id) }), `Removed the change for ${formatRange({ from: ch.from, to: ch.to })}`);
+                            toastIt('Change removed. These dates use the usual shift again');
+                          }}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {loading || users.state === 'loading' ? (
                   <Skeleton height={280} />
+                ) : mode === 'rooms' && rota.value ? (
+                  <RoomsWeek rota={rota.value} oh={oh.value} rows={all} days={rotaWeek} today={today} services={services.value} commit={(fn, what) => rota.commit(fn, what)} toast={toastIt} />
                 ) : (
                   <RotaGrid
                     rows={team.map((u) => ({
                       id: u.id,
                       name: u.name,
-                      role: ROLES.find((r) => r.id === u.role)?.label ?? u.role,
+                      role: roleNames(u),
                       badge: !trainedAny(u.id) ? (
                         <TrainingBadge label="Not trained for any service you offer" />
                       ) : u.ilm === null ? (
-                        <TrainingBadge label={u.status === 'invited' ? 'Invited · training not started' : 'Training not started'} />
+                        <TrainingBadge label={!u.lastSignedIn ? 'Not signed in yet · training not started' : 'Training not started'} />
                       ) : undefined,
                     }))}
                     days={rotaWeek}
                     shifts={shifts}
                     away={away}
                     oh={oh.value}
+                    need={
+                      mode === 'pharmacy'
+                        ? (d) => {
+                            const r = rotaOn(d, rota.value, oh.value);
+                            const on = new Set(shifts.filter((x) => x.date === d).map((x) => x.personId)).size;
+                            return r.perDay == null ? null : { need: r.perDay, on, changed: !!r.countChanged || r.weekChanged };
+                          }
+                        : undefined
+                    }
                     booked={(pid, d) => all.filter((a) => a.clinician?.id === pid && a.start.startsWith(d) && a.status !== 'cancelled').length}
+                    edit={
+                      rota.value
+                        ? {
+                            locked: (d) => d < today || !hoursOn(d, oh.value).open,
+                            changed: (pid, d) => !!rota.value?.personDays?.[d]?.[pid],
+                            label: (name, d) => `${name}, ${fmtWeekday(new Date(`${d}T00:00:00`))}`,
+                            render: (pid, d, close) => (
+                              <PersonDayEditor
+                                pid={pid}
+                                name={team.find((u) => u.id === pid)?.name ?? ''}
+                                day={d}
+                                rota={rota.value!}
+                                oh={oh.value}
+                                added={handAdded}
+                                rows={all}
+                                now={isoLocal(now)}
+                                onCancel={close}
+                                onSave={(change, done) => {
+                                  rota.commit((x) => putPersonDay(x, d, pid, change), done);
+                                  close();
+                                  toastIt(done);
+                                }}
+                              />
+                            ),
+                          }
+                        : undefined
+                    }
                   />
                 )}
               </div>
@@ -608,7 +694,20 @@ export function AppointmentsPage() {
 
       {id && state === 'ready' && services.state === 'ready' && (open ? <AppointmentDetail appt={open} action={action} onAction={(x) => goAppt(open, x ?? undefined)} onClose={closeAppt} ctx={ctx} /> : <Missing onClose={closeAppt} />)}
       {dialog === 'assign-all' && <AssignAll todo={all.filter((a) => inView(a, 'unassigned', now, today))} people={assignable} trainedFor={(sid) => svcOf(sid)?.readiness.trainedUserIds ?? []} shifts={shifts} away={away} rows={all} now={now} onClose={() => setDialog(null)} />}
-      {dialog === 'add-shift' && <AddShift people={people} days={rotaWeek} oh={oh.value} defaults={rota.value?.shift ?? null} shifts={shifts} onClose={() => setDialog(null)} toast={toastIt} />}
+      {dialog === 'add-shift' && <AddShift people={people} days={rotaWeek} oh={oh.value} rota={rota.value} shifts={shifts} onClose={() => setDialog(null)} toast={toastIt} />}
+      {dialog === 'change-dates' && rota.value && (
+        <ChangeDates
+          rota={rota.value}
+          oh={oh.value}
+          first={rotaWeek[0]}
+          today={today}
+          onClose={() => setDialog(null)}
+          onSave={(ch, line) => {
+            rota.commit((x) => ({ ...x, changes: [...(x.changes ?? []), ch] }), `Changed ${line}`);
+            toastIt(`Changed ${line}`);
+          }}
+        />
+      )}
       {dialog === 'copy-week' && <CopyWeek from={lastWeek} to={rotaWeek} shifts={shifts} oh={oh.value} onClose={() => setDialog(null)} toast={toastIt} />}
       {dialog === 'add-away' && <AddUnavailability people={people} days={tab === 'calendar' ? calDays : rotaWeek} first={calDate} oh={oh.value} onClose={() => setDialog(null)} toast={toastIt} />}
       <Toast toast={toast} onDone={toastDone} />

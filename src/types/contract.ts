@@ -87,9 +87,29 @@ export type PmHome = {
     untapped: Money;
     toRecover: Money;
   };
+  // ADDED 21 Dec 2026: how the period's appointments became consultations, and what each step was worth.
+  // Appointments due = saved + unsaved + didNotAttend + cancelledLate, so every step adds up
+  consultations: {
+    saved: number;
+    compareDue: number | null; // appointments scheduled in the comparison period
+    compareLabel: string; // 'last week'
+    savedGbp: number; // saved consultations × their prices
+    unsaved: number; // started, notes never saved
+    unsavedGbp: number;
+    didNotAttend: number;
+    cancelledLate: number;
+    neverStartedGbp: number; // the price of both
+    prescriptions: number; // saved consultations that ended in a prescription
+    bookedOnline: number; // of the appointments due; the rest were booked in the pharmacy
+    averageMins: number;
+    remote: number; // saved consultations held by video or phone
+    servicesOn: number; // services switched on
+  };
   recover: (ActionItem & { basis?: string })[]; // overdue orders, unsaved consultations, no-shows to rebook
   // CHANGED from the brief: ConX is priced per branch with unlimited users, so there are no seats
-  conxValue: { incomeGbp: number; planCostGbp: number };
+  // What came in through ConX, and what ConX cost, at the prices on Settings › Plan and billing.
+  // Monthly charges are this period's share (× 12 ÷ 52 a week). NHS consultations have no ConX charge.
+  conxValue: { incomeGbp: number; income: ConxIncomeLine[]; costs: ConxCostLine[] };
   // EXTENSION: national averages cover every pharmacy on the ConX platform. Averages only, never a named pharmacy
   leaks: { cause: LeakCause; lostGbp: number; rate: number; groupAverageRate: number; nationalAverageRate: number }[];
   opportunities: {
@@ -99,7 +119,18 @@ export type PmHome = {
     basis: string;
     action: { label: string; href: string };
   }[];
-  incomeByService: { name: string; priceGbp: number; thisWeek: number; lastWeek: number }[];
+  // CHANGED 21 Dec 2026: each service's saved consultations by week, with its conditions where it has them
+  serviceWeeks: string[]; // Mondays, oldest first; the last is the current week
+  incomeByService: {
+    id: string;
+    name: string;
+    priceGbp: number;
+    funding: 'nhs' | 'private';
+    thisWeek: number;
+    lastWeek: number;
+    weeks: number[]; // one per serviceWeeks
+    conditions?: { name: string; weeks: number[] }[]; // add up to weeks
+  }[];
   group: {
     incomePerConsultationGbp: number;
     groupAverageGbp: number;
@@ -127,7 +158,30 @@ export type PmHome = {
   teamGoals: { id: string; user: string; role: string; label: string; targetGbp: number; doneGbp: number; reward: string; basis: string }[];
   // EXTENSIONS
   weeks?: ('clean' | 'paused' | 'not-clean' | 'current')[]; // last 12 weeks, oldest first; clean = nothing left to recover
-  milestones?: { id: string; label: string; icon: string; earnedOn: string | null; progress?: string }[];
+  milestones?: {
+    id: string;
+    group: 'essential' | 'later'; // essential = the steps every branch needs, in order; later = money milestones
+    label: string;
+    icon: string; // the badge art's name
+    earnedOn: string | null;
+    progress?: string; // "4 of 12 weeks"
+    why?: string; // one sentence, shown while this is the next step
+    action?: string;
+    href?: string;
+  }[];
+  /** ADDED 22 Dec 2026: each team member's own milestones. Counts and steps only, never money or speed. */
+  staffMilestones?: StaffMilestones[];
+};
+
+export type ConxIncomeLine = { id: string; label: string; count: number; gbp: number };
+export type ConxCostLine = { id: string; label: string; gbp: number; monthlyGbp?: number; count?: number; unitGbp?: number | null; wasUnitGbp?: number };
+
+export type StaffMilestoneKind = 'first' | 'service' | 'count' | 'quality';
+export type StaffMilestones = {
+  userId: string;
+  name: string;
+  role: string;
+  items: { id: string; kind: StaffMilestoneKind; label: string; icon: string; earnedOn: string | null; progress?: string }[];
 };
 
 // Super Admin Home: /mocks/admin-home.json
@@ -257,34 +311,72 @@ export type SettingMeta = {
 export type SettingFile<T> = { lastChanged: SettingChange | null; history: SettingChange[]; value: T };
 
 export type PharmacyDetails = {
-  tradingName: string; legalName: string; gphcNumber: string;
+  tradingName: string; legalName: string; odsCode: string; gphcNumber: string;
   address1: string; address2: string; town: string; postcode: string;
   phone: string; email: string; website: string;
   logoName: string | null;
 };
 
 export type DayId = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
-export type HoursDay = { day: DayId; open: boolean; start: string; end: string; breaks: { start: string; end: string }[] };
+export type HoursDay = { day: DayId; open: boolean; times: { start: string; end: string }[] }; // times: 1 to 4 opening times, in order
 export type OpeningHours = {
   week: HoursDay[];
   bankHolidays: { date: string; name: string; open: boolean; start?: string; end?: string }[];
-  closures: { date: string; reason: string }[];
+  /** Special days: closed all day, or open with different hours (open and times). */
+  closures: { date: string; reason: string; open?: boolean; times?: { start: string; end: string }[] }[];
   /** Booked appointments, so a change of hours can say which ones it leaves outside. */
   booked: { date: string; time: string; service: string }[];
 };
 
 export type SettingsUser = {
   id: string; name: string; email: string; mobile: string;
-  role: string; status: 'active' | 'invited' | 'deactivated';
+  roles: string[]; // one or more, see lib/users.ts
+  status: 'active' | 'disabled'; sms: boolean; // OTPs by text as well as email
+  joinedOn: string; // the day they were added
   lastSignedIn: string | null; healthyaSupport: boolean;
   ilm: { done: number; total: number } | null;
 };
 
 export type RotaSetup = {
   mode: 'clinician' | 'pharmacy' | 'rooms';
-  rooms: { id: string; name: string; services: string; capacity: number }[];
+  rooms: Room[];
+  /** Rooms mode: changes for one date only (closed, other hours, or closed for part of the day), keyed by date then room. */
+  roomDays?: Record<string, Record<string, RoomDay>>;
+  /** Clinician led and Pharmacy led: each clinician's usual week, repeating from a date until at most a year ahead. */
+  usualRota?: Record<string, PersonRota>;
+  /** Changes for one date only, keyed by date then person: off that day, or other hours. */
+  personDays?: Record<string, Record<string, PersonDay>>;
   shift: { start: string; end: string; breakStart: string; breakEnd: string };
+  /** Pharmacy led: clinicians working on each weekday, for online booking before names are on the rota. A closed day has none. */
+  perDay?: Partial<Record<DayId, number | null>>;
+  /** Working hours for each weekday: on or off, and one to four times (no breaks: two times leave a gap). A day without one uses its opening hours. */
+  hoursByDay?: Partial<Record<DayId, WorkingDay>>;
+  /** A particular week that differs, keyed by its Monday. Only the days changed are stored. */
+  weeks?: Record<string, { hours: Partial<Record<DayId, WorkingDay>>; perDay: Partial<Record<DayId, number | null>> }>;
+  /** Changes for particular dates. The usual shift and count stay as they are; a later change wins where two overlap. */
+  changes?: RotaChange[];
 };
+/** A change for some dates, made in Appointments › Rota. times pre-fill new shifts only; perDay is Pharmacy led only. */
+export type WorkingDay = { open: boolean; times: { start: string; end: string }[] };
+/** Rooms mode (rota-brief section 8): one patient at a time, a usual week inside opening hours, and the services it can be used for. */
+export type Room = {
+  id: string;
+  name: string;
+  /** 'all', or the ids of services switched on at this branch. */
+  services: 'all' | string[];
+  week: Partial<Record<DayId, WorkingDay>>;
+  from?: string | null;
+  until?: string | null;
+  /** Stop using keeps the room and its history; it takes no new bookings. */
+  inUse: boolean;
+};
+export type PersonRota = { week: Partial<Record<DayId, WorkingDay>>; from: string; until: string };
+export type PersonDay = { off?: boolean; times?: { start: string; end: string }[] };
+export type RoomClosure = { start: string; end: string; reason: 'cleaning' | 'maintenance' | 'other'; note?: string };
+/** One date only: closed, other hours (two or more times leave a gap, such as for cleaning), or other services. */
+export type RoomDay = { closed?: boolean; times?: { start: string; end: string }[]; parts?: RoomClosure[]; services?: 'all' | string[] };
+
+export type RotaChange = { id: string; from: string; to: string; days: DayId[]; times?: { start: string; end: string }[]; perDay?: number; note: string; by: string; at: string };
 
 export type AppointmentKind = 'face-to-face' | 'video' | 'phone';
 export type JourneyStepKind = 'signup-pds' | 'questionnaire' | 'book';
@@ -306,8 +398,10 @@ export type ServiceSetting = {
   clinicianIds: string[]; roomIds: string[];
   booking: { online: boolean; minNotice: Amount<'hours' | 'days'>; maxAhead: Amount<'days' | 'weeks'>; maxPerDay: number | null; gapAfterMins: number };
   journey: {
-    /** Book appointment is always last. */
+    /** In the order patients go through them; any step can move. */
     steps: JourneyStep[];
+    /** Patients can finish without booking a time; the team books them in later. */
+    skipBooking?: boolean;
     questionnaireOptional: boolean;
     reviewAnswers: boolean;
     /** NHS services only; null for private ones. */
@@ -323,7 +417,7 @@ export type ServiceSetting = {
   };
   messages: {
     moments: { moment: MessageMoment; email: boolean; sms: boolean }[];
-    reminders: (Amount<'hours' | 'days'> & { channel: Channel })[];
+    reminders: (Amount<'hours' | 'days'> & { channel: Channel | 'both' })[];
     aftercare: { afterAmount: number; afterUnit: 'hours' | 'days'; templateId: string | null };
   };
   followUp: { dueBack: Amount<'weeks' | 'months'> | null; suggestBooking: boolean };
@@ -345,7 +439,9 @@ export type ConsultationPrices = {
 };
 
 export type MarkupBand = { fromGbp: number; toGbp: number | null; markupPct: number };
-export type MedicinePricing = { bands: MarkupBand[]; minimumGbp: number };
+/** A price the branch sets for one dm+d pack, used instead of the markup. */
+export type OwnMedicinePrice = { dmdId: string; name: string; pack: string; tariffGbp: number; priceGbp: number };
+export type MedicinePricing = { bands: MarkupBand[]; minimumGbp: number; own?: OwnMedicinePrice[] };
 
 export type DocumentFees = { rows: { id: string; label: string; feeGbp: number; groupAverageGbp: number; nationalAverageGbp: number }[] };
 
@@ -382,9 +478,46 @@ export type TeamAlerts = {
   people: { id: string; name: string; role: string; on: string[] }[];
 };
 
-export type PlanAndProducts = {
-  plan: string; nextInvoice: string; accountOwner: string;
-  products: { id: string; name: string; state: 'in-use' | 'not-in-use' | 'requested'; line: string }[];
+/* ---------------- Plan and billing (plan-and-billing-design.md) ---------------- */
+
+export type PaymentMethod =
+  | { kind: 'card'; brand: string; last4: string; expires: string }
+  | { kind: 'direct-debit'; bank: string; last2: string; holder: string };
+/** A way to pay, read from Ryft. ConX never stores payment details; adding, changing and removing happen in Ryft. */
+export type SavedMethod = PaymentMethod & { id: string; isDefault: boolean; /** Direct Debit waiting for the bank. */ pending?: boolean };
+export type InvoiceStatus = 'upcoming' | 'paid' | 'failed' | 'refunded';
+export type BillingInvoice = {
+  id: string; number: string; date: string; from: string; to: string;
+  status: InvoiceStatus;
+  /** Before VAT. */
+  lines: { what: string; gbp: number }[];
+  vatGbp: number;
+};
+export type UsageLine = {
+  id: string; what: string; count: number;
+  /** null: included in the plan. */
+  unitGbp: number | null;
+  lastMonthGbp: number | null;
+  href: string; linkLabel: string;
+  split?: { label: string; count: number; href?: string }[];
+};
+export type PlanAndBilling = {
+  accountOwner: string;
+  plan: { name: string; since: string; monthlyGbp: number; pharmacies: string[] };
+  /** One plain price list; priceGbp null means included. wasGbp shows a discount. */
+  prices: { id: string; what: string; priceGbp: number | null; unit: 'month' | 'each'; wasGbp?: number; note: string; help?: string }[];
+  vatPct: number;
+  /** Day of the month payments are taken. */
+  billingDay: number;
+  period: { from: string; to: string; asOf: string };
+  nextPaymentOn: string;
+  usage: UsageLine[];
+  methods: SavedMethod[];
+  failed: { amountGbp: number; on: string; retryOn: string } | null;
+  details: { businessName: string; address: string; emails: string[]; vatNumber: string; poRef: string };
+  invoices: BillingInvoice[];
+  priceChanges: { on: string; what: string; fromGbp: number; toGbp: number }[];
+  products: { id: string; name: string; line: string; state: 'in-use' | 'available'; priceGbp: number | null; from?: boolean }[];
 };
 
 /* ---------------- Appointments (appointments-design.md) ---------------- */

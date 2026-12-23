@@ -32,6 +32,13 @@ Rules for working in this repo are in [CLAUDE.md](CLAUDE.md).
 
 ## Sample values to confirm
 
+- Home's "ConX brought in …× what it costs" (Riverside Pharmacy, this week): licence £90 and Recall £25 a month at a week's share (× 12 ÷ 52), 7 private consultations at £1.50 (was £2.00), 70 texts at 4p, 21 NHS consultations free; income £340 private and £315 NHS. Prices match Settings › Plan and billing.
+
+
+- Plan and billing: Direct Debit set-up in Ryft takes up to 3 working days with 3 working days' notice before each payment; failed payments retry after 3 days; prices exclude VAT at 20%; the plan is called "ConX for pharmacy"; private consultation £1.50 each (was £2.00), SMS 4p, Recall £25 a month, WebX from £30 and myPharmacy from £20 a month; the Ryft single sign-on address (`RYFT_SSO_URL` in `src/lib/billing.ts`) is a sample.
+
+- Medicine pricing: the dm+d packs and Drug Tariff prices in `src/lib/dmd.ts` are a sample; the real list comes from the NHSBSA dm+d and the monthly Drug Tariff.
+
 Each one now shows a sample value on screen until someone supplies the real one.
 
 | Sample value | Where | Needed from |
@@ -47,6 +54,8 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Healthya product list, and what myPharmacy does | Products bar | Head of partnerships |
 | ConX plan cost per branch, per week, from the price book | Is ConX paying off? | Finance |
 | When managers look at money (Monday, month end, bank statement) | Decides the default period and whether a weekly email is worth building | Research with 5 managers |
+| Appointments due, started, saved, prescriptions issued, how they were booked and average time | Pharmacy manager Home: Money this week | Product / data team, from the usage export |
+| Six weeks of consultations by service, and by condition for Pharmacy First and contraception | Pharmacy manager Home: Service history | Data team, from the usage export |
 | National averages (all pharmacies on ConX) for leak rates, income per consultation and share kept | Pharmacy manager Home: Money lost, Against your group | Data team |
 | Patient sources ConX can record (PMR system, GP referral, repeat prescription, walk-in, NHS 111, online booking) | Pharmacy manager Home: Patients | Product / data team |
 | Rules for when a patient is due a follow-up, per service | Pharmacy manager Home: Patients to contact | Clinical lead |
@@ -67,18 +76,20 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Days before a setup counts as stalled | Super Admin Home, Clients in their first 4 weeks | Customer support |
 | Client health thresholds for setup, usage, payment and support | Super Admin Home, Client health | Product |
 | Which settings are account-wide, and who can change them (sample: Medicine pricing is shared and the manager can change it; Document fees is shared and only the account owner can) | Settings: "All branches" badge, read-only banner | Product |
-| Today's roles mapped to the new role names, and what each can do (sample: 6 roles and a 7-row table) | Settings: Users and roles, Compare roles | Clinical lead |
+| What each of the five roles can do (sample: a 7-row table; the pharmacy manager is shown as Customer support manager) | Settings: Users and roles, Compare roles | Clinical lead |
+| Logs and activities per user (sample entries and IP addresses), the Healthya support person's name (sample: Tom Reid) | Settings: Users and roles | Engineering |
 | What "Show All Completed Appointments" does (left out of Settings; the brief moves it to Appointments) | Not on screen | Product |
 | Whether the over-£50 markup of 250% is intended (the page warns about it) | Settings: Medicine pricing | Account owner |
 | Recommended refund rules (sample: 100% over 24 hours, 50% from 24 to 2 hours, 0% under 2 hours and for did not attend) | Settings: Refund rules | Product |
 | What a manager can change in Payment methods (sample: nothing; the card provider name, payout account and schedule are made up) | Settings: Payment methods | Product / finance |
 | SMS price per message (sample: 4p) | Settings: Notifications | Finance |
-| Pharmacy details fields (sample: trading name, legal name, GPhC premises number, address, contact, logo) | Settings: Pharmacy details | Product |
+| Pharmacy details fields (sample: trading name, legal name, ODS code, GPhC premises number, address, contact, logo). Only the contact details can be changed by the branch | Settings: Pharmacy details | Product |
 | Nation for bank holidays (sample: England and Wales) | Settings: Opening hours | Product |
 | How long search keeps matching the old menu names (sample: always) | Settings search | Product |
-| iLM training per user (sample: modules done of total) and service readiness from iLM (PGD signed, team trained) | Settings: Users and roles, Services | iLM team |
+| iLM training per user (sample: modules done of total) and service readiness from iLM (PGD signed, team trained) | Settings: Services, Appointments: Rota | iLM team |
+| The date each user joined (sample) | Settings: Users and roles | Engineering |
 | Plan name, next invoice date and account owner (sample) | Settings: Plan and products | Finance |
-| Invite expiry (sample: 7 days) and SMS length limit for templates (sample: 320 characters) | Settings: Invite user, Message templates | Engineering |
+| How long a new user's password link lasts (sample: 7 days) and SMS length limit for templates (sample: 320 characters) | Settings: Add user, Message templates | Engineering |
 | NHS fee per service (sample: Pharmacy First £15.00, blood pressure check £10.00, contraception £18.00, NHS flu £9.58) | Settings: Services list and service page, Price and payment | Product / NHS contract |
 | Allowed journey step orders (sample: Sign up and Questionnaire can swap; Book appointment always last. Weight management asks its questions first, as on the live build) | Settings: service page, Patient journey | Product / clinical lead |
 | Whether ConX supports a length per appointment type (sample: yes, set per type) | Settings: service page, Who and how | Engineering |
@@ -97,7 +108,7 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Book an appointment: admin portal or ConX (sample: hands off to ConX, "Book in ConX ↗" and free slots open ConX with the time and clinician) | Appointments: header, free slots, Reschedule, Rebook | Product team |
 | Booking sources (sample: Website, In pharmacy, Phone, Ad hoc) | Appointments: Booked through filter | Product team |
 | Calendar time scale (sample: the shortest consultation offered, 10 minutes; free slots are counted at the same length) | Appointments: calendar, Free slots tile | Product team |
-| Who Assign gives bookings to (sample: active team members on the rota, trained for the service, not booked or away; fewest bookings that day first. Invited people who haven't signed in are left out) | Appointments: Assign, Assign clinician | Product team |
+| Who Assign gives bookings to (sample: active team members on the rota, trained for the service, not booked or away; fewest bookings that day first. People who haven't signed in yet are left out) | Appointments: Assign, Assign clinician | Product team |
 | ConX booking and appointment addresses (sample: `conx.example.com/bookings/new?start=…&clinicianId=…`) | Appointments: free slots, Book in ConX, Open in ConX | Engineering |
 | When an unpaid order is overdue (sample: 14 days from the order date) | Orders: Overdue tile and badges | Product team |
 | Receipt (sample: Preview and Print use the browser's print; no PDF) | Orders: receipt step | Product team |
@@ -140,7 +151,7 @@ Each one now shows a sample value on screen until someone supplies the real one.
 - **Main menu follows the README sitemap** (16 Dec 2026): Home, Patients, Appointments, Orders, Sick notes, Recall, Communications, Payments, Reports. Services and Clinical quality left the menu: services are in Settings, and clinical quality is a report. Sick notes shows only while the branch has the add-on.
 - **No seats on Billing and usage.** The brief's Seats section is left out: ConX is priced per branch.
 - **The assistant is a rule-based mock** (`answer()` in `src/lib/help.ts`): it matches help articles by keyword and refuses questions that look clinical. The real one must answer only from approved help content in the same way.
-- **Milestones stay on pharmacy manager Home**, reframed around money (first £500 week, every service priced, 12 weeks with nothing left to recover, first online booking). The v2 brief moved the clinical milestones to the ConX dashboard.
+- **Milestones on pharmacy manager Home** (21 Dec 2026) start with six essential steps, then the money milestones. The dates and which steps are done are sample values to confirm. The money milestones are (first £500 week, every service priced, 12 weeks with nothing left to recover, first online booking). The v2 brief moved the clinical milestones to the ConX dashboard.
 - **Compare with** on pharmacy manager Home offers previous period only; group averages live in Where money leaks and Against your group.
 - **Team goals and rewards** (7 Dec 2026) reverse the brief's "no rewards, managers only" rule. Rewards are free text the manager chooses; ConX only tracks progress. Goals tied to individual sales need a check against GPhC guidance on targets and incentives before this ships.
 - **Build audit, 17 Dec 2026 (build-audit.md)**. Fixed: the New campaign NaN and blocked Send (B2); Recall bookings dated before the invite (B6); Home's Earn more naming services that were selling (B3); EC shown as bookable with an expired PGD, now "Paused" in the Services list with a Home alert (B4); sick notes counted in full on Payments, now the branch's 40% share (B5); SMS opens, the funnel headline and follow-up counts (H1 to H3); "can contact" counted after consent everywhere (H4); Find mobiles from NHS records removed until the DPO rules on it (H5); Care reminder only for NHS services or a private course of treatment (H6); preview patient and "due again" wording (H7); sensitive services unnamed in texts (H9); like-for-like comparison on Payments (H10); Home's online income, overdue orders and missed appointments now match Orders, Appointments and Payments; This week as the default period on Patients, Orders, Payments and Recall; Services opens on Offered; a Paused tab on Campaigns; no warning icon or nav badge on Sick notes; page titles on Account and Help; Invite now on a patient's Next due.

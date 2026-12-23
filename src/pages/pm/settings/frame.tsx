@@ -88,6 +88,8 @@ type FrameProps<T> = {
   onHistoryClose?: () => void;
   /** What the change log records on save. Defaults to "Changed". */
   saveWhat?: () => string;
+  /** The message after a save. Defaults to "<title> saved". */
+  savedText?: () => string;
   children: (value: T, ctx: Ctx) => ReactNode;
 };
 
@@ -96,7 +98,7 @@ type FrameProps<T> = {
  * failed-save banners, loading and error states, when it takes effect, who changed it last,
  * the save bar, and the question asked before leaving with unsaved changes.
  */
-export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, title, summary, titleExtra, back, lastChanged, historyFilter, historyOpen, onHistoryClose, saveWhat, children }: FrameProps<T>) {
+export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, title, summary, titleExtra, back, lastChanged, historyFilter, historyOpen, onHistoryClose, saveWhat, savedText, children }: FrameProps<T>) {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [tried, setTried] = useState(false);
   const [history, setHistory] = useState(false);
@@ -137,8 +139,10 @@ export function Frame<T>({ def, s, errors = 0, actions, readOnlyNote, title, sum
       first?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return false;
     }
-    const ok = await s.save(saveWhat?.());
-    if (ok) setToast({ text: `${name} saved` });
+    const what = saveWhat?.();
+    const done = savedText?.() ?? `${name} saved`;
+    const ok = await s.save(what);
+    if (ok) setToast({ text: done });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     return ok;
   };

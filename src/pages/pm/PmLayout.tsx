@@ -43,7 +43,7 @@ function pmMenus(signOut: () => void): ShellMenus {
     ],
     account: [
       { label: 'Profile and security', icon: icon('user'), href: '/pm/account/profile' },
-      { label: 'Billing and usage', icon: icon('receipt'), href: '/pm/account/billing' },
+      { label: 'Plan and billing', icon: icon('receipt'), href: '/pm/settings/plan-and-billing' },
       { label: 'Healthya products', icon: icon('apps'), href: '/pm/account/products' },
       // A page with unsaved changes asks first: leaving goes through its own question
       { label: 'Sign out', icon: icon('exit'), onClick: signOut },

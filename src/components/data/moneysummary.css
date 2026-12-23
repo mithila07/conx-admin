@@ -1,13 +1,14 @@
 /* Money this week: the page's one highlighted card. Tints are identity only:
-   violet = earned, rose = lost, hatched violet = untapped. Good or bad lives in the delta's words and icon. */
+   violet = earned, rose = lost, sunflower = can still come in, hatched violet = could earn. Good or bad lives in the delta's words and icon. */
 
 .cx-money {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   display: grid;
-  gap: var(--conx-space-500, 1.25rem);
-  padding: var(--conx-space-600, 1.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--conx-space-400);
+  padding: var(--conx-space-500);
   border-radius: var(--conx-radius-xl);
   background:
     radial-gradient(36rem 16rem at 0% 0%, var(--conx-soft-violet-2), transparent 70%),
@@ -19,9 +20,27 @@
 
 .cx-money__head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--conx-space-400);
+  gap: var(--conx-space-200) var(--conx-space-600);
+}
+
+.cx-money__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-200) var(--conx-space-800);
+  margin: 0;
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+}
+.cx-money__facts dd { margin: 0; }
+.cx-money__facts strong {
+  font-size: var(--conx-text-xl);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--conx-text);
 }
 
 .cx-money__title {
@@ -36,54 +55,11 @@
   color: var(--conx-text-secondary);
 }
 
-/* "£168 still to recover": jumps to the Recover list */
-.cx-money__recover {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--conx-space-200);
-  flex-shrink: 0;
-  padding: 0.375rem var(--conx-space-300) 0.375rem 0.375rem;
-  border-radius: var(--conx-radius-full);
-  background: var(--conx-pill);
-  color: var(--conx-on-pill);
-  font-size: var(--conx-text-sm);
-  text-decoration: none;
-  transition: transform var(--conx-duration-fast) var(--conx-ease-out);
-}
-.cx-money__recover:hover .cx-money__recover-go {
-  transform: translateX(3px);
-}
-.cx-money__recover:active {
-  transform: scale(0.97);
-}
-.cx-money__recover:focus-visible {
-  outline: 2px solid var(--conx-focus-ring);
-  outline-offset: 2px;
-}
-
-.cx-money__recover-icon {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--conx-on-pill) 14%, transparent);
-}
-
-.cx-money__recover-value {
-  font-weight: var(--conx-weight-bold);
-}
-
-.cx-money__recover-go {
-  color: var(--conx-on-pill-muted);
-  transition: transform var(--conx-duration-base) var(--conx-ease-out);
-}
-
-/* ---------------- Three figures ---------------- */
+/* ---------------- Four figures ---------------- */
 
 .cx-money__figures {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--conx-space-300);
 }
 
@@ -91,7 +67,7 @@
   display: grid;
   align-content: start;
   gap: var(--conx-space-100);
-  padding: var(--conx-space-400);
+  padding: var(--conx-space-300) var(--conx-space-400);
   border-radius: var(--conx-radius-lg);
   background: var(--conx-glass-strong);
   box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
@@ -117,7 +93,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: var(--conx-space-150);
-  font-size: 2.5rem;
+  font-size: var(--conx-text-3xl);
   font-weight: var(--conx-weight-bold);
   letter-spacing: -0.035em;
   line-height: 1.1;
@@ -146,74 +122,131 @@
   color: var(--conx-text-secondary);
 }
 
-/* ---------------- Kept split bar ---------------- */
-
-.cx-money__kept {
-  display: grid;
-  gap: var(--conx-space-200);
-}
-
-.cx-money__kept-line {
-  font-size: var(--conx-text-md, 0.9375rem);
-  color: var(--conx-text-secondary);
-}
-.cx-money__kept-line strong {
-  color: var(--conx-text);
-  font-size: var(--conx-text-lg);
-  font-weight: var(--conx-weight-bold);
-}
-
-.cx-money__bar {
-  display: flex;
-  gap: 2px;
-  height: 0.875rem;
-}
-
-.cx-money__seg {
-  min-width: 0.5rem;
-  border-radius: var(--conx-radius-sm);
-  transform-origin: left center;
-}
-
-.cx-money__seg.is-earned,
-.cx-money__dot.is-earned { background: var(--conx-soft-violet-ink); }
-.cx-money__seg.is-lost,
-.cx-money__dot.is-lost { background: var(--conx-soft-rose-ink); }
-/* Untapped is potential: the earned violet, hatched, so it reads as more of the same money */
-.cx-money__seg.is-untapped,
-.cx-money__dot.is-untapped {
-  background: repeating-linear-gradient(135deg, var(--conx-soft-violet-ink) 0 2.5px, var(--conx-soft-violet-2) 2.5px 6px);
-}
-
 .cx-money__dot {
   display: inline-block;
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 3px;
 }
+.cx-money__dot.is-earned { background: var(--conx-soft-violet-ink); }
+.cx-money__dot.is-lost { background: var(--conx-soft-rose-ink); }
+.cx-money__dot.is-recover { background: var(--conx-soft-sun-ink); }
+/* Could earn is potential: the earned violet, hatched, so it reads as more of the same money */
+.cx-money__dot.is-untapped {
+  background: repeating-linear-gradient(135deg, var(--conx-soft-violet-ink) 0 2.5px, var(--conx-soft-violet-2) 2.5px 6px);
+}
 
-.cx-money__key {
+.cx-money__go {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
+  font-size: var(--conx-text-sm);
+}
+
+/* ---------------- How the appointments became consultations ---------------- */
+
+.cx-week {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--conx-space-300);
+}
+
+.cx-week__steps {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--conx-space-100) var(--conx-space-500, 1.25rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--conx-space-300);
+}
+
+.cx-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-soft-violet);
+}
+
+.cx-step__count {
+  font-size: var(--conx-text-3xl);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.cx-step__what { display: grid; }
+.cx-step__label {
+  font-weight: var(--conx-weight-semibold);
+  letter-spacing: -0.01em;
+}
+.cx-step__share {
   font-size: var(--conx-text-sm);
   color: var(--conx-text-secondary);
 }
-.cx-money__key li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--conx-space-150);
+
+.cx-step__line {
+  grid-column: 1 / -1;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--conx-space-300);
+  padding-top: var(--conx-space-200);
+  border-top: 1px solid var(--conx-soft-violet-2);
+  font-size: var(--conx-text-sm);
 }
-.cx-money__key strong {
-  color: var(--conx-text);
+.cx-step__loss { color: var(--conx-soft-rose-text); }
+
+.cx-week__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-300);
+  white-space: nowrap;
+}
+.cx-week__services {
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+}
+.cx-week__pill {
+  padding: var(--conx-space-100) var(--conx-space-300);
+  border-radius: var(--conx-radius-full);
+  background: var(--conx-soft-violet);
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-medium);
+}
+.cx-week__pill strong {
+  margin-left: var(--conx-space-050);
+  font-weight: var(--conx-weight-bold);
+  color: var(--conx-soft-violet-text);
+}
+.cx-week__more {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--conx-space-200);
+  min-width: 12rem;
+}
+.cx-week__more li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--conx-space-600);
 }
 
-@media (max-width: 900px) {
-  .cx-money__figures { grid-template-columns: minmax(0, 1fr); }
-  .cx-money__head { flex-direction: column; }
+@media (max-width: 1100px) {
+  .cx-money__figures,
+  .cx-week__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .cx-money__figures,
+  .cx-week__steps { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
