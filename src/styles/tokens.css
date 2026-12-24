@@ -231,6 +231,8 @@
   --conx-ios-material: rgba(249, 249, 249, 0.78);
   --conx-ios-separator: rgba(60, 60, 67, 0.29);
   --conx-ios-label-2: rgba(60, 60, 67, 0.6);
+  --conx-wa-thread: #efeae2;           /* WhatsApp chat background and link green, in the preview only */
+  --conx-wa-green: #1b8755;
   --conx-ios-avatar-top: #a6aab4;
   --conx-ios-avatar-bottom: #858994;
   --conx-glass-sheen: rgba(255, 255, 255, 0.16);

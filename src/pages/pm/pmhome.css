@@ -700,3 +700,47 @@
 .cx-dash__cell.cx-pm__stack > :last-child {
   flex: 1;
 }
+
+/* ---------------- Recall this week, and contacts to fix (24 Dec 2026) ---------------- */
+
+.cx-pm .cx-rwk {
+  display: grid;
+  justify-items: start;
+  gap: var(--conx-space-200);
+}
+.cx-rwk p { margin: 0; }
+.cx-rwk__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--conx-space-300);
+  width: 100%;
+}
+.cx-rwk__money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--conx-space-200);
+  font-size: var(--conx-text-2xl);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.02em;
+}
+.cx-rwk__money > span:last-child {
+  font-size: var(--conx-text-lg);
+  font-weight: var(--conx-weight-regular, 400);
+  letter-spacing: 0;
+}
+.cx-rwk__next { color: var(--conx-text-secondary); }
+
+.cx-pm .cx-fixc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-400);
+}
+.cx-pm .cx-fixc > :last-child { flex: none; }
+
+.cx-recall__list .cx-recall__row { grid-template-columns: minmax(0, 1fr) auto; }
+.cx-recall__all { margin-top: auto; justify-self: start; }
+/* Three rows share the card's height, so it never ends in a gap beside Patients */
+.cx-pm .cx-recall .cx-recall__list { flex: 1; grid-auto-rows: 1fr; }

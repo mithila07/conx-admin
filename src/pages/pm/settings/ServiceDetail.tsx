@@ -674,8 +674,8 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                   <span>
                     {recallActive() ? (
                       <>
-                        To invite them as soon as they're due, by text, WhatsApp or email:{' '}
-                        <Link className="cx-link" to={`/pm/recall/campaigns/new?service=${x.id}`}>
+                        To invite them as soon as they're due, by email or text:{' '}
+                        <Link className="cx-link" to={`/pm/recall/invites/new?service=${x.id}`}>
                           Send a Recall invite automatically
                         </Link>
                       </>

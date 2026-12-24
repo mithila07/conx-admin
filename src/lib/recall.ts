@@ -1,25 +1,13 @@
 import { useSyncExternalStore } from 'react';
-import type {
-  RecallAudience,
-  RecallCampaign,
-  RecallCampaignStatus,
-  RecallChannel,
-  RecallData,
-  RecallOpportunity,
-  RecallPurpose,
-  RecallSettings,
-  ServiceSetting,
-  Tone,
-} from '../types/contract';
-import { formatMoney } from './format';
+import type { ContactTask, RecallCampaign, RecallCampaignStatus, RecallChannel, RecallData, RecallList, RecallOpportunity, RecallPurpose, RecallSettings, ServiceSetting, Tone } from '../types/contract';
 
 /**
- * Recall rules (recall-design.md). Every £ is the service's own price from Settings › Services,
+ * Recall rules (recall-v2-design.md). Every £ is the service's own price from Settings › Services,
  * so Recall, Home and the service page agree. Counts are as of the data's asOf time.
  */
 
 export const CHANNEL: Record<RecallChannel, { label: string; icon: string }> = {
-  sms: { label: 'SMS', icon: 'comment-sms' },
+  sms: { label: 'Text', icon: 'comment-sms' },
   whatsapp: { label: 'WhatsApp', icon: 'messages' },
   email: { label: 'Email', icon: 'envelope' },
 };
@@ -30,6 +18,7 @@ export const PURPOSE: Record<RecallPurpose, { label: string; help: string }> = {
 };
 
 export const CAMPAIGN_STATUS: Record<RecallCampaignStatus, { label: string; tone: Tone }> = {
+  'needs-approval': { label: 'Needs approval', tone: 'warning' },
   'always-on': { label: 'Sending automatically', tone: 'info' },
   scheduled: { label: 'Scheduled', tone: 'neutral' },
   sending: { label: 'Sending', tone: 'info' },
@@ -39,14 +28,14 @@ export const CAMPAIGN_STATUS: Record<RecallCampaignStatus, { label: string; tone
 };
 
 export const PATIENT_STATUS: Record<RecallCampaign['patients'][number]['status'], { label: string; tone: Tone }> = {
-  sent: { label: 'Sent', tone: 'neutral' },
-  opened: { label: 'Opened', tone: 'neutral' },
-  tapped: { label: 'Tapped, not booked', tone: 'warning' },
+  sent: { label: 'Invited', tone: 'neutral' },
+  opened: { label: 'Invited', tone: 'neutral' },
+  tapped: { label: 'Tapped the link', tone: 'neutral' },
   booked: { label: 'Booked', tone: 'info' },
   attended: { label: 'Came in', tone: 'success' },
-  'did-not-attend': { label: 'No-show', tone: 'critical' },
-  'walk-in': { label: 'Said they’ll walk in', tone: 'info' },
-  'not-for-me': { label: 'Not for me', tone: 'neutral' },
+  'did-not-attend': { label: 'Missed appointment', tone: 'critical' },
+  'walk-in': { label: 'Will walk in', tone: 'info' },
+  'not-for-me': { label: 'Said not for me', tone: 'neutral' },
 };
 
 export const MATCHED: Record<NonNullable<RecallCampaign['patients'][number]['matched']>, string> = {
@@ -58,26 +47,62 @@ export const MATCHED: Record<NonNullable<RecallCampaign['patients'][number]['mat
 /** The service's own price: the NHS fee for an NHS service, otherwise your private price. */
 export const priceOf = (s: ServiceSetting | undefined) => (s?.funding === 'nhs' ? (s.price.nhsFeeGbp ?? s.price.privatePriceGbp) : (s?.price.privatePriceGbp ?? s?.price.nhsFeeGbp)) ?? 0;
 
-export type OpportunityRow = RecallOpportunity & { service: ServiceSetting | undefined; name: string; funding: 'nhs' | 'private'; offered: boolean; price: number; value: number };
+export type OpportunityRow = RecallOpportunity & {
+  service: ServiceSetting | undefined;
+  name: string;
+  funding: 'nhs' | 'private';
+  offered: boolean;
+  price: number;
+  /** Set by the service, never by the person sending. */
+  purpose: RecallPurpose;
+  /** Due, less everyone left out, and for an offer only those who said yes to offers. */
+  canInvite: number;
+  leftOut: { label: string; n: number }[];
+  /** £ that can be booked: min(can invite, free slots in 14 days) × price. The sort order. */
+  bookableGbp: number;
+};
 
-/** One row per service. Offered services first, by £ value; services the branch doesn't offer last. */
-/**
- * Care reminders are for NHS services, or private services with a course of treatment (a due-back rule).
- * Anything else is an Offer, which goes only to patients who agreed to offers.
- */
+/** Health reminders are for NHS services, or private ones with a course of treatment (a due-back time). Anything else is a special offer. */
 export const careAllowed = (s: ServiceSetting | undefined) => !s || s.funding === 'nhs' || s.followUp.dueBack !== null;
 
-export function opportunityRows(opps: RecallOpportunity[], services: ServiceSetting[] | undefined): OpportunityRow[] {
+/** One row per service, most £ that can be booked first; services the branch doesn't offer last. */
+export function opportunityRows(opps: RecallOpportunity[], services: ServiceSetting[] | undefined, coolOffDays = 14): OpportunityRow[] {
   return opps
     .map((o) => {
       const s = services?.find((x) => x.id === o.serviceId);
       const price = priceOf(s);
-      // "Can contact" is after consent for the purpose this service is sent as, so every page and the builder agree
-      const contactable = careAllowed(s) ? o.contactable : Math.min(o.contactable, o.agreedToOffers);
-      return { ...o, contactable, service: s, name: s?.name ?? o.serviceId, funding: s?.funding ?? 'private', offered: s?.offered ?? false, price, value: contactable * price };
+      const purpose: RecallPurpose = careAllowed(s) ? 'care' : 'offer';
+      const canInvite = purpose === 'care' ? o.contactable : Math.min(o.contactable, o.agreedToOffers);
+      const ex = o.excluded;
+      const leftOut = [
+        { label: 'Haven’t said yes to offers', n: o.contactable - canInvite },
+        { label: 'Already booked', n: ex.alreadyBooked },
+        { label: 'Opted out', n: ex.optedOut },
+        { label: 'No mobile or email', n: ex.noContact },
+        { label: 'Said not for me', n: ex.notForMe },
+        { label: `Invited in the last ${coolOffDays} days`, n: ex.contactedRecently },
+        { label: 'Died (NHS records)', n: ex.deceased },
+      ].filter((v) => v.n > 0);
+      return { ...o, service: s, name: s?.name ?? o.serviceId, funding: s?.funding ?? 'private', offered: s?.offered ?? false, price, purpose, canInvite, leftOut, bookableGbp: Math.min(canInvite, o.freeSlots.fortnight) * price };
     })
-    .sort((a, b) => Number(b.offered) - Number(a.offered) || b.value - a.value);
+    .sort((a, b) => Number(b.offered) - Number(a.offered) || b.bookableGbp - a.bookableGbp);
 }
+
+/** An invite already looking after this service, if any. */
+export const liveFor = (cs: RecallCampaign[], serviceId: string) => cs.find((c) => c.serviceId === serviceId && ['always-on', 'sending', 'scheduled', 'needs-approval'].includes(c.status));
+
+/** Never named in a message: the text says only the pharmacy (recall-v2-design.md 5). */
+const SENSITIVE = new Set(['contraception', 'nhs-contraception-review', 'contraceptive-pill-review-private', 'contraceptive-injection', 'ehc', 'emergency-contraception-follow-up', 'ed', 'erectile-dysfunction-review', 'premature-ejaculation-treatment', 'weight', 'weight-loss-injection-review', 'sexual-health-screen', 'chlamydia-test', 'sti-treatment', 'genital-herpes-treatment', 'prep-consultation', 'low-mood-support', 'stress-and-anxiety-support']);
+export const isSensitive = (serviceId: string | null | undefined) => !!serviceId && SENSITIVE.has(serviceId);
+
+/** More than this many patients in one send needs the manager's OK (sample value). */
+export const APPROVAL_OVER = 100;
+/** Automatic invites: when they go each day, and the free slots a service needs to keep sending (sample values). */
+export const AUTO_AT = '09:30';
+export const AUTO_MIN_SLOTS = 3;
+
+/** Review aid: ?send=off is a team member without "Send invites" permission. */
+export const canSendInvites = () => new URLSearchParams(window.location.search).get('send') !== 'off';
 
 /* ---------------- Money ---------------- */
 
@@ -103,73 +128,82 @@ export function totalMoney(cs: RecallCampaign[], r?: Range): CampaignMoney {
   );
 }
 
-/** "£24 back for every £1", or null when nothing was spent. */
-export function returnText(earned: number, spent: number): string | null {
-  if (spent <= 0) return null;
-  if (earned <= 0) return 'Nothing earned yet';
-  const r = earned / spent;
-  return r >= 10 ? `£${Math.round(r).toLocaleString('en-GB')} back for every £1` : `£${r.toFixed(2)} back for every £1`;
-}
-
 /** Spent so far this calendar month, for the monthly cap. */
 export function spentThisMonth(cs: RecallCampaign[], now: Date) {
   const from = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
   return totalMoney(cs, { from, to: now.toISOString().slice(0, 10) }).spentGbp;
 }
 
-/* ---------------- Reach and cost ---------------- */
+/** This month's invited, booked and came in for one service. */
+export const monthFor = (cs: RecallCampaign[], serviceId: string, now: Date) =>
+  totalMoney(cs.filter((c) => c.serviceId === serviceId), { from: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`, to: now.toISOString().slice(0, 10) });
 
-/** Share of contactable patients each channel reaches (sample, from the branch's contact data). */
-export function coverage(reach: RecallData['reach']) {
-  const top = Math.max(...reach.map((r) => r.reachable), 1);
-  const f = Object.fromEntries(reach.map((r) => [r.channel, Math.min(0.95, r.reachable / (top / 0.9))])) as Record<RecallChannel, number>;
-  return f;
+/** This week, Monday to today. */
+export function thisWeek(now: Date): Range {
+  const d = new Date(now);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const iso = (v: Date) => `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}`;
+  return { from: iso(d), to: iso(now) };
 }
 
-/**
- * Who gets what, in fallback order: each patient once, on the first channel they can receive.
- * Choosing every channel reaches every contactable patient.
- */
-export function fallbackSplit(contactable: number, channels: RecallChannel[], f: Record<RecallChannel, number>) {
-  // Only channels the branch can use; a channel missing from the reach figures reaches no one
-  const share = (c: RecallChannel) => (Number.isFinite(f[c]) ? f[c] : 0);
-  const union = (cs: RecallChannel[]) => 1 - cs.reduce((p, c) => p * (1 - share(c)), 1);
-  const full = union(CHANNELS) || 1;
-  let left = 1;
-  const out = channels.map((c) => {
-    const part = left * share(c);
-    left -= part;
-    return { channel: c, patients: Math.round((contactable * part) / full) };
-  });
-  return out;
+/* ---------------- Reach and cost ---------------- */
+
+/** Cheapest first: email is free, then WhatsApp, then a text for everyone else. */
+export const CHANNEL_ORDER: RecallChannel[] = ['email', 'whatsapp', 'sms'];
+export const inOrder = (cs: RecallChannel[]) => CHANNEL_ORDER.filter((c) => cs.includes(c));
+export const whatsappOn = (s: RecallSettings | null | undefined) => !!s && s.whatsapp.status === 'approved' && s.whatsapp.on;
+
+export type Split = Record<RecallChannel, number>;
+/** Each patient once, on the cheapest way that reaches them. `reach` has no WhatsApp row while it is off, and its count is of patients without an email. */
+export function splitByChannel(patients: number, reach: RecallData['reach'], only?: RecallChannel): Split {
+  if (only) return { email: 0, whatsapp: 0, sms: 0, [only]: patients };
+  const by = (c: RecallChannel) => reach.find((r) => r.channel === c)?.reachable ?? 0;
+  const email = Math.round((patients * by('email')) / Math.max(1, by('email') + by('sms')));
+  const whatsapp = Math.round(((patients - email) * by('whatsapp')) / Math.max(1, by('sms')));
+  return { email, whatsapp, sms: patients - email - whatsapp };
+}
+
+/** £ by channel for one send. A long text counts as more than one. */
+export function costOf(split: Split, price: RecallSettings['pricePence'], segments: number) {
+  const sms = (split.sms * price.sms * segments) / 100;
+  const whatsapp = (split.whatsapp * price.whatsapp) / 100;
+  return { email: 0, whatsapp, sms, total: sms + whatsapp };
+}
+
+const BY: Record<RecallChannel, string> = { email: 'by email', whatsapp: 'by WhatsApp', sms: 'by text' };
+/** "5 by email, 4 by WhatsApp, 9 by text". */
+export const sentWords = (split: Split) => CHANNEL_ORDER.filter((c) => split[c] > 0).map((c) => `${split[c]} ${BY[c]}`).join(', ');
+/** "email first, then WhatsApp, then text". */
+export function channelWords(cs: RecallChannel[]) {
+  const o = inOrder(cs);
+  if (o.length === 1) return o[0] === 'email' ? 'email only' : BY[o[0]];
+  const w = o.map((c) => (c === 'whatsapp' ? 'WhatsApp' : c === 'sms' ? 'text' : 'email'));
+  return `${w[0]} first, then ${w.slice(1).join(', then ')}`;
 }
 
 const GSM = /^[\n\r -~£€¥èéùìòÇØøÅå_ÆæßÉÄÖÑÜ§¿äöñüà]*$/;
 /** SMS segments: 160 characters, or 153 each when longer (70 and 67 outside the GSM set). The link counts as 23. */
 export function smsSegments(body: string) {
-  const text = body.replace(/\{booking link\}/g, 'x'.repeat(23)).replace(/\{first name\}/g, 'Margaret').replace(/\{pharmacy\}/g, 'Riverside Pharmacy').replace(/\{service\}/g, 'flu jab');
+  const text = body.replace(/\{booking link\}/g, 'x'.repeat(23)).replace(/\{first name\}/g, 'Margaret').replace(/\{pharmacy\}/g, 'Riverside Pharmacy').replace(/\{service\}/g, 'flu jab').replace(/\{next free times\}/g, 'Tue 14:00, 14:20 or 15:00');
   const gsm = GSM.test(text);
   const [one, many] = gsm ? [160, 153] : [70, 67];
   const n = text.length <= one ? 1 : Math.ceil(text.length / many);
   return { chars: text.length, segments: Math.max(1, n), gsm };
 }
 
-export const MERGE_FIELDS = ['first name', 'pharmacy', 'service', 'booking link', 'next free date', 'price'] as const;
+export const MERGE_FIELDS = ['first name', 'pharmacy', 'service', 'booking link', 'next free date', 'next free times', 'price'] as const;
 
-/** WhatsApp stays hidden until it has a price (recall-design.md 8a). */
-export const WHATSAPP_PRICED = false;
-export const CHANNELS: RecallChannel[] = WHATSAPP_PRICED ? ['sms', 'whatsapp', 'email'] : ['sms', 'email'];
-
-/** Healthya's branded email: the pharmacy edits the words only (recall-design.md 8b). Limits per field. */
+/** Healthya's branded email: the pharmacy edits the words only (recall-v2-design.md 5). Limits per field. */
 export const EMAIL_LIMITS = { subject: 80, preview: 100, heading: 60, body: 600, button: 25 } as const;
 export type EmailWords = { subject: string; preview: string; heading: string; body: string; button: string };
 export type Templates = { sms: { body: string }; whatsapp: { body: string }; email: EmailWords };
 export const badFields = (body: string) => [...body.matchAll(/\{([^}]*)\}/g)].map((m) => m[1]).filter((f) => !(MERGE_FIELDS as readonly string[]).includes(f));
 
-export function merge(body: string, p: { firstName: string; pharmacy: string; service: string; price?: string; nextFree?: string }) {
+export function merge(body: string, p: { firstName: string; pharmacy: string; service: string; price?: string; nextFree?: string; nextTimes?: string }) {
   return body
     .replace(/\{price\}/g, p.price ?? '£18.00')
     .replace(/\{next free date\}/g, p.nextFree ?? 'Fri 4 Dec')
+    .replace(/\{next free times\}/g, p.nextTimes ?? 'Tue 14:00, 14:20 or 15:00')
     .replace(/\{first name\}/g, p.firstName)
     .replace(/\{pharmacy\}/g, p.pharmacy)
     .replace(/\{service\}/g, p.service)
@@ -179,12 +213,45 @@ export function merge(body: string, p: { firstName: string; pharmacy: string; se
 /** A service the patient has had here before and is due again (flu every year, a review), from its due rule. */
 export const isRepeat = (rule: string | undefined) => !!rule && /last year|again|review|repeat|recheck|supply|second dose/i.test(rule);
 
-export function defaultTemplates(purpose: RecallPurpose, service: string, repeat = false): Templates {
+/** WhatsApp only sends wording it has approved, so the manager picks one and can't write their own. The booking link is a button. */
+export function whatsappWordings(purpose: RecallPurpose, service: string, repeat = false, opts?: { isPrivate?: boolean; again?: boolean }): { id: string; label: string; body: string }[] {
+  const stop = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
+  if (opts?.isPrivate) return [{ id: 'standard', label: 'Private wording', body: `Hi {first name}, it’s time to book your next appointment at {pharmacy}. Tap below to choose a time.${stop}` }];
+  const lead = opts?.again
+    ? `Hi {first name}, there’s still time to book your ${service} at {pharmacy}.`
+    : purpose === 'care'
+      ? `Hi {first name}, you’re due your ${service} at {pharmacy}.`
+      : repeat
+        ? `Hi {first name}, your ${service} is due again at {pharmacy}.`
+        : `Hi {first name}, {pharmacy} now offers ${service}.`;
+  return [
+    { id: 'standard', label: 'Invite to book', body: `${lead} Tap below to choose a time that suits you.${stop}` },
+    { id: 'times', label: 'With your next free times', body: `${lead} Next free: {next free times}. Tap below to choose.${stop}` },
+  ];
+}
+
+export function defaultTemplates(purpose: RecallPurpose, service: string, repeat = false, opts?: { isPrivate?: boolean; again?: boolean }): Templates {
+  const whatsapp = { body: whatsappWordings(purpose, service, repeat, opts)[0].body };
+  // Private wording: only the pharmacy is named
+  if (opts?.isPrivate) {
+    const s = ' Reply STOP to stop reminders.';
+    const body = 'Hi {first name}, it’s time to book your next appointment at {pharmacy}. Choose a time: {booking link}';
+    return {
+      sms: { body: `${body.replace('’', "'")}${s}` },
+      whatsapp,
+      email: { subject: 'Your next appointment at {pharmacy}', preview: 'Choose a time that suits you.', heading: 'Time to book your next appointment', body: 'Hi {first name},\n\nIt’s time to book your next appointment at {pharmacy}. The next free slot is {next free date}.', button: 'Book a time' },
+    };
+  }
+  if (opts?.again) {
+    const s = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
+    const t = defaultTemplates(purpose, service, repeat);
+    return { ...t, whatsapp, sms: { body: `Hi {first name}, there's still time to book your ${service} at {pharmacy}. Next free: {next free times}. Book: {booking link}${s}` }, email: { ...t.email, subject: `Still time to book your ${service}`, heading: `Still time to book your ${service}` } };
+  }
   const stop = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
   const lead = purpose === 'care' ? `Hi {first name}, you're due your {service} at {pharmacy}.` : repeat ? `Hi {first name}, your {service} is due again at {pharmacy}.` : `Hi {first name}, {pharmacy} now offers {service}.`;
   return {
     sms: { body: `${lead} Book a time that suits you: {booking link}${stop}` },
-    whatsapp: { body: `${lead} Tap to choose a time: {booking link}${stop}` },
+    whatsapp,
     email: {
       subject: purpose === 'care' ? `Your ${service} is due` : `${service[0].toUpperCase()}${service.slice(1)} at {pharmacy}`,
       preview: purpose === 'care' ? 'Book a time that suits you. The next free slot is {next free date}.' : 'Book online in a minute. The next free slot is {next free date}.',
@@ -195,90 +262,6 @@ export function defaultTemplates(purpose: RecallPurpose, service: string, repeat
   };
 }
 
-/* ---------------- New campaign ---------------- */
-
-export type Draft = {
-  name: string;
-  serviceId: string | null;
-  audienceId: string | null;
-  /** Patients picked on another page (Patients › Due back, a follow-up group). */
-  patientCount: number | null;
-  source: string | null;
-  purpose: RecallPurpose;
-  channels: RecallChannel[];
-  templates: Templates;
-  /** Invite only the first N, soonest due. Null invites everyone. */
-  firstN: number | null;
-  /** Always-on: the days and time invites go out. */
-  sendDays: string[];
-  sendTime: string;
-  /** Monthly budget for paid messages; required when SMS is used. */
-  budgetGbp: number | null;
-  whenSpent: 'email-then-pause' | 'pause';
-  when: 'always-on' | 'once';
-  daysBeforeDue: number;
-  sendAt: 'now' | 'later';
-  date: string;
-  time: string;
-  pace: boolean;
-  paceDays: number;
-  reminderIfNotBooked: boolean;
-  reminderDays: number;
-  reminderBeforeAppointment: boolean;
-};
-
-export type Check = { id: string; label: string; pass: boolean; fix: string | null; href?: string };
-
-export type Audience = { due: number; contactable: number; excluded: { label: string; n: number }[]; heldBack: number };
-
-/** Who a draft reaches: due, less every exclusion, and for an Offer only those who agreed to offers. */
-export function audienceFor(d: Draft, o: OpportunityRow | undefined, a: RecallAudience | undefined): Audience {
-  if (d.patientCount !== null) {
-    const contactable = Math.round(d.patientCount * 0.92);
-    return { due: d.patientCount, contactable, excluded: [{ label: 'No mobile or email', n: d.patientCount - contactable }], heldBack: 0 };
-  }
-  if (o) {
-    const ex = o.excluded;
-    const offerOnly = d.purpose === 'offer' ? Math.max(0, o.contactable - Math.min(o.contactable, o.agreedToOffers)) : 0;
-    const contactable = o.contactable - offerOnly;
-    const heldBack = Math.round(contactable * 0.035);
-    return {
-      due: o.dueNow,
-      contactable: contactable - heldBack,
-      heldBack,
-      excluded: [
-        { label: 'Already booked', n: ex.alreadyBooked },
-        { label: 'Opted out', n: ex.optedOut },
-        { label: 'Said “Not for me”', n: ex.notForMe },
-        { label: 'Deceased (NHS records)', n: ex.deceased },
-        { label: 'No mobile or email', n: ex.noContact },
-        { label: 'Contacted in the last 7 days', n: ex.contactedRecently },
-        ...(offerOnly ? [{ label: 'Didn’t agree to offers', n: offerOnly }] : []),
-        { label: 'Over the frequency cap', n: heldBack },
-      ].filter((x) => x.n > 0),
-    };
-  }
-  if (a) {
-    const contactable = Math.round(a.count * (d.purpose === 'offer' ? 0.66 : 0.87));
-    return { due: a.count, contactable, heldBack: 0, excluded: [{ label: d.purpose === 'offer' ? 'Didn’t agree to offers, or no contact' : 'Opted out, or no contact', n: a.count - contactable }] };
-  }
-  return { due: 0, contactable: 0, excluded: [], heldBack: 0 };
-}
-
-export function estimate(d: Draft, reach: number, f: Record<RecallChannel, number>, s: RecallSettings, past: RecallCampaign[], price: number) {
-  const split = fallbackSplit(reach, d.channels, f);
-  const seg = smsSegments(d.templates.sms.body).segments;
-  const pence = (c: RecallChannel) => (c === 'sms' ? s.pricePence.sms * seg : c === 'whatsapp' ? s.pricePence.whatsapp : 0);
-  const messages = split.reduce((n, x) => n + x.patients, 0);
-  const remind = d.reminderIfNotBooked ? 0.55 : 0;
-  const costGbp = split.reduce((n, x) => n + (x.patients * pence(x.channel) * (1 + remind)) / 100, 0);
-  const same = past.filter((c) => c.sent >= 50 && (d.serviceId ? c.serviceId === d.serviceId : true));
-  const rate = same.length ? same.reduce((n, c) => n + c.booked, 0) / same.reduce((n, c) => n + c.sent, 0) : null;
-  const lift = rate === null ? 1 : (d.reminderIfNotBooked ? 1 : 0.85);
-  const expectedBookings = rate === null ? null : Math.round(messages * rate * lift);
-  return { split, segments: seg, messages, costGbp: Math.round(costGbp * 100) / 100, expectedBookings, expectedGbp: expectedBookings === null ? null : expectedBookings * price, rate };
-}
-
 const toMins = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
 export function inQuietHours(time: string, q: RecallSettings['quiet']) {
   const t = toMins(time);
@@ -287,82 +270,16 @@ export function inQuietHours(time: string, q: RecallSettings['quiet']) {
   return from > to ? t >= from || t < to : t >= from && t < to;
 }
 
-/** Every check is worked out from the draft. Send stays off until all pass. */
-export function checks(
-  d: Draft,
-  o: { reach: number; service: ServiceSetting | undefined; cost: number; spentThisMonth: number; settings: RecallSettings; hasAudience: boolean },
-): Check[] {
-  const s = o.settings;
-  const fields = (['sms', 'whatsapp', 'email'] as RecallChannel[]).filter((c) => d.channels.includes(c)).flatMap((c) => badFields(d.templates[c].body).map((f) => `{${f}}`));
-  const noLink = d.channels.filter((c) => c !== 'email' && !d.templates[c].body.includes('{booking link}'));
-  const e = d.templates.email;
-  const emailBad = d.channels.includes('email') && ((Object.keys(EMAIL_LIMITS) as (keyof EmailWords)[]).some((k) => !e[k].trim() || e[k].length > EMAIL_LIMITS[k]) || [e.subject, e.preview, e.heading, e.button].some((x) => badFields(x).length > 0));
-  const paid = d.channels.some((c) => c !== 'email');
-  const bookingLive = !o.service || (o.service.offered && o.service.website.show && o.service.booking.online);
-  const capLeft = s.spendCapGbp === null ? null : s.spendCapGbp - o.spentThisMonth;
-  const all: (Check & { applies?: boolean })[] = [
-    { id: 'who', label: o.reach > 0 ? `${o.reach.toLocaleString('en-GB')} patients chosen` : 'Patients chosen', pass: o.hasAudience && o.reach > 0, fix: o.hasAudience ? 'No one can be contacted. Choose another service or purpose.' : 'Choose a service or a saved audience in step 1.' },
-    {
-      id: 'consent',
-      label: d.purpose === 'offer' ? 'Offer goes only to patients who agreed to offers' : 'Health reminder goes only to patients due care',
-      // A care reminder needs a reason the patient is due: a service's due rule, a due-back list or a missed appointment
-      pass: d.purpose === 'offer' || d.serviceId !== null || d.source !== null || d.audienceId === 'did-not-attend-30',
-      fix: 'This list isn’t patients due care, so it can only be sent as an Offer. Choose Offer in step 1.',
-    },
-    { id: 'dpo', label: 'Consent rules signed off by your data protection officer (12 Nov 2026)', pass: true, fix: null },
-    { id: 'channels', label: 'At least one channel', pass: d.channels.length > 0, fix: 'Add SMS or email in step 2.' },
-    {
-      id: 'templates',
-      label: 'Messages ready',
-      pass: d.channels.length > 0 && fields.length === 0 && noLink.length === 0 && !emailBad && d.channels.every((c) => d.templates[c].body.trim().length > 0),
-      fix: emailBad ? 'Fill in every email field, within its limit, with Insert items from the list.' : fields.length ? `Fix ${fields.join(', ')}: use first name, pharmacy, service or booking link.` : noLink.length ? `Add {booking link} to the ${noLink.map((c) => CHANNEL[c].label).join(' and ')} message, or patients can’t book.` : 'Write a message for each channel.',
-    },
-    {
-      id: 'whatsapp',
-      applies: d.channels.includes('whatsapp'),
-      label: 'WhatsApp template approved by Meta',
-      pass: !d.channels.includes('whatsapp') || (s.whatsapp.status === 'approved' && d.purpose === 'care'),
-      fix: s.whatsapp.status !== 'approved' ? 'WhatsApp isn’t set up for this branch. Remove WhatsApp, or set it up in Recall settings.' : 'Offer templates on WhatsApp are waiting for Meta’s approval, usually 1 working day. Remove WhatsApp to send now.',
-    },
-    {
-      id: 'booking',
-      label: 'Booking page is live',
-      pass: bookingLive,
-      fix: o.service && !o.service.offered ? `${o.service.name} isn’t offered at this branch. Switch it on first.` : 'Online booking is off for this service, so the link would lead nowhere. Turn on online booking.',
-      href: o.service ? `/pm/settings/services/${o.service.id}#${o.service.offered ? 'booking-rules' : 'ready'}` : undefined,
-    },
-    {
-      id: 'quiet',
-      applies: d.when === 'once' && d.sendAt === 'later',
-      label: `Not texted between ${s.quiet.from} and ${s.quiet.to}`,
-      pass: d.when === 'always-on' || d.sendAt === 'now' || !inQuietHours(d.time, s.quiet),
-      fix: `Patients aren’t messaged between ${s.quiet.from} and ${s.quiet.to}. Choose a time after ${s.quiet.to}.`,
-    },
-    {
-      id: 'budget',
-      applies: paid,
-      label: d.budgetGbp ? `This month about ${formatMoney(o.cost)} of the ${formatMoney(d.budgetGbp)} spend limit${o.cost > d.budgetGbp ? `; then ${d.whenSpent === 'pause' ? 'it pauses' : 'email only, the rest pause'}` : ''}` : 'Spend limit set',
-      pass: !paid || (d.budgetGbp !== null && d.budgetGbp > 0),
-      fix: 'Texts cost money, so set how much to spend in step 3.',
-    },
-    {
-      id: 'cap',
-      label: capLeft === null ? 'No account-wide monthly limit set' : `Within your account-wide limit (${formatMoney(capLeft)} left of ${formatMoney(s.spendCapGbp ?? 0)})`,
-      pass: capLeft === null || o.cost <= capLeft,
-      fix: `This costs about ${formatMoney(o.cost)}, more than the ${formatMoney(Math.max(0, capLeft ?? 0))} left this month. Use email for some patients, invite fewer, or raise the limit.`,
-      href: '/pm/settings/recall',
-    },
-  ];
-  // Only the checks that apply to this campaign
-  return all.filter((c) => c.applies !== false);
-}
-
 /* ---------------- Changes made in this review session ---------------- */
 
-type Store = { added: RecallCampaign[]; patch: Record<string, Partial<RecallCampaign>>; archived: Record<string, boolean>; audiences: RecallAudience[] };
-let store: Store = { added: [], patch: {}, archived: {}, audiences: [] };
+type HistoryLine = RecallData['history'][number];
+type Store = { added: RecallCampaign[]; patch: Record<string, Partial<RecallCampaign>>; archived: Record<string, boolean>; lists: RecallList[]; fixed: string[]; emailed: string[]; history: HistoryLine[] };
+let store: Store = { added: [], patch: {}, archived: {}, lists: [], fixed: [], emailed: [], history: [] };
 const subs = new Set<() => void>();
-const emit = () => subs.forEach((f) => f());
+const put = (p: Partial<Store>) => {
+  store = { ...store, ...p };
+  subs.forEach((f) => f());
+};
 const subscribe = (f: () => void) => {
   subs.add(f);
   return () => {
@@ -372,33 +289,50 @@ const subscribe = (f: () => void) => {
 
 export const useRecallChanges = () => useSyncExternalStore(subscribe, () => store);
 
-export function addCampaign(c: RecallCampaign) {
-  store = { ...store, added: [c, ...store.added] };
-  emit();
+/** Adds the invite, or replaces the one with the same id (a draft being finished). */
+export function saveCampaign(c: RecallCampaign) {
+  if (store.added.some((a) => a.id === c.id)) put({ added: store.added.map((a) => (a.id === c.id ? c : a)) });
+  else put({ added: [c, ...store.added] });
 }
-export function patchCampaign(id: string, p: Partial<RecallCampaign>) {
-  store = { ...store, patch: { ...store.patch, [id]: { ...store.patch[id], ...p } } };
-  emit();
-}
-export function addAudience(a: RecallAudience) {
-  store = { ...store, audiences: [a, ...store.audiences] };
-  emit();
-}
-export function archiveAudience(id: string, archived: boolean) {
-  store = { ...store, archived: { ...store.archived, [id]: archived } };
-  emit();
-}
+export const patchCampaign = (id: string, p: Partial<RecallCampaign>) => put({ patch: { ...store.patch, [id]: { ...store.patch[id], ...p } } });
+export const saveList = (l: RecallList) => put({ lists: [l, ...store.lists.filter((x) => x.id !== l.id)] });
+export const archiveList = (id: string, archived: boolean) => put({ archived: { ...store.archived, [id]: archived } });
+/** Every action is written to "What Recall did". */
+export const logRecall = (line: HistoryLine) => put({ history: [line, ...store.history] });
+export const fixContact = (id: string) => put({ fixed: [...store.fixed, id] });
+export const askByEmail = (id: string) => put({ emailed: [...store.emailed, id] });
 
 export function withChanges(data: RecallData | null, s: Store): RecallData | null {
   if (!data) return null;
-  const campaigns = [...s.added, ...data.campaigns].map((c) => (s.patch[c.id] ? { ...c, ...s.patch[c.id] } : c));
-  const audiences = [...s.audiences, ...data.audiences].map((a) => (a.id in s.archived ? { ...a, archived: s.archived[a.id] } : a));
-  const opportunities = data.opportunities.map((o) => {
-    const on = campaigns.find((c) => c.serviceId === o.serviceId && c.status === 'always-on');
-    return { ...o, alwaysOnCampaignId: on?.id ?? null };
-  });
-  return { ...data, campaigns, audiences, opportunities };
+  const byId = <T extends { id: string }>(first: T[], rest: T[]) => [...first, ...rest.filter((r) => !first.some((f) => f.id === r.id))];
+  const campaigns = byId(s.added, data.campaigns).map((c) => (s.patch[c.id] ? { ...c, ...s.patch[c.id] } : c));
+  const lists = byId(s.lists, data.lists).map((l) => (l.id in s.archived ? { ...l, archived: s.archived[l.id] } : l));
+  const contactTasks = data.contactTasks.filter((t) => !s.fixed.includes(t.id));
+  const done = data.contactTasks.filter((t) => s.fixed.includes(t.id));
+  const checked = done.filter((t) => t.missing.includes('nhs-match')).length;
+  const contacts = {
+    ready: data.contacts.ready + done.length,
+    missing: data.contacts.missing - (done.length - checked),
+    checking: data.contacts.checking - checked,
+    thisWeek: data.contacts.thisWeek - done.filter((t) => t.visit.kind !== 'last').length,
+  };
+  return { ...data, campaigns, lists, contactTasks, contacts, history: [...s.history, ...data.history] };
 }
+
+/** Patients in today who can't be reached: Home, the menu badge and Contacts to fix share this count. */
+export const inToday = (d: RecallData | null) => (d?.contactTasks ?? []).filter((t: ContactTask) => t.visit.kind === 'today').length;
+export const waiting = (d: RecallData | null) => (d?.campaigns ?? []).filter((c) => c.status === 'needs-approval');
+
+/** Sends in the next 7 days, soonest first, for invites that are still live. */
+export function goingOut(d: RecallData) {
+  const live = (id: string) => d.campaigns.find((c) => c.id === id && ['always-on', 'scheduled', 'sending'].includes(c.status));
+  return d.plan.flatMap((p) => {
+    const c = live(p.campaignId);
+    return c ? [{ ...p, campaign: c }] : [];
+  });
+}
+
+export const plainService = (name: string) => name.toLowerCase().replace(/ \((nhs|private)\)/, '').replace('vaccination', 'jab');
 
 export const asOfText = (iso: string) => {
   const d = new Date(iso);

@@ -68,6 +68,8 @@ export type OpportunityKind = 'idle-service' | 'trending-service' | 'price-below
 
 // Pharmacy manager Home: /mocks/pm-home.json (v2: a money page)
 export type PmHome = {
+  // EXTENSION (home-free-slots.md): appointments not booked yet, next 7 days
+  freeSlots?: FreeSlots;
   branch: { id: string; name: string };
   branches: { id: string; name: string }[]; // only branches the user is added to
   daysLive: number; // Getting set up shows while <= 28
@@ -103,6 +105,8 @@ export type PmHome = {
     bookedOnline: number; // of the appointments due; the rest were booked in the pharmacy
     averageMins: number;
     remote: number; // saved consultations held by video or phone
+    /** Average length and count by how the consultation was held. */
+    byMode?: { mode: 'face' | 'video' | 'phone'; averageMins: number; count: number }[];
     servicesOn: number; // services switched on
   };
   recover: (ActionItem & { basis?: string })[]; // overdue orders, unsaved consultations, no-shows to rebook
@@ -171,6 +175,26 @@ export type PmHome = {
   }[];
   /** ADDED 22 Dec 2026: each team member's own milestones. Counts and steps only, never money or speed. */
   staffMilestones?: StaffMilestones[];
+};
+
+/** One day of the next 7, starting today. Closed days carry the reason. */
+export type FreeSlotDay = { date: string; booked: number; free: number; closed?: string; noNames?: boolean };
+/**
+ * Appointments not booked yet, from now to the end of day 7, inside opening hours and not blocked
+ * (break, time away, room closed). Slot length is the shortest consultation, as on the calendar.
+ * Always looks forward from today, whatever period Home is set to.
+ */
+export type FreeSlots = {
+  rotaSet: boolean;
+  days: FreeSlotDay[];
+  free48h: number;
+  /** Free slots in the 7 days from the same day last week, for the trend. */
+  lastWeekFree: number;
+  /** Income from completed consultations ÷ booked slots, last 4 weeks at this branch. */
+  avgPerSlotGbp: number;
+  quietest: { label: string; window: 'morning' | 'afternoon' | 'evening'; dates: string[]; free: number } | null;
+  /** From Recall's Who's due: the service with the most contactable patients due who fit that window. */
+  fill: { serviceId: string; service: string; due: number } | null;
 };
 
 export type ConxIncomeLine = { id: string; label: string; count: number; gbp: number };
@@ -807,12 +831,12 @@ export type FeatureRequest = { id: string; at: string; what: string; why: string
 
 export type AccountData = { profile: Profile; billing: Billing; issues: IssueReport[]; requests: FeatureRequest[] };
 
-/* ---------------- Recall (recall-design.md) ---------------- */
+/* ---------------- Recall (recall-v2-design.md) ---------------- */
 
 /** Care reminder: patients due NHS or clinical care. Offer: private services, only to patients who agreed to offers. */
 export type RecallPurpose = 'care' | 'offer';
 export type RecallChannel = 'sms' | 'whatsapp' | 'email';
-export type RecallCampaignStatus = 'always-on' | 'scheduled' | 'sending' | 'paused' | 'finished' | 'draft';
+export type RecallCampaignStatus = 'needs-approval' | 'always-on' | 'scheduled' | 'sending' | 'paused' | 'finished' | 'draft';
 
 /** Patients a service could bring back. Price and £ come from the service's own price in Settings. */
 export type RecallOpportunity = {
@@ -823,7 +847,8 @@ export type RecallOpportunity = {
   /** Due, with consent and a contact detail on at least one channel, less the exclusions. */
   contactable: number;
   excluded: { optedOut: number; deceased: number; alreadyBooked: number; contactedRecently: number; notForMe: number; noContact: number };
-  bookedThisMonth: number;
+  /** Free slots for this service: this week, and the next 14 days. */
+  freeSlots: { week: number; fortnight: number };
   /** The always-on campaign running for this service, if any. */
   alwaysOnCampaignId: string | null;
   /** Patients due who agreed to offers (an Offer reaches only these). */
@@ -849,7 +874,17 @@ export type RecallCampaign = {
   budgetMonthlyGbp?: number | null;
   name: string;
   serviceId: string | null;
-  audienceId: string | null;
+  /** A saved patient list, when it isn't for one service's due patients. */
+  listId: string | null;
+  /** The free slots it was sent for: "booked 9 of the 12". */
+  slotsFor: number | null;
+  pausedBy?: 'budget' | 'you';
+  /** Set while it waits for the manager's OK, and kept (with the note) if it is sent back. */
+  approval?: { by: string; at: string; patients: number; reason: string; note?: string };
+  /** Its one follow-up has gone. */
+  followedUp?: boolean;
+  /** The words sent, when changed from the standard ones. */
+  words?: { sms: string; whatsapp?: string; email: { subject: string; preview: string; heading: string; body: string; button: string } };
   purpose: RecallPurpose;
   status: RecallCampaignStatus;
   channels: RecallChannel[];
@@ -876,16 +911,33 @@ export type RecallCampaign = {
   patients: RecallPatientRow[];
 };
 
-export type RecallAudience = {
+/** One question in a patient list, by its key in lib/recallLists.ts, with what was filled in. */
+export type ListQuestion = { key: string; values: Record<string, string | number> };
+
+/** A saved patient list. Every question must be true; the count is worked out from the questions. */
+export type RecallList = {
   id: string;
   name: string;
-  /** Plain-words rules, from approved categories only. */
-  rules: { category: 'demographics' | 'visits' | 'bookings' | 'contact' | 'clinical'; text: string }[];
-  count: number;
-  asOf: string;
+  purpose: RecallPurpose;
+  questions: ListQuestion[];
   usedBy: string[];
   archived: boolean;
+  createdBy: string;
+  createdAt: string;
 };
+
+/** A patient Recall can't reach, and what is missing. */
+export type ContactTask = {
+  id: string;
+  patientId: string | null;
+  name: string;
+  missing: ('mobile' | 'email' | 'offers' | 'nhs-match')[];
+  visit: { kind: 'today' | 'week' | 'last'; at: string };
+  hasEmail: boolean;
+};
+
+/** One send in the next 7 days. */
+export type RecallPlanRow = { at: string; campaignId: string; patients: number; costGbp: number; automatic: boolean };
 
 export type RecallData = {
   branch: { id: string; name: string };
@@ -894,21 +946,28 @@ export type RecallData = {
   asOf: string;
   opportunities: RecallOpportunity[];
   reach: { channel: RecallChannel; reachable: number }[];
-  /** Patients with no mobile and no email. */
-  noContact: number;
-  /** Free slots from now to the end of this week, the same count as Appointments › Free slots. */
-  freeSlotsThisWeek: number;
+  /** Free slots across every service. The next 7 days is Home's figure. */
+  freeSlots: { week: number; fortnight: number };
   campaigns: RecallCampaign[];
-  audiences: RecallAudience[];
+  lists: RecallList[];
+  contacts: { ready: number; missing: number; checking: number; thisWeek: number };
+  contactTasks: ContactTask[];
+  plan: RecallPlanRow[];
+  /** What Recall did, newest first. */
+  history: { at: string; campaignId: string | null; text: string }[];
 };
 
 export type RecallSettings = {
   senderName: string;
-  whatsapp: { status: 'approved' | 'pending' | 'not-set-up'; number: string | null };
-  cap: { messages: number; days: number };
+  /** Healthya sets the number up; the manager turns it on or off. */
+  whatsapp: { status: 'approved' | 'pending' | 'not-set-up'; number: string | null; on: boolean };
+  /** One invite and one follow-up, then no other invite for this many days. */
+  coolOffDays: number;
   quiet: { from: string; to: string };
   spendCapGbp: number | null;
   countWithinDays: number;
+  /** Invite patients to quiet times without asking first. Off unless the manager turns it on. */
+  fillQuiet: boolean;
   /** Sample cost per message, pence. Email is free. */
   pricePence: { sms: number; whatsapp: number };
 };

@@ -69,6 +69,14 @@
         "help": "Each text sent to a patient: confirmations, reminders and Recall invites."
       },
       {
+        "id": "whatsapp",
+        "what": "WhatsApp messages",
+        "priceGbp": 0.03,
+        "unit": "each",
+        "note": "Charged monthly",
+        "help": "Each Recall invite sent by WhatsApp."
+      },
+      {
         "id": "recall",
         "what": "Recall",
         "priceGbp": 25,
@@ -127,7 +135,7 @@
           {
             "label": "Recall invites",
             "count": 126,
-            "href": "/pm/recall/campaigns"
+            "href": "/pm/recall/invites"
           }
         ]
       },

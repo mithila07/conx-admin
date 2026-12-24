@@ -1,6 +1,5 @@
-import { lazy, Suspense, type ReactNode } from 'react';
-import { recallActive } from './lib/addons';
-import { Navigate, Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements, useLocation, useParams } from 'react-router-dom';
 import { PmLayout } from './pages/pm/PmLayout';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { PmHomePage } from './pages/pm/PmHomePage';
@@ -13,11 +12,13 @@ import { AppointmentsPage } from './pages/pm/appointments/AppointmentsPage';
 import { PaymentsPage } from './pages/pm/payments/PaymentsPage';
 import { SickNotesPage } from './pages/pm/sicknotes/SickNotesPage';
 import { CommunicationsPage } from './pages/pm/communications/CommunicationsPage';
-import { RecallHome } from './pages/pm/recall/RecallHome';
-import { CampaignsList } from './pages/pm/recall/CampaignsList';
-import { CampaignResults } from './pages/pm/recall/CampaignResults';
-import { NewCampaign } from './pages/pm/recall/NewCampaign';
-import { AudiencesPage } from './pages/pm/recall/AudiencesPage';
+import { ThisWeek } from './pages/pm/recall/ThisWeek';
+import { WhosDue } from './pages/pm/recall/WhosDue';
+import { InvitesPage } from './pages/pm/recall/InvitesPage';
+import { InviteResults } from './pages/pm/recall/InviteResults';
+import { ListsPage } from './pages/pm/recall/ListsPage';
+import { ListBuilder } from './pages/pm/recall/ListBuilder';
+import { ContactsPage } from './pages/pm/recall/ContactsPage';
 import { ReportsPage } from './pages/pm/reports/ReportsPage';
 import { ProfilePage } from './pages/pm/account/ProfilePage';
 import { ProductsPage } from './pages/pm/account/ProductsPage';
@@ -31,9 +32,11 @@ import { AstryxProvider } from './components/astryx/AstryxProvider';
 // Review-only trial, loaded on its own so it adds nothing to the app's own pages
 const AstryxTrialPage = lazy(() => import('./pages/dev/AstryxTrialPage'));
 
-/** Without the add-on, Recall is Opportunities only (read only, with Request). */
-function RecallOnly({ children }: { children: ReactNode }) {
-  return recallActive() ? <>{children}</> : <Navigate to="/pm/recall" replace />;
+/** Old Recall addresses (campaigns, audiences) land on the page that replaced them, with their query. */
+function OldRecall({ to }: { to: string }) {
+  const { id } = useParams();
+  const { search } = useLocation();
+  return <Navigate to={`/pm/recall/${to}${id ? `/${id}` : ''}${search.replace('audience=', 'list=')}`} replace />;
 }
 
 // A data router, so Settings can ask before leaving with unsaved changes (useBlocker).
@@ -60,11 +63,19 @@ const router = createBrowserRouter(
       <Route path="orders/:id" element={<OrdersPage />} />
       <Route path="sick-notes" element={<SickNotesPage />} />
       <Route path="sick-notes/:id" element={<SickNotesPage />} />
-      <Route path="recall" element={<RecallHome />} />
-      <Route path="recall/campaigns" element={<RecallOnly><CampaignsList /></RecallOnly>} />
-      <Route path="recall/campaigns/new" element={<RecallOnly><NewCampaign /></RecallOnly>} />
-      <Route path="recall/campaigns/:id" element={<RecallOnly><CampaignResults /></RecallOnly>} />
-      <Route path="recall/audiences" element={<RecallOnly><AudiencesPage /></RecallOnly>} />
+      <Route path="recall" element={<ThisWeek />} />
+      <Route path="recall/due" element={<WhosDue />} />
+      <Route path="recall/invites" element={<InvitesPage />} />
+      <Route path="recall/invites/new" element={<InvitesPage create />} />
+      <Route path="recall/invites/:id" element={<InviteResults />} />
+      <Route path="recall/lists" element={<ListsPage />} />
+      <Route path="recall/lists/new" element={<ListBuilder />} />
+      <Route path="recall/lists/:id" element={<ListBuilder />} />
+      <Route path="recall/contacts" element={<ContactsPage />} />
+      <Route path="recall/campaigns" element={<OldRecall to="invites" />} />
+      <Route path="recall/campaigns/new" element={<OldRecall to="invites/new" />} />
+      <Route path="recall/campaigns/:id" element={<OldRecall to="invites" />} />
+      <Route path="recall/audiences" element={<OldRecall to="lists" />} />
       <Route path="communications" element={<CommunicationsPage />} />
       <Route path="payments" element={<PaymentsPage />} />
       <Route path="payments/:id" element={<PaymentsPage />} />

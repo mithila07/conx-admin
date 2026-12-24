@@ -4,8 +4,9 @@ import { DateRangeInput } from '@astryxdesign/core/DateRangeInput';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Selector } from '@astryxdesign/core/Selector';
-import type { LoadState, Metric, ReportId, ReportsData, ReportWeek } from '../../../types/contract';
+import type { LoadState, Metric, PmHome, ReportId, ReportsData, ReportWeek } from '../../../types/contract';
 import { ChartCard } from '../../../components/data/ChartCard';
+import { OpportunityList } from '../../../components/data/OpportunityList';
 import { ComparisonBarChart, TrendLineChart, type SeriesInk } from '../../../components/data/charts';
 import { StatTile } from '../../../components/data/StatTile';
 import { Icon } from '../../../components/ui/Icon';
@@ -294,6 +295,7 @@ function Report({ id, title, question, state, data, period, compare, branch, ret
             ))}
           </div>
           {built?.extra}
+          {id === 'money' && <WaysToGrow />}
           <div className="cx-rp__charts">
             {(built?.charts ?? Array.from({ length: 2 }, (_, i): ChartSpec => ({ id: `s${i}`, title: '', subtitle: 'Loading', kind: 'trend', valueLabel: '', table: { columns: [], rows: [] } }))).map((c) => {
               const short = c.minPoints !== undefined && (c.points ?? 0) < c.minPoints;
@@ -348,6 +350,20 @@ function series(cur: ReportWeek[], prev: ReportWeek[], compare: ReportCompare, v
     value: round1(value(b.weeks)),
     compare: compare === 'none' ? undefined : compare === 'group-average' ? round1(group(b.weeks)) : pb[i] ? round1(value(pb[i].weeks)) : undefined,
   }));
+}
+
+/* ---------------- Money › Ways to grow ----------------
+ * Moved from Home (home-free-slots.md §2): services switched on but not selling, trending services,
+ * price gaps and WebX. One number for it, in one place, from the same data Home used. */
+
+function WaysToGrow() {
+  const { branchId } = useOutletContext<PmContext>();
+  const { state, data, retry } = useMock<PmHome>('pm-home', branchId);
+  return (
+    <div className="cx-rp__ways">
+      <OpportunityList title="Ways to grow" items={data?.opportunities ?? []} state={state} onRetry={retry} limit={Infinity} />
+    </div>
+  );
 }
 
 /* ---------------- Money ---------------- */

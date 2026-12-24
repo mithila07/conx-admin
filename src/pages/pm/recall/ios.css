@@ -157,6 +157,85 @@
   color: var(--conx-ios-blue);
 }
 
+/* ---------- WhatsApp ---------- */
+.cx-wa {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--conx-device-screen);
+}
+.cx-wa__bar {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--pt));
+  padding: calc(4 * var(--pt)) calc(12 * var(--pt)) calc(8 * var(--pt));
+  box-shadow: 0 calc(0.33 * var(--pt)) 0 var(--conx-ios-separator);
+}
+.cx-wa__avatar {
+  display: grid;
+  place-items: center;
+  width: calc(36 * var(--pt));
+  height: calc(36 * var(--pt));
+  border-radius: 50%;
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+  font-size: calc(17 * var(--pt));
+  font-weight: 600;
+}
+.cx-wa__who { display: grid; }
+.cx-wa__who strong {
+  font-size: calc(17 * var(--pt));
+  line-height: calc(22 * var(--pt));
+  letter-spacing: calc(-0.43 * var(--pt));
+}
+.cx-wa__who span,
+.cx-wa__time,
+.cx-wa__day {
+  color: var(--conx-ios-label-2);
+  font-size: calc(12 * var(--pt));
+  line-height: calc(16 * var(--pt));
+}
+.cx-wa__thread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(8 * var(--pt));
+  padding: calc(12 * var(--pt)) calc(14 * var(--pt)) calc(48 * var(--pt));
+  background: var(--conx-wa-thread);
+}
+.cx-wa__day {
+  align-self: center;
+  padding: calc(3 * var(--pt)) calc(10 * var(--pt));
+  border-radius: calc(8 * var(--pt));
+  background: var(--conx-device-screen);
+}
+.cx-wa__bubble {
+  display: grid;
+  max-width: calc(300 * var(--pt));
+  padding: calc(8 * var(--pt)) calc(10 * var(--pt)) 0;
+  border-radius: calc(12 * var(--pt));
+  border-top-left-radius: calc(3 * var(--pt));
+  background: var(--conx-device-screen);
+  transform-origin: 0% 0%;
+}
+.cx-wa__bubble p {
+  margin: 0;
+  font-size: calc(16 * var(--pt));
+  line-height: calc(21 * var(--pt));
+  letter-spacing: calc(-0.31 * var(--pt));
+}
+.cx-wa__time { justify-self: end; }
+.cx-wa__button {
+  margin: calc(6 * var(--pt)) calc(-10 * var(--pt)) 0;
+  padding: calc(10 * var(--pt));
+  border-top: calc(0.5 * var(--pt)) solid var(--conx-ios-separator);
+  color: var(--conx-wa-green);
+  font-size: calc(16 * var(--pt));
+  font-weight: 500;
+  text-align: center;
+}
+
 /* ---------- Mail ---------- */
 .cx-mmail {
   position: relative;

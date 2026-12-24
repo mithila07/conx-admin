@@ -33,7 +33,7 @@ const MESSAGE_SETTINGS = '/pm/settings?only=notifications,message-templates,serv
 const FILTER_KEYS = ['channel', 'kind', 'status', 'q'];
 
 const VIEWS: { id: CommView; label: string; note: string; warn?: boolean }[] = [
-  { id: 'messages', label: 'Messages', note: 'Every email and SMS sent to patients in the period, automatic and from your team, newest first. Campaigns are in Recall.' },
+  { id: 'messages', label: 'Messages', note: 'Every email and SMS sent to patients in the period, automatic and from your team, newest first. Invites are in Recall.' },
   { id: 'failed', label: 'Failed', note: 'Messages that didn’t reach the patient in the period, with why and what to do next.', warn: true },
   { id: 'calls', label: 'Calls and notes', note: 'Calls and notes logged by your team in the period. Log a call is the only way to add one; opening a record never does.' },
   { id: 'enquiries', label: 'Website enquiries', note: 'Messages from the contact form on your website, newest first. New ones show whatever the date.', warn: true },
@@ -158,7 +158,7 @@ export function CommunicationsPage() {
               variant="secondary"
               items={[
                 { label: 'Message settings', href: MESSAGE_SETTINGS, icon: <Icon name="settings" size={14} /> },
-                { label: 'Campaigns in Recall', href: '/pm/recall', icon: <Icon name="megaphone" size={14} /> },
+                { label: 'Invites in Recall', href: '/pm/recall/invites', icon: <Icon name="megaphone" size={14} /> },
               ]}
             />
           </>

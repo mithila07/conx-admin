@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { IOSStatusBar, IPhone } from '../../../components/ui/IPhone';
+import './preview.css';
 import './ios.css';
 import { fade, spring } from '../../../lib/motion';
 import type { RecallChannel, RecallPurpose } from '../../../types/contract';
@@ -58,7 +59,7 @@ function EmailBody({ templates, values, purpose, nhs }: Pick<Props, 'templates' 
 
 /**
  * What the patient sees: a text in the Messages app on an iPhone, or the branded email in a
- * desktop mail window or the iPhone Mail app (recall-design.md 4.2 and 8b).
+ * desktop mail window or the iPhone Mail app (recall-v2-design.md 5).
  */
 export function MessagePreview(p: Props) {
   if (p.channel !== 'email') {
@@ -147,12 +148,14 @@ function SmsPreview(p: Props) {
   const reduce = useReducedMotion();
   const body = merge(p.templates[p.channel].body, p.values);
   const first = p.who.label.split(',')[0];
+  const wa = p.channel === 'whatsapp';
   return (
     <figure className="cx-pv cx-pv--sms">
       <figcaption className="cx-pv__cap">
         On {first}’s phone <span className="cx-pv__muted">· {p.who.label.split(', ')[1]}</span>
       </figcaption>
-      <IPhone crop label={`Text message from ${p.senderName}: ${body}`}>
+      <IPhone crop label={`${wa ? 'WhatsApp message' : 'Text message'} from ${wa ? PHARMACY.name : p.senderName}: ${body}`}>
+        {wa ? <WhatsAppThread body={body} /> : (
         <div className="cx-imsg" aria-hidden="true">
           <header className="cx-imsg__bar">
             <IOSStatusBar />
@@ -187,10 +190,11 @@ function SmsPreview(p: Props) {
             </motion.p>
           </div>
         </div>
+        )}
       </IPhone>
       <div className="cx-pv__landing">
         <span className="cx-pv__landtitle">
-          <Icon name="link-alt" size={12} /> The link opens your booking page, with three answers
+          <Icon name="link-alt" size={12} /> {wa ? 'The button' : 'The link'} opens your booking page, with three answers
         </span>
         <span className="cx-pv__answers">
           <span className="is-primary">Book</span>
@@ -199,6 +203,32 @@ function SmsPreview(p: Props) {
         </span>
       </div>
     </figure>
+  );
+}
+
+/** The approved message in a WhatsApp business chat: white bubble, the time, and the button that opens the booking page. */
+function WhatsAppThread({ body }: { body: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <div className="cx-wa" aria-hidden="true">
+      <IOSStatusBar />
+      <div className="cx-wa__bar">
+        <Glyph d="M10 2 2 10l8 8" box="0 0 12 20" className="cx-ios-chev" />
+        <span className="cx-wa__avatar">R</span>
+        <span className="cx-wa__who">
+          <strong>{PHARMACY.name}</strong>
+          <span>Business account</span>
+        </span>
+      </div>
+      <div className="cx-wa__thread">
+        <span className="cx-wa__day">Today</span>
+        <motion.div className="cx-wa__bubble" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={reduce ? fade : spring}>
+          <p>{body}</p>
+          <span className="cx-wa__time">10:00</span>
+          <span className="cx-wa__button">Choose a time</span>
+        </motion.div>
+      </div>
+    </div>
   );
 }
 
