@@ -204,7 +204,7 @@ export function AppointmentDetail({ appt: a, action, onAction, onClose, ctx }: {
             <>
               {' '}
               from{' '}
-              <Link to={`/pm/recall/campaigns/${a.recallCampaign.id}`} className="cx-link">
+              <Link to={`/pm/recall/invites/${a.recallCampaign.id}`} className="cx-link">
                 {a.recallCampaign.name}
               </Link>
             </>

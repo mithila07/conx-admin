@@ -1,3 +1,4 @@
+import { openInvite } from '../../lib/inviteSheet';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
@@ -313,7 +314,7 @@ export function PatientsPage() {
                       variant="primary"
                       size="sm"
                       icon={<Icon name="paper-plane" size={13} />}
-                      onClick={() => navigate(`/pm/recall/campaigns/new?source=${view}&count=${rows.length}${view === 'lapsed' ? '&purpose=offer' : ''}`)}
+                      onClick={() => openInvite({ source: view, count: rows.length })}
                     />
                   ) : (
                     <Link to="/pm/recall" className="cx-link">

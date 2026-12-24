@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from 'react-router-dom';
 import { inSentence } from '../../lib/period';
 import { motion, useReducedMotion } from 'motion/react';
-import type { PatientSource, PmHome, PmProductState } from '../../types/contract';
+import type { PatientSource, PmHome } from '../../types/contract';
 import { Icon } from '../../components/ui/Icon';
 import { Basis } from '../../components/ui/Money';
 import { LoadingRegion, Skeleton } from '../../components/ui/States';
@@ -150,102 +150,6 @@ export function Patients({ loading, patients, periodLabel }: { loading: boolean;
       <Link to="/pm/patients" className="cx-link cx-patients__more">
         See all patients <Icon name="arrow-right" size={12} />
       </Link>
-    </section>
-  );
-}
-
-/* ---------------- Recall: patients due a follow-up ---------------- */
-
-const RECALL_NOTE: Record<PmProductState, string> = {
-  'in-use': 'Recall can text, WhatsApp and email these patients for you. Phone anyone who has not booked.',
-  requested: 'You have asked for Recall, which texts and emails these patients for you. Until it is on, contact them from each list.',
-  'not-in-use': 'Recall can text and email these patients for you.',
-};
-
-export function RecallDue({ loading, items, product }: { loading: boolean; items: PmHome['recall']; product?: PmProductState }) {
-  const reduce = useReducedMotion();
-  const sorted = [...items].sort((a, b) => b.valueGbp - a.valueGbp);
-  const due = sorted.reduce((n, r) => n + r.due, 0);
-  const total = sorted.reduce((n, r) => n + r.valueGbp, 0);
-
-  return (
-    <section className="cx-card cx-recall" aria-labelledby="cx-recall-title">
-      <div className="cx-card__header">
-        <div>
-          <h2 className="cx-card__title" id="cx-recall-title">
-            {loading || sorted.length === 0 ? 'Patients to contact' : `${people(due)} to contact, worth at least ${formatGbp(total)}`}
-          </h2>
-          <p className="cx-card__subtitle">Patients due a follow-up now. Biggest £ first; each opens the list of who to contact. A minimum, never a promise.</p>
-        </div>
-      </div>
-
-      {loading ? (
-        <LoadingRegion label="patients to contact">
-          {[0, 1, 2, 3].map((k) => (
-            <Skeleton key={k} height={44} />
-          ))}
-        </LoadingRegion>
-      ) : sorted.length === 0 ? (
-        <p className="cx-recall__none">
-          <Icon name="check" size={14} /> No one is due a follow-up. Patients appear here when a review, recheck or repeat service falls due.
-        </p>
-      ) : (
-        <ul className="cx-recall__list">
-          {sorted.map((r, k) => (
-            <motion.li
-              key={r.id}
-              className="cx-recall__row"
-              initial={{ opacity: 0, y: reduce ? 0 : 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={reduce ? fade : { ...springFill, delay: 0.1 + k * STAGGER }}
-            >
-              <span className="cx-recall__count cx-num" aria-hidden="true">
-                {r.due.toLocaleString('en-GB')}
-              </span>
-              <span className="cx-recall__main">
-                <span className="cx-recall__name">
-                  <span className="cx-visually-hidden">{people(r.due)}: </span>
-                  {r.service}
-                </span>
-                <span className="cx-recall__reason">{r.reason}</span>
-              </span>
-              <span className="cx-recall__value">
-                <span className="cx-recall__floor">at least</span>
-                <Basis basis={r.basis} className="cx-recall__gbp" label={`${r.service}: at least ${formatGbp(r.valueGbp)}. How it was worked out`}>
-                  {formatGbp(r.valueGbp)}
-                </Basis>
-              </span>
-              {product === 'in-use' && r.serviceId ? (
-                <span className="cx-recall__actions">
-                  <Link to={`/pm/recall/campaigns/new?service=${r.serviceId}`} className="cx-link cx-recall__action">
-                    Invite <Icon name="paper-plane" size={12} />
-                  </Link>
-                  <Link to={r.href} className="cx-link cx-recall__who">
-                    See who
-                  </Link>
-                </span>
-              ) : (
-                <Link to={r.href} className="cx-link cx-recall__action">
-                  See who <Icon name="arrow-right" size={12} />
-                </Link>
-              )}
-            </motion.li>
-          ))}
-        </ul>
-      )}
-      {!loading && sorted.length > 0 && product && (
-        <p className="cx-recall__note">
-          <Icon name="bell-ring" size={14} />
-          <span>
-            {RECALL_NOTE[product]}{' '}
-            {product === 'not-in-use' && (
-              <Link to="/pm/recall" className="cx-link">
-                See what Recall would bring in
-              </Link>
-            )}
-          </span>
-        </p>
-      )}
     </section>
   );
 }

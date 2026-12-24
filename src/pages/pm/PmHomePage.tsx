@@ -2,7 +2,8 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import type { ConxCostLine, LoadState, Money, PmHome } from '../../types/contract';
+import type { ConxCostLine, LoadState, Money, PmHome, RecallSettings } from '../../types/contract';
+import { useSetting } from '../../lib/settings';
 import { Cell } from '../../components/layout/Dashboard';
 import { PageHeader } from '../../components/shell/PageHeader';
 import { PeriodControl, type PeriodValue } from '../../components/shell/PeriodControl';
@@ -12,10 +13,11 @@ import { SetupChecklist } from '../../components/data/SetupChecklist';
 import { GoalsAndStreak, type WeekMark } from '../../components/data/GoalsAndStreak';
 import { MilestoneShelf } from '../../components/data/MilestoneShelf';
 import { ProductBar } from '../../components/data/ProductBar';
-import { recallState, sickNotesActive } from '../../lib/addons';
+import { recallActive, recallState, sickNotesActive } from '../../lib/addons';
 import { withRecall, withSickNotes } from '../../lib/products';
 import { MoneySummary } from '../../components/data/MoneySummary';
-import { OpportunityList } from '../../components/data/OpportunityList';
+import { FreeSlots } from '../../components/data/FreeSlots';
+import { freeSlotsValue } from '../../lib/freeSlots';
 import { Icon } from '../../components/ui/Icon';
 import { Basis, Gbp } from '../../components/ui/Money';
 import { ErrorView, LoadingRegion, SampleDataNote, Skeleton } from '../../components/ui/States';
@@ -25,37 +27,11 @@ import { formatGbp } from '../../lib/format';
 import { fade, springFill } from '../../lib/motion';
 import { sampleBranches } from '../../lib/sample';
 import type { PmContext } from './PmLayout';
-import { Patients, RecallDue, TeamGoals } from './PmPeople';
+import { Patients, TeamGoals } from './PmPeople';
+import { ContactsToFix, PatientsToInvite, RecallThisWeek } from './PmRecall';
+import { inToday } from '../../lib/recall';
 import { useRecall } from './recall/shared';
-import type { OpportunityRow } from '../../lib/recall';
 
-/** The Patients list's service names, for "See who" on Home's patients to contact. */
-const PATIENT_SERVICE: Record<string, string> = {
-  weight: 'Weight management',
-  'flu-nhs': 'Flu vaccination',
-  'flu-private': 'Flu vaccination',
-  'bp-check': 'Blood pressure check',
-  contraception: 'Contraception',
-  'travel-vacc': 'Travel vaccinations',
-  'ear-wax': 'Ear wax removal',
-};
-
-/** Home's patients to contact come from the same opportunities as Recall, so the two always agree. */
-function toDue(rows: OpportunityRow[]): PmHome['recall'] {
-  return rows
-    .filter((o) => o.offered && o.contactable > 0)
-    .slice(0, 5)
-    .map((o) => ({
-      id: o.serviceId,
-      serviceId: o.serviceId,
-      service: o.name,
-      reason: o.rule,
-      due: o.contactable,
-      valueGbp: o.value,
-      basis: `${o.contactable.toLocaleString('en-GB')} patients you can contact × your price of ${formatGbp(o.price)}. ${(o.dueNow - o.contactable).toLocaleString('en-GB')} more are due but have opted out, have no contact details or were contacted recently.`,
-      href: `/pm/patients?view=due-back${PATIENT_SERVICE[o.serviceId] ? `&service=${encodeURIComponent(PATIENT_SERVICE[o.serviceId])}` : ''}`,
-    }));
-}
 import './pmhome.css';
 
 /* ---------------- Sample data helpers ----------------
@@ -132,9 +108,10 @@ export function PmHomePage() {
   const [daysOverride, setDaysOverride] = useState<number | null>(null);
   const { state, data: raw, retry } = useMock<PmHome>('pm-home', `${branchId}|${period.period.preset}|${period.period.from}`);
   const recall = useRecall();
-  const dueItems = useMemo(() => toDue(recall.rows), [recall.rows]);
+  const recallRow = recallActive() && recall.state !== 'error' && recall.state !== 'empty';
 
   const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
+  const autoFill = useSetting<RecallSettings>('recall', branchId).saved?.fillQuiet ?? false;
   const data = useMemo(() => (raw ? forBranch(raw, branchId) : null), [raw, branchId]);
   const loading = state === 'loading';
   const cardState: LoadState = loading ? 'loading' : state === 'empty' ? 'empty' : 'ready';
@@ -170,6 +147,15 @@ export function PmHomePage() {
   // Day 5 review: a branch still being set up has earned nothing yet
   const milestones = (data?.milestones ?? []).map((m) => (showSetup ? { ...m, earnedOn: null, progress: undefined } : m));
 
+  // Review: ?slots=few (nearly fully booked) or ?slots=norota
+  const slotsReview = new URLSearchParams(window.location.search).get('slots');
+  const freeSlots =
+    data?.freeSlots && slotsReview === 'few'
+      ? { ...data.freeSlots, days: data.freeSlots.days.map((d, k) => ({ ...d, booked: d.booked + d.free - (k === 0 ? 3 : k === 3 ? 1 : 0), free: k === 0 ? 3 : k === 3 ? 1 : 0, noNames: false })), free48h: 3 }
+      : data?.freeSlots && slotsReview === 'norota'
+        ? { ...data.freeSlots, rotaSet: false }
+        : data?.freeSlots;
+
   let i = 0;
 
   return (
@@ -194,14 +180,30 @@ export function PmHomePage() {
             periodLabel={periodLabel}
             state={cardState}
             onRetry={retry}
+            free={
+              freeSlots && freeSlots.rotaSet
+                ? {
+                    count: freeSlotsValue(freeSlots).free,
+                    aboutGbp: freeSlotsValue(freeSlots).about,
+                    lastWeek: freeSlots.lastWeekFree,
+                    basis: `About: empty slots × what a booked slot earned you on average over the last 4 weeks (£${freeSlots.avgPerSlotGbp.toFixed(2)}). Not every slot will fill.`,
+                  }
+                : undefined
+            }
           />
+        </Cell>
+
+        {/* Free slots always look forward from today, whatever the page period */}
+        <Cell span="12" i={i++}>
+          <FreeSlots data={freeSlots} state={loading ? 'loading' : 'ready'} recallOn={recallState() === 'in-use'} autoFill={autoFill} />
         </Cell>
 
         <Cell span="12" i={i++}>
           <ServiceHistory services={state === 'empty' ? [] : (data?.incomeByService ?? [])} weeks={data?.serviceWeeks ?? []} state={loading ? 'loading' : 'ready'} />
         </Cell>
 
-        <Cell span="5" i={i++}>
+        {/* Patients and the two Recall cards share one row and one height; without Recall it is two cards */}
+        <Cell span={recallRow ? '4' : '5'} i={i++}>
           <Patients
             loading={loading}
             patients={data && state === 'empty' ? { ...data.patients, newCount: 0, returningCount: 0, sources: [] } : data?.patients}
@@ -209,26 +211,34 @@ export function PmHomePage() {
           />
         </Cell>
 
-        <Cell span="7" i={i++}>
-          <RecallDue
-            loading={loading || recall.state === 'loading'}
-            items={state === 'empty' ? [] : dueItems}
-            product={data ? recallState() : undefined}
-          />
+        <Cell span={recallRow ? '4' : '7'} i={i++}>
+          <PatientsToInvite r={recall} loading={loading || recall.state === 'loading'} isEmpty={state === 'empty'} />
         </Cell>
 
-        {/* Recover and Earn more share the column beside the ConX value card, so both show every row */}
+        {recallRow && (
+          <Cell span="4" i={i++}>
+            <RecallThisWeek r={recall} />
+          </Cell>
+        )}
+
+        {recallRow && inToday(recall.data) > 0 && (
+          <Cell span="12" i={i++}>
+            <ContactsToFix r={recall} />
+          </Cell>
+        )}
+
+        {/* Do these now (the four recover items, each with its £ and a button), then the team and money goals, beside the ConX value and group cards */}
         <Cell span="7" i={i++} className="cx-pm__stack">
           <NeedsActionList
             id="recover"
             title={
               data && !loading && data.recover.length
                 ? `${formatGbp(data.money.toRecover.gbp)} can still come in ${inSentence(periodLabel)}`
-                : 'Recover this week'
+                : 'Do these now'
             }
             subtitle={
               <>
-                Recover this week. Biggest £ first; each opens the list that fixes it. Orders count as overdue after 14 days.
+                Do these now. Biggest £ first; each opens the list that fixes it. Orders count as overdue after 14 days.
               </>
             }
             items={data?.recover ?? []}
@@ -237,7 +247,16 @@ export function PmHomePage() {
             allClearNote="Orders not paid, unfinished notes and no-shows to rebook appear here, with their £."
             limit={Infinity}
           />
-          <OpportunityList items={data?.opportunities ?? []} state={cardState} limit={Infinity} />
+          <TeamGoals loading={loading} goals={state === 'empty' ? [] : (data?.teamGoals ?? [])} periodLabel={periodLabel} />
+          <div className="cx-pm__goals">
+            <GoalsAndStreak
+              money
+              goals={(data?.goals ?? []).map((g) => ({ id: g.id, label: g.label, target: g.targetGbp, done: g.doneGbp }))}
+              streakWeeks={streak}
+              weeks={weeks}
+              state={loading ? 'loading' : 'ready'}
+            />
+          </div>
         </Cell>
 
         <Cell span="5" i={i++} className="cx-pm__stack">
@@ -245,19 +264,7 @@ export function PmHomePage() {
           <AgainstGroup loading={loading} group={data?.group} periodLabel={periodLabel} />
         </Cell>
 
-        <Cell span="7" i={i++}>
-          <TeamGoals loading={loading} goals={state === 'empty' ? [] : (data?.teamGoals ?? [])} periodLabel={periodLabel} />
-        </Cell>
 
-        <Cell span="5" i={i++} className="cx-pm__goals">
-          <GoalsAndStreak
-            money
-            goals={(data?.goals ?? []).map((g) => ({ id: g.id, label: g.label, target: g.targetGbp, done: g.doneGbp }))}
-            streakWeeks={streak}
-            weeks={weeks}
-            state={loading ? 'loading' : 'ready'}
-          />
-        </Cell>
 
         <Cell span="12" i={i++}>
           <MilestoneShelf

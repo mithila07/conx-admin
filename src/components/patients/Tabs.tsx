@@ -11,7 +11,7 @@ function Count({ t }: { t: TabItem }) {
   return (
     <span className={`cx-tab__count cx-num ${warn ? 'is-warn' : ''}`}>
       {warn && <Icon name="triangle-warning" size={10} />}
-      {t.count}
+      {t.count.toLocaleString('en-GB')}
       {warn && <span className="cx-visually-hidden"> to review</span>}
     </span>
   );

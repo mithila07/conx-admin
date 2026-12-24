@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Switch } from '@astryxdesign/core/Switch';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -9,70 +11,90 @@ import { errorStatus } from '../../../components/astryx/status';
 import { formatMoney } from '../../../lib/format';
 import { TIMES, useSetting } from '../../../lib/settings';
 import { SentenceRule } from '../../../components/settings/SentenceRule';
-import { PURPOSE } from '../../../lib/recall';
-import { Block, Frame, type PageProps } from './frame';
+import { APPROVAL_OVER, AUTO_AT, AUTO_MIN_SLOTS, PURPOSE, whatsappOn } from '../../../lib/recall';
+import { Block, Dialog, Frame, type PageProps } from './frame';
 
-/** Recall settings (recall-design.md 7): one place for the rules every campaign follows. */
+/** Recall settings (recall-design.md 7): one place for the rules every invite follows. */
 export function RecallSettingsPage({ def, branchId }: PageProps) {
   const s = useSetting<RecallSettings>(def.id, branchId);
   const v = s.value;
   const senderError = v ? (!v.senderName.trim() ? 'Enter a sender name.' : v.senderName.length > 11 ? 'Up to 11 characters: networks cut longer names.' : !/^[A-Za-z0-9 &.-]+$/.test(v.senderName) ? 'Letters, numbers, spaces and & . - only.' : !/[A-Za-z]/.test(v.senderName) ? 'Include at least one letter.' : null) : null;
-  const capError = v && !(v.cap.messages >= 1) ? 'At least 1.' : null;
-  const daysError = v && !(v.cap.days >= 1) ? 'At least 1 day.' : null;
+  const daysError = v && !(v.coolOffDays >= 1 && v.coolOffDays <= 90) ? 'Between 1 and 90 days.' : null;
+  const [asking, setAsking] = useState(false);
   const countError = v && !(v.countWithinDays >= 1 && v.countWithinDays <= 60) ? 'Between 1 and 60 days.' : null;
-  const errors = [senderError, capError, daysError, countError].filter(Boolean).length;
+  const errors = [senderError, daysError, countError].filter(Boolean).length;
 
   return (
     <Frame def={def} s={s} errors={errors}>
       {(v) => (
         <>
-          <Block heading="Sender" help="Who patients see the message is from.">
+          <Block heading="How we reach patients" help="Each patient gets one message, the cheapest way that reaches them: email first, then WhatsApp, then text.">
             <div className="cx-set__grid">
               <TextInput label="SMS sender name" description={`${v.senderName.length} of 11 characters. Patients trust a name they know.`} value={v.senderName} status={errorStatus(senderError ?? undefined)} onChange={(senderName) => s.set((x) => ({ ...x, senderName }))} />
-              <div className="cx-set__fact">
-                <span className="cx-set__label">WhatsApp</span>
-                <span>Not available yet</span>
-                <span className="cx-set__help">WhatsApp invites appear here once they have a price. Healthya sets the number up for you.</span>
-              </div>
             </div>
+            {v.whatsapp.status === 'approved' ? (
+              <>
+                <Switch label="Send invites by WhatsApp" value={v.whatsapp.on} onChange={(on) => s.set((x) => ({ ...x, whatsapp: { ...x.whatsapp, on } }))} />
+                <p className="cx-set__help">
+                  {v.whatsapp.on ? `From ${v.whatsapp.number}, only to patients who said WhatsApp is fine. WhatsApp approves the wording, so you pick it rather than write it.` : 'Off. These patients get a text instead.'}
+                </p>
+              </>
+            ) : (
+              <p className="cx-set__help">WhatsApp: Healthya is setting your number up. Until then, invites go by email and text.</p>
+            )}
           </Block>
 
           <Block heading="How often" help="Protects patients, and your pharmacy’s name, from too many messages.">
             <SentenceRule
-              error={capError ?? daysError}
-              parts={[
-                'No more than',
-                { label: 'Messages a patient', value: v.cap.messages, min: 1, max: 10, onChange: (n) => s.set((x) => ({ ...x, cap: { ...x.cap, messages: n } })) },
-                'campaign messages a patient in',
-                { label: 'Days', value: v.cap.days, min: 1, max: 60, onChange: (n) => s.set((x) => ({ ...x, cap: { ...x.cap, days: n } })) },
-                'days.',
-              ]}
+              error={daysError}
+              parts={['One invite and one follow-up, then no other invite for', { label: 'Days before another invite', value: v.coolOffDays, min: 1, max: 90, onChange: (n) => s.set((x) => ({ ...x, coolOffDays: n })) }, 'days.']}
             />
-            <p className="cx-set__help">Patients over the limit are held back and invited later. Reminders before an appointment don’t count.</p>
+            <p className="cx-set__help">The follow-up goes after 3 days, a different way, and only if they haven’t booked. Reminders before an appointment don’t count.</p>
+          </Block>
+
+          <Block heading="When messages go out">
             <div className="cx-set__grid is-four">
-              <Selector label="Don’t text between" value={v.quiet.from} onChange={(from) => s.set((x) => ({ ...x, quiet: { ...x.quiet, from } }))} options={TIMES.map((t) => ({ value: t, label: t }))} />
+              <Selector label="Don’t send between" value={v.quiet.from} onChange={(from) => s.set((x) => ({ ...x, quiet: { ...x.quiet, from } }))} options={TIMES.map((t) => ({ value: t, label: t }))} />
               <Selector label="Until" value={v.quiet.to} onChange={(to) => s.set((x) => ({ ...x, quiet: { ...x.quiet, to } }))} options={TIMES.map((t) => ({ value: t, label: t }))} />
             </div>
             <p className="cx-set__help">
-              Messages due between {v.quiet.from} and {v.quiet.to} are held until {v.quiet.to}.
+              Texts and WhatsApp messages due between {v.quiet.from} and {v.quiet.to} wait until {v.quiet.to}. Emails can go at any time.
             </p>
+            <p className="cx-set__help">
+              Automatic invites go at {AUTO_AT} each day. If a service has fewer than {AUTO_MIN_SLOTS} free slots, they wait and start again on their own.
+            </p>
+          </Block>
+
+          <Block heading="Quiet times" help="Recall can invite patients who are due when a morning or afternoon has 6 or more empty slots.">
+            <Switch label="Fill quiet times automatically" value={v.fillQuiet} onChange={(on) => (on ? setAsking(true) : s.set((x) => ({ ...x, fillQuiet: false })))} />
+            <p className="cx-set__help">{v.fillQuiet ? `On. Recall invites one patient for each empty slot at the next ${AUTO_AT} send.` : 'Off. Recall suggests it on Home and This week, and waits for you.'}</p>
+          </Block>
+
+          <Block heading="When an invite needs your OK" help="These rules are the same for every pharmacy. The invite waits on This week until you approve it.">
+            <ul className="cx-set__plainlist">
+              <li>It goes to more than {APPROVAL_OVER} patients</li>
+              <li>It would go over your monthly budget</li>
+              <li>The person who made it can’t send invites themselves</li>
+            </ul>
           </Block>
 
           <Block heading="Message prices" help="What each invite costs. Shown on Plan and billing.">
             <ul className="cx-set__plainlist">
               <li>
-                <span className="cx-set__strong">SMS:</span> {v.pricePence.sms}p a message
+                <span className="cx-set__strong">Email:</span> free
               </li>
+              {whatsappOn(v) && (
+                <li>
+                  <span className="cx-set__strong">WhatsApp:</span> {v.pricePence.whatsapp}p a message
+                </li>
+              )}
               <li>
-                <span className="cx-set__strong">Email:</span> included, no extra charge
-              </li>
-              <li>
-                <span className="cx-set__strong">WhatsApp:</span> not available yet
+                <span className="cx-set__strong">SMS:</span> {v.pricePence.sms}p a message. A long one counts as two
               </li>
             </ul>
           </Block>
 
-          <Block heading="Account-wide monthly limit" help="Optional. Caps every campaign together. Each campaign also has its own monthly spend limit; when the limit is reached, each one does what it’s set to when its spend limit runs out. You’re emailed at 80%.">
+          <Block heading="Monthly budget" help="Optional. Covers every invite together. You’re emailed at 80%.">
             <Switch label="Limit what Recall spends each month" value={v.spendCapGbp !== null} onChange={(on) => s.set((x) => ({ ...x, spendCapGbp: on ? (x.spendCapGbp ?? 60) : null }))} />
             {v.spendCapGbp !== null && (
               <div className="cx-set__grid is-four">
@@ -82,19 +104,19 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             <p className="cx-set__note cx-num">
               {v.spendCapGbp !== null
                 ? `${formatMoney(v.spendCapGbp)} sends about ${Math.floor((v.spendCapGbp * 100) / v.pricePence.sms).toLocaleString('en-GB')} SMS invites a month (at ${v.pricePence.sms}p each). Email is free.`
-                : 'No limit: each campaign stops at its own monthly spend limit.'}
+                : 'No budget set.'}
             </p>
-            {v.spendCapGbp === 0 && <Banner status="warning" title="A £0 limit stops every SMS invite." description="Only email invites will go out." />}
+            {v.spendCapGbp === 0 && <Banner status="warning" title="A £0 limit stops paid invites." description="Only email invites will go out." />}
           </Block>
 
-          <Block heading="Counting bookings" help="Which bookings a campaign gets credit for, in its results and on Recall’s money figures.">
+          <Block heading="Counting bookings" help="Which bookings an invite gets credit for, in its results and on Recall’s money figures.">
             <SentenceRule
               error={countError}
               parts={['Count a booking if it’s made within', { label: 'Days after the invite', value: v.countWithinDays, min: 1, max: 60, onChange: (n) => s.set((x) => ({ ...x, countWithinDays: n })) }, 'days of the invite, online or by phone or in person (matched by NHS number).']}
             />
           </Block>
 
-          <Block heading="Purposes" help="Who each kind of campaign may go to. Set by your data protection officer; you can’t change them here.">
+          <Block heading="Purposes" help="Who each kind of invite may go to. Set by your data protection officer; you can’t change them here.">
             <ul className="cx-set__plainlist">
               {(['care', 'offer'] as const).map((p) => (
                 <li key={p}>
@@ -105,8 +127,30 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             <p className="cx-set__help">Opted-out and deceased patients, and anyone who said “Not for me” to a service, are never invited.</p>
           </Block>
 
+          <Dialog
+            open={asking}
+            onClose={() => setAsking(false)}
+            heading="Fill quiet times automatically?"
+            size="small"
+            footer={
+              <>
+                <Button label="Keep it off" variant="secondary" onClick={() => setAsking(false)} />
+                <Button
+                  label="Turn on"
+                  variant="primary"
+                  onClick={() => {
+                    s.set((x) => ({ ...x, fillQuiet: true }));
+                    setAsking(false);
+                  }}
+                />
+              </>
+            }
+          >
+            <p className="cx-set__dialogtext">Recall will send invites for quiet times without asking you first. It still keeps to your budget and hours, and starts after you save.</p>
+          </Dialog>
+
           <p className="cx-set__note">
-            Campaigns themselves are in <Link to="/pm/recall/campaigns" className="cx-link">Recall</Link>. Templates are shared with <Link to="/pm/settings/message-templates" className="cx-link">Message templates</Link>.
+            The invites themselves are in <Link to="/pm/recall/invites" className="cx-link">Recall</Link>. Templates are shared with <Link to="/pm/settings/message-templates" className="cx-link">Message templates</Link>.
           </p>
         </>
       )}

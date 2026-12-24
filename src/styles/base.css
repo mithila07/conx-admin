@@ -40,6 +40,15 @@
     color: inherit;
   }
 
+  /* Astryx list rows and collapsibles use a bare button and leave the browser's own look to a reset */
+  .astryx-item button,
+  .astryx-collapsible-trigger {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
   a {
     color: var(--conx-emphasis);
   }

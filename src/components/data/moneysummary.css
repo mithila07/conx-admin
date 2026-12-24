@@ -92,6 +92,8 @@
 .cx-money__value {
   display: inline-flex;
   align-items: baseline;
+  /* Same height for every figure (the rolling £ is taller than plain text), so the lines under them align */
+  min-height: 2.625rem;
   gap: var(--conx-space-150);
   font-size: var(--conx-text-3xl);
   font-weight: var(--conx-weight-bold);
@@ -128,7 +130,7 @@
   height: 0.625rem;
   border-radius: 3px;
 }
-.cx-money__dot.is-earned { background: var(--conx-soft-violet-ink); }
+.cx-money__dot.is-earned { background: var(--conx-success-icon); }
 .cx-money__dot.is-lost { background: var(--conx-soft-rose-ink); }
 .cx-money__dot.is-recover { background: var(--conx-soft-sun-ink); }
 /* Could earn is potential: the earned violet, hatched, so it reads as more of the same money */
@@ -251,4 +253,44 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cx-money__fig:hover { transform: none; }
+}
+
+/* Three figures (home-free-slots.md §2): earned, lost, free slots next 7 days */
+.cx-money__figures:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* Each figure tinted with its own hue: earned green, lost rose, free slots amber */
+.cx-money__fig.is-earned { background: var(--conx-soft-lime); }
+.cx-money__fig.is-lost { background: var(--conx-soft-rose); }
+.cx-money__fig.is-free { background: var(--conx-soft-sun); }
+.cx-money__dot.is-free { background: var(--conx-warning-icon); }
+.cx-money__miss {
+  font-weight: var(--conx-weight-bold);
+  color: var(--conx-text);
+}
+.cx-money__avg {
+  display: flex;
+  align-items: baseline;
+  gap: var(--conx-space-100);
+}
+/* "6 min all consultations ▾": a text trigger, not a field */
+.cx-money__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px var(--conx-space-100);
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  color: var(--conx-emphasis);
+  cursor: pointer;
+}
+.cx-money__mode:hover,
+.cx-money__mode[aria-expanded='true'] {
+  background: var(--conx-selected-bg);
+}
+.cx-money__mode:focus-visible {
+  outline: 2px solid var(--conx-emphasis);
+  outline-offset: 1px;
 }

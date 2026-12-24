@@ -420,22 +420,9 @@
   gap: var(--conx-space-300);
   padding: var(--conx-space-300);
   border-radius: var(--conx-radius-lg);
-  background: var(--conx-glass-strong);
-  box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
+  background: var(--conx-soft-violet);
 }
 
-.cx-recall__count {
-  display: grid;
-  place-items: center;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  padding: 0 var(--conx-space-200);
-  border-radius: var(--conx-radius-md);
-  background: var(--conx-soft-sky);
-  color: var(--conx-soft-sky-text);
-  font-size: var(--conx-text-lg);
-  font-weight: var(--conx-weight-bold);
-}
 
 .cx-recall__main {
   display: grid;
@@ -464,25 +451,7 @@
   letter-spacing: -0.02em;
 }
 
-.cx-recall__action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--conx-space-100);
-  white-space: nowrap;
-}
 
-.cx-recall__note {
-  margin-top: auto;
-  display: flex;
-  align-items: baseline;
-  gap: var(--conx-space-200);
-  padding: var(--conx-space-300) var(--conx-space-400);
-  border-radius: var(--conx-radius-lg);
-  background: var(--conx-glass-strong);
-  box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
-  font-size: var(--conx-text-sm);
-  color: var(--conx-text-secondary);
-}
 
 .cx-recall__none {
   display: flex;
@@ -588,16 +557,7 @@
   grid-column: 3 / -1;
 }
 
-.cx-recall__actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--conx-space-300);
-  white-space: nowrap;
-}
 
-.cx-recall__who {
-  color: var(--conx-text-secondary);
-}
 
 /* ConX value: the breakdown behind the multiple. Both bars share one £ scale (what came in). */
 .cx-conxv__part {
@@ -700,3 +660,88 @@
 .cx-dash__cell.cx-pm__stack > :last-child {
   flex: 1;
 }
+
+/* ---------------- Recall this week, and contacts to fix (24 Dec 2026) ---------------- */
+
+.cx-pm .cx-rwk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--conx-space-400);
+}
+.cx-rwk p { margin: 0; }
+.cx-rwk__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--conx-space-300);
+}
+.cx-rwk__head > .cx-link { flex: none; }
+/* Invited, booked, came in: three figures on one scale, sharing the height the row gives the card */
+.cx-rwk__steps {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--conx-space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cx-rwk__steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: baseline; column-gap: var(--conx-space-200); color: var(--conx-text-secondary); font-size: var(--conx-text-md); }
+.cx-rwk__steps strong { color: var(--conx-text); font-size: var(--conx-text-2xl); line-height: 1.2; letter-spacing: -0.02em; }
+.cx-rwk__bar,
+.cx-recall__bar {
+  display: block;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--conx-radius-full);
+}
+.cx-rwk__bar { grid-column: 1 / -1; margin-top: var(--conx-space-100); background: var(--conx-soft-violet-2); }
+.cx-recall__bar { margin-top: var(--conx-space-200); background: var(--conx-surface); }
+.cx-rwk__bar > span,
+.cx-recall__bar > span { display: block; height: 100%; border-radius: inherit; }
+.cx-rwk__bar > span { background: var(--conx-soft-violet-ink); }
+/* Amber is empty slots everywhere on Home */
+.cx-recall__bar > span { background: var(--conx-soft-sun-ink); }
+.cx-rwk__ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-300);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-soft-sun);
+}
+.cx-rwk__ask p { display: grid; font-size: var(--conx-text-md); }
+.cx-rwk__ask strong { font-size: var(--conx-text-lg); }
+.cx-rwk__ask > :last-child { flex: none; }
+.cx-rwk__next { color: var(--conx-text-secondary); font-size: var(--conx-text-md); }
+
+.cx-pm .cx-fixc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-400);
+}
+.cx-pm .cx-fixc > :last-child { flex: none; }
+/* Amber, as every "do this before it's too late" on Home; the icon and words carry it without the colour */
+.cx-pm .cx-fixc { background: var(--conx-soft-sun-2); }
+.cx-fixc__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface);
+  color: var(--conx-soft-sun-text);
+}
+.cx-fixc__text { flex: 1; min-width: 0; }
+.cx-pm .cx-fixc .cx-card__title { font-size: var(--conx-text-xl); }
+.cx-pm .cx-fixc .cx-card__subtitle { color: var(--conx-text); }
+
+.cx-recall__list .cx-recall__row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.cx-recall__row > :last-child { justify-self: end; }
+.cx-recall__row.is-top { background: var(--conx-soft-sun); }
+.cx-recall__all { margin-top: auto; justify-self: start; }
+/* Three rows share the card's height, so it never ends in a gap beside Patients */
+.cx-pm .cx-recall .cx-recall__list { flex: 1; grid-auto-rows: 1fr; }

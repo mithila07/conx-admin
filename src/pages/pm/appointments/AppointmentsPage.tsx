@@ -1,3 +1,4 @@
+import { openInvite } from '../../../lib/inviteSheet';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -508,7 +509,7 @@ export function AppointmentsPage() {
                     {view === 'refund-due' && <SettingsLink to="refund-rules" reason="Why these amounts">Refund rules</SettingsLink>}
                     {view === 'rebook' && count('rebook') > 0 &&
                       (recallActive() ? (
-                        <Button label={`Send rebook invites to ${count('rebook')}`} variant="primary" size="sm" icon={<Icon name="paper-plane" size={13} />} onClick={() => navigate(`/pm/recall/campaigns/new?source=rebook&count=${count('rebook')}`)} />
+                        <Button label={`Send rebook invites to ${count('rebook')}`} variant="primary" size="sm" icon={<Icon name="paper-plane" size={13} />} onClick={() => openInvite({ source: 'rebook', count: count('rebook') })} />
                       ) : (
                         <Link to="/pm/recall" className="cx-link">
                           Recall can invite them to rebook <Icon name="arrow-right" size={11} />
@@ -750,7 +751,7 @@ function ListRow({ a, now, go, href }: { a: Appointment; now: Date; go: (a: Appo
             {a.patient.name}
           </Link>
           {a.recallCampaign ? (
-            <Link to={`/pm/recall/campaigns/${a.recallCampaign.id}`} className="cx-ptable__sub cx-ap__recall">
+            <Link to={`/pm/recall/invites/${a.recallCampaign.id}`} className="cx-ptable__sub cx-ap__recall">
               Recall · {a.recallCampaign.name}
             </Link>
           ) : (

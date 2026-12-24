@@ -19,9 +19,12 @@
     "notForMe": 34,
     "noContact": 42
    },
-   "bookedThisMonth": 31,
    "alwaysOnCampaignId": "autumn-flu-65",
-   "agreedToOffers": 702
+   "agreedToOffers": 702,
+   "freeSlots": {
+    "week": 18,
+    "fortnight": 46
+   }
   },
   {
    "serviceId": "pneumonia-vaccination-private",
@@ -36,9 +39,12 @@
     "notForMe": 0,
     "noContact": 9
    },
-   "bookedThisMonth": 0,
    "alwaysOnCampaignId": null,
-   "agreedToOffers": 251
+   "agreedToOffers": 251,
+   "freeSlots": {
+    "week": 7,
+    "fortnight": 18
+   }
   },
   {
    "serviceId": "weight",
@@ -53,9 +59,12 @@
     "notForMe": 0,
     "noContact": 0
    },
-   "bookedThisMonth": 7,
    "alwaysOnCampaignId": "weight-reviews",
-   "agreedToOffers": 39
+   "agreedToOffers": 39,
+   "freeSlots": {
+    "week": 5,
+    "fortnight": 12
+   }
   },
   {
    "serviceId": "flu-private",
@@ -70,9 +79,12 @@
     "notForMe": 3,
     "noContact": 8
    },
-   "bookedThisMonth": 9,
    "alwaysOnCampaignId": null,
-   "agreedToOffers": 233
+   "agreedToOffers": 233,
+   "freeSlots": {
+    "week": 18,
+    "fortnight": 30
+   }
   },
   {
    "serviceId": "bp-check",
@@ -87,9 +99,12 @@
     "notForMe": 6,
     "noContact": 9
    },
-   "bookedThisMonth": 2,
    "alwaysOnCampaignId": null,
-   "agreedToOffers": 0
+   "agreedToOffers": 0,
+   "freeSlots": {
+    "week": 16,
+    "fortnight": 40
+   }
   },
   {
    "serviceId": "ear-wax",
@@ -104,9 +119,12 @@
     "notForMe": 9,
     "noContact": 2
    },
-   "bookedThisMonth": 1,
    "alwaysOnCampaignId": null,
-   "agreedToOffers": 41
+   "agreedToOffers": 41,
+   "freeSlots": {
+    "week": 5,
+    "fortnight": 12
+   }
   },
   {
    "serviceId": "contraception",
@@ -121,26 +139,32 @@
     "notForMe": 0,
     "noContact": 1
    },
-   "bookedThisMonth": 4,
    "alwaysOnCampaignId": null,
-   "agreedToOffers": 0
+   "agreedToOffers": 0,
+   "freeSlots": {
+    "week": 9,
+    "fortnight": 22
+   }
   },
   {
    "serviceId": "travel-vacc",
    "rule": "Second dose is due",
-   "dueNow": 17,
-   "contactable": 15,
+   "dueNow": 47,
+   "contactable": 41,
    "excluded": {
-    "optedOut": 0,
+    "optedOut": 1,
     "deceased": 0,
-    "alreadyBooked": 2,
-    "contactedRecently": 0,
+    "alreadyBooked": 4,
+    "contactedRecently": 1,
     "notForMe": 0,
     "noContact": 0
    },
-   "bookedThisMonth": 0,
    "alwaysOnCampaignId": null,
-   "agreedToOffers": 9
+   "agreedToOffers": 38,
+   "freeSlots": {
+    "week": 21,
+    "fortnight": 34
+   }
   },
   {
    "serviceId": "ed",
@@ -155,9 +179,12 @@
     "notForMe": 0,
     "noContact": 2
    },
-   "bookedThisMonth": 1,
    "alwaysOnCampaignId": null,
-   "agreedToOffers": 24
+   "agreedToOffers": 24,
+   "freeSlots": {
+    "week": 0,
+    "fortnight": 0
+   }
   },
   {
    "serviceId": "b12",
@@ -172,40 +199,189 @@
     "notForMe": 0,
     "noContact": 2
    },
-   "bookedThisMonth": 0,
    "alwaysOnCampaignId": null,
-   "agreedToOffers": 18
+   "agreedToOffers": 18,
+   "freeSlots": {
+    "week": 0,
+    "fortnight": 0
+   }
   }
  ],
  "reach": [
   {
    "channel": "sms",
-   "reachable": 3412
+   "reachable": 2931
   },
   {
    "channel": "email",
-   "reachable": 1904
+   "reachable": 1040
+  },
+  {
+   "channel": "whatsapp",
+   "reachable": 1026
   }
  ],
- "noContact": 809,
- "freeSlotsThisWeek": 147,
  "campaigns": [
+  {
+   "id": "flu-private-233",
+   "name": "Flu vaccination (private)",
+   "serviceId": "flu-private",
+   "purpose": "offer",
+   "status": "needs-approval",
+   "channels": [
+    "email",
+    "whatsapp",
+    "sms"
+   ],
+   "when": {
+    "kind": "once",
+    "at": "2026-12-03T09:40:00"
+   },
+   "reminderIfNotBookedDays": 3,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-12-03T09:40:00",
+   "createdBy": "Daniel Okoye",
+   "priceGbp": 18,
+   "sent": 0,
+   "delivered": 0,
+   "opened": 0,
+   "tapped": 0,
+   "booked": 0,
+   "attended": 0,
+   "spentGbp": 0.0,
+   "answers": {
+    "walkIn": 0,
+    "notForMe": 0
+   },
+   "followUp": {
+    "notOpened": 0,
+    "notBooked": 0,
+    "notAttended": 0
+   },
+   "within48hPct": null,
+   "byChannel": [
+    {
+     "channel": "email",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    },
+    {
+     "channel": "whatsapp",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    },
+    {
+     "channel": "sms",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    }
+   ],
+   "weeks": [],
+   "patients": [],
+   "budgetMonthlyGbp": 60,
+   "listId": null,
+   "slotsFor": 30,
+   "approval": {
+    "by": "Daniel Okoye",
+    "at": "2026-12-03T09:40:00",
+    "patients": 233,
+    "reason": "More than 100 patients"
+   }
+  },
+  {
+   "id": "lapsed-winter",
+   "name": "Not seen for a year",
+   "serviceId": null,
+   "purpose": "offer",
+   "status": "needs-approval",
+   "channels": [
+    "email",
+    "whatsapp",
+    "sms"
+   ],
+   "when": {
+    "kind": "once",
+    "at": "2026-12-02T16:15:00"
+   },
+   "reminderIfNotBookedDays": 3,
+   "reminderBeforeAppointment": true,
+   "createdAt": "2026-12-02T16:15:00",
+   "createdBy": "Daniel Okoye",
+   "priceGbp": 30,
+   "sent": 0,
+   "delivered": 0,
+   "opened": 0,
+   "tapped": 0,
+   "booked": 0,
+   "attended": 0,
+   "spentGbp": 0.0,
+   "answers": {
+    "walkIn": 0,
+    "notForMe": 0
+   },
+   "followUp": {
+    "notOpened": 0,
+    "notBooked": 0,
+    "notAttended": 0
+   },
+   "within48hPct": null,
+   "byChannel": [
+    {
+     "channel": "email",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    },
+    {
+     "channel": "whatsapp",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    },
+    {
+     "channel": "sms",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    }
+   ],
+   "weeks": [],
+   "patients": [],
+   "budgetMonthlyGbp": 60,
+   "listId": "lapsed-12m",
+   "slotsFor": null,
+   "approval": {
+    "by": "Daniel Okoye",
+    "at": "2026-12-02T16:15:00",
+    "patients": 403,
+    "reason": "More than 100 patients"
+   }
+  },
   {
    "id": "autumn-flu-65",
    "name": "Autumn flu, 65+",
    "serviceId": "flu-nhs",
-   "audienceId": null,
    "purpose": "care",
    "status": "always-on",
    "channels": [
-    "sms",
-    "email"
+    "email",
+    "whatsapp",
+    "sms"
    ],
    "when": {
     "kind": "always-on",
     "daysBeforeDue": 7
    },
-   "reminderIfNotBookedDays": 5,
+   "reminderIfNotBookedDays": 3,
    "reminderBeforeAppointment": true,
    "createdAt": "2026-09-29T09:12:00",
    "createdBy": "Aisha Patel",
@@ -216,7 +392,7 @@
    "tapped": 611,
    "booked": 418,
    "attended": 361,
-   "spentGbp": 38.32,
+   "spentGbp": 37.92,
    "answers": {
     "walkIn": 57,
     "notForMe": 83
@@ -230,10 +406,10 @@
    "byChannel": [
     {
      "channel": "sms",
-     "sent": 958,
-     "delivered": 937,
-     "booked": 361,
-     "spentGbp": 38.32
+     "sent": 918,
+     "delivered": 897,
+     "booked": 347,
+     "spentGbp": 36.72
     },
     {
      "channel": "email",
@@ -241,6 +417,13 @@
      "delivered": 234,
      "booked": 57,
      "spentGbp": 0
+    },
+    {
+     "channel": "whatsapp",
+     "sent": 40,
+     "delivered": 40,
+     "booked": 14,
+     "spentGbp": 1.2
     }
    ],
    "weeks": [
@@ -312,14 +495,14 @@
      "sent": 58,
      "booked": 20,
      "attended": 17,
-     "spentGbp": 1.86
+     "spentGbp": 1.46
     }
    ],
    "patients": [
     {
      "patientId": "15910",
      "name": "Dylan Kerr",
-     "channel": "sms",
+     "channel": "whatsapp",
      "status": "booked",
      "bookedFor": "2026-12-11T14:00:00",
      "matched": "link",
@@ -337,7 +520,7 @@
     {
      "patientId": "15612",
      "name": "Samir Nasser",
-     "channel": "sms",
+     "channel": "whatsapp",
      "status": "booked",
      "bookedFor": "2026-12-09T11:30:00",
      "matched": "in-pharmacy",
@@ -355,7 +538,7 @@
     {
      "patientId": "16155",
      "name": "Peter Holloway",
-     "channel": "sms",
+     "channel": "whatsapp",
      "status": "attended",
      "bookedFor": "2026-11-28T11:45:00",
      "matched": "in-pharmacy",
@@ -533,13 +716,14 @@
      "gbp": 0
     }
    ],
-   "budgetMonthlyGbp": 60
+   "budgetMonthlyGbp": 60,
+   "listId": null,
+   "slotsFor": 520
   },
   {
    "id": "weight-reviews",
    "name": "Weight management reviews",
    "serviceId": "weight",
-   "audienceId": null,
    "purpose": "care",
    "status": "always-on",
    "channels": [
@@ -549,7 +733,7 @@
     "kind": "always-on",
     "daysBeforeDue": 5
    },
-   "reminderIfNotBookedDays": 5,
+   "reminderIfNotBookedDays": 3,
    "reminderBeforeAppointment": true,
    "createdAt": "2026-08-04T09:12:00",
    "createdBy": "Aisha Patel",
@@ -908,13 +1092,14 @@
      "gbp": 0
     }
    ],
-   "budgetMonthlyGbp": 10
+   "budgetMonthlyGbp": 10,
+   "listId": null,
+   "slotsFor": 110
   },
   {
    "id": "bp-recheck",
    "name": "Blood pressure recheck",
    "serviceId": "bp-check",
-   "audienceId": null,
    "purpose": "care",
    "status": "finished",
    "channels": [
@@ -925,7 +1110,7 @@
     "kind": "once",
     "at": "2026-10-14T10:00:00"
    },
-   "reminderIfNotBookedDays": 5,
+   "reminderIfNotBookedDays": null,
    "reminderBeforeAppointment": true,
    "createdAt": "2026-10-14T09:12:00",
    "createdBy": "Aisha Patel",
@@ -1221,13 +1406,14 @@
      "gbp": 0
     }
    ],
-   "budgetMonthlyGbp": 15
+   "budgetMonthlyGbp": 15,
+   "listId": null,
+   "slotsFor": 90
   },
   {
    "id": "earwax-winter",
    "name": "Ear wax removal, winter",
    "serviceId": "ear-wax",
-   "audienceId": null,
    "purpose": "offer",
    "status": "paused",
    "channels": [
@@ -1237,7 +1423,7 @@
     "kind": "once",
     "at": "2026-11-10T10:00:00"
    },
-   "reminderIfNotBookedDays": 5,
+   "reminderIfNotBookedDays": null,
    "reminderBeforeAppointment": true,
    "createdAt": "2026-11-10T09:12:00",
    "createdBy": "Aisha Patel",
@@ -1462,13 +1648,15 @@
      "gbp": 0
     }
    ],
-   "budgetMonthlyGbp": 10
+   "budgetMonthlyGbp": 5,
+   "listId": null,
+   "slotsFor": 12,
+   "pausedBy": "budget"
   },
   {
    "id": "rebook-dna",
    "name": "Rebook missed appointments",
    "serviceId": null,
-   "audienceId": "did-not-attend-30",
    "purpose": "care",
    "status": "sending",
    "channels": [
@@ -1478,7 +1666,7 @@
     "kind": "once",
     "at": "2026-12-02T09:30:00"
    },
-   "reminderIfNotBookedDays": 5,
+   "reminderIfNotBookedDays": 3,
    "reminderBeforeAppointment": true,
    "createdAt": "2026-12-02T09:12:00",
    "createdBy": "Aisha Patel",
@@ -1619,18 +1807,20 @@
      "gbp": 0
     }
    ],
-   "budgetMonthlyGbp": 5
+   "budgetMonthlyGbp": 5,
+   "listId": "did-not-attend-30",
+   "slotsFor": 10
   },
   {
    "id": "pneumo-65",
    "name": "Pneumonia jab, 65+",
    "serviceId": "pneumonia-vaccination-private",
-   "audienceId": null,
    "purpose": "offer",
    "status": "scheduled",
    "channels": [
-    "sms",
-    "email"
+    "email",
+    "whatsapp",
+    "sms"
    ],
    "when": {
     "kind": "once",
@@ -1660,14 +1850,21 @@
    "within48hPct": null,
    "byChannel": [
     {
-     "channel": "sms",
+     "channel": "email",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0.0
+     "spentGbp": 0
     },
     {
-     "channel": "email",
+     "channel": "whatsapp",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    },
+    {
+     "channel": "sms",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
@@ -1676,16 +1873,19 @@
    ],
    "weeks": [],
    "patients": [],
-   "budgetMonthlyGbp": 20
+   "budgetMonthlyGbp": 20,
+   "listId": null,
+   "slotsFor": 18
   },
   {
    "id": "travel-second-dose",
    "name": "Travel second doses",
    "serviceId": "travel-vacc",
-   "audienceId": null,
-   "purpose": "care",
+   "purpose": "offer",
    "status": "draft",
    "channels": [
+    "email",
+    "whatsapp",
     "sms"
    ],
    "when": {
@@ -1716,106 +1916,547 @@
    "within48hPct": null,
    "byChannel": [
     {
+     "channel": "email",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    },
+    {
+     "channel": "whatsapp",
+     "sent": 0,
+     "delivered": 0,
+     "booked": 0,
+     "spentGbp": 0
+    },
+    {
      "channel": "sms",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0.0
+     "spentGbp": 0
     }
    ],
    "weeks": [],
    "patients": [],
-   "budgetMonthlyGbp": 5
+   "budgetMonthlyGbp": 5,
+   "listId": null,
+   "slotsFor": null
   }
  ],
- "audiences": [
+ "freeSlots": {
+  "week": 76,
+  "fortnight": 168
+ },
+ "lists": [
   {
    "id": "did-not-attend-30",
    "name": "No-shows, last 30 days",
-   "rules": [
+   "purpose": "care",
+   "questions": [
     {
-     "category": "bookings",
-     "text": "Missed an appointment in the last 30 days"
-    },
-    {
-     "category": "bookings",
-     "text": "Not booked again since"
+     "key": "missed",
+     "values": {
+      "days": 30
+     }
     }
    ],
-   "count": 24,
-   "asOf": "2026-12-03T09:14:00",
    "usedBy": [
     "rebook-dna"
    ],
-   "archived": false
+   "archived": false,
+   "createdBy": "Aisha Patel",
+   "createdAt": "2026-11-18T10:00:00"
   },
   {
    "id": "lapsed-12m",
    "name": "Not seen for a year",
-   "rules": [
+   "purpose": "offer",
+   "questions": [
     {
-     "category": "visits",
-     "text": "Last visit more than 12 months ago"
-    },
-    {
-     "category": "contact",
-     "text": "Agreed to offers"
+     "key": "last-visit",
+     "values": {
+      "dir": "more",
+      "months": 12
+     }
     }
    ],
-   "count": 611,
-   "asOf": "2026-12-03T09:14:00",
-   "usedBy": [],
-   "archived": false
-  },
-  {
-   "id": "new-30",
-   "name": "New patients, first 30 days",
-   "rules": [
-    {
-     "category": "visits",
-     "text": "First visit in the last 30 days"
-    }
+   "usedBy": [
+    "lapsed-winter"
    ],
-   "count": 47,
-   "asOf": "2026-12-03T09:14:00",
-   "usedBy": [],
-   "archived": false
+   "archived": false,
+   "createdBy": "Daniel Okoye",
+   "createdAt": "2026-11-18T10:00:00"
   },
   {
    "id": "flu-no-pneumo",
-   "name": "Had a flu jab, no pneumonia jab",
-   "rules": [
+   "name": "Had NHS flu, no pneumonia jab",
+   "purpose": "offer",
+   "questions": [
     {
-     "category": "visits",
-     "text": "Used Flu vaccination (NHS) this season"
+     "key": "age",
+     "values": {
+      "from": 65,
+      "to": 110
+     }
     },
     {
-     "category": "visits",
-     "text": "Never used Pneumonia vaccination (private)"
+     "key": "had",
+     "values": {
+      "service": "flu-nhs",
+      "months": 6
+     }
     },
     {
-     "category": "demographics",
-     "text": "Aged 65 or over"
+     "key": "never",
+     "values": {
+      "service": "pneumonia-vaccination-private"
+     }
     }
    ],
-   "count": 289,
-   "asOf": "2026-12-03T09:14:00",
    "usedBy": [],
-   "archived": false
+   "archived": false,
+   "createdBy": "Aisha Patel",
+   "createdAt": "2026-11-18T10:00:00"
   },
   {
    "id": "summer-travel",
    "name": "Summer travellers 2026",
-   "rules": [
+   "purpose": "offer",
+   "questions": [
     {
-     "category": "visits",
-     "text": "Used Travel vaccination between May and August 2026"
+     "key": "had",
+     "values": {
+      "service": "travel-vacc",
+      "months": 8
+     }
     }
    ],
-   "count": 74,
-   "asOf": "2026-12-03T09:14:00",
    "usedBy": [],
-   "archived": true
+   "archived": true,
+   "createdBy": "Aisha Patel",
+   "createdAt": "2026-11-18T10:00:00"
+  }
+ ],
+ "contacts": {
+  "ready": 3247,
+  "missing": 1486,
+  "checking": 158,
+  "thisWeek": 64
+ },
+ "contactTasks": [
+  {
+   "id": "ct1",
+   "patientId": null,
+   "name": "Mrs B. Khan",
+   "missing": [
+    "mobile",
+    "email"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T10:40:00"
+   },
+   "hasEmail": false
+  },
+  {
+   "id": "ct2",
+   "patientId": null,
+   "name": "Mr J. Whitmore",
+   "missing": [
+    "mobile"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T11:30:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct3",
+   "patientId": "15927",
+   "name": "Miss A. Nwosu",
+   "missing": [
+    "nhs-match"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T11:45:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct4",
+   "patientId": null,
+   "name": "Mr P. Doyle",
+   "missing": [
+    "mobile",
+    "email"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T12:10:00"
+   },
+   "hasEmail": false
+  },
+  {
+   "id": "ct5",
+   "patientId": null,
+   "name": "Mrs S. Iqbal",
+   "missing": [
+    "offers"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T12:30:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct6",
+   "patientId": null,
+   "name": "Mr H. Shah",
+   "missing": [
+    "offers"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T14:00:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct7",
+   "patientId": "15889",
+   "name": "Ms F. Malik",
+   "missing": [
+    "mobile"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T14:20:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct8",
+   "patientId": "15102",
+   "name": "Mr O. Bennett",
+   "missing": [
+    "email",
+    "offers"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T14:45:00"
+   },
+   "hasEmail": false
+  },
+  {
+   "id": "ct9",
+   "patientId": null,
+   "name": "Mrs C. Oduya",
+   "missing": [
+    "mobile",
+    "email"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T15:10:00"
+   },
+   "hasEmail": false
+  },
+  {
+   "id": "ct10",
+   "patientId": "16053",
+   "name": "Mr T. Aziz",
+   "missing": [
+    "nhs-match"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T15:30:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct11",
+   "patientId": null,
+   "name": "Mrs M. Lindqvist",
+   "missing": [
+    "mobile"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T16:15:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct12",
+   "patientId": null,
+   "name": "Mr D. Farrow",
+   "missing": [
+    "mobile",
+    "offers"
+   ],
+   "visit": {
+    "kind": "today",
+    "at": "2026-12-03T17:00:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct13",
+   "patientId": null,
+   "name": "Mrs L. Osei",
+   "missing": [
+    "mobile"
+   ],
+   "visit": {
+    "kind": "week",
+    "at": "2026-12-04T09:20:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct14",
+   "patientId": null,
+   "name": "Mr R. Castellan",
+   "missing": [
+    "mobile",
+    "email"
+   ],
+   "visit": {
+    "kind": "week",
+    "at": "2026-12-04T10:00:00"
+   },
+   "hasEmail": false
+  },
+  {
+   "id": "ct15",
+   "patientId": null,
+   "name": "Ms I. Novak",
+   "missing": [
+    "offers"
+   ],
+   "visit": {
+    "kind": "week",
+    "at": "2026-12-04T13:30:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct16",
+   "patientId": null,
+   "name": "Mr G. Pemberton",
+   "missing": [
+    "mobile"
+   ],
+   "visit": {
+    "kind": "week",
+    "at": "2026-12-05T09:40:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct17",
+   "patientId": null,
+   "name": "Mrs W. Achebe",
+   "missing": [
+    "mobile",
+    "email"
+   ],
+   "visit": {
+    "kind": "week",
+    "at": "2026-12-05T11:00:00"
+   },
+   "hasEmail": false
+  },
+  {
+   "id": "ct18",
+   "patientId": null,
+   "name": "Mr V. Sandhu",
+   "missing": [
+    "email",
+    "offers"
+   ],
+   "visit": {
+    "kind": "week",
+    "at": "2026-12-05T12:20:00"
+   },
+   "hasEmail": false
+  },
+  {
+   "id": "ct19",
+   "patientId": null,
+   "name": "Ms K. Patel",
+   "missing": [
+    "mobile"
+   ],
+   "visit": {
+    "kind": "last",
+    "at": "2026-11-19T10:00:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct20",
+   "patientId": "15825",
+   "name": "Mr K. Mensah",
+   "missing": [
+    "nhs-match"
+   ],
+   "visit": {
+    "kind": "last",
+    "at": "2026-11-17T10:00:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct21",
+   "patientId": null,
+   "name": "Mrs E. Thornley",
+   "missing": [
+    "mobile"
+   ],
+   "visit": {
+    "kind": "last",
+    "at": "2026-11-14T10:00:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct22",
+   "patientId": null,
+   "name": "Mr N. Abadi",
+   "missing": [
+    "mobile",
+    "email"
+   ],
+   "visit": {
+    "kind": "last",
+    "at": "2026-11-10T10:00:00"
+   },
+   "hasEmail": false
+  },
+  {
+   "id": "ct23",
+   "patientId": "15741",
+   "name": "Ms Z. Sheikh",
+   "missing": [
+    "nhs-match"
+   ],
+   "visit": {
+    "kind": "last",
+    "at": "2026-11-06T10:00:00"
+   },
+   "hasEmail": true
+  },
+  {
+   "id": "ct24",
+   "patientId": "15687",
+   "name": "Mr H. Stokes",
+   "missing": [
+    "email",
+    "offers"
+   ],
+   "visit": {
+    "kind": "last",
+    "at": "2026-10-29T10:00:00"
+   },
+   "hasEmail": false
+  }
+ ],
+ "plan": [
+  {
+   "at": "2026-12-04T09:30:00",
+   "campaignId": "autumn-flu-65",
+   "patients": 38,
+   "costGbp": 1.04,
+   "automatic": true
+  },
+  {
+   "at": "2026-12-04T09:30:00",
+   "campaignId": "weight-reviews",
+   "patients": 3,
+   "costGbp": 0.12,
+   "automatic": true
+  },
+  {
+   "at": "2026-12-07T09:30:00",
+   "campaignId": "autumn-flu-65",
+   "patients": 24,
+   "costGbp": 0.64,
+   "automatic": true
+  },
+  {
+   "at": "2026-12-08T09:30:00",
+   "campaignId": "autumn-flu-65",
+   "patients": 12,
+   "costGbp": 0.32,
+   "automatic": true
+  },
+  {
+   "at": "2026-12-08T10:00:00",
+   "campaignId": "pneumo-65",
+   "patients": 18,
+   "costGbp": 0.48,
+   "automatic": false
+  },
+  {
+   "at": "2026-12-09T09:30:00",
+   "campaignId": "weight-reviews",
+   "patients": 4,
+   "costGbp": 0.16,
+   "automatic": true
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-12-03T09:30:00",
+   "campaignId": "autumn-flu-65",
+   "text": "Sent 14 flu invites (automatic): 5 by email, 4 by WhatsApp, 5 by text"
+  },
+  {
+   "at": "2026-12-03T09:30:00",
+   "campaignId": "weight-reviews",
+   "text": "Sent 3 review invites (automatic): 3 by text"
+  },
+  {
+   "at": "2026-12-02T17:00:00",
+   "campaignId": "rebook-dna",
+   "text": "Sent “Sorry we missed you” to 2 patients who missed an appointment"
+  },
+  {
+   "at": "2026-12-02T09:30:00",
+   "campaignId": "rebook-dna",
+   "text": "Sent 18 rebook invites: 18 by text"
+  },
+  {
+   "at": "2026-12-02T09:30:00",
+   "campaignId": "autumn-flu-65",
+   "text": "Sent 21 flu invites (automatic): 7 by email, 14 by text"
+  },
+  {
+   "at": "2026-12-01T09:30:00",
+   "campaignId": "autumn-flu-65",
+   "text": "Waited for free slots (2 left), then restarted at 14:10"
+  },
+  {
+   "at": "2026-11-30T09:30:00",
+   "campaignId": "autumn-flu-65",
+   "text": "Sent 23 flu invites (automatic): 7 by email, 16 by text"
+  },
+  {
+   "at": "2026-11-28T09:30:00",
+   "campaignId": "earwax-winter",
+   "text": "Paused: this invite’s monthly budget is nearly used"
+  },
+  {
+   "at": "2026-10-30T09:30:00",
+   "campaignId": "bp-recheck",
+   "text": "Finished: every patient has been invited"
   }
  ]
 }

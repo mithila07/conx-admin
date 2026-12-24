@@ -193,10 +193,6 @@
   --conx-soft-rose-2: #ffd8e0;
   --conx-soft-rose-ink: #ed537c;
   --conx-soft-rose-text: #90294b;   /* 8.1:1 on white */
-  /* Page wash behind the top of the dashboard */
-  --conx-wash-1: #fff3d6;
-  --conx-wash-2: #ede6ff;
-  --conx-wash-3: #ddf3fd;
   /* Glass surfaces and the dark tooltip pill */
   --conx-glass: rgba(255, 255, 255, 0.72);
   --conx-glass-strong: rgba(255, 255, 255, 0.88);
@@ -231,6 +227,8 @@
   --conx-ios-material: rgba(249, 249, 249, 0.78);
   --conx-ios-separator: rgba(60, 60, 67, 0.29);
   --conx-ios-label-2: rgba(60, 60, 67, 0.6);
+  --conx-wa-thread: #efeae2;           /* WhatsApp chat background and link green, in the preview only */
+  --conx-wa-green: #1b8755;
   --conx-ios-avatar-top: #a6aab4;
   --conx-ios-avatar-bottom: #858994;
   --conx-glass-sheen: rgba(255, 255, 255, 0.16);

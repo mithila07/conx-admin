@@ -6,7 +6,7 @@ import { NOTE_TYPE } from './sicknotes';
 /*
  * The rules for Communications (communications-design.md). Automatic messages are worked out
  * from the appointments, orders and sick notes they belong to, so a patient's record, the
- * appointment and this page all show the same messages. Campaigns live in Recall.
+ * appointment and this page all show the same messages. Invites live in Recall.
  */
 
 export const KIND_LABEL: Record<MessageKind, string> = {

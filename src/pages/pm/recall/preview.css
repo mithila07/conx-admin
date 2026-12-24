@@ -1,0 +1,160 @@
+/* Message previews: a text on an iPhone, the branded email in a mail window or the Mail app. */
+
+.cx-pv {
+  display: grid;
+  gap: var(--conx-space-300);
+  margin: 0;
+  min-width: 0;
+}
+.cx-pv__cap {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  color: var(--conx-text);
+}
+.cx-pv__muted {
+  font-weight: var(--conx-weight-regular);
+  color: var(--conx-text-secondary);
+}
+
+/* ---------- iPhone ---------- */
+.cx-dev__link {
+  color: var(--conx-sms-link);
+  text-decoration: underline;
+}
+
+/* ---------- Messages app ---------- */
+
+.cx-pv__landing {
+  display: grid;
+  gap: var(--conx-space-200);
+  padding: var(--conx-space-300);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-surface);
+}
+.cx-pv__landtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-150);
+  font-size: var(--conx-text-xs);
+  color: var(--conx-text-secondary);
+}
+.cx-pv__answers {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: var(--conx-space-150);
+}
+.cx-pv__answers span {
+  padding: var(--conx-space-150) var(--conx-space-100);
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  font-size: var(--conx-text-xs);
+  font-weight: var(--conx-weight-medium);
+  text-align: center;
+}
+.cx-pv__answers .is-primary {
+  border-color: transparent;
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+}
+
+/* ---------- Email: bar, stage ---------- */
+.cx-pv__stage {
+  display: grid;
+  place-items: center;
+  padding: var(--conx-space-600) var(--conx-space-500);
+  border-radius: var(--conx-radius-xl);
+  background: var(--conx-surface-secondary);
+  min-height: 30rem;
+}
+
+/* ---------- Desktop mail window ---------- */
+
+/* ---------- The branded email itself ---------- */
+.cx-mail {
+  overflow: hidden;
+  border: 1px solid var(--conx-device-hairline);
+  border-radius: 0.6rem;
+  background: var(--conx-device-screen);
+  font-family: var(--conx-font);
+  color: var(--conx-device-ink);
+}
+.cx-mail__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.4rem;
+  border-bottom: 1px solid var(--conx-device-hairline);
+}
+.cx-mail__logo {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.5rem;
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+  font-weight: 700;
+}
+.cx-mail__pharmacy {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.cx-mail__nhs {
+  margin-left: auto;
+  padding: 0.1rem 0.4rem;
+  background: var(--conx-nhs-blue);
+  color: var(--conx-device-screen);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+.cx-mail__content {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.6rem 1.4rem 1.8rem;
+}
+.cx-mail__heading {
+  margin: 0;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.cx-mail__text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.cx-mail__button {
+  justify-self: start;
+  padding: 0.7rem 1.3rem;
+  border-radius: 0.55rem;
+  background: var(--conx-primary);
+  color: var(--conx-on-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.cx-mail__footer {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.4rem;
+  border-top: 1px solid var(--conx-device-hairline);
+  background: var(--conx-device-bar);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--conx-device-muted);
+}
+.cx-mail__unsub {
+  text-decoration: underline;
+}
+
+@keyframes cx-pv-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 899px) {
+  .cx-pv__stage { padding: var(--conx-space-400) var(--conx-space-200); }
+}

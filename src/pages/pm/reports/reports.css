@@ -293,3 +293,11 @@ a.cx-rp__card:focus-visible {
 .cx-rp__card .cx-rp__none {
   margin-top: auto;
 }
+
+/* Ways to grow (moved from Home): flat like every page but Home */
+.cx-rp__ways > * {
+  background: var(--conx-surface);
+  backdrop-filter: none;
+  box-shadow: none;
+  border: 1px solid var(--conx-border);
+}

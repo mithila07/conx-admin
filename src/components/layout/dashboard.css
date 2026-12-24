@@ -5,16 +5,6 @@
   isolation: isolate;
 }
 
-/* Soft wash behind the top of the page: three blurred colour fields across the whole main
-   column (not just the content box), so wide screens never show a hard edge. */
-.cx-shell__main:has(.cx-dash) {
-  background:
-    radial-gradient(44rem 24rem at 6% 0%, var(--conx-wash-1), transparent 70%),
-    radial-gradient(48rem 26rem at 52% 4%, var(--conx-wash-2), transparent 70%),
-    radial-gradient(44rem 24rem at 96% 0%, var(--conx-wash-3), transparent 70%);
-  background-repeat: no-repeat;
-}
-
 .cx-dash__grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

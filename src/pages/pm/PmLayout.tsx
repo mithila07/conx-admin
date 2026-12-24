@@ -1,3 +1,6 @@
+import { InviteSheet } from './recall/InviteSheet';
+import { useRecallFor } from './recall/shared';
+import { inToday, waiting } from '../../lib/recall';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '../../components/shell/AppShell';
@@ -7,7 +10,7 @@ import { SettingsNav } from '../../components/settings/SettingsNav';
 import { Icon } from '../../components/ui/Icon';
 import { DEFAULT_SETTING } from '../../lib/settings';
 import { pmUser, sampleBranches } from '../../lib/sample';
-import { sickNotesActive } from '../../lib/addons';
+import { recallActive, sickNotesActive } from '../../lib/addons';
 import { rememberPage } from '../../lib/account';
 import { ILM_URL, SUPPORT, setAssistantOpen } from '../../lib/help';
 import { Assistant } from '../../components/help/Assistant';
@@ -62,7 +65,18 @@ export function PmLayout() {
   }, [pathname, search]);
   // Sick notes is in the menu only while the add-on is active; otherwise the Products page offers it
   const sickNotes = sickNotesActive();
-  const nav: NavConfig = sickNotes ? pmNav : { ...pmNav, groups: pmNav.groups.map((g) => ({ ...g, items: g.items.filter((i) => i.id !== 'sick-notes') })) };
+  // Recall's badge counts what needs this person: invites to approve, and patients in today who can't be reached
+  const recall = useRecallFor(branchId);
+  const needs = recallActive() ? waiting(recall.data).length + inToday(recall.data) : 0;
+  const nav: NavConfig = {
+    ...pmNav,
+    groups: pmNav.groups.map((g) => ({
+      ...g,
+      items: g.items
+        .filter((i) => sickNotes || i.id !== 'sick-notes')
+        .map((i) => (i.id === 'recall' && needs ? { ...i, badge: { count: needs, label: `${needs} things need you: invites to approve and contacts to fix today` } } : i)),
+    })),
+  };
 
   return (
     <AppShell
@@ -92,6 +106,7 @@ export function PmLayout() {
     >
       <Outlet context={{ branchId } satisfies PmContext} />
       <Assistant />
+      <InviteSheet branchId={branchId} />
     </AppShell>
   );
 }

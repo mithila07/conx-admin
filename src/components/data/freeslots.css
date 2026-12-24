@@ -1,0 +1,128 @@
+/* Home › Free slots, next 7 days (home-free-slots.md §3).
+   A week strip like a calendar: one cell per day, the free count as the figure,
+   a thin booked/free line under it. Quietest days tinted amber; closed days hatched. */
+.cx-free {
+  display: grid;
+  gap: var(--conx-space-300);
+  scroll-margin-top: 5rem;
+}
+
+.cx-free__days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-radius: var(--conx-radius-lg);
+  box-shadow: inset 0 0 0 1px var(--conx-glass-edge);
+  overflow: hidden;
+}
+.cx-free__day + .cx-free__day {
+  border-left: 1px solid var(--conx-glass-edge);
+}
+.cx-free__daybody {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  height: 100%;
+  padding: var(--conx-space-300);
+  color: var(--conx-text);
+  text-decoration: none;
+  background: var(--conx-glass-strong);
+  transition: background var(--conx-duration-base) var(--conx-ease-out);
+}
+a.cx-free__daybody:hover {
+  background: var(--conx-soft-violet);
+}
+a.cx-free__daybody:focus-visible {
+  outline: 2px solid var(--conx-emphasis);
+  outline-offset: -2px;
+}
+.cx-free__day.is-quiet .cx-free__daybody {
+  background: var(--conx-soft-sun);
+}
+.cx-free__day.is-quiet a.cx-free__daybody:hover {
+  background: var(--conx-soft-sun-2);
+}
+.cx-free__day.is-closed .cx-free__daybody {
+  background: var(--conx-hatch), var(--conx-glass-strong);
+}
+
+.cx-free__name {
+  font-size: var(--conx-text-sm);
+  font-weight: var(--conx-weight-semibold);
+  white-space: nowrap;
+}
+.cx-free__name .cx-num {
+  font-weight: 400;
+  color: var(--conx-text-secondary);
+}
+.cx-free__big {
+  margin-top: var(--conx-space-100);
+  font-size: var(--conx-text-2xl, 1.5rem);
+  font-weight: var(--conx-weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.cx-free__big.is-closed {
+  font-size: var(--conx-text-base, 1rem);
+  font-weight: var(--conx-weight-semibold);
+  letter-spacing: 0;
+  line-height: 1.75;
+  color: var(--conx-text-secondary);
+}
+.cx-free__sub {
+  font-size: var(--conx-text-sm);
+  color: var(--conx-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Booked share of the day: violet; the rest is free */
+.cx-free__track {
+  display: block;
+  height: 4px;
+  margin-top: var(--conx-space-150);
+  border-radius: 999px;
+  background: var(--conx-soft-violet-2);
+  overflow: hidden;
+}
+.cx-free__booked {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--conx-soft-violet-ink);
+}
+.cx-free__tag {
+  justify-self: start;
+  margin-top: var(--conx-space-150);
+  padding: 0 var(--conx-space-150);
+  border-radius: 999px;
+  background: var(--conx-warning-bg);
+  color: var(--conx-warning-text);
+  font-size: var(--conx-text-sm);
+  white-space: nowrap;
+}
+
+/* One next step, like the milestones band */
+.cx-free__fill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--conx-space-300);
+  padding: var(--conx-space-300) var(--conx-space-400);
+  border-radius: var(--conx-radius-lg);
+  background: var(--conx-soft-sun);
+}
+.cx-free__fill p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .cx-free__days {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cx-free__day + .cx-free__day { border-left: 0; }
+  .cx-free__day { box-shadow: inset 0 0 0 0.5px var(--conx-glass-edge); }
+}

@@ -66,7 +66,6 @@ export const pmNav: NavConfig = {
           label: 'Recall',
           icon: 'megaphone',
           href: pm('recall'),
-          badge: { count: 4, label: '4 audiences ready to invite' },
         },
         { id: 'communications', label: 'Messages', icon: 'comments', href: pm('communications') },
       ],
