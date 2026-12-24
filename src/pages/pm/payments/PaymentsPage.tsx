@@ -10,7 +10,7 @@ import { FilterBar, type FilterDef, type FilterValue } from '../../../components
 import { SavedViews } from '../../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../../components/patients/bits';
 import { PageHeader } from '../../../components/shell/PageHeader';
-import { PeriodControl, type PeriodValue } from '../../../components/shell/PeriodControl';
+import { PeriodControl } from '../../../components/shell/PeriodControl';
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
@@ -23,6 +23,7 @@ import { FOR_LABEL, METHOD_LABEL, PAY_STATUS, PAY_VIEWS, amountText, buildLedger
 import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
+import { usePagePeriod } from '../../../lib/usePagePeriod';
 import type { PmContext } from '../PmLayout';
 import { PaymentDetail, type PayAction } from './PaymentDetail';
 import '../patients.css';
@@ -39,7 +40,7 @@ export function PaymentsPage() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
+  const [period, setPeriod] = usePagePeriod();
   const appts = useMock<AppointmentsData>('appointments', branchId);
   const orders = useMock<OrdersData>('orders', branchId);
   const notes = useMock<SickNotesData>('sick-notes', branchId);

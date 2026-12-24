@@ -4,6 +4,9 @@
  * result shapes stay the same. Every person here is made up.
  */
 
+/** When every patient's details were last checked against NHS records. The real check runs overnight. */
+export const PDS_LAST_CHECKED = '2026-12-03T06:00:00';
+
 export type PdsPerson = {
   nhsNumber: string;
   first: string;

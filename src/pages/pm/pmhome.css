@@ -209,7 +209,7 @@
   margin-right: 0.25rem;
 }
 .cx-group__diff.is-better { color: var(--conx-success-text); }
-.cx-group__diff.is-worse { color: var(--conx-critical-text); }
+.cx-group__diff.is-worse { color: var(--conx-text-secondary); }
 
 .cx-group__key {
   list-style: none;
@@ -736,6 +736,7 @@
   color: var(--conx-soft-sun-text);
 }
 .cx-fixc__text { flex: 1; min-width: 0; }
+.cx-fixc__checked { font-size: var(--conx-text-lg); color: var(--conx-text-secondary); }
 .cx-pm .cx-fixc .cx-card__title { font-size: var(--conx-text-xl); }
 .cx-pm .cx-fixc .cx-card__subtitle { color: var(--conx-text); }
 

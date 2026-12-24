@@ -26,7 +26,8 @@ import { recallActive } from '../../../lib/addons';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
-import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel } from '../../../lib/period';
+import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel, recalledPeriod, rememberPeriod } from '../../../lib/period';
+import { shortestSlot } from '../../../lib/freeSlots';
 import {
   KIND,
   STATUS,
@@ -148,13 +149,20 @@ export function AppointmentsPage() {
   };
   const list = (k: string) => (params.get(k) ? params.get(k)!.split(',') : []);
   const tab = (['calendar', 'list', 'by-service', 'rota'].includes(params.get('view') ?? '') ? params.get('view') : 'calendar') as Tab;
-  const preset = (params.get('p') ?? 'this-week') as Period['preset'];
+  // No period in the address: the one chosen last on any page
+  const kept = recalledPeriod(['today', 'this-week', 'this-month']);
+  const preset = (params.get('p') ?? kept.preset) as Period['preset'];
   const period: Period =
     preset === 'custom' && params.get('from') && params.get('to')
       ? { preset, from: params.get('from')!, to: params.get('to')! }
-      : presetRange((['today', 'this-week', 'this-month'].includes(preset) ? preset : 'this-week') as 'today' | 'this-week' | 'this-month');
+      : preset === 'custom' && kept.preset === 'custom'
+        ? kept
+        : presetRange((['today', 'this-week', 'this-month'].includes(preset) ? preset : 'this-week') as 'today' | 'this-week' | 'this-month');
   const periodValue: PeriodValue = { period, compare: 'previous-period' };
-  const onPeriod = (v: PeriodValue) => set({ p: v.period.preset === 'this-week' ? null : v.period.preset, from: v.period.preset === 'custom' ? v.period.from : null, to: v.period.preset === 'custom' ? v.period.to : null, date: null });
+  const onPeriod = (v: PeriodValue) => {
+    rememberPeriod(v.period);
+    set({ p: v.period.preset, from: v.period.preset === 'custom' ? v.period.from : null, to: v.period.preset === 'custom' ? v.period.to : null, date: null });
+  };
   const periodLabel = period.preset === 'custom' ? formatRange(period) : PRESET_LABELS[period.preset];
   const prev = previousRange(period);
   const prevLabel = period.preset === 'custom' ? 'the period before' : previousLabel(period.preset);
@@ -188,7 +196,7 @@ export function AppointmentsPage() {
   const people = team.map((u) => ({ id: u.id, name: u.name }));
   // Only people who have signed in and can work take bookings; an invite isn't enough
   const assignable = team.filter((u) => u.lastSignedIn).map((u) => ({ id: u.id, name: u.name }));
-  const slot = Math.min(...(offered.length ? offered.flatMap((s) => s.types.map((t) => t.lengthMins)) : [15]));
+  const slot = shortestSlot(services.value);
   const mode = rota.value?.mode ?? 'pharmacy';
 
   /* Summary: from the same rows as the views */

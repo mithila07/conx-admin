@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import type { PatientRow, PatientViewId, PatientsPage as PatientsData } from '../../types/contract';
 import { StatusBadge } from '../../components/data/StatusBadge';
 import { PageHeader } from '../../components/shell/PageHeader';
-import { PeriodControl, type PeriodValue } from '../../components/shell/PeriodControl';
+import { PeriodControl } from '../../components/shell/PeriodControl';
 import { Icon } from '../../components/ui/Icon';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { AddPatientModal } from '../../components/patients/AddPatient';
@@ -36,9 +36,10 @@ import {
   usePatientStore,
   type LastVisitFilter,
 } from '../../lib/patients';
-import { PRESET_LABELS, formatRange, presetRange, inSentence } from '../../lib/period';
+import { PRESET_LABELS, formatRange, inSentence } from '../../lib/period';
 import { pmUser, sampleBranches } from '../../lib/sample';
 import { useMock } from '../../lib/useMock';
+import { usePagePeriod } from '../../lib/usePagePeriod';
 import type { PmContext } from './PmLayout';
 import './patients.css';
 
@@ -63,7 +64,7 @@ export function PatientsPage() {
   const { branchId } = useOutletContext<PmContext>();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
+  const [period, setPeriod] = usePagePeriod();
   const { state, data, retry } = useMock<PatientsData>('patients', `${branchId}|${period.period.preset}`);
   const store = usePatientStore();
   const [adding, setAdding] = useState(false);
@@ -192,7 +193,7 @@ export function PatientsPage() {
     const d = m ? getDelta(m) : null;
     return d ? (
       <span className={`cx-ptile__delta is-${d.tone}`}>
-        <Icon name={d.direction === 'up' ? 'arrow-small-up' : d.direction === 'down' ? 'arrow-small-down' : 'minus-small'} size={13} />
+        <Icon name={d.direction === 'up' ? 'arrow-trend-up' : d.direction === 'down' ? 'arrow-trend-down' : 'minus-small'} size={13} />
         <span aria-hidden="true">{d.label}</span>
         <span className="cx-visually-hidden">{d.spoken}</span>
       </span>

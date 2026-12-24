@@ -2,11 +2,11 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import type { ConxCostLine, LoadState, Money, PmHome, RecallSettings } from '../../types/contract';
+import type { ConxCostLine, LoadState, Money, PmHome, RecallSettings, ServiceSetting } from '../../types/contract';
 import { useSetting } from '../../lib/settings';
 import { Cell } from '../../components/layout/Dashboard';
 import { PageHeader } from '../../components/shell/PageHeader';
-import { PeriodControl, type PeriodValue } from '../../components/shell/PeriodControl';
+import { PeriodControl } from '../../components/shell/PeriodControl';
 import { NeedsActionList } from '../../components/data/NeedsActionList';
 import { ServiceHistory } from '../../components/data/ServiceHistory';
 import { SetupChecklist } from '../../components/data/SetupChecklist';
@@ -17,12 +17,13 @@ import { recallActive, recallState, sickNotesActive } from '../../lib/addons';
 import { withRecall, withSickNotes } from '../../lib/products';
 import { MoneySummary } from '../../components/data/MoneySummary';
 import { FreeSlots } from '../../components/data/FreeSlots';
-import { freeSlotsValue } from '../../lib/freeSlots';
+import { availableFrom, freeSlotsBasis, freeSlotsValue } from '../../lib/freeSlots';
 import { Icon } from '../../components/ui/Icon';
 import { Basis, Gbp } from '../../components/ui/Money';
 import { ErrorView, LoadingRegion, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { useMock } from '../../lib/useMock';
-import { PRESET_LABELS, formatRange, presetRange, inSentence } from '../../lib/period';
+import { usePagePeriod } from '../../lib/usePagePeriod';
+import { inSentence, periodWords } from '../../lib/period';
 import { formatGbp } from '../../lib/format';
 import { fade, springFill } from '../../lib/motion';
 import { sampleBranches } from '../../lib/sample';
@@ -100,19 +101,32 @@ function forBranch(data: PmHome, branchId: string): PmHome {
   };
 }
 
+/** Every "vs last week" names the period before the one picked. */
+function comparedWith(d: PmHome, compareLabel: string): PmHome {
+  const { earned, lost, untapped, toRecover } = d.money;
+  return {
+    ...d,
+    money: { earned: { ...earned, compareLabel }, lost: { ...lost, compareLabel }, untapped: { ...untapped, compareLabel }, toRecover: { ...toRecover, compareLabel } },
+    consultations: { ...d.consultations, compareLabel },
+    patients: { ...d.patients, compareLabel },
+  };
+}
+
 /* ---------------- Page ---------------- */
 
 export function PmHomePage() {
   const { branchId } = useOutletContext<PmContext>();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
+  const [period, setPeriod] = usePagePeriod();
   const [daysOverride, setDaysOverride] = useState<number | null>(null);
   const { state, data: raw, retry } = useMock<PmHome>('pm-home', `${branchId}|${period.period.preset}|${period.period.from}`);
   const recall = useRecall();
   const recallRow = recallActive() && recall.state !== 'error' && recall.state !== 'empty';
 
-  const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
+  const periodLabel = periodWords(period.period).thisLabel;
   const autoFill = useSetting<RecallSettings>('recall', branchId).saved?.fillQuiet ?? false;
-  const data = useMemo(() => (raw ? forBranch(raw, branchId) : null), [raw, branchId]);
+  const services = useSetting<ServiceSetting[]>('services', branchId);
+  const { lastLabel } = periodWords(period.period);
+  const data = useMemo(() => (raw ? comparedWith(forBranch(raw, branchId), lastLabel) : null), [raw, branchId, lastLabel]);
   const loading = state === 'loading';
   const cardState: LoadState = loading ? 'loading' : state === 'empty' ? 'empty' : 'ready';
 
@@ -149,12 +163,14 @@ export function PmHomePage() {
 
   // Review: ?slots=few (nearly fully booked) or ?slots=norota
   const slotsReview = new URLSearchParams(window.location.search).get('slots');
+  const available = data?.freeSlots && availableFrom(data.freeSlots, services.saved);
   const freeSlots =
-    data?.freeSlots && slotsReview === 'few'
-      ? { ...data.freeSlots, days: data.freeSlots.days.map((d, k) => ({ ...d, booked: d.booked + d.free - (k === 0 ? 3 : k === 3 ? 1 : 0), free: k === 0 ? 3 : k === 3 ? 1 : 0, noNames: false })), free48h: 3 }
-      : data?.freeSlots && slotsReview === 'norota'
-        ? { ...data.freeSlots, rotaSet: false }
-        : data?.freeSlots;
+    available && slotsReview === 'few'
+      ? { ...available, days: available.days.map((d, k) => ({ ...d, booked: d.booked + d.free - (k === 0 ? 3 : k === 3 ? 1 : 0), free: k === 0 ? 3 : k === 3 ? 1 : 0, noNames: false })), free48h: 3 }
+      : available && slotsReview === 'norota'
+        ? { ...available, rotaSet: false }
+        : available;
+  const slotsLoading = loading || services.state === 'loading';
 
   let i = 0;
 
@@ -186,7 +202,7 @@ export function PmHomePage() {
                     count: freeSlotsValue(freeSlots).free,
                     aboutGbp: freeSlotsValue(freeSlots).about,
                     lastWeek: freeSlots.lastWeekFree,
-                    basis: `About: available appointments × what a booked appointment earned you on average over the last 4 weeks (£${freeSlots.avgPerSlotGbp.toFixed(2)}). Not every appointment will fill.`,
+                    basis: freeSlotsBasis(freeSlots),
                   }
                 : undefined
             }
@@ -195,7 +211,7 @@ export function PmHomePage() {
 
         {/* Free slots always look forward from today, whatever the page period */}
         <Cell span="12" i={i++}>
-          <FreeSlots data={freeSlots} state={loading ? 'loading' : 'ready'} recallOn={recallState() === 'in-use'} autoFill={autoFill} />
+          <FreeSlots data={freeSlots} state={slotsLoading ? 'loading' : 'ready'} recallOn={recallState() === 'in-use'} autoFill={autoFill} />
         </Cell>
 
         <Cell span="12" i={i++}>
@@ -217,7 +233,7 @@ export function PmHomePage() {
 
         {recallRow && (
           <Cell span="4" i={i++}>
-            <RecallThisWeek r={recall} />
+            <RecallThisWeek r={recall} period={period.period} />
           </Cell>
         )}
 
@@ -227,7 +243,7 @@ export function PmHomePage() {
           </Cell>
         )}
 
-        {/* Do these now (the four recover items, each with its £ and a button), then the team and money goals, beside the ConX value and group cards */}
+        {/* Do these now (the four recover items, each with its £ and a button), then the branch’s money goals and the team’s, beside the ConX value and group cards */}
         <Cell span="7" i={i++} className="cx-pm__stack">
           <NeedsActionList
             id="recover"
@@ -247,7 +263,6 @@ export function PmHomePage() {
             allClearNote="Orders not paid, unfinished notes and no-shows to rebook appear here, with their £."
             limit={Infinity}
           />
-          <TeamGoals loading={loading} goals={state === 'empty' ? [] : (data?.teamGoals ?? [])} periodLabel={periodLabel} />
           <div className="cx-pm__goals">
             <GoalsAndStreak
               money
@@ -257,6 +272,7 @@ export function PmHomePage() {
               state={loading ? 'loading' : 'ready'}
             />
           </div>
+          <TeamGoals loading={loading} goals={state === 'empty' ? [] : (data?.teamGoals ?? [])} periodLabel={periodLabel} />
         </Cell>
 
         <Cell span="5" i={i++} className="cx-pm__stack">
@@ -544,9 +560,16 @@ function AgainstGroup({ loading, group, periodLabel }: { loading: boolean; group
       <div className="cx-card__header">
         <div>
           <h2 className="cx-card__title" id="cx-group-title">
-            {perDiff < 0
-              ? `Each consultation earns £${Math.abs(perDiff).toFixed(2)} less than the group average`
-              : `Each consultation earns £${perDiff.toFixed(2)} more than the group average`}
+            {perDiff < 0 ? (
+              <>
+                Each consultation earns £{Math.abs(perDiff).toFixed(2)} less than the group average.{' '}
+                <Link to="/pm/settings/consultation-prices" className="cx-link">
+                  Review your prices <Icon name="arrow-right" size={12} />
+                </Link>
+              </>
+            ) : (
+              `Each consultation earns £${perDiff.toFixed(2)} more than the group average`
+            )}
           </h2>
           <p className="cx-card__subtitle">
             Against your group and all ConX pharmacies, {inSentence(periodLabel)}. Averages only; no other pharmacy is named.
@@ -568,7 +591,8 @@ function AgainstGroup({ loading, group, periodLabel }: { loading: boolean; group
               const d = r.you - c.v;
               return (
                 <span key={c.name} className={`cx-group__diff ${d >= 0 ? 'is-better' : 'is-worse'}`}>
-                  <Icon name={d >= 0 ? 'check' : 'arrow-trend-down'} size={12} />
+                  {/* A gap to an average, not a trend: no arrow */}
+                  <Icon name={d >= 0 ? 'check' : 'minus-small'} size={12} />
                   {r.gap(d)} {d >= 0 ? 'above' : 'below'} {c.name} ({r.fmt(c.v)})
                 </span>
               );

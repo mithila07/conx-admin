@@ -1,15 +1,13 @@
 import { Button } from '@astryxdesign/core/Button';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { OverflowList } from '@astryxdesign/core/OverflowList';
-import { Popover } from '@astryxdesign/core/Popover';
 import { useState, type ReactNode } from 'react';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import NumberFlow from '@number-flow/react';
 import { inSentence } from '../../lib/period';
 import { Link } from 'react-router-dom';
 import type { LoadState, Money, PmHome } from '../../types/contract';
-import { formatGbp } from '../../lib/format';
+import { formatGbp, plural, trendOf, type Trend as TrendData } from '../../lib/format';
 import { Icon } from '../ui/Icon';
+import { Trend } from '../ui/Trend';
 import { Basis, Gbp } from '../ui/Money';
 import { EmptyView, ErrorView, LoadingRegion, Skeleton } from '../ui/States';
 import './moneysummary.css';
@@ -33,20 +31,8 @@ type Props = {
   recoverHref?: string;
 };
 
-type Tone = 'success' | 'critical' | 'neutral';
-
-/** "+£170 vs last week". Tone follows whether higher is better; null = no judgement (Untapped). */
-export function moneyDelta(m: Money, higherIsBetter: boolean | null): { label: string; tone: Tone; icon: string } | null {
-  if (m.compareGbp === null) return null;
-  const diff = Math.round(m.gbp - m.compareGbp);
-  if (diff === 0) return { label: `No change vs ${m.compareLabel}`, tone: 'neutral', icon: 'minus-small' };
-  const better = higherIsBetter === null ? null : higherIsBetter ? diff > 0 : diff < 0;
-  return {
-    label: `${diff > 0 ? '+' : '−'}${formatGbp(Math.abs(diff))} vs ${m.compareLabel}`,
-    tone: better === null ? 'neutral' : better ? 'success' : 'critical',
-    icon: diff > 0 ? 'arrow-trend-up' : 'arrow-trend-down',
-  };
-}
+/** The trend against the period before. Tone follows whether higher is better; null when there is nothing to compare. */
+const moneyTrend = (m: Money, higherIsBetter: boolean) => (m.compareGbp === null ? null : trendOf(m.gbp, m.compareGbp, { higherIsBetter, format: formatGbp }));
 
 /**
  * The page's one highlighted card: how the appointments became consultations and what each step
@@ -157,7 +143,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
           kind="earned"
           label="Earned"
           money={earned}
-          delta={moneyDelta(earned, true)}
+          delta={moneyTrend(earned, true)}
           extra={
             consultations && (
               <span className="cx-money__split cx-num">
@@ -175,7 +161,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
           kind="lost"
           label="Lost"
           money={lost}
-          delta={moneyDelta(lost, false)}
+          delta={moneyTrend(lost, false)}
           extra={
             <>
               <span className="cx-money__split">
@@ -207,12 +193,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
               <NumberFlow className="cx-gbp cx-num" value={free.count} locales="en-GB" />
               <span className="cx-money__prefix">still available</span>
             </span>
-            {free.count !== free.lastWeek && (
-              <span className={`cx-money__delta ${free.count > free.lastWeek ? 'is-critical' : 'is-success'}`}>
-                <Icon name={free.count > free.lastWeek ? 'arrow-trend-up' : 'arrow-trend-down'} size={12} />
-                {`${free.count > free.lastWeek ? '+' : '−'}${Math.abs(free.count - free.lastWeek)} vs last week`}
-              </span>
-            )}
+            <Trend t={trendOf(free.count, free.lastWeek, { higherIsBetter: false })} vs="last week" className="cx-money__delta" />
             <span className="cx-money__split">
               <Basis basis={free.basis} label={`About ${formatGbp(free.aboutGbp)} you could miss. How it was worked out`}>
                 <strong className="cx-num cx-money__miss">About {formatGbp(free.aboutGbp)}</strong>
@@ -238,11 +219,14 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
 
 /* ---------------- How the appointments became consultations ---------------- */
 
+/** Services shown before "+n more". */
+const SHOWN = 4;
+
 function Week({ c, services, periodLabel }: { c: PmHome['consultations']; services: NonNullable<Props['services']>; periodLabel: string }) {
+  const [allServices, setAllServices] = useState(false);
   const neverStarted = c.didNotAttend + c.cancelledLate;
   const started = c.saved + c.unsaved;
   const due = started + neverStarted;
-  const diff = c.compareDue === null ? null : due - c.compareDue;
   const share = (n: number) => `${due > 0 ? Math.round((n / due) * 100) : 0}% of the ${due}`;
 
   const steps: { key: string; count: number; label: string; share: string; note?: string; loss?: { gbp: number; basis: string; text: string; link: string; href: string } }[] = [
@@ -302,11 +286,8 @@ function Week({ c, services, periodLabel }: { c: PmHome['consultations']; servic
             <strong className="cx-step__count cx-num">{s.count}</strong>
             <span className="cx-step__what">
               <span className="cx-step__label">{s.label}</span>
-              {s.key === 'due' && diff !== null ? (
-                <span className={`cx-money__delta cx-num is-${diff > 0 ? 'success' : diff < 0 ? 'critical' : 'neutral'}`}>
-                  <Icon name={diff > 0 ? 'arrow-trend-up' : diff < 0 ? 'arrow-trend-down' : 'minus-small'} size={12} />
-                  {diff === 0 ? `No change vs ${c.compareLabel}` : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} vs ${c.compareLabel}`}
-                </span>
+              {s.key === 'due' && c.compareDue !== null ? (
+                <Trend t={trendOf(due, c.compareDue ?? due)} vs={c.compareLabel} className="cx-money__delta" />
               ) : (
                 <span className="cx-step__share cx-num">{s.share}</span>
               )}
@@ -335,35 +316,20 @@ function Week({ c, services, periodLabel }: { c: PmHome['consultations']; servic
       {services.length > 0 && (
         <div className="cx-week__foot">
           <span className="cx-step__share">Completed by service</span>
-          {/* One line: services that don't fit go behind the three-dot button */}
-          <OverflowList
-            className="cx-week__services"
-            gap={2}
-            minVisibleItems={1}
-            overflowRenderer={(hidden) => (
-              <Popover
-                label="More services"
-                alignment="end"
-                content={
-                  <ul className="cx-week__more">
-                    {hidden.map(({ index }) => (
-                      <li key={services[index].name}>
-                        {services[index].name} <strong className="cx-num">{services[index].thisWeek}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                }
-              >
-                <IconButton label={`Show ${hidden.length} more ${hidden.length === 1 ? 'service' : 'services'}`} icon={<Icon name="menu-dots" size={14} />} variant="secondary" size="sm" />
-              </Popover>
-            )}
-          >
-            {services.map((s) => (
-              <span key={s.name} className="cx-week__pill">
+          <ul className="cx-week__services" id="cx-week-services">
+            {(allServices ? services : services.slice(0, SHOWN)).map((s) => (
+              <li key={s.name} className="cx-week__pill">
                 {s.name} <strong className="cx-num">{s.thisWeek}</strong>
-              </span>
+              </li>
             ))}
-          </OverflowList>
+            {services.length > SHOWN && (
+              <li>
+                <button type="button" className="cx-week__pill is-more" aria-expanded={allServices} aria-controls="cx-week-services" aria-label={allServices ? 'Show fewer services' : `Show ${plural(services.length - SHOWN, 'more service')}`} onClick={() => setAllServices(!allServices)}>
+                  {allServices ? 'Show fewer' : `+${services.length - SHOWN} more`}
+                </button>
+              </li>
+            )}
+          </ul>
         </div>
       )}
     </div>
@@ -383,7 +349,7 @@ function Figure({
   label: string;
   prefix?: string;
   money: Money;
-  delta: ReturnType<typeof moneyDelta>;
+  delta: TrendData | null;
   extra?: ReactNode;
   go?: ReactNode;
 }) {
@@ -399,12 +365,7 @@ function Figure({
           <Gbp value={money.gbp} />
         </Basis>
       </span>
-      {delta && (
-        <span className={`cx-money__delta is-${delta.tone}`}>
-          <Icon name={delta.icon} size={12} />
-          {delta.label}
-        </span>
-      )}
+      {delta && <Trend t={delta} vs={money.compareLabel} className="cx-money__delta" />}
       {extra}
       {go}
     </div>

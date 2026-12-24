@@ -1,9 +1,9 @@
 import { Button } from '@astryxdesign/core/Button';
 import { motion, useReducedMotion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
-import type { FreeSlots as FreeSlotsData, LoadState } from '../../types/contract';
+import type { LoadState } from '../../types/contract';
 import { formatGbp } from '../../lib/format';
-import { fillInvite, freeSlotsValue } from '../../lib/freeSlots';
+import { fillInvite, freeSlotsBasis, freeSlotsValue, type Available } from '../../lib/freeSlots';
 import { AUTO_AT, readyFor } from '../../lib/recall';
 import { openInvite } from '../../lib/inviteSheet';
 import { fade, springFill } from '../../lib/motion';
@@ -16,7 +16,7 @@ const dayNum = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short'
 const at = (iso: string) => new Date(`${iso}T12:00:00`);
 
 type Props = {
-  data?: FreeSlotsData;
+  data?: Available;
   state?: LoadState | 'error';
   /** Recall add-on in use: the fill button opens an invite; otherwise it goes to Patients › Due back. */
   recallOn: boolean;
@@ -76,7 +76,7 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
       .slice(0, 2)
       .map((d) => d.date),
   );
-  const basis = `About: available appointments × what a booked appointment earned you on average over the last 4 weeks (£${data.avgPerSlotGbp.toFixed(2)}). Not every appointment will fill. Use it to see where the gaps are.`;
+  const basis = freeSlotsBasis(data);
 
   return (
     <section className="cx-card cx-free" id="free-slots" aria-labelledby="cx-free-title">

@@ -2,12 +2,12 @@ import { Link, useOutletContext, useNavigate } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
-import type { FreeSlots, PmHome } from '../../../types/contract';
+import type { PmHome } from '../../../types/contract';
 import { SummaryTile } from '../../../components/patients/bits';
 import { Icon } from '../../../components/ui/Icon';
 import { Skeleton } from '../../../components/ui/States';
 import { formatCount, formatGbp, formatMoney, plural } from '../../../lib/format';
-import { fillInvite } from '../../../lib/freeSlots';
+import { availableFrom, fillInvite, type Available } from '../../../lib/freeSlots';
 import { openInvite } from '../../../lib/inviteSheet';
 import { AUTO_AT, goingOut, liveFor, plainService, readyFor, spentThisMonth, thisWeek, totalMoney, waiting, whatsappOn } from '../../../lib/recall';
 import { useMock } from '../../../lib/useMock';
@@ -25,7 +25,7 @@ const SEASONS = [
 type Idea = { id: string; text: string; action: string; run: () => void };
 
 /** Rules, not guesses: at most three, each with one thing to do. */
-function worthALook(r: Recall, free: FreeSlots | undefined, go: (to: string) => void): Idea[] {
+function worthALook(r: Recall, free: Available | undefined, go: (to: string) => void): Idea[] {
   const d = r.data!;
   const out: Idea[] = [];
   if (free?.fill && free.quietest && free.quietest.free >= 6 && free.fill.due > 0 && !liveFor(d.campaigns, free.fill.serviceId)) {
@@ -65,7 +65,7 @@ export function ThisWeek() {
   const asks = waiting(d);
   const stuck = (d?.campaigns ?? []).filter((c) => c.status === 'paused' && c.pausedBy === 'budget');
   const plan = d ? goingOut(d) : [];
-  const ideas = d ? worthALook(r, home.data?.freeSlots, navigate) : [];
+  const ideas = d ? worthALook(r, home.data?.freeSlots && availableFrom(home.data.freeSlots, r.services), navigate) : [];
   const short = (n: number) => (n >= 10 ? formatGbp(n) : formatMoney(n));
 
   return (

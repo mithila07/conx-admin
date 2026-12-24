@@ -7,18 +7,24 @@ import { LoadingRegion, Skeleton } from '../../components/ui/States';
 import { recallActive } from '../../lib/addons';
 import { formatCount, formatGbp, formatMoney, plural } from '../../lib/format';
 import { openInvite } from '../../lib/inviteSheet';
-import { goingOut, inToday, liveFor, readinessWord, readyFor, thisWeek, totalMoney, waiting } from '../../lib/recall';
+import { goingOut, inToday, liveFor, readinessWord, readyFor, totalMoney, waiting } from '../../lib/recall';
+import { inSentence, periodWords } from '../../lib/period';
+import { PDS_LAST_CHECKED } from '../../lib/pds';
+import { fmtDateTime } from '../../lib/patients';
+import type { Period } from '../../types/contract';
 import type { Recall } from './recall/shared';
 
 /* Recall on pharmacy manager Home (recall-v2-design.md 3). The numbers are worked out by the same
  * rules as the Recall pages, so they always agree. Home names no patient. */
 
-/** What Recall brought in this week, the next send, and anything waiting for an OK. */
-export function RecallThisWeek({ r }: { r: Recall }) {
+/** What Recall brought in for the page's period, the next send, and anything waiting for an OK. */
+export function RecallThisWeek({ r, period }: { r: Recall; period: Period }) {
   const navigate = useNavigate();
   if (!recallActive() || r.state === 'error' || r.state === 'empty') return null;
   const d = r.data;
-  const m = totalMoney(d?.campaigns ?? [], thisWeek(r.now));
+  const m = totalMoney(d?.campaigns ?? [], period);
+  const { thisLabel } = periodWords(period);
+  const when = inSentence(thisLabel);
   const next = d ? goingOut(d).find((p) => p.automatic) : undefined;
   const asks = waiting(d);
   const held = asks.reduce((n, c) => n + (c.approval?.patients ?? 0), 0);
@@ -35,14 +41,14 @@ export function RecallThisWeek({ r }: { r: Recall }) {
             {d && m.earnedGbp > 0 ? (
               <>
                 Recall brought in{' '}
-                <Basis basis="Patients who came in from an invite × each service’s price, Monday to today." label={`${formatGbp(m.earnedGbp)}. How it was worked out`}>{formatGbp(m.earnedGbp)}</Basis>{' '}
-                this week
+                <Basis basis={`Patients who came in from an invite × each service’s price, ${when}.`} label={`${formatGbp(m.earnedGbp)}. How it was worked out`}>{formatGbp(m.earnedGbp)}</Basis>{' '}
+                {when}
               </>
             ) : (
-              'Recall this week'
+              `Recall ${when}`
             )}
           </h2>
-          {d && <p className="cx-card__subtitle cx-num">Monday to today, for {formatMoney(m.spentGbp)} in messages</p>}
+          {d && <p className="cx-card__subtitle cx-num">{thisLabel}, for {formatMoney(m.spentGbp)} in messages</p>}
         </div>
         <Link to="/pm/recall" className="cx-link">See Recall <Icon name="arrow-right" size={12} /></Link>
       </div>
@@ -53,7 +59,7 @@ export function RecallThisWeek({ r }: { r: Recall }) {
         </LoadingRegion>
       ) : (
         <>
-          <ol className="cx-rwk__steps" aria-label="From invite to visit, Monday to today">
+          <ol className="cx-rwk__steps" aria-label={`From invite to visit, ${when}`}>
             {steps.map((s) => (
               <li key={s.label}>
                 <strong className="cx-num">{formatCount(s.n)}</strong>
@@ -93,6 +99,7 @@ export function ContactsToFix({ r }: { r: Recall }) {
       <div className="cx-fixc__text">
         <h2 className="cx-card__title" id="cx-fixc-title"><span className="cx-num">{n}</span> {n === 1 ? 'patient' : 'patients'} in today could miss your invites</h2>
         <p className="cx-card__subtitle">They’re missing a mobile, an email or a yes to offers. Ask at the counter before they leave.</p>
+        <p className="cx-fixc__checked cx-num">Patient details last checked with NHS {fmtDateTime(PDS_LAST_CHECKED)}</p>
       </div>
       <Button label="Fix today’s list" variant="primary" onClick={() => navigate('/pm/recall/contacts?show=today')} />
     </section>
