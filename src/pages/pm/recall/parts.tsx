@@ -38,7 +38,7 @@ export function BudgetActions({ r, c }: { r: Recall; c: RecallCampaign }) {
   const now = c.budgetMonthlyGbp ?? 0;
   const [v, setV] = useState<number | null>(now + 5);
   const cap = r.settings?.spendCapGbp ?? null;
-  const err = v === null || v <= now ? `More than ${formatMoney(now)}.` : cap !== null && v > cap ? `Your budget for every invite is ${formatMoney(cap)} a month.` : undefined;
+  const err = v === null || v <= now ? `More than ${formatMoney(now)}.` : cap !== null && v > cap ? `Your budget for every campaign is ${formatMoney(cap)} a month.` : undefined;
   return (
     <>
       <Button label="Raise budget" variant="secondary" size="sm" onClick={() => setOpen(true)} />
@@ -56,7 +56,7 @@ export function BudgetActions({ r, c }: { r: Recall; c: RecallCampaign }) {
           </>
         }
       >
-        <MoneyInput label="Budget for this invite, each month" description={`Now ${formatMoney(now)}. ${formatMoney(c.spentGbp)} used.`} value={v} onChange={setV} error={err} />
+        <MoneyInput label="Budget for this campaign, each month" description={`Now ${formatMoney(now)}. ${formatMoney(c.spentGbp)} used.`} value={v} onChange={setV} error={err} />
       </Modal>
     </>
   );

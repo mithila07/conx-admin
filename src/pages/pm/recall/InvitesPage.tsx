@@ -17,7 +17,7 @@ const FILTERS: { id: string; label: string; has: RecallCampaign['status'][]; non
   { id: 'approval', label: 'Needs approval', has: ['needs-approval'], none: 'Nothing is waiting for your OK.' },
   { id: 'sending', label: 'Sending', has: ['always-on', 'sending', 'paused'], none: 'Nothing is sending right now.' },
   { id: 'scheduled', label: 'Scheduled', has: ['scheduled'], none: 'Nothing is set for a later date.' },
-  { id: 'finished', label: 'Finished', has: ['finished'], none: 'No invites have finished yet.' },
+  { id: 'finished', label: 'Finished', has: ['finished'], none: 'No campaigns have finished yet.' },
   { id: 'drafts', label: 'Drafts', has: ['draft'], none: 'No drafts.' },
 ];
 
@@ -37,13 +37,13 @@ export function InvitesPage({ create }: { create?: boolean }) {
   }, [create]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <RecallPage r={r} title="Invites" actions={
+    <RecallPage r={r} title="Campaigns" actions={
         <>
           <Button label="What Recall did" variant="secondary" icon={<Icon name="time-past" size={14} />} onClick={() => setHistory('all')} />
           <Button label="Invite patients" variant="primary" icon={<Icon name="paper-plane" size={14} />} onClick={() => openInvite()} />
         </>
       }>
-      <section className="cx-pt__card cx-pt__list" aria-label="Invites">
+      <section className="cx-pt__card cx-pt__list" aria-label="Campaigns">
         <SavedViews
           label="Show"
           controls="rv-invites"
@@ -55,20 +55,20 @@ export function InvitesPage({ create }: { create?: boolean }) {
           {!loading && shown.length > 0 && (
             <div className="cx-rv__find is-end">
               <ExportCsv
-                list="Invites"
-                head={['Invite', 'Status', 'Invited', 'Booked', 'Came in', 'Cost (GBP)', 'Brought in (GBP)']}
+                list="Campaigns"
+                head={['Campaign', 'Status', 'Invited', 'Booked', 'Came in', 'Cost (GBP)', 'Brought in (GBP)']}
                 rows={() => shown.map((c) => { const m = campaignMoney(c); return [c.name, CAMPAIGN_STATUS[c.status].label, c.sent, c.booked, c.attended, m.spentGbp.toFixed(2), m.earnedGbp.toFixed(2)]; })}
               />
             </div>
           )}
           {!loading && shown.length === 0 ? (
-            <EmptyView icon="paper-plane" title={f ? f.none : 'No invites yet'} body={f ? 'Other invites are under All.' : 'Start with who’s due.'} action={f ? undefined : <Button label="Who’s due" variant="secondary" onClick={() => navigate('/pm/recall/due')} />} compact />
+            <EmptyView icon="paper-plane" title={f ? f.none : 'No campaigns yet'} body={f ? 'Other campaigns are under All.' : 'Start with who’s due.'} action={f ? undefined : <Button label="Who’s due" variant="secondary" onClick={() => navigate('/pm/recall/due')} />} compact />
           ) : (
             <div className="cx-ptable__wrap" aria-busy={loading}>
-              <Table aria-label={`Invites: ${f?.label ?? 'All'}`} hasHover verticalAlign="top">
+              <Table aria-label={`Campaigns: ${f?.label ?? 'All'}`} hasHover verticalAlign="top">
                 <TableHeader>
                   <TableRow isHeaderRow>
-                    <TableHeaderCell scope="col">Invite</TableHeaderCell>
+                    <TableHeaderCell scope="col">Campaign</TableHeaderCell>
                     <TableHeaderCell scope="col">Status</TableHeaderCell>
                     {['Invited', 'Booked', 'Came in', 'Cost', 'Brought in'].map((h) => (
                       <TableHeaderCell key={h} scope="col" className="cx-table__num">{h}</TableHeaderCell>

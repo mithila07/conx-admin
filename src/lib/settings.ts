@@ -187,7 +187,7 @@ export const SETTINGS: SettingDef[] = [
     icon: 'megaphone',
     summary: 'How Recall invites patients: how you reach them, how often, when, and what you spend.',
     keywords: ['recall', 'campaigns', 'sender name', 'quiet hours', 'frequency cap', 'spend cap', 'whatsapp', 'attribution', 'invites'],
-    effect: 'Applies to invites sent from now on. Invites already sending pick it up within the hour.',
+    effect: 'Applies to campaigns sent from now on. Campaigns already sending pick it up within the hour.',
   }),
   def({
     id: 'team-alerts',

@@ -34,7 +34,7 @@ export function withRecall(products: Product[]): Product[] {
           ssoUrl: state === 'in-use' ? '/pm/recall' : undefined,
           valueLine:
             state === 'in-use'
-              ? 'Invites patients when a service is due. 418 bookings from the autumn flu invite so far.'
+              ? 'Invites patients when a service is due. 418 bookings from the autumn flu campaign so far.'
               : state === 'requested'
                 ? 'Requested. Nothing is added to your bill until the account owner agrees.'
                 : '£54,500 is waiting from patients you could invite. Recall invites them for you.',

@@ -72,7 +72,7 @@ export function RecallThisWeek({ r, period }: { r: Recall; period: Period }) {
             <div className="cx-rwk__ask">
               <p>
                 <strong className="cx-num">{plural(held, 'patient')} won’t hear from you until you say yes</strong>
-                <span className="cx-num">{asks.length === 1 ? '1 invite is' : `${asks.length} invites are`} waiting for your OK. Nothing goes out until then.</span>
+                <span className="cx-num">{asks.length === 1 ? '1 campaign is' : `${asks.length} campaigns are`} waiting for your OK. Nothing goes out until then.</span>
               </p>
               <Button label={asks.length === 1 ? 'Check and send' : 'Check them'} variant="primary" size="sm" onClick={() => navigate('/pm/recall/invites?show=approval')} />
             </div>
@@ -120,7 +120,7 @@ export function PatientsToInvite({ r, loading, isEmpty }: { r: Recall; loading: 
       <div className="cx-card__header">
         <div>
           <h2 className="cx-card__title" id="cx-recall-title">
-            {!loading && rows.length > 0 ? <><span className="cx-num">{formatCount(people)}</span> patients you could invite, and no invite is going out</> : 'Patients to invite'}
+            {!loading && rows.length > 0 ? <><span className="cx-num">{formatCount(people)}</span> patients you could invite, and no campaign is going out</> : 'Patients to invite'}
           </h2>
           <p className="cx-card__subtitle">What you could miss this week if nobody books these appointments.</p>
         </div>

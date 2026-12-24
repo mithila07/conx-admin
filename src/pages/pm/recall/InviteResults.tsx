@@ -23,12 +23,12 @@ export function InviteResults() {
   const people = c ? (more ? c.patients : c.patients.slice(0, 10)) : [];
   const days = r.settings?.countWithinDays ?? 14;
   return (
-    <RecallPage r={r} title={c?.name ?? 'Invite'}>
-      <Link to="/pm/recall/invites" className="cx-link cx-rv__back"><Icon name="angle-small-left" size={14} /> Invites</Link>
+    <RecallPage r={r} title={c?.name ?? 'Campaign'}>
+      <Link to="/pm/recall/invites" className="cx-link cx-rv__back"><Icon name="angle-small-left" size={14} /> Campaigns</Link>
       {r.state === 'loading' ? (
         <div className="cx-pt__card"><Skeleton width="40%" height={22} /><Skeleton height={72} style={{ marginTop: 16 }} /></div>
       ) : !c ? (
-        <div className="cx-pt__card"><EmptyView icon="paper-plane" title="We can’t find that invite" body="It may have been removed." /></div>
+        <div className="cx-pt__card"><EmptyView icon="paper-plane" title="We can’t find that campaign" body="It may have been removed." /></div>
       ) : (
         <>
           <section className="cx-pt__card cx-rv__card">

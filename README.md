@@ -18,7 +18,7 @@ npm run build      # type-check and build
 | `/pm/sick-notes`, `/pm/sick-notes/:id` | Sick note requests reviewed by Healthya doctors. Add `?sicknotes=off` to see the branch without the add-on (`?sicknotes=on` to undo) |
 | `/pm/recall` | Recall, This week: what it brought in, what needs you, what's going out. `?recall=off` or `requested` shows the page without the add-on, `?recall=on` undoes it; `?send=off` shows it to someone who needs approval to send |
 | `/pm/recall/due`, `/pm/recall/contacts` | Who's due by service, with Invite; and patients whose contact details need fixing |
-| `/pm/recall/invites`, `/invites/new`, `/invites/:id` | Invites, the invite sheet (prefilled from `?service`, `?list`, `?from`, `?draft`) and each invite's results |
+| `/pm/recall/invites`, `/invites/new`, `/invites/:id` | Campaigns, the invite sheet (prefilled from `?service`, `?list`, `?from`, `?draft`) and each campaign's results |
 | `/pm/recall/lists`, `/lists/new` | Patient lists and the list builder. The old `/campaigns` and `/audiences` addresses redirect |
 | `/pm/communications` | Messages sent (automatic and by staff), failed messages, calls and website enquiries |
 | `/pm/payments`, `/pm/payments/:id` | Every payment and refund, worked out from appointments, orders and sick notes. Refund and receipt open in the detail |
@@ -52,7 +52,7 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Sick notes awareness wording | `SICK_NOTES_WORDS` in `src/lib/recall.ts` | Clinical lead |
 | Standard list of reports | Reports | Product |
 | When the PMR last synced and when details were last checked with NHS (samples: 3 Dec 2026, 07:00 and 06:00) | Patients header; Home, Contacts to fix | Engineering |
-| Opened and tapped figures per channel, and the email, WhatsApp and text split of each planned send | Recall: invite results, Going out | Engineering |
+| Opened and tapped figures per channel, and the email, WhatsApp and text split of each planned send | Recall: campaign results, Going out | Engineering |
 | Where ConX sets its custom palette | `src/styles/tokens.css` header | Engineering |
 | Signed-in user's name | `src/lib/sample.ts`, top bar | Comes from auth |
 | Product request response time (days) | Product card, "Requested" state | Customer support |
@@ -145,13 +145,13 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Support phone hours (sample: Monday to Friday 9am to 6pm, Saturday 9am to 1pm) and the iLM address | Help menu, Help, Billing | Customer support / iLM team |
 | Help articles: titles, steps, screenshots and iLM videos (17 sample articles) | Help, assistant | Healthya help team |
 | Which Healthya products a branch can have, including Sick notes, and their value lines | Account: Healthya products, Home product bar | Head of partnerships |
-| Recall opportunities, counts and prices (10 services, 2,084 patients you can contact, £54,563.74 waiting) and the 7 sample invites | Recall, Home: Patients to invite | Product / data |
-| Message costs (sample: SMS 4p a 160-character part, email free; WhatsApp 3p, a sample nobody has confirmed), each invite's monthly budget (sample: £40 suggested) and the account-wide limit (sample £60) | Recall: invite sheet, results, Settings: Recall | Finance |
+| Recall opportunities, counts and prices (10 services, 2,084 patients you can contact, £54,563.74 waiting) and the 7 sample campaigns | Recall, Home: Patients to invite | Product / data |
+| Message costs (sample: SMS 4p a 160-character part, email free; WhatsApp 3p, a sample nobody has confirmed), each campaign's monthly budget (sample: £40 suggested) and the account-wide limit (sample £60) | Recall: invite sheet, results, Settings: Recall | Finance |
 | Branded email per service: Healthya's default words, and the pharmacy's address and phone in the footer (sample) | Recall: invite sheet, Message | Healthya brand / product |
 | Who checks email wording that names a prescription-only medicine (not built yet) | Recall: invite sheet | Compliance |
 | Data protection sign-off for care reminders (sample: approved 12 Nov 2026) | Recall: invite sheet, checks | DPO |
 | Free slots per service, next 14 days (sample) | Recall: Who's due, invite sheet | Comes from the rota |
-| Approval needed over 100 patients; automatic invites go at 09:30; a service needs 3 free slots to keep sending; one follow-up after 3 days, then no other invite for 14 days (samples) | Recall: invite sheet, Settings: Recall | Product / compliance |
+| Approval needed over 100 patients; automatic campaigns go at 09:30; a service needs 3 free slots to keep sending; one follow-up after 3 days, then no other invite for 14 days (samples) | Recall: invite sheet, Settings: Recall | Product / compliance |
 | WhatsApp: the order (sample: email, then WhatsApp, then text), the two approved wordings, the number, how many patients said it's fine (1,026), and the consent question asked at the counter | Recall: invite sheet, Contacts to fix, Settings: Recall | Product / DPO |
 | Consent wording version (sample: v3, Nov 2026) and contact counts (3,247, 1,486 and 158) | Recall: Contacts to fix | DPO / data |
 | Last week's empty slots (sample: 58) and average time for video and phone (samples) | Home: Money | Data |

@@ -52,7 +52,7 @@ export type Recall = ReturnType<typeof useRecall>;
 const TABS = [
   { to: '/pm/recall', label: 'This week' },
   { to: '/pm/recall/due', label: 'Who’s due' },
-  { to: '/pm/recall/invites', label: 'Invites' },
+  { to: '/pm/recall/invites', label: 'Campaigns' },
   { to: '/pm/recall/lists', label: 'Patient lists' },
   { to: '/pm/recall/contacts', label: 'Contacts to fix' },
 ];

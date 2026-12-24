@@ -38,14 +38,14 @@ function worthALook(r: Recall, free: Available | undefined, go: (to: string) => 
   }
   for (const c of d.campaigns) {
     if (c.status === 'finished' && c.followUp.notBooked >= 20 && !c.followedUp && c.reminderIfNotBookedDays === null)
-      out.push({ id: c.id, text: `${c.followUp.notBooked} patients tapped the ${plainService(c.name)} invite but didn’t book.`, action: 'Send one reminder', run: () => openInvite({ from: c.id }) });
+      out.push({ id: c.id, text: `${c.followUp.notBooked} patients tapped the ${plainService(c.name)} campaign but didn’t book.`, action: 'Send one reminder', run: () => openInvite({ from: c.id }) });
   }
   for (const s of SEASONS) {
     const o = r.rows.find((x) => x.serviceId === s.serviceId && x.offered);
     const start = new Date(r.now.getFullYear(), s.month - 1, s.day);
     if (start < r.now) start.setFullYear(start.getFullYear() + 1);
     if (o && (start.getTime() - r.now.getTime()) / 864e5 <= 30 && !liveFor(d.campaigns, s.serviceId))
-      out.push({ id: s.serviceId, text: `${s.name} starts ${fmtDay(start.toISOString())}, and there’s no invite set up.`, action: 'Set it up', run: () => openInvite({ service: s.serviceId }) });
+      out.push({ id: s.serviceId, text: `${s.name} starts ${fmtDay(start.toISOString())}, and there’s no campaign set up.`, action: 'Set it up', run: () => openInvite({ service: s.serviceId }) });
   }
   const due = r.rows.filter((o) => o.offered);
   const gap = due.reduce((n, o) => n + o.excluded.noContact, 0);
@@ -139,7 +139,7 @@ export function ThisWeek() {
           {!loading && plan.length > 0 && (
             <ExportCsv
               list="Going out"
-              head={['Day', 'Invite', 'Patients', 'Email', 'WhatsApp', 'Text', 'Cost (GBP)', 'Set by']}
+              head={['Day', 'Campaign', 'Patients', 'Email', 'WhatsApp', 'Text', 'Cost (GBP)', 'Set by']}
               rows={() => plan.map((p) => [p.at.slice(0, 10), p.campaign.name, p.patients, p.email, p.whatsapp, p.sms, p.costGbp.toFixed(2), p.automatic ? 'Automatic' : p.campaign.createdBy])}
             />
           )}
@@ -153,11 +153,11 @@ export function ThisWeek() {
           </div>
         ) : (
           <div className="cx-ptable__wrap">
-            <Table aria-label="Invites going out in the next 7 days" hasHover verticalAlign="middle">
+            <Table aria-label="Campaigns going out in the next 7 days" hasHover verticalAlign="middle">
               <TableHeader>
                 <TableRow isHeaderRow>
                   <TableHeaderCell scope="col">Day</TableHeaderCell>
-                  <TableHeaderCell scope="col">Invite</TableHeaderCell>
+                  <TableHeaderCell scope="col">Campaign</TableHeaderCell>
                   <TableHeaderCell scope="col">Patients and cost</TableHeaderCell>
                   <TableHeaderCell scope="col">Set by</TableHeaderCell>
                   <TableHeaderCell scope="col"><span className="cx-visually-hidden">More actions</span></TableHeaderCell>
@@ -170,7 +170,7 @@ export function ThisWeek() {
                     <TableCell><Link to={`/pm/recall/invites/${p.campaignId}`} className="cx-ptable__name">{p.campaign.name}</Link></TableCell>
                     <TableCell className="cx-num">{formatCount(p.patients)} · {channelCounts(p)} · {formatMoney(p.costGbp)}</TableCell>
                     <TableCell>{p.automatic ? 'Automatic' : firstName(p.campaign.createdBy)}</TableCell>
-                    <TableCell className="cx-table__num"><MoreMenu label={`More for ${p.campaign.name}`} variant="ghost" items={[{ label: 'Pause this invite', icon: <Icon name="pause" size={14} />, onClick: () => pause(r, p.campaign) }]} /></TableCell>
+                    <TableCell className="cx-table__num"><MoreMenu label={`More for ${p.campaign.name}`} variant="ghost" items={[{ label: 'Pause this campaign', icon: <Icon name="pause" size={14} />, onClick: () => pause(r, p.campaign) }]} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

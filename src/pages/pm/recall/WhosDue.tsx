@@ -87,7 +87,7 @@ export function DueTable({ r, preview }: { r: Recall; preview?: number }) {
                         </TableCell>
                       ) : (
                         <TableCell>
-                        {m.sent ? <span className="cx-num">Invited {m.sent} · booked {m.booked} · came in {m.attended}</span> : <span className="cx-rv__muted">No invites yet</span>}
+                        {m.sent ? <span className="cx-num">Invited {m.sent} · booked {m.booked} · came in {m.attended}</span> : <span className="cx-rv__muted">No campaigns yet</span>}
                       </TableCell>
                       )}
                       <TableCell className="cx-rv__do"><RowAction r={r} o={o} /></TableCell>
@@ -152,9 +152,9 @@ function ServiceDrawer({ r, o, onClose }: { r: Recall; o: OpportunityRow; onClos
             <Button label="See who" variant="secondary" size="sm" onClick={() => navigate(to)} />
           </section>
           <section>
-            <h3 className="cx-inv__h">Last invites</h3>
+            <h3 className="cx-inv__h">Last campaigns</h3>
             {past.length === 0 ? (
-              <p className="cx-rv__muted">No invites for this service yet.</p>
+              <p className="cx-rv__muted">No campaigns for this service yet.</p>
             ) : (
               <List density="balanced" hasDividers>
                 {past.map((c) => (

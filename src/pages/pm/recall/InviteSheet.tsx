@@ -53,7 +53,7 @@ function SheetBody({ branchId, query, onClose }: { branchId: string; query: stri
   const params = useMemo(() => new URLSearchParams(query), [query]);
   const review = r.data?.campaigns.find((c) => c.id === params.get('review'));
   const ready = r.data && r.settings && r.services;
-  const title = params.get('review') ? 'Check this invite' : 'Invite patients';
+  const title = params.get('review') ? 'Check this campaign' : 'Invite patients';
   const [asking, setAsking] = useState(false);
   const [touched, setTouched] = useState(false);
   const tryClose = () => (touched && !asking ? setAsking(true) : onClose());
@@ -67,7 +67,7 @@ function SheetBody({ branchId, query, onClose }: { branchId: string; query: stri
           </div>
         ) : !ready ? (
           <div className="cx-inv__body">
-            <LoadingRegion label="the invite">
+            <LoadingRegion label="the campaign">
               <Skeleton width="40%" height={20} />
               <Skeleton height={120} />
               <Skeleton height={120} />
@@ -218,7 +218,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
     onTouch();
     setEdited((e) => (on === 'email' ? { ...e, email: { ...e.email, body: `${(e.email?.body ?? standard.email.body).trimEnd()} {${f}}` } } : { ...e, sms: `${(e.sms ?? standard.sms.body).trimEnd()} {${f}}` }));
   };
-  const name = sickNotes ? 'Sick notes awareness' : from ? `${from.name}, follow-up` : list ? list.name : source ? `Rebook and due back, ${fmtDay(r.now.toISOString())}` : (row?.name ?? 'Invite');
+  const name = sickNotes ? 'Sick notes awareness' : from ? `${from.name}, follow-up` : list ? list.name : source ? `Rebook and due back, ${fmtDay(r.now.toISOString())}` : (row?.name ?? 'Campaign');
 
   const save = (status: RecallCampaign['status'], approval?: RecallCampaign['approval']) => {
     const id = draftOf?.id ?? `i-${Date.now()}`;
@@ -294,7 +294,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
                 value={who}
                 onChange={(v) => setWho(v as 'service' | 'list')}
                 options={[
-                  { id: 'service', label: 'Patients for a service', help: 'Most invites start here', icon: 'calendar-clock' },
+                  { id: 'service', label: 'Patients for a service', help: 'Most campaigns start here', icon: 'calendar-clock' },
                   { id: 'list', label: 'A list you saved', help: 'For anything else', icon: 'users-alt' },
                 ]}
               />
@@ -420,7 +420,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
           )}
           {quiet && <p className="cx-rv__muted">Some messages will wait until {settings.quiet.to}.</p>}
           {from ? (
-            <p className="cx-rv__muted">This is their second and last message for this invite. After it, they get no other invite for {settings.coolOffDays} days.</p>
+            <p className="cx-rv__muted">This is their second and last message for this campaign. After it, they get no other invite for {settings.coolOffDays} days.</p>
           ) : (
             <CheckboxInput label="If they don’t book in 3 days, one more try" description={`By text if we emailed, by email if we didn’t. Then it stops, with no other invite for ${settings.coolOffDays} days.`} value={followUp} onChange={(on) => { setFollowUp(on); onTouch(); }} />
           )}
@@ -430,7 +430,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
           <p>
             <strong className="cx-num">About {formatMoney(cost)} now</strong> <span className="cx-num">({[split.email > 0 && `${plural(split.email, 'email')} free`, split.whatsapp > 0 && `${split.whatsapp} by WhatsApp at ${settings.pricePence.whatsapp}p`, split.sms > 0 && `${plural(split.sms, 'text')} at ${textPence}p`].filter(Boolean).join(', ') || 'nothing to send yet'})</span>
           </p>
-          <p className="cx-rv__muted cx-num">This month: {formatMoney(spent)}{budget !== null ? ` of your ${formatMoney(budget)} invite budget` : ' spent on invites'}.</p>
+          <p className="cx-rv__muted cx-num">This month: {formatMoney(spent)}{budget !== null ? ` of your ${formatMoney(budget)} campaign budget` : ' spent on campaigns'}.</p>
         </section>
       </div>
 
@@ -497,7 +497,7 @@ function ReviewForm({ r, c, onClose }: { r: Recall; c: RecallCampaign; onClose: 
     <>
       <div className="cx-inv__body">
         <Banner status="info" title={`${c.createdBy} is asking you to approve this`} description={`${c.approval?.reason ?? 'Needs your OK'}. Asked ${fmtDayTime(c.approval?.at ?? c.createdAt)}.`} />
-        <MetadataList aria-label="About this invite" label={{ position: 'start', width: 176 }}>
+        <MetadataList aria-label="About this campaign" label={{ position: 'start', width: 176 }}>
           <MetadataListItem label="Who"><span className="cx-num">{plural(patients, 'patient')}: {list ? list.name : row ? readyFor(row.kind, row.name) : c.name} <PurposeTag purpose={c.purpose} /></span></MetadataListItem>
           <MetadataListItem label="Available appointments, next 14 days"><span className="cx-num">{free}{patients > free && ` for ${patients} patients, so some may not find a time`}</span></MetadataListItem>
           <MetadataListItem label="When">{automatic ? `Automatically, as people become ${row?.kind ?? 'due'}` : later ? fmtDayTime(later) : 'As soon as you approve'}</MetadataListItem>

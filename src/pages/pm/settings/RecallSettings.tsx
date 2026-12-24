@@ -61,7 +61,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
               Texts and WhatsApp messages due between {v.quiet.from} and {v.quiet.to} wait until {v.quiet.to}. Emails can go at any time.
             </p>
             <p className="cx-set__help">
-              Automatic invites go at {AUTO_AT} each day. If a service has fewer than {AUTO_MIN_SLOTS} available appointments, they wait and start again on their own.
+              Automatic campaigns go at {AUTO_AT} each day. If a service has fewer than {AUTO_MIN_SLOTS} available appointments, they wait and start again on their own.
             </p>
           </Block>
 
@@ -70,11 +70,11 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             <p className="cx-set__help">{v.fillQuiet ? `On. Recall invites one patient for each available appointment at the next ${AUTO_AT} send.` : 'Off. Recall suggests it on Home and This week, and waits for you.'}</p>
           </Block>
 
-          <Block heading="When an invite needs your OK" help="These rules are the same for every pharmacy. The invite waits on This week until you approve it.">
+          <Block heading="When a campaign needs your OK" help="These rules are the same for every pharmacy. The campaign waits on This week until you approve it.">
             <ul className="cx-set__plainlist">
               <li>It goes to more than {APPROVAL_OVER} patients</li>
               <li>It would go over your monthly budget</li>
-              <li>The person who made it can’t send invites themselves</li>
+              <li>The person who made it can’t send the campaign themselves</li>
             </ul>
           </Block>
 
@@ -94,7 +94,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             </ul>
           </Block>
 
-          <Block heading="Monthly budget" help="Optional. Covers every invite together. You’re emailed at 80%.">
+          <Block heading="Monthly budget" help="Optional. Covers every campaign together. You’re emailed at 80%.">
             <Switch label="Limit what Recall spends each month" value={v.spendCapGbp !== null} onChange={(on) => s.set((x) => ({ ...x, spendCapGbp: on ? (x.spendCapGbp ?? 60) : null }))} />
             {v.spendCapGbp !== null && (
               <div className="cx-set__grid is-four">
@@ -109,14 +109,14 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             {v.spendCapGbp === 0 && <Banner status="warning" title="A £0 limit stops paid invites." description="Only email invites will go out." />}
           </Block>
 
-          <Block heading="Counting bookings" help="Which bookings an invite gets credit for, in its results and on Recall’s money figures.">
+          <Block heading="Counting bookings" help="Which bookings a campaign gets credit for, in its results and on Recall’s money figures.">
             <SentenceRule
               error={countError}
               parts={['Count a booking if it’s made within', { label: 'Days after the invite', value: v.countWithinDays, min: 1, max: 60, onChange: (n) => s.set((x) => ({ ...x, countWithinDays: n })) }, 'days of the invite, online or by phone or in person (matched by NHS number).']}
             />
           </Block>
 
-          <Block heading="Purposes" help="Who each kind of invite may go to. Set by your data protection officer; you can’t change them here.">
+          <Block heading="Purposes" help="Who each kind of campaign may go to. Set by your data protection officer; you can’t change them here.">
             <ul className="cx-set__plainlist">
               {(['care', 'offer'] as const).map((p) => (
                 <li key={p}>
@@ -150,7 +150,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
           </Dialog>
 
           <p className="cx-set__note">
-            The invites themselves are in <Link to="/pm/recall/invites" className="cx-link">Recall</Link>. Templates are shared with <Link to="/pm/settings/message-templates" className="cx-link">Message templates</Link>.
+            The campaigns themselves are in <Link to="/pm/recall/invites" className="cx-link">Recall</Link>. Templates are shared with <Link to="/pm/settings/message-templates" className="cx-link">Message templates</Link>.
           </p>
         </>
       )}
