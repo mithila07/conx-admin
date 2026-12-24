@@ -194,7 +194,7 @@ export type FreeSlots = {
   avgPerSlotGbp: number;
   quietest: { label: string; window: 'morning' | 'afternoon' | 'evening'; dates: string[]; free: number } | null;
   /** From Recall's Who's due: the service with the most contactable patients due who fit that window. */
-  fill: { serviceId: string; service: string; due: number } | null;
+  fill: { serviceId: string; service: string; kind: ReadinessKind; due: number } | null;
 };
 
 export type ConxIncomeLine = { id: string; label: string; count: number; gbp: number };
@@ -838,10 +838,14 @@ export type RecallPurpose = 'care' | 'offer';
 export type RecallChannel = 'sms' | 'whatsapp' | 'email';
 export type RecallCampaignStatus = 'needs-approval' | 'always-on' | 'scheduled' | 'sending' | 'paused' | 'finished' | 'draft';
 
+/** Eligible: meets the criteria for a one-off or seasonal service. Due: the time since their last one has passed. Never mix the words. */
+export type ReadinessKind = 'eligible' | 'due';
+
 /** Patients a service could bring back. Price and £ come from the service's own price in Settings. */
 export type RecallOpportunity = {
   serviceId: string;
-  /** Why they're due, in plain words. */
+  kind: ReadinessKind;
+  /** Why they're eligible or due, in plain words. */
   rule: string;
   dueNow: number;
   /** Due, with consent and a contact detail on at least one channel, less the exclusions. */

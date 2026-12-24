@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { recallActive } from '../../lib/addons';
+import { kindOf } from '../../lib/recall';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
@@ -425,7 +426,7 @@ export function PatientsPage() {
                                     <>
                                       <span className="cx-num">{fmtDate(r.lastVisit.date)}</span>
                                       <span className="cx-ptable__sub">
-                                        {view === 'due-back' && r.nextDue ? `${r.nextDue.service} due ${fmtDate(r.nextDue.date)}` : r.lastVisit.service}
+                                        {view === 'due-back' && r.nextDue ? `${r.nextDue.service}: ${kindOf(r.nextDue.service) === 'eligible' ? 'eligible from' : 'due'} ${fmtDate(r.nextDue.date)}` : r.lastVisit.service}
                                       </span>
                                     </>
                                   ) : (

@@ -75,7 +75,7 @@ export function RecallPage({ r, title, actions, children, empty }: { r: Recall; 
           <ErrorView what="Recall" onRetry={r.retry} />
         </div>
       ) : r.state === 'empty' ? (
-        <div className="cx-pt__card">{empty ?? <EmptyView icon="calendar-clock" title="No one is due right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />}</div>
+        <div className="cx-pt__card">{empty ?? <EmptyView icon="calendar-clock" title="No one to invite right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />}</div>
       ) : (
         children
       )}

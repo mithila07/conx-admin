@@ -9,7 +9,7 @@ import { Skeleton } from '../../../components/ui/States';
 import { formatCount, formatGbp, formatMoney, plural } from '../../../lib/format';
 import { fillInvite } from '../../../lib/freeSlots';
 import { openInvite } from '../../../lib/inviteSheet';
-import { AUTO_AT, goingOut, liveFor, plainService, spentThisMonth, thisWeek, totalMoney, waiting, whatsappOn } from '../../../lib/recall';
+import { AUTO_AT, goingOut, liveFor, plainService, readyFor, spentThisMonth, thisWeek, totalMoney, waiting, whatsappOn } from '../../../lib/recall';
 import { useMock } from '../../../lib/useMock';
 import type { PmContext } from '../PmLayout';
 import { BudgetActions, pause } from './parts';
@@ -31,8 +31,8 @@ function worthALook(r: Recall, free: FreeSlots | undefined, go: (to: string) => 
   if (free?.fill && free.quietest && free.quietest.free >= 6 && free.fill.due > 0 && !liveFor(d.campaigns, free.fill.serviceId)) {
     const q = fillInvite(free)!;
     if (r.settings?.fillQuiet)
-      out.push({ id: 'quiet', text: `${free.quietest.label} is quiet, so Recall will invite ${plural(Math.min(free.quietest.free, free.fill.due), 'patient')} due ${free.fill.service} at the next ${AUTO_AT} send.`, action: 'Change this', run: () => go('/pm/settings/recall') });
-    else out.push({ id: 'quiet', text: `${free.quietest.label} is quiet: ${free.quietest.free} available appointments, and ${free.fill.due} patients are due ${free.fill.service}.`, action: 'Invite patients to these times', run: () => openInvite(q) });
+      out.push({ id: 'quiet', text: `${free.quietest.label} is quiet, so Recall will invite ${plural(Math.min(free.quietest.free, free.fill.due), 'patient')} ${readyFor(free.fill.kind, free.fill.service)} at the next ${AUTO_AT} send.`, action: 'Change this', run: () => go('/pm/settings/recall') });
+    else out.push({ id: 'quiet', text: `${free.quietest.label} is quiet: ${free.quietest.free} available appointments, and ${free.fill.due} patients are ${readyFor(free.fill.kind, free.fill.service)}.`, action: 'Invite patients to these times', run: () => openInvite(q) });
   }
   for (const c of d.campaigns) {
     if (c.status === 'finished' && c.followUp.notBooked >= 20 && !c.followedUp && c.reminderIfNotBookedDays === null)
@@ -48,7 +48,7 @@ function worthALook(r: Recall, free: FreeSlots | undefined, go: (to: string) => 
   const due = r.rows.filter((o) => o.offered);
   const gap = due.reduce((n, o) => n + o.excluded.noContact, 0);
   const all = due.reduce((n, o) => n + o.dueNow, 0);
-  if (all && gap / all > 0.1) out.push({ id: 'contacts', text: `${formatCount(gap)} patients who are due can’t be reached.`, action: 'Fix contacts', run: () => go('/pm/recall/contacts') });
+  if (all && gap / all > 0.1) out.push({ id: 'contacts', text: `${formatCount(gap)} patients you could invite can’t be reached.`, action: 'Fix contacts', run: () => go('/pm/recall/contacts') });
   return out.slice(0, 3);
 }
 
@@ -103,7 +103,7 @@ export function ThisWeek() {
         ) : plan.length === 0 ? (
           <div className="cx-rv__none">
             <p>Nothing going out this week.</p>
-            <Button label="Invite patients due now" variant="secondary" size="sm" onClick={() => openInvite()} />
+            <Button label="Invite patients" variant="secondary" size="sm" onClick={() => openInvite()} />
           </div>
         ) : (
           <div className="cx-ptable__wrap">

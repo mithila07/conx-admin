@@ -37,7 +37,7 @@ export function withRecall(products: Product[]): Product[] {
               ? 'Invites patients when a service is due. 418 bookings from the autumn flu invite so far.'
               : state === 'requested'
                 ? 'Requested. Nothing is added to your bill until the account owner agrees.'
-                : '£54,500 is waiting from patients due a service you offer. Recall invites them for you.',
+                : '£54,500 is waiting from patients you could invite. Recall invites them for you.',
         },
   );
 }

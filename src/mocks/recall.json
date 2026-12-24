@@ -8,6 +8,7 @@
  "opportunities": [
   {
    "serviceId": "flu-nhs",
+   "kind": "eligible",
    "rule": "Aged 65 or over, no flu jab this season",
    "dueNow": 1284,
    "contactable": 1053,
@@ -28,6 +29,7 @@
   },
   {
    "serviceId": "pneumonia-vaccination-private",
+   "kind": "eligible",
    "rule": "Aged 65 or over, never had a pneumonia jab here",
    "dueNow": 402,
    "contactable": 377,
@@ -48,6 +50,7 @@
   },
   {
    "serviceId": "weight",
+   "kind": "due",
    "rule": "Monthly review is due",
    "dueNow": 46,
    "contactable": 44,
@@ -68,6 +71,7 @@
   },
   {
    "serviceId": "flu-private",
+   "kind": "eligible",
    "rule": "Under 65, had a private flu jab here last year",
    "dueNow": 312,
    "contactable": 281,
@@ -88,6 +92,7 @@
   },
   {
    "serviceId": "bp-check",
+   "kind": "due",
    "rule": "High reading 12 months ago, recheck is due",
    "dueNow": 214,
    "contactable": 168,
@@ -108,6 +113,7 @@
   },
   {
    "serviceId": "ear-wax",
+   "kind": "due",
    "rule": "Treated 6 months ago or more",
    "dueNow": 63,
    "contactable": 34,
@@ -128,6 +134,7 @@
   },
   {
    "serviceId": "contraception",
+   "kind": "due",
    "rule": "Supply runs out within 30 days",
    "dueNow": 88,
    "contactable": 79,
@@ -148,7 +155,8 @@
   },
   {
    "serviceId": "travel-vacc",
-   "rule": "Second dose is due",
+   "kind": "eligible",
+   "rule": "Had the first dose, still needs the second",
    "dueNow": 47,
    "contactable": 41,
    "excluded": {
@@ -168,6 +176,7 @@
   },
   {
    "serviceId": "ed",
+   "kind": "due",
    "rule": "Repeat supply is due",
    "dueNow": 38,
    "contactable": 33,
@@ -188,6 +197,7 @@
   },
   {
    "serviceId": "b12",
+   "kind": "due",
    "rule": "Injection due every 3 months",
    "dueNow": 29,
    "contactable": 26,

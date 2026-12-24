@@ -45,7 +45,7 @@ export const QUESTIONS: QuestionDef[] = [
   { key: 'started', group: 'Medicines', name: 'Started a new medicine', medicines: true, health: true, parts: ['started', medicine, 'in the last', num('days', 'Days', 28, 1, 180), 'days'] },
   { key: 'uncollected', group: 'Medicines', name: 'Hasn’t collected', medicines: true, health: true, parts: ['haven’t collected', medicine, 'in', num('days', 'Days', 45, 1, 365), 'days'] },
   { key: 'birthday', group: 'Timing', name: 'Birthday month', parts: ['have a birthday in', pick('month', 'Month', MONTHS.map((m, i) => [String(i + 1), m]))] },
-  { key: 'due', group: 'Timing', name: 'Due in a season', health: true, parts: ['are due in', pick('season', 'Season', [['winter', 'winter'], ['spring', 'spring'], ['summer', 'summer'], ['autumn', 'autumn']], 130), 'for', service] },
+  { key: 'due', group: 'Timing', name: 'Needs a service in a season', health: true, parts: ['need', service, 'in', pick('season', 'Season', [['winter', 'winter'], ['spring', 'spring'], ['summer', 'summer'], ['autumn', 'autumn']], 130)] },
   { key: 'reach', group: 'Contact', name: 'Can be reached by', parts: ['can be reached by', pick('channel', 'How', [['sms', 'text'], ['email', 'email'], ['whatsapp', 'WhatsApp']], 120)] },
   { key: 'not-invited', group: 'Contact', name: 'Not invited lately', parts: ['haven’t been invited in the last', num('days', 'Days', 30, 14, 365), 'days'] },
 ];

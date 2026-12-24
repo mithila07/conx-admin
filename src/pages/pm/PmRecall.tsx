@@ -7,7 +7,7 @@ import { LoadingRegion, Skeleton } from '../../components/ui/States';
 import { recallActive } from '../../lib/addons';
 import { formatCount, formatGbp, formatMoney, plural } from '../../lib/format';
 import { openInvite } from '../../lib/inviteSheet';
-import { goingOut, inToday, liveFor, thisWeek, totalMoney, waiting } from '../../lib/recall';
+import { goingOut, inToday, liveFor, readinessWord, readyFor, thisWeek, totalMoney, waiting } from '../../lib/recall';
 import type { Recall } from './recall/shared';
 
 /* Recall on pharmacy manager Home (recall-v2-design.md 3). The numbers are worked out by the same
@@ -105,7 +105,7 @@ export function PatientsToInvite({ r, loading, isEmpty }: { r: Recall; loading: 
   const on = recallActive();
   const rows = isEmpty ? [] : r.rows.filter((o) => o.offered && o.bookableGbp > 0 && !(on && liveFor(r.data?.campaigns ?? [], o.serviceId))).slice(0, 3);
   const people = rows.reduce((n, o) => n + o.canInvite, 0);
-  // What this week's empty slots are worth if patients who are due take them. Never "lost": it isn't gone yet
+  // What this week's empty slots are worth if patients take them. Never "lost": it isn't gone yet
   const atStake = (o: (typeof rows)[number]) => Math.min(o.canInvite, o.freeSlots.week) * o.price;
   const most = Math.max(...rows.map(atStake), 1);
   return (
@@ -113,7 +113,7 @@ export function PatientsToInvite({ r, loading, isEmpty }: { r: Recall; loading: 
       <div className="cx-card__header">
         <div>
           <h2 className="cx-card__title" id="cx-recall-title">
-            {!loading && rows.length > 0 ? <><span className="cx-num">{formatCount(people)}</span> patients are due, and no invite is going out to them</> : 'Patients to invite'}
+            {!loading && rows.length > 0 ? <><span className="cx-num">{formatCount(people)}</span> patients you could invite, and no invite is going out</> : 'Patients to invite'}
           </h2>
           <p className="cx-card__subtitle">What you could miss this week if nobody books these appointments.</p>
         </div>
@@ -123,14 +123,14 @@ export function PatientsToInvite({ r, loading, isEmpty }: { r: Recall; loading: 
           {[0, 1, 2].map((k) => <Skeleton key={k} height={52} />)}
         </LoadingRegion>
       ) : rows.length === 0 ? (
-        <p className="cx-recall__none"><Icon name="check" size={14} /> No one is due right now. Patients appear here when a service is due again.</p>
+        <p className="cx-recall__none"><Icon name="check" size={14} /> No one to invite right now. Patients appear here when they’re eligible or due.</p>
       ) : (
         <ul className="cx-recall__list">
           {rows.map((o, i) => (
             <li key={o.serviceId} className={`cx-recall__row ${i === 0 ? 'is-top' : ''}`}>
               <span className="cx-recall__main">
                 <span className="cx-recall__name">{o.name}</span>
-                <span className="cx-recall__reason cx-num">{plural(o.canInvite, 'patient')} to invite, {plural(o.freeSlots.week, 'available appointment')}</span>
+                <span className="cx-recall__reason cx-num">{readinessWord(o.kind, o.canInvite)}, {plural(o.freeSlots.week, 'available appointment')}</span>
                 {atStake(o) > 0 && <span className="cx-recall__bar" aria-hidden="true"><span style={{ width: `${(atStake(o) / most) * 100}%` }} /></span>}
               </span>
               {atStake(o) > 0 && (
@@ -146,9 +146,9 @@ export function PatientsToInvite({ r, loading, isEmpty }: { r: Recall; loading: 
                 </span>
               )}
               {on ? (
-                <Button label="Invite" aria-label={`Invite patients due ${o.name}`} variant={i === 0 ? 'primary' : 'secondary'} size="sm" onClick={() => openInvite({ service: o.serviceId })} />
+                <Button label="Invite" aria-label={`Invite patients ${readyFor(o.kind, o.name)}`} variant={i === 0 ? 'primary' : 'secondary'} size="sm" onClick={() => openInvite({ service: o.serviceId })} />
               ) : (
-                <Button label="See who" aria-label={`See who is due ${o.name}`} variant="secondary" size="sm" onClick={() => navigate('/pm/patients?view=due-back')} />
+                <Button label="See who" aria-label={`See who is ${readyFor(o.kind, o.name)}`} variant="secondary" size="sm" onClick={() => navigate('/pm/patients?view=due-back')} />
               )}
             </li>
           ))}

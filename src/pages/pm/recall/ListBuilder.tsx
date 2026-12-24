@@ -155,7 +155,7 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
 
         <section className="cx-pt__card cx-lb__list" aria-label="Your list">
           <RadioList label="Is this for a health reminder or a special offer?" value={purpose ?? ''} onChange={(v) => pickPurpose(v as RecallPurpose)}>
-            <RadioListItem value="care" label="A health reminder" description="For care patients are due" />
+            <RadioListItem value="care" label="A health reminder" description="For NHS and clinical care" />
             <RadioListItem value="offer" label="A special offer" description="Goes only to patients who said yes to offers" />
           </RadioList>
           {removed && <Banner status="warning" title={removed} />}

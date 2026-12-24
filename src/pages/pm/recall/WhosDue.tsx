@@ -10,7 +10,7 @@ import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { formatCount, formatMoney } from '../../../lib/format';
 import { openInvite } from '../../../lib/inviteSheet';
-import { liveFor, monthFor, type OpportunityRow } from '../../../lib/recall';
+import { liveFor, monthFor, readinessWord, readyFor, type OpportunityRow } from '../../../lib/recall';
 import { InviteStatus, RowLink } from './parts';
 import { PurposeTag, RecallPage, fmtDay, useRecall, type Recall } from './shared';
 
@@ -29,7 +29,7 @@ function RowAction({ r, o }: { r: Recall; o: OpportunityRow }) {
       </span>
     );
   if (o.freeSlots.fortnight === 0) return <Button label="Add hours first" variant="secondary" size="sm" onClick={() => navigate('/pm/appointments?view=rota')} />;
-  return <Button label="Invite" aria-label={`Invite patients due ${o.name}`} variant="primary" size="sm" isDisabled={o.canInvite === 0} onClick={() => openInvite({ service: o.serviceId })} />;
+  return <Button label="Invite" aria-label={`Invite patients ${readyFor(o.kind, o.name)}`} variant="primary" size="sm" isDisabled={o.canInvite === 0} onClick={() => openInvite({ service: o.serviceId })} />;
 }
 
 /** One row per service, most £ that can be booked first. */
@@ -41,17 +41,17 @@ export function WhosDue() {
   return (
     <RecallPage r={r} title="Who’s due">
       <section className="cx-pt__card" aria-labelledby="rv-due">
-        <h2 id="rv-due" className="cx-rv__h">Patients due a service</h2>
-        <p className="cx-rv__muted">Most money you can book in the next 14 days first.</p>
+        <h2 id="rv-due" className="cx-rv__h">Patients you could invite</h2>
+        <p className="cx-rv__muted">Eligible means they meet the criteria. Due means it’s time to have it again. Most money you can book in the next 14 days first.</p>
         {!loading && r.rows.length === 0 ? (
-          <EmptyView icon="calendar-clock" title="No one is due right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />
+          <EmptyView icon="calendar-clock" title="No one to invite right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />
         ) : (
           <div className="cx-ptable__wrap" aria-busy={loading}>
-            <Table aria-label="Patients due a service" hasHover verticalAlign="top" className="cx-rv__table">
+            <Table aria-label="Patients eligible or due, by service" hasHover verticalAlign="top" className="cx-rv__table">
               <TableHeader>
                 <TableRow isHeaderRow>
                   <TableHeaderCell scope="col">Service</TableHeaderCell>
-                  <TableHeaderCell scope="col" className="cx-table__num">Due</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="cx-table__num">Patients</TableHeaderCell>
                   <TableHeaderCell scope="col" className="cx-table__num">Can invite</TableHeaderCell>
                   <TableHeaderCell scope="col" className="cx-table__num">Available appointments (14 days)</TableHeaderCell>
                   <TableHeaderCell scope="col">So far this month</TableHeaderCell>
@@ -77,9 +77,9 @@ export function WhosDue() {
                               <span className="cx-ptable__sub cx-rv__wrap">{o.rule}</span>
                             </span>
                           </TableCell>
-                          <TableCell className="cx-table__num"><span className="cx-num">{formatCount(o.dueNow)}</span></TableCell>
+                          <TableCell className="cx-table__num"><span className="cx-num">{readinessWord(o.kind, o.dueNow)}</span></TableCell>
                           <TableCell className="cx-table__num">
-                            <Basis basis={`${formatCount(o.dueNow)} due, less: ${o.leftOut.map((x) => `${formatCount(x.n)} ${x.label.replace(/^./, (c) => c.toLowerCase())}`).join(', ')}.`} label={`${o.name}: ${formatCount(o.canInvite)} can be invited. Who is left out`}>
+                            <Basis basis={`${readinessWord(o.kind, o.dueNow)}, less: ${o.leftOut.map((x) => `${formatCount(x.n)} ${x.label.replace(/^./, (c) => c.toLowerCase())}`).join(', ')}.`} label={`${o.name}: ${formatCount(o.canInvite)} can be invited. Who is left out`}>
                               <strong className="cx-num">{formatCount(o.canInvite)}</strong>
                             </Basis>
                           </TableCell>
@@ -108,11 +108,11 @@ function ServiceDrawer({ r, o, onClose }: { r: Recall; o: OpportunityRow; onClos
   return (
     <Drawer isOpen onOpenChange={(v) => !v && onClose()} side="end" width={480} label={o.name} padding={0}>
       <div className="cx-rv cx-inv">
-        <DrawerHeader title={o.name} subtitle={`Due because: ${o.rule.replace(/^./, (c) => c.toLowerCase())}`} onOpenChange={(v) => !v && onClose()} hasDivider />
+        <DrawerHeader title={o.name} subtitle={`${o.kind === 'eligible' ? 'Eligible' : 'Due'} because: ${o.rule.replace(/^./, (c) => c.toLowerCase())}`} onOpenChange={(v) => !v && onClose()} hasDivider />
         <div className="cx-inv__body">
           <section>
             <div className="cx-inv__hrow">
-              <h3 className="cx-inv__h"><span className="cx-num">{formatCount(o.canInvite)}</span> of {formatCount(o.dueNow)} can be invited</h3>
+              <h3 className="cx-inv__h"><span className="cx-num">{formatCount(o.canInvite)}</span> of {readinessWord(o.kind, o.dueNow)} can be invited</h3>
               <PurposeTag purpose={o.purpose} />
             </div>
             <MetadataList aria-label="Left out" label={{ position: 'start', width: 240 }}>

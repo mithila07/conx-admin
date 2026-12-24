@@ -7,7 +7,7 @@ import '../patients.css';
 import './recall.css';
 
 const DOES = [
-  ['calendar-clock', 'Fills your available appointments', 'Invites patients who are due, and only offers times that are really free.'],
+  ['calendar-clock', 'Fills your available appointments', 'Invites patients who are eligible or due, and only offers times that are really free.'],
   ['envelope', 'Email, WhatsApp and text', 'Free email first, then the cheapest way to reach them. One follow-up if they don’t book, then it stops.'],
   ['receipt', 'Shows what it brought in', 'Who booked, who came in, what it cost and what you earned.'],
 ];
@@ -18,7 +18,7 @@ export function RecallOff() {
   return (
     <div className="cx-pt cx-rv">
       <title>Recall · ConX admin</title>
-      <PageHeader title="Recall" subtitle="Get patients who are due back in, and fill your available appointments" actions={null} />
+      <PageHeader title="Recall" subtitle="Bring patients back in, and fill your available appointments" actions={null} />
       <section className="cx-pt__card cx-rv__off" aria-label="What Recall does">
         <ul>
           {DOES.map(([icon, title, text]) => (

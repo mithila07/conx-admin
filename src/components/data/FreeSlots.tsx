@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { FreeSlots as FreeSlotsData, LoadState } from '../../types/contract';
 import { formatGbp } from '../../lib/format';
 import { fillInvite, freeSlotsValue } from '../../lib/freeSlots';
-import { AUTO_AT } from '../../lib/recall';
+import { AUTO_AT, readyFor } from '../../lib/recall';
 import { openInvite } from '../../lib/inviteSheet';
 import { fade, springFill } from '../../lib/motion';
 import { Basis } from '../ui/Money';
@@ -158,10 +158,10 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
             <strong>{data.quietest.label} is wide open.</strong> <span className="cx-num">{data.quietest.free}</span> available appointments ·{' '}
             {data.fill ? (
               <>
-                <span className="cx-num">{data.fill.due}</span> patients are due {data.fill.service} and haven't booked
+                <span className="cx-num">{data.fill.due}</span> patients are {readyFor(data.fill.kind, data.fill.service)} and haven't booked
               </>
             ) : (
-              'Nobody is due right now'
+              'Nobody to invite right now'
             )}
           </p>
           {data.fill ? (
@@ -170,7 +170,7 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
             ) : recallOn ? (
               <Button variant="secondary" size="sm" label="SMS them these times" onClick={() => openInvite(fillInvite(data)!)} />
             ) : (
-              <Button variant="secondary" size="sm" label="See who's due" onClick={() => navigate('/pm/patients?view=due-back')} />
+              <Button variant="secondary" size="sm" label="See who to invite" onClick={() => navigate('/pm/patients?view=due-back')} />
             )
           ) : (
             <Button variant="secondary" size="sm" label="Open these times to walk-ins" onClick={() => navigate(`/pm/appointments?view=calendar&cal=day&date=${data.quietest!.dates[0]}&free=1`)} />

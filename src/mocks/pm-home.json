@@ -33,7 +33,7 @@
     "lastWeekFree": 58,
     "avgPerSlotGbp": 17.24,
     "quietest": { "label": "Tuesday afternoon", "window": "afternoon", "dates": ["2026-12-29"], "free": 21 },
-    "fill": { "serviceId": "travel-vacc", "service": "a travel vaccine second dose", "due": 43 }
+    "fill": { "serviceId": "travel-vacc", "service": "a travel vaccine second dose", "kind": "eligible", "due": 43 }
   },
   "setup": [
     {

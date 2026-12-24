@@ -48,7 +48,7 @@ function EmailBody({ templates, values, purpose, nhs }: Pick<Props, 'templates' 
         <span>
           {PHARMACY.name} · {PHARMACY.address} · {PHARMACY.phone}
         </span>
-        <span>{purpose === 'care' ? 'You’re getting this because you’re due care at this pharmacy.' : 'You’re getting this because you agreed to offers from this pharmacy.'}</span>
+        <span>{purpose === 'care' ? 'You’re getting this because this pharmacy sends you health reminders.' : 'You’re getting this because you agreed to offers from this pharmacy.'}</span>
         <span className="cx-mail__unsub">Unsubscribe</span>
       </footer>
     </article>

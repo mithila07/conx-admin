@@ -10,6 +10,7 @@ import { Modal } from '../../components/astryx/Modal';
 import type { PatientRecord, PatientsPage as PatientsData } from '../../types/contract';
 import { Icon } from '../../components/ui/Icon';
 import { recallActive } from '../../lib/addons';
+import { kindOf } from '../../lib/recall';
 import { Basis } from '../../components/ui/Money';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { MergeDialog } from '../../components/patients/MergeDialog';
@@ -233,7 +234,7 @@ export function PatientRecordPage() {
           }
         />
         <SummaryTile
-          label="Next due"
+          label={rec.summary.nextDue && kindOf(rec.summary.nextDue.service) === 'eligible' ? 'Next eligible' : 'Next due'}
           value={rec.summary.nextDue ? fmtDate(rec.summary.nextDue.date) : 'Nothing due'}
           sub={
             rec.summary.nextDue ? (

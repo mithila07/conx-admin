@@ -21,7 +21,7 @@ import { ErrorView, LoadingRegion, Skeleton } from '../../../components/ui/State
 import { recallActive } from '../../../lib/addons';
 import { formatCount, formatMoney, plural } from '../../../lib/format';
 import { closeInvite, recallToast, useInviteSheet } from '../../../lib/inviteSheet';
-import { APPROVAL_OVER, AUTO_AT, AUTO_MIN_SLOTS, CHANNEL, EMAIL_LIMITS, badFields, canSendInvites, channelWords, costOf, defaultTemplates, inOrder, inQuietHours, isRepeat, isSensitive, liveFor, logRecall, patchCampaign, plainService, saveCampaign, sentWords, smsSegments, spentThisMonth, splitByChannel, thisWeek, whatsappOn, whatsappWordings, type EmailWords, type Templates } from '../../../lib/recall';
+import { APPROVAL_OVER, AUTO_AT, AUTO_MIN_SLOTS, CHANNEL, EMAIL_LIMITS, badFields, canSendInvites, channelWords, costOf, defaultTemplates, inOrder, inQuietHours, isSensitive, liveFor, logRecall, patchCampaign, plainService, readinessWord, readyFor, saveCampaign, sentWords, smsSegments, spentThisMonth, splitByChannel, thisWeek, whatsappOn, whatsappWordings, type EmailWords, type Templates } from '../../../lib/recall';
 import { countList, sentence, serviceOf } from '../../../lib/recallLists';
 import { TIMES } from '../../../lib/settings';
 import { MessagePreview } from './MessagePreview';
@@ -86,7 +86,7 @@ function SheetBody({ branchId, query, onClose }: { branchId: string; query: stri
 /** The words a saved invite uses: its own, or the standard ones for its service. */
 function wordsFor(r: Recall, c: Pick<RecallCampaign, 'serviceId' | 'purpose' | 'words'>): Templates {
   const o = r.rows.find((x) => x.serviceId === c.serviceId);
-  const t = defaultTemplates(c.purpose, plainService(o?.name ?? 'appointment'), isRepeat(o?.rule), { isPrivate: isSensitive(c.serviceId) });
+  const t = defaultTemplates(c.purpose, plainService(o?.name ?? 'appointment'), o?.kind, { isPrivate: isSensitive(c.serviceId) });
   return c.words ? { sms: { body: c.words.sms }, whatsapp: { body: c.words.whatsapp ?? t.whatsapp.body }, email: c.words.email } : t;
 }
 
@@ -177,17 +177,17 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
   /* ---------- Message ---------- */
   const locked = isSensitive(msgService);
   const word = plainService(bookFor?.name ?? r.rows.find((o) => o.serviceId === msgService)?.name ?? 'appointment');
-  const rule = bookFor?.rule;
+  const kind = bookFor?.kind;
   const standard = useMemo(() => {
     if (draftOf?.words) return { ...defaultTemplates(purpose, word), sms: { body: draftOf.words.sms }, email: draftOf.words.email };
-    const raw = defaultTemplates(purpose, word, isRepeat(rule), { isPrivate: locked, again: !!from && !locked });
+    const raw = defaultTemplates(purpose, word, kind, { isPrivate: locked, again: !!from && !locked });
     // Only the patient's name, free times and booking link stay as blanks: the rest reads as the patient will see it
     const fill = (s: string) => s.replace(/\{service\}/g, word).replace(/\{pharmacy\}/g, 'Riverside Pharmacy').replace(/\{price\}/g, formatMoney(bookFor?.price ?? 0));
     const email = Object.fromEntries(Object.entries(raw.email).map(([k, s]) => [k, fill(s)])) as EmailWords;
     const t = { ...raw, sms: { body: fill(raw.sms.body) }, email };
     return timesParam && !locked ? { ...t, sms: { body: t.sms.body.replace('Book a time that suits you:', 'Next free: {next free times}. Book:') } } : t;
-  }, [purpose, word, rule, locked, from, timesParam, draftOf, bookFor?.price]);
-  const wordings = whatsappWordings(purpose, word, isRepeat(rule), { isPrivate: locked, again: !!from }).map((x) => ({ ...x, body: x.body.replace(/\{pharmacy\}/g, 'Riverside Pharmacy') }));
+  }, [purpose, word, kind, locked, from, timesParam, draftOf, bookFor?.price]);
+  const wordings = whatsappWordings(purpose, word, kind, { isPrivate: locked, again: !!from }).map((x) => ({ ...x, body: x.body.replace(/\{pharmacy\}/g, 'Riverside Pharmacy') }));
   const [waId, setWaId] = useState(timesParam ? 'times' : 'standard');
   const wording = wordings.find((x) => x.id === waId) ?? wordings[0];
   const [edited, setEdited] = useState<{ sms?: string; email?: Partial<EmailWords> }>({});
@@ -243,7 +243,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
       onClose('Asked for approval. Nothing is sent until it’s approved.');
     } else if (w === 'auto') {
       save('always-on');
-      onClose(`On. Patients are invited each day at ${AUTO_AT} as they become due.`);
+      onClose(`On. Patients are invited each day at ${AUTO_AT} as they become ${row?.kind ?? 'due'}.`);
     } else if (w === 'date') {
       save('scheduled');
       onClose(`Set for ${fmtDayTime(`${date}T${time}:00`)}.`);
@@ -263,7 +263,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
     : source
       ? `${plural(sourceCount, 'patient')}: ${SOURCES[source] ?? 'the ones you picked'}`
       : row
-        ? `Patients due ${row.name.replace(/^./, (c) => c.toLowerCase())}`
+        ? `Patients ${readyFor(row.kind, row.name.replace(/^./, (c) => c.toLowerCase()))}`
         : list
           ? `Your list: ${list.name}`
           : '';
@@ -277,7 +277,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
             <div className="cx-inv__picked">
               <p>
                 <strong>{intro}</strong>
-                {row && <span>Due because: {row.rule.replace(/^./, (c) => c.toLowerCase())}</span>}
+                {row && <span>{row.kind === 'eligible' ? 'Eligible' : 'Due'} because: {row.rule.replace(/^./, (c) => c.toLowerCase())}</span>}
                 {timesText && <span>For your available appointments on {timesText}</span>}
               </p>
               {!from && !source && <Button label="Change" variant="secondary" size="sm" onClick={() => setCollapsed(false)} />}
@@ -289,13 +289,13 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
                 value={who}
                 onChange={(v) => setWho(v as 'service' | 'list')}
                 options={[
-                  { id: 'service', label: 'Patients due a service', help: 'Most invites start here', icon: 'calendar-clock' },
+                  { id: 'service', label: 'Patients for a service', help: 'Most invites start here', icon: 'calendar-clock' },
                   { id: 'list', label: 'A list you saved', help: 'For anything else', icon: 'users-alt' },
                 ]}
               />
               {who === 'service' ? (
                 <>
-                  <RadioList label="Service they’re due" isLabelHidden value={serviceId ?? ''} onChange={(v) => { setServiceId(v); setEdited({}); onTouch(); }}>
+                  <RadioList label="Service to invite them for" isLabelHidden value={serviceId ?? ''} onChange={(v) => { setServiceId(v); setEdited({}); onTouch(); }}>
                     {shown.map((o) => {
                       const live = liveFor(data.campaigns, o.serviceId);
                       return (
@@ -303,7 +303,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
                           key={o.serviceId}
                           value={o.serviceId}
                           label={o.name}
-                          description={o.rule}
+                          description={`${readinessWord(o.kind, o.dueNow)}: ${o.rule.replace(/^./, (c) => c.toLowerCase())}`}
                           endContent={<span className="cx-inv__n cx-num">{live?.status === 'always-on' ? 'Sending automatically · ' : ''}<strong>{formatCount(o.canInvite)}</strong> can be invited · {o.freeSlots.fortnight} available appointments</span>}
                         />
                       );
@@ -404,7 +404,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
           <h3 id="sh-3" className="cx-inv__h">When</h3>
           <RadioList label="When to send" isLabelHidden value={w} onChange={(v) => { setWhen(v as typeof when); onTouch(); }}>
             <RadioListItem value="now" label="Send now" description="Spread so bookings fit your available appointments" />
-            {canAuto ? <RadioListItem value="auto" label="Send automatically as people become due" description={`Each day at ${AUTO_AT}. Waits while the service has fewer than ${AUTO_MIN_SLOTS} available appointments`} /> : null}
+            {canAuto ? <RadioListItem value="auto" label={`Send automatically as people become ${row.kind}`} description={`Each day at ${AUTO_AT}. Waits while the service has fewer than ${AUTO_MIN_SLOTS} available appointments`} /> : null}
             <RadioListItem value="date" label="On a date" />
           </RadioList>
           {w === 'date' && (
@@ -493,9 +493,9 @@ function ReviewForm({ r, c, onClose }: { r: Recall; c: RecallCampaign; onClose: 
       <div className="cx-inv__body">
         <Banner status="info" title={`${c.createdBy} is asking you to approve this`} description={`${c.approval?.reason ?? 'Needs your OK'}. Asked ${fmtDayTime(c.approval?.at ?? c.createdAt)}.`} />
         <MetadataList aria-label="About this invite" label={{ position: 'start', width: 176 }}>
-          <MetadataListItem label="Who"><span className="cx-num">{plural(patients, 'patient')}: {list ? list.name : row ? `due ${row.name}` : c.name} <PurposeTag purpose={c.purpose} /></span></MetadataListItem>
+          <MetadataListItem label="Who"><span className="cx-num">{plural(patients, 'patient')}: {list ? list.name : row ? readyFor(row.kind, row.name) : c.name} <PurposeTag purpose={c.purpose} /></span></MetadataListItem>
           <MetadataListItem label="Available appointments, next 14 days"><span className="cx-num">{free}{patients > free && ` for ${patients} patients, so some may not find a time`}</span></MetadataListItem>
-          <MetadataListItem label="When">{automatic ? 'Automatically, as people become due' : later ? fmtDayTime(later) : 'As soon as you approve'}</MetadataListItem>
+          <MetadataListItem label="When">{automatic ? `Automatically, as people become ${row?.kind ?? 'due'}` : later ? fmtDayTime(later) : 'As soon as you approve'}</MetadataListItem>
           <MetadataListItem label="Cost"><span className="cx-num">About {formatMoney(cost)}: {sentWords(split)}. Email is free. This month: {formatMoney(spent)}{r.settings!.spendCapGbp !== null ? ` of your ${formatMoney(r.settings!.spendCapGbp)} budget` : ''}.</span></MetadataListItem>
         </MetadataList>
         <Preview r={r} channels={inOrder(c.channels)} templates={words} serviceId={c.serviceId} purpose={c.purpose} />

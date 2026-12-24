@@ -65,7 +65,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             </p>
           </Block>
 
-          <Block heading="Quiet times" help="Recall can invite patients who are due when a morning or afternoon has 6 or more available appointments.">
+          <Block heading="Quiet times" help="Recall can invite patients who are eligible or due when a morning or afternoon has 6 or more available appointments.">
             <Switch label="Fill quiet times automatically" value={v.fillQuiet} onChange={(on) => (on ? setAsking(true) : s.set((x) => ({ ...x, fillQuiet: false })))} />
             <p className="cx-set__help">{v.fillQuiet ? `On. Recall invites one patient for each available appointment at the next ${AUTO_AT} send.` : 'Off. Recall suggests it on Home and This week, and waits for you.'}</p>
           </Block>
