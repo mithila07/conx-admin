@@ -65,7 +65,7 @@ export function PmLayout() {
   }, [pathname, search]);
   // Sick notes is in the menu only while the add-on is active; otherwise the Products page offers it
   const sickNotes = sickNotesActive();
-  // Recall's badge counts what needs this person: invites to approve, and patients in today who can't be reached
+  // Recall's badge counts what needs this person: campaigns to approve, and patients in today who can't be reached
   const recall = useRecallFor(branchId);
   const needs = recallActive() ? waiting(recall.data).length + inToday(recall.data) : 0;
   const nav: NavConfig = {
@@ -74,7 +74,7 @@ export function PmLayout() {
       ...g,
       items: g.items
         .filter((i) => sickNotes || i.id !== 'sick-notes')
-        .map((i) => (i.id === 'recall' && needs ? { ...i, badge: { count: needs, label: `${needs} things need you: invites to approve and contacts to fix today` } } : i)),
+        .map((i) => (i.id === 'recall' && needs ? { ...i, badge: { count: needs, label: `${needs} things need you: campaigns to approve and contacts to fix today` } } : i)),
     })),
   };
 
