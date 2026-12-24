@@ -104,16 +104,42 @@ export function ActionRow({ children, actions }: { children: ReactNode; actions:
   );
 }
 
-/** "3,412 ready, 640 missing something, 58 need checking". On Contacts to fix and on Patients. */
+/** The share of patients Recall can message, then who it can't and why. On Contacts to fix and on Patients. */
 export function ReachList({ r }: { r: Recall }) {
   const c = r.data?.contacts;
-  if (!c) return <Skeleton width="70%" height={20} />;
+  if (!c)
+    return (
+      <div className="cx-rv__reach">
+        <Skeleton width={140} height={30} />
+        <Skeleton height={12} />
+        <Skeleton width="70%" height={14} />
+      </div>
+    );
+  const total = c.ready + c.missing + c.checking;
+  const parts = [
+    { id: 'ready', n: c.ready, icon: 'check', label: 'Ready to message' },
+    { id: 'missing', n: c.missing, icon: 'triangle-warning', label: 'Missing a mobile, email or consent' },
+    { id: 'check', n: c.checking, icon: 'search', label: 'NHS details need checking' },
+  ];
   return (
-    <ul className="cx-rv__reach cx-num">
-      <li className="is-ready"><Icon name="check" size={14} /><strong>{formatCount(c.ready)}</strong> ready</li>
-      <li className="is-missing"><Icon name="triangle-warning" size={14} /><strong>{formatCount(c.missing)}</strong> missing something</li>
-      <li className="is-check"><Icon name="search" size={14} /><strong>{formatCount(c.checking)}</strong> need checking</li>
-    </ul>
+    <div className="cx-rv__reach cx-num">
+      <p className="cx-rv__reachlead">
+        <strong>{total ? Math.round((c.ready / total) * 100) : 0}%</strong>
+        <span>{formatCount(c.ready)} of {formatCount(total)} patients can get your messages today</span>
+      </p>
+      <span className="cx-rv__reachbar" aria-hidden="true">
+        {parts.filter((p) => p.n > 0).map((p) => <span key={p.id} className={`is-${p.id}`} style={{ flexGrow: p.n }} />)}
+      </span>
+      <ul>
+        {parts.map((p) => (
+          <li key={p.id} className={`is-${p.id}`}>
+            <Icon name={p.icon} size={14} />
+            <span>{p.label}</span>
+            <strong>{formatCount(p.n)}</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

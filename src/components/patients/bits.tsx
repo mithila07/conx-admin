@@ -5,6 +5,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import type { AccountStatus, Nomination, PatientConsent } from '../../types/contract';
 import { ACCOUNT, NOMINATION, fmtDate } from '../../lib/patients';
+import { inSentence } from '../../lib/period';
 import { StatusBadge } from '../data/StatusBadge';
 import { Icon } from '../ui/Icon';
 import { Basis } from '../ui/Money';
@@ -82,7 +83,7 @@ export function PatientHeader({ name, id, age, sex, since, account, mobileVerifi
           <h1 className="cx-phead__name">{name}</h1>
           <StatusBadge tone={a.tone} label={a.label} />
           <PhoneBadge verified={mobileVerified} hasMobile={hasMobile} />
-          {nomination && <StatusBadge tone="neutral" label={NOMINATION[nomination]} />}
+          {nomination && <StatusBadge tone="neutral" label={`EPS nomination: ${inSentence(NOMINATION[nomination])}`} />}
         </div>
         <p className="cx-phead__meta cx-num">
           #{id} · {age} · {sex} · Patient since {fmtDate(since)}

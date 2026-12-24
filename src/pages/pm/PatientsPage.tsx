@@ -2,7 +2,7 @@ import { openInvite } from '../../lib/inviteSheet';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
-import { DueTable } from './recall/WhosDue';
+import { DueTop } from './recall/WhosDue';
 import { ReachList, useRecallFor } from './recall/shared';
 import { recallActive } from '../../lib/addons';
 import { kindOf } from '../../lib/recall';
@@ -13,7 +13,6 @@ import type { PatientRow, PatientViewId, PatientsPage as PatientsData } from '..
 import { StatusBadge } from '../../components/data/StatusBadge';
 import { PageHeader } from '../../components/shell/PageHeader';
 import { PeriodControl } from '../../components/shell/PeriodControl';
-import { ExportCsv } from '../../components/ui/ExportCsv';
 import { Icon } from '../../components/ui/Icon';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { AddPatientModal } from '../../components/patients/AddPatient';
@@ -296,15 +295,14 @@ export function PatientsPage() {
           </div>
 
           {recallOn && recall.state !== 'error' && recall.state !== 'empty' && (
-            <>
+            <div className="cx-pt__recall">
               <section className="cx-pt__card cx-rv" aria-labelledby="cx-pt-reach">
-                <div className="cx-rv__headrow">
-                  <h2 id="cx-pt-reach" className="cx-rv__h">Can we reach your patients?</h2>
-                  <Link to="/pm/recall/contacts" className="cx-link">
-                    Contacts to fix <Icon name="arrow-right" size={12} />
-                  </Link>
-                </div>
+                <h2 id="cx-pt-reach" className="cx-rv__h">Can we reach your patients?</h2>
                 <ReachList r={recall} />
+                {recall.data && (
+                  <p className="cx-pt__reachnote cx-num">{plural(recall.data.contacts.missing + recall.data.contacts.checking, 'patient')} could miss your invites until their details are fixed.</p>
+                )}
+                <Button label="Fix contact details" variant="secondary" size="sm" className="cx-pt__reachdo" onClick={() => navigate('/pm/recall/contacts')} />
               </section>
               <section className="cx-pt__card cx-rv" aria-labelledby="cx-pt-due">
                 <div className="cx-rv__headrow">
@@ -313,9 +311,10 @@ export function PatientsPage() {
                     See all in Recall <Icon name="arrow-right" size={12} />
                   </Link>
                 </div>
-                <DueTable r={recall} preview={3} />
+                <p className="cx-rv__muted">What each service could bring in over the next 14 days, most first.</p>
+                <DueTop r={recall} />
               </section>
-            </>
+            </div>
           )}
 
           <section className="cx-pt__card cx-pt__list" aria-label="Patient list">
@@ -354,13 +353,6 @@ export function PatientsPage() {
                       Recall can invite them for you <Icon name="arrow-right" size={11} />
                     </Link>
                   ))}
-                {!loading && rows.length > 0 && (
-                  <ExportCsv
-                    list="Patients"
-                    head={['Patient ID', 'Name', 'Age', 'Mobile', 'Email', 'Last visit', 'Last service', 'Visits', 'Lifetime spend (GBP)', 'Owes (GBP)', 'Account', 'EPS nomination']}
-                    rows={() => rows.map((r) => [r.id, r.name, r.age, r.mobile ?? '', r.email ?? '', r.lastVisit?.date.slice(0, 10) ?? '', r.lastVisit?.service ?? '', r.visits, r.lifetimeSpendGbp.toFixed(2), r.owesGbp.toFixed(2), ACCOUNT[r.account].label, NOMINATION[r.nomination]])}
-                  />
-                )}
               </div>
 
               {!loading && rows.length === 0 ? (
@@ -393,6 +385,7 @@ export function PatientsPage() {
                           {sortBtn('owes', 'Owes')}
                         </TableHeaderCell>
                         <TableHeaderCell scope="col">Account</TableHeaderCell>
+                        <TableHeaderCell scope="col">EPS nomination</TableHeaderCell>
                         <TableHeaderCell scope="col">
                           <span className="cx-visually-hidden">More actions</span>
                         </TableHeaderCell>
@@ -425,6 +418,9 @@ export function PatientsPage() {
                               </span></TableCell>
                               <TableCell><span className="cx-ptable__cell">
                                 <Skeleton width={64} height={18} />
+                              </span></TableCell>
+                              <TableCell><span className="cx-ptable__cell">
+                                <Skeleton width={90} height={12} />
                               </span></TableCell>
                               <TableCell />
                             </TableRow>
@@ -484,7 +480,9 @@ export function PatientsPage() {
                                 <TableCell className="cx-table__num"><span className="cx-ptable__cell is-num cx-num">{r.owesGbp > 0 && <span className="cx-ptable__owes cx-num">{fmtMoney(r.owesGbp)}</span>}</span></TableCell>
                                 <TableCell><span className="cx-ptable__cell">
                                   <StatusBadge tone={ACCOUNT[r.account].tone} label={ACCOUNT[r.account].label} />
-                                  <StatusBadge tone="neutral" label={NOMINATION[r.nomination]} />
+                                </span></TableCell>
+                                <TableCell><span className="cx-ptable__cell">
+                                  <span className={r.nomination === 'here' ? undefined : 'cx-ptable__none'}>{NOMINATION[r.nomination]}</span>
                                 </span></TableCell>
                                 <TableCell><span className="cx-ptable__cell cx-ptable__menu">
                                   <MoreMenu

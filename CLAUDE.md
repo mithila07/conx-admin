@@ -49,12 +49,12 @@ Taken from the handoff doc (3 Dec 2026, updated 4 Dec for the v2 pharmacy manage
   - Trends: every trend goes through `trendOf` (`lib/format.ts`) and `components/ui/Trend.tsx`: arrow, then Growing, Steady (within ±5%) or Falling, then a percentage, or the difference when the figure before was under 5. A gap to an average is not a trend and gets no arrow.
   - Period: only the period row sticks (`PageHeader`). It is remembered for the session (`usePagePeriod`), and every label that names it uses `periodWords`.
   - Available appointments are worked out from minutes ÷ the shortest consultation the branch offers (`availableFrom` in `lib/freeSlots.ts`), so Home, Recall and Appointments agree.
-  - Export: never in a page header. Each table with rows has a ⋯ menu with Export (CSV) (`components/ui/ExportCsv.tsx`); none on Home; each report has Download (CSV or PDF).
+  - Export: never in a page header. Each table with rows has a ⋯ menu with Export (CSV) (`components/ui/ExportCsv.tsx`); none on Home and none on the patient list (24 Dec 2026, data protection: never add one); each report has Download (CSV or PDF).
   - Home: service history opens on Income; four services completed, then "+n more" in place; the branch's money goal comes before team goals.
   - Recall › This week: Needs you, Worth a look, the tiles (cost and brought in first, with the month's limit), Going out. Opened is shown for email only.
   - Appointments: the calendar has Service and Type filters; a booking opens a card on hover, focus or tap (`AppointmentSummary`); a clinician's name opens Add shift for them.
   - Sick notes: the first tile is what the pharmacy earned, never the patient price. "Tell patients about sick notes" opens the invite sheet with `source: 'sick-notes'`: everyone who said yes to offers, never a health list.
-  - Patients: PMR counts and last sync in the header, then the reach list and the top three from Who's due (`DueTable`), both hidden without Recall.
+  - Patients: PMR counts and last sync in the header, then two cards side by side (24 Dec 2026): the share of patients Recall can message (`ReachList`) and the top three services from Who's due (`DueTop`), both hidden without Recall.
 - An effect never returns what a call returns: wrap the body in braces (`useEffect(() => { el.scrollIntoView(); }, …)`). Chrome's `scrollIntoView` now returns a value and React then throws "destroy is not a function".
 - SettingsLink (`components/ui/SettingsLink.tsx`): a link to the setting behind what's on screen, with an optional short reason before it. It remembers the page and scroll position; the page calls `restoreSettingsReturn` once it has drawn.
 - Gradient washes, glass cards and tinted glows are for Home's cards only (8 Dec 2026); the page behind them is plain, with no wash (24 Dec 2026). Every other page is flat: white surfaces, hairline borders, no gradients. The Healthya products bar is on Home only too.
