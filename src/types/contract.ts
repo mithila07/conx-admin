@@ -923,7 +923,8 @@ export type RecallCampaign = {
   followUp: { notOpened: number; notBooked: number; notAttended: number };
   /** Share of bookings made within 48 hours of the invite. */
   within48hPct: number | null;
-  byChannel: { channel: RecallChannel; sent: number; delivered: number; booked: number; spentGbp: number }[];
+  /** Opened is for email only: texts and WhatsApp aren't counted as opened. */
+  byChannel: { channel: RecallChannel; sent: number; delivered: number; opened?: number; tapped: number; booked: number; spentGbp: number }[];
   weeks: RecallWeek[];
   patients: RecallPatientRow[];
 };
@@ -954,7 +955,8 @@ export type ContactTask = {
 };
 
 /** One send in the next 7 days. */
-export type RecallPlanRow = { at: string; campaignId: string; patients: number; costGbp: number; automatic: boolean };
+/** One send still to go out; email, whatsapp and sms add up to patients. */
+export type RecallPlanRow = { at: string; campaignId: string; patients: number; email: number; whatsapp: number; sms: number; costGbp: number; automatic: boolean };
 
 export type RecallData = {
   branch: { id: string; name: string };

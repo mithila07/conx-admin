@@ -275,21 +275,25 @@
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0,
+     "opened": 0
     },
     {
      "channel": "whatsapp",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0
     },
     {
      "channel": "sms",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0
     }
    ],
    "weeks": [],
@@ -347,21 +351,25 @@
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0,
+     "opened": 0
     },
     {
      "channel": "whatsapp",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0
     },
     {
      "channel": "sms",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0
     }
    ],
    "weeks": [],
@@ -398,7 +406,7 @@
    "priceGbp": 9.58,
    "sent": 1198,
    "delivered": 1171,
-   "opened": 902,
+   "opened": 159,
    "tapped": 611,
    "booked": 418,
    "attended": 361,
@@ -419,21 +427,25 @@
      "sent": 918,
      "delivered": 897,
      "booked": 347,
-     "spentGbp": 36.72
+     "spentGbp": 36.72,
+     "tapped": 468
     },
     {
      "channel": "email",
      "sent": 240,
      "delivered": 234,
      "booked": 57,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 122,
+     "opened": 159
     },
     {
      "channel": "whatsapp",
      "sent": 40,
      "delivered": 40,
      "booked": 14,
-     "spentGbp": 1.2
+     "spentGbp": 1.2,
+     "tapped": 21
     }
    ],
    "weeks": [
@@ -750,7 +762,7 @@
    "priceGbp": 149,
    "sent": 212,
    "delivered": 209,
-   "opened": 188,
+   "opened": 0,
    "tapped": 141,
    "booked": 97,
    "attended": 89,
@@ -771,7 +783,8 @@
      "sent": 212,
      "delivered": 209,
      "booked": 97,
-     "spentGbp": 8.48
+     "spentGbp": 8.48,
+     "tapped": 141
     }
    ],
    "weeks": [
@@ -1127,7 +1140,7 @@
    "priceGbp": 10,
    "sent": 240,
    "delivered": 233,
-   "opened": 171,
+   "opened": 32,
    "tapped": 112,
    "booked": 71,
    "attended": 63,
@@ -1148,14 +1161,17 @@
      "sent": 192,
      "delivered": 186,
      "booked": 61,
-     "spentGbp": 7.68
+     "spentGbp": 7.68,
+     "tapped": 90
     },
     {
      "channel": "email",
      "sent": 48,
      "delivered": 47,
      "booked": 10,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 22,
+     "opened": 32
     }
    ],
    "weeks": [
@@ -1440,7 +1456,7 @@
    "priceGbp": 55,
    "sent": 120,
    "delivered": 117,
-   "opened": 84,
+   "opened": 0,
    "tapped": 30,
    "booked": 9,
    "attended": 8,
@@ -1461,7 +1477,8 @@
      "sent": 120,
      "delivered": 117,
      "booked": 9,
-     "spentGbp": 4.8
+     "spentGbp": 4.8,
+     "tapped": 30
     }
    ],
    "weeks": [
@@ -1683,7 +1700,7 @@
    "priceGbp": 28.5,
    "sent": 18,
    "delivered": 18,
-   "opened": 11,
+   "opened": 0,
    "tapped": 7,
    "booked": 4,
    "attended": 0,
@@ -1704,7 +1721,8 @@
      "sent": 18,
      "delivered": 18,
      "booked": 4,
-     "spentGbp": 0.72
+     "spentGbp": 0.72,
+     "tapped": 7
     }
    ],
    "weeks": [
@@ -1864,21 +1882,25 @@
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0,
+     "opened": 0
     },
     {
      "channel": "whatsapp",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0
     },
     {
      "channel": "sms",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0
     }
    ],
    "weeks": [],
@@ -1930,21 +1952,25 @@
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0,
+     "opened": 0
     },
     {
      "channel": "whatsapp",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0
     },
     {
      "channel": "sms",
      "sent": 0,
      "delivered": 0,
      "booked": 0,
-     "spentGbp": 0
+     "spentGbp": 0,
+     "tapped": 0
     }
    ],
    "weeks": [],
@@ -2384,42 +2410,60 @@
    "campaignId": "autumn-flu-65",
    "patients": 38,
    "costGbp": 1.04,
-   "automatic": true
+   "automatic": true,
+   "email": 8,
+   "whatsapp": 16,
+   "sms": 14
   },
   {
    "at": "2026-12-04T09:30:00",
    "campaignId": "weight-reviews",
    "patients": 3,
    "costGbp": 0.12,
-   "automatic": true
+   "automatic": true,
+   "email": 0,
+   "whatsapp": 0,
+   "sms": 3
   },
   {
    "at": "2026-12-07T09:30:00",
    "campaignId": "autumn-flu-65",
    "patients": 24,
    "costGbp": 0.64,
-   "automatic": true
+   "automatic": true,
+   "email": 5,
+   "whatsapp": 12,
+   "sms": 7
   },
   {
    "at": "2026-12-08T09:30:00",
    "campaignId": "autumn-flu-65",
    "patients": 12,
    "costGbp": 0.32,
-   "automatic": true
+   "automatic": true,
+   "email": 3,
+   "whatsapp": 4,
+   "sms": 5
   },
   {
    "at": "2026-12-08T10:00:00",
    "campaignId": "pneumo-65",
    "patients": 18,
    "costGbp": 0.48,
-   "automatic": false
+   "automatic": false,
+   "email": 4,
+   "whatsapp": 8,
+   "sms": 6
   },
   {
    "at": "2026-12-09T09:30:00",
    "campaignId": "weight-reviews",
    "patients": 4,
    "costGbp": 0.16,
-   "automatic": true
+   "automatic": true,
+   "email": 0,
+   "whatsapp": 0,
+   "sms": 4
   }
  ],
  "history": [

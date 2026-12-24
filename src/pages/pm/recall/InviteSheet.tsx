@@ -221,7 +221,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
     const id = draftOf?.id ?? `i-${Date.now()}`;
     const at = w === 'date' ? `${date}T${time}:00` : r.now.toISOString();
     const sent = status === 'sending' ? n : 0;
-    const part = (c: RecallChannel) => ({ channel: c, sent: sent ? split[c] : 0, delivered: 0, booked: 0, spentGbp: sent ? costs[c] : 0 });
+    const part = (c: RecallChannel) => ({ channel: c, sent: sent ? split[c] : 0, delivered: 0, tapped: 0, booked: 0, spentGbp: sent ? costs[c] : 0 });
     saveCampaign({
       id, name, serviceId: from?.serviceId ?? row?.serviceId ?? null, listId: list?.id ?? null, slotsFor: Math.min(n, free), purpose, status, approval, channels,
       words: { sms, whatsapp: templates.whatsapp.body, email: templates.email },
@@ -471,7 +471,7 @@ function ReviewForm({ r, c, onClose }: { r: Recall; c: RecallCampaign; onClose: 
   }, [c.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const approve = () => {
-    const part = (ch: RecallChannel) => ({ channel: ch, sent: split[ch], delivered: 0, booked: 0, spentGbp: costs[ch] });
+    const part = (ch: RecallChannel) => ({ channel: ch, sent: split[ch], delivered: 0, tapped: 0, booked: 0, spentGbp: costs[ch] });
     const going = !automatic && !later;
     patchCampaign(c.id, {
       status: automatic ? 'always-on' : later ? 'scheduled' : 'sending',

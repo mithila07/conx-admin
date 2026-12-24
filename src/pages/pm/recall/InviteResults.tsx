@@ -52,9 +52,10 @@ export function InviteResults() {
             <h2 id="rv-how" className="cx-rv__h">By how we reached them</h2>
             <ul className="cx-rv__how cx-num">
               {[...c.byChannel].sort((a, b) => CHANNEL_ORDER.indexOf(a.channel) - CHANNEL_ORDER.indexOf(b.channel)).map((b) => (
-                <li key={b.channel}><strong>{CHANNEL[b.channel].label}</strong> {formatCount(b.sent)} · booked {formatCount(b.booked)} · {b.spentGbp ? formatMoney(b.spentGbp) : 'free'}</li>
+                <li key={b.channel}><strong>{CHANNEL[b.channel].label}</strong> {formatCount(b.sent)} sent{b.channel === 'email' && b.opened !== undefined ? ` · ${formatCount(b.opened)} opened` : ''} · {formatCount(b.tapped)} tapped the link · booked {formatCount(b.booked)} · {b.spentGbp ? formatMoney(b.spentGbp) : 'free'}</li>
               ))}
             </ul>
+            <p className="cx-rv__muted">Text messages can’t tell us when they’re opened.</p>
             <p className="cx-rv__muted">Counts bookings made after the invite, within {days} days, online, by phone or in person. <SettingsLink to="recall">Recall settings</SettingsLink></p>
           </section>
 

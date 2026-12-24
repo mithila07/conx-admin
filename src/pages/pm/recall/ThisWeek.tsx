@@ -1,6 +1,7 @@
 import { Link, useOutletContext, useNavigate } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import type { PmHome } from '../../../types/contract';
 import { SummaryTile } from '../../../components/patients/bits';
@@ -9,7 +10,7 @@ import { Skeleton } from '../../../components/ui/States';
 import { formatCount, formatGbp, formatMoney, plural } from '../../../lib/format';
 import { availableFrom, fillInvite, type Available } from '../../../lib/freeSlots';
 import { openInvite } from '../../../lib/inviteSheet';
-import { AUTO_AT, goingOut, liveFor, plainService, readyFor, spentThisMonth, thisWeek, totalMoney, waiting, whatsappOn } from '../../../lib/recall';
+import { AUTO_AT, channelCounts, goingOut, liveFor, plainService, readyFor, spentThisMonth, thisWeek, totalMoney, waiting, whatsappOn } from '../../../lib/recall';
 import { useMock } from '../../../lib/useMock';
 import type { PmContext } from '../PmLayout';
 import { BudgetActions, pause } from './parts';
@@ -52,7 +53,23 @@ function worthALook(r: Recall, free: Available | undefined, go: (to: string) => 
   return out.slice(0, 3);
 }
 
-/** Recall's first page: what came back, what needs you, what goes out next. */
+/** What's been spent this month against the limit in Settings › Recall. */
+function SpendMeter({ cap, spent }: { cap: number | null; spent: number }) {
+  if (cap === null)
+    return (
+      <span className="cx-rv__spend">
+        No monthly limit set · <Link to="/pm/settings/recall" className="cx-link">Set one <Icon name="arrow-right" size={12} /></Link>
+      </span>
+    );
+  return (
+    <span className="cx-rv__spend">
+      {formatMoney(spent)} of {formatGbp(cap)} this month
+      <ProgressBar label="Spent this month" isLabelHidden value={Math.min(spent, cap)} max={cap || 1} />
+    </span>
+  );
+}
+
+/** Recall's first page: what needs you, what's worth a look, what came back, what goes out next. */
 export function ThisWeek() {
   const r = useRecall();
   const { branchId } = useOutletContext<PmContext>();
@@ -70,12 +87,6 @@ export function ThisWeek() {
 
   return (
     <RecallPage r={r} title="This week" actions={<Button label="Invite patients" variant="primary" icon={<Icon name="paper-plane" size={14} />} onClick={() => openInvite()} />}>
-      <div className="cx-pt__tiles cx-rv__tiles">
-        <SummaryTile label="Brought in this week" loading={loading} value={short(m.earnedGbp)} basis="Patients who came in from an invite × each service’s price, Monday to today." sub={`${plural(m.attended, 'patient')} came in`} />
-        <SummaryTile label="Booked this week" loading={loading} value={formatCount(m.booked)} basis={`Booked after an invite, within ${r.settings?.countWithinDays ?? 14} days of it, online, by phone or in person.`} sub={`from ${plural(m.sent, 'invite')}`} />
-        <SummaryTile label="Cost this week" loading={loading} value={short(m.spentGbp)} basis={`Texts at ${r.settings?.pricePence.sms ?? 4}p each${whatsappOn(r.settings) ? ` and WhatsApp at ${r.settings!.pricePence.whatsapp}p` : ''}. Email is free.`} sub={cap !== null ? `${formatMoney(spentThisMonth(d?.campaigns ?? [], r.now))} of ${formatGbp(cap)} this month` : 'No monthly budget set'} />
-      </div>
-
       {!loading && asks.length + stuck.length > 0 && (
         <section className="cx-pt__card" aria-labelledby="rv-needs">
           <h2 id="rv-needs" className="cx-rv__h">Needs you</h2>
@@ -96,6 +107,31 @@ export function ThisWeek() {
         </section>
       )}
 
+      {!loading && ideas.length > 0 && (
+        <section className="cx-pt__card" aria-labelledby="rv-look">
+          <h2 id="rv-look" className="cx-rv__h">Worth a look</h2>
+          <ul className="cx-rv__rows">
+            {ideas.map((x) => (
+              <ActionRow key={x.id} actions={<Button label={x.action} variant="secondary" size="sm" onClick={x.run} />}>
+                {x.text}
+              </ActionRow>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="cx-pt__tiles cx-rv__tiles">
+        <SummaryTile
+          label="This week"
+          loading={loading}
+          value={`Cost ${short(m.spentGbp)} · brought in ${short(m.earnedGbp)}`}
+          basis={`Brought in: patients who came in from an invite × each service’s price, Monday to today. Cost: texts at ${r.settings?.pricePence.sms ?? 4}p each${whatsappOn(r.settings) ? ` and WhatsApp at ${r.settings!.pricePence.whatsapp}p` : ''}. Email is free.`}
+          sub={<SpendMeter cap={cap} spent={spentThisMonth(d?.campaigns ?? [], r.now)} />}
+        />
+        <SummaryTile label="Booked this week" loading={loading} value={formatCount(m.booked)} basis={`Booked after an invite, within ${r.settings?.countWithinDays ?? 14} days of it, online, by phone or in person.`} sub={`from ${plural(m.sent, 'invite')}`} />
+        <SummaryTile label="Came in this week" loading={loading} value={formatCount(m.attended)} basis="Patients who came to an appointment they booked after an invite, Monday to today." sub={`from ${plural(m.booked, 'booking')}`} />
+      </div>
+
       <section className="cx-pt__card" aria-labelledby="rv-out">
         <h2 id="rv-out" className="cx-rv__h">Going out, next 7 days</h2>
         {loading ? (
@@ -112,9 +148,8 @@ export function ThisWeek() {
                 <TableRow isHeaderRow>
                   <TableHeaderCell scope="col">Day</TableHeaderCell>
                   <TableHeaderCell scope="col">Invite</TableHeaderCell>
-                  <TableHeaderCell scope="col" className="cx-table__num">Patients</TableHeaderCell>
+                  <TableHeaderCell scope="col">Patients and cost</TableHeaderCell>
                   <TableHeaderCell scope="col">Set by</TableHeaderCell>
-                  <TableHeaderCell scope="col" className="cx-table__num">Cost</TableHeaderCell>
                   <TableHeaderCell scope="col"><span className="cx-visually-hidden">More actions</span></TableHeaderCell>
                 </TableRow>
               </TableHeader>
@@ -123,9 +158,8 @@ export function ThisWeek() {
                   <TableRow key={`${p.at}-${p.campaignId}`}>
                     <TableCell className="cx-num">{new Date(p.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</TableCell>
                     <TableCell><Link to={`/pm/recall/invites/${p.campaignId}`} className="cx-ptable__name">{p.campaign.name}</Link></TableCell>
-                    <TableCell className="cx-table__num"><span className="cx-num">{formatCount(p.patients)}</span></TableCell>
+                    <TableCell className="cx-num">{formatCount(p.patients)} · {channelCounts(p)} · {formatMoney(p.costGbp)}</TableCell>
                     <TableCell>{p.automatic ? 'Automatic' : firstName(p.campaign.createdBy)}</TableCell>
-                    <TableCell className="cx-table__num"><span className="cx-num">{formatMoney(p.costGbp)}</span></TableCell>
                     <TableCell className="cx-table__num"><MoreMenu label={`More for ${p.campaign.name}`} variant="ghost" items={[{ label: 'Pause this invite', icon: <Icon name="pause" size={14} />, onClick: () => pause(r, p.campaign) }]} /></TableCell>
                   </TableRow>
                 ))}
@@ -134,19 +168,6 @@ export function ThisWeek() {
           </div>
         )}
       </section>
-
-      {!loading && ideas.length > 0 && (
-        <section className="cx-pt__card" aria-labelledby="rv-look">
-          <h2 id="rv-look" className="cx-rv__h">Worth a look</h2>
-          <ul className="cx-rv__rows">
-            {ideas.map((x) => (
-              <ActionRow key={x.id} actions={<Button label={x.action} variant="secondary" size="sm" onClick={x.run} />}>
-                {x.text}
-              </ActionRow>
-            ))}
-          </ul>
-        </section>
-      )}
     </RecallPage>
   );
 }

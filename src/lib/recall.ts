@@ -181,6 +181,8 @@ export function costOf(split: Split, price: RecallSettings['pricePence'], segmen
 const BY: Record<RecallChannel, string> = { email: 'by email', whatsapp: 'by WhatsApp', sms: 'by text' };
 /** "5 by email, 4 by WhatsApp, 9 by text". */
 export const sentWords = (split: Split) => CHANNEL_ORDER.filter((c) => split[c] > 0).map((c) => `${split[c]} ${BY[c]}`).join(', ');
+/** "8 email, 16 WhatsApp, 14 text". */
+export const channelCounts = (split: Split) => CHANNEL_ORDER.filter((c) => split[c] > 0).map((c) => `${split[c]} ${c === 'whatsapp' ? 'WhatsApp' : c === 'sms' ? 'text' : 'email'}`).join(', ');
 /** "email first, then WhatsApp, then text". */
 export function channelWords(cs: RecallChannel[]) {
   const o = inOrder(cs);
