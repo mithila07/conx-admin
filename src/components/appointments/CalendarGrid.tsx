@@ -1,8 +1,11 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { HoverCard } from '@astryxdesign/core/HoverCard';
 import type { Appointment, OpeningHours, UnavailabilityReason } from '../../types/contract';
 import { KIND, REASON, STATUS, conxBookingUrl, fmtWeekday, hm, hoursOn, minutesOf, type Shift } from '../../lib/appointments';
 import { formatMoney } from '../../lib/format';
 import { Icon } from '../ui/Icon';
+import { SettingsLink } from '../ui/SettingsLink';
 import './calendar.css';
 
 /*
@@ -34,6 +37,10 @@ type Props = {
   highlightFree: boolean;
   /** Where a booking opens: the detail, at its own address. */
   hrefFor: (a: Appointment) => { pathname: string; search: string };
+  /** What the card over a booking says, on hover, focus or tap. */
+  summary: (a: Appointment) => ReactNode;
+  /** Day view: choose a clinician's name to add to their rota that week. */
+  onPerson: (id: string) => void;
   onRota: () => void;
   onDay: (day: string) => void;
 };
@@ -112,11 +119,11 @@ export function CalendarGrid(p: Props) {
 
   const headers =
     p.mode === 'day'
-      ? p.columns.map((c) => ({ key: c.id, title: c.name, sub: c.kind === 'unassigned' ? 'No clinician yet' : undefined, onClick: undefined as undefined | (() => void) }))
+      ? p.columns.map((c) => ({ key: c.id, title: c.name, sub: c.kind === 'unassigned' ? 'No clinician yet' : c.kind === 'person' ? 'Add a shift' : undefined, room: c.kind === 'room', action: 'Add a shift this week', onClick: c.kind === 'person' ? () => p.onPerson(c.id) : undefined }))
       : hours.map((h) => {
           const n = live.filter((a) => a.start.startsWith(h.day)).length;
           const f = p.free.filter((s) => isoLocal(s.start) === h.day).length;
-          return { key: h.day, title: fmtWeekday(new Date(`${h.day}T00:00:00`)), sub: h.open ? `${n} booked · ${f} free` : (h.why ?? 'Closed'), onClick: () => p.onDay(h.day) };
+          return { key: h.day, title: fmtWeekday(new Date(`${h.day}T00:00:00`)), sub: h.open ? `${n} booked · ${f} free` : (h.why ?? 'Closed'), room: false, action: 'Open the day', onClick: () => p.onDay(h.day) };
         });
 
   return (
@@ -125,7 +132,7 @@ export function CalendarGrid(p: Props) {
         <span className="cx-cal__corner" />
         {headers.map((h) =>
           h.onClick ? (
-            <button key={h.key} type="button" className={`cx-cal__colhead is-button ${h.key === isoLocal(p.now) ? 'is-today' : ''}`} onClick={h.onClick} aria-label={`${h.title}, ${h.sub}. Open the day`}>
+            <button key={h.key} type="button" className={`cx-cal__colhead is-button ${h.key === isoLocal(p.now) ? 'is-today' : ''}`} onClick={h.onClick} aria-label={p.mode === 'day' ? `${h.title}. ${h.action}` : `${h.title}, ${h.sub}. ${h.action}`}>
               <span className="cx-cal__colname">{h.title}</span>
               <span className="cx-cal__colsub cx-num">{h.sub}</span>
             </button>
@@ -133,6 +140,11 @@ export function CalendarGrid(p: Props) {
             <div key={h.key} className="cx-cal__colhead">
               <span className="cx-cal__colname">{h.title}</span>
               {h.sub && <span className="cx-cal__colsub">{h.sub}</span>}
+              {h.room && (
+                <SettingsLink to="rota-setup" className="cx-cal__colsub">
+                  Room hours <Icon name="arrow-right" size={11} />
+                </SettingsLink>
+              )}
             </div>
           ),
         )}
@@ -185,9 +197,9 @@ function Closed({ a, b, y, why }: { a: number; b: number; y: (m: number) => numb
       {tall && (
         <span className="cx-cal__why">
           {why}
-          <Link to="/pm/settings/opening-hours" className="cx-link cx-cal__whylink">
-            <Icon name="settings" size={11} /> Opening hours
-          </Link>
+          <SettingsLink to="opening-hours" className="cx-cal__whylink">
+            Opening hours <Icon name="arrow-right" size={11} />
+          </SettingsLink>
         </span>
       )}
     </div>
@@ -265,7 +277,7 @@ function DayColumn({ c, day, h, from, to, y, height, ticks, nowLine, live, p }: 
         );
       })}
       {mine.map((a) => (
-        <Booking key={a.id} a={a} y={y} lane={placed.get(a.id)!} href={p.hrefFor(a)} />
+        <Booking key={a.id} a={a} y={y} lane={placed.get(a.id)!} href={p.hrefFor(a)} summary={p.summary} />
       ))}
       {nowLine !== null && nowLine >= from && nowLine <= to && <span className="cx-cal__now" style={{ top: y(nowLine) }} aria-hidden />}
     </div>
@@ -306,26 +318,26 @@ function WeekColumn({ h, from, to, y, height, ticks, nowLine, live, p }: ColProp
           return <div key={b.id} className="cx-cal__away is-thin" style={{ top: y(mins(b.start)), height: (mins(b.end) - mins(b.start)) * PX, left: `${i * 4}px`, width: '3px', right: 'auto' }} title={`${p.columns[i].name}: ${REASON[b.reason]}, ${b.start.slice(11, 16)} to ${b.end.slice(11, 16)}`} />;
         })}
       {mine.map((a) => (
-        <Booking key={a.id} a={a} y={y} lane={placed.get(a.id)!} href={p.hrefFor(a)} compact tag={tag(a)} />
+        <Booking key={a.id} a={a} y={y} lane={placed.get(a.id)!} href={p.hrefFor(a)} summary={p.summary} compact tag={tag(a)} />
       ))}
       {nowLine !== null && day === isoLocal(p.now) && nowLine >= from && nowLine <= to && <span className="cx-cal__now" style={{ top: y(nowLine) }} aria-hidden />}
     </div>
   );
 }
 
-function Booking({ a, y, lane, href, compact = false, tag }: { a: Appointment; y: (m: number) => number; lane: { lane: number; of: number }; href: { pathname: string; search: string }; compact?: boolean; tag?: string }) {
+function Booking({ a, y, lane, href, summary, compact = false, tag }: { summary: Props['summary']; a: Appointment; y: (m: number) => number; lane: { lane: number; of: number }; href: { pathname: string; search: string }; compact?: boolean; tag?: string }) {
   const top = y(mins(a.start));
   const h = a.lengthMins * PX - 2;
   const due = a.payment.balanceGbp > 0 && a.payment.method !== 'nhs' && a.status !== 'did-not-attend';
   const who = a.clinician?.name ?? 'no clinician yet';
   const label = `${a.start.slice(11, 16)}, ${a.patient.name}, ${a.service.name}, ${KIND[a.type].label.toLowerCase()}, ${STATUS[a.status].label.toLowerCase()}, ${who}${due ? `, ${formatMoney(a.payment.balanceGbp)} to pay` : ''}`;
   return (
+    <HoverCard content={summary(a)} label={`${a.patient.name}, ${a.start.slice(11, 16)}`} placement="end" alignment="start" delay={300} focusTrigger="always" touchTrigger="tap">
     <Link
       to={href}
       className={`cx-cal__booking is-${a.status} ${compact ? 'is-compact' : ''} ${h < 30 ? 'is-short' : ''}`}
       style={{ top: top + 1, height: h, left: `calc(${(lane.lane / lane.of) * 100}% + 2px)`, width: `calc(${100 / lane.of}% - 4px)` }}
       aria-label={label}
-      title={label}
     >
       {compact ? (
         <span className="cx-cal__bline cx-num">
@@ -354,6 +366,7 @@ function Booking({ a, y, lane, href, compact = false, tag }: { a: Appointment; y
         </>
       )}
     </Link>
+    </HoverCard>
   );
 }
 

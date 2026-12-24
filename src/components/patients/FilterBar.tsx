@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Popover } from '@astryxdesign/core/Popover';
@@ -17,9 +17,10 @@ export type FilterDef =
 export type FilterValue = string | string[] | [string, string];
 
 type Props = {
-  search: string;
-  onSearch: (q: string) => void;
-  searchPlaceholder: string;
+  /** Leave the three search props out where there's nothing to search. */
+  search?: string;
+  onSearch?: (q: string) => void;
+  searchPlaceholder?: string;
   /** Read by screen readers. */
   searchLabel?: string;
   filters: FilterDef[];
@@ -27,6 +28,8 @@ type Props = {
   onClear: () => void;
   /** "12 patients", shown at the end of the bar. */
   resultLabel?: string;
+  /** A link that belongs beside the filters. */
+  extra?: ReactNode;
 };
 
 const num = (s: string) => (s === '' ? null : Number(s));
@@ -48,7 +51,7 @@ function summary(f: FilterDef): string {
  * Search, then one visible button per filter. Each opens a small panel with one control.
  * What's applied shows as removable chips, so nothing is filtered out of sight.
  */
-export function FilterBar({ search, onSearch, searchPlaceholder, searchLabel = 'Search patients', filters, onChange, onClear, resultLabel }: Props) {
+export function FilterBar({ search = '', onSearch, searchPlaceholder, searchLabel = 'Search patients', filters, onChange, onClear, resultLabel, extra }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const applied = filters.filter(isOn);
 
@@ -60,9 +63,11 @@ export function FilterBar({ search, onSearch, searchPlaceholder, searchLabel = '
 
   return (
     <div className="cx-fbar">
-      <div className="cx-fbar__search">
-        <SearchInput label={searchLabel} placeholder={searchPlaceholder} value={search} onChange={onSearch} />
-      </div>
+      {onSearch && (
+        <div className="cx-fbar__search">
+          <SearchInput label={searchLabel} placeholder={searchPlaceholder} value={search} onChange={onSearch} />
+        </div>
+      )}
       <div className="cx-fbar__row" role="group" aria-label="Filters">
         {filters.map((f) => {
           const on = isOn(f);
@@ -101,6 +106,7 @@ export function FilterBar({ search, onSearch, searchPlaceholder, searchLabel = '
             </span>
           );
         })}
+        {extra}
         {applied.length > 0 && (
           <button type="button" className="cx-link cx-fbar__clear" onClick={onClear}>
             Clear all

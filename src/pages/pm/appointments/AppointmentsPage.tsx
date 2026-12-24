@@ -23,7 +23,7 @@ import { PageHeader } from '../../../components/shell/PageHeader';
 import { PeriodControl, type PeriodValue } from '../../../components/shell/PeriodControl';
 import { Icon } from '../../../components/ui/Icon';
 import { recallActive } from '../../../lib/addons';
-import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
+import { SettingsLink, rememberSettingsReturn, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
 import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel, recalledPeriod, rememberPeriod } from '../../../lib/period';
@@ -58,7 +58,7 @@ import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { isClinical, roleNames } from '../../../lib/users';
 import type { PmContext } from '../PmLayout';
-import { AppointmentDetail, actionsFor, refundableAppt, type AppointmentAction, type DetailCtx } from './AppointmentDetail';
+import { AppointmentDetail, AppointmentSummary, actionsFor, refundableAppt, type AppointmentAction, type DetailCtx } from './AppointmentDetail';
 import { AddShift, AddUnavailability, AssignAll, ChangeDates, CopyWeek } from './RotaDialogs';
 import '../patients.css';
 import '../orders/orders.css';
@@ -132,6 +132,7 @@ export function AppointmentsPage() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const toastDone = useCallback(() => setToast(null), []);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [shiftFor, setShiftFor] = useState<string | undefined>();
 
   const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   const loading = state === 'loading';
@@ -279,6 +280,13 @@ export function AppointmentsPage() {
   const who = params.get('who') ?? columns[0]?.id ?? '';
   const shownColumns = wide ? columns : columns.filter((c) => c.id === who);
   const moveCal = (n: number) => set({ date: isoDay(addDays(new Date(`${calDate}T00:00:00`), calMode === 'day' ? n : n * 7)) });
+
+  // The calendar has the two filters that say what it shows; the rest belong to the list
+  const calRows = all.filter((a) => (!list('service').length || list('service').includes(a.service.id)) && (!list('type').length || list('type').includes(a.type)));
+  const addShiftFor = (pid?: string) => {
+    setShiftFor(pid);
+    setDialog('add-shift');
+  };
 
   /* Rota */
   const rotaWeek = weekOf(calDate);
@@ -454,13 +462,32 @@ export function AppointmentsPage() {
                     )}
                     <Button label={highlightFree ? 'Hide available appointments' : 'Show available appointments'} variant="secondary" size="sm" onClick={() => set({ free: highlightFree ? null : '1' })} />
                     <Button label="Add unavailability" variant="secondary" size="sm" icon={<Icon name="calendar-xmark" size={12} />} onClick={() => setDialog('add-away')} />
+                    <Button
+                      label="Opening hours and rota"
+                      variant="secondary"
+                      size="sm"
+                      icon={<Icon name="settings" size={12} />}
+                      onClick={() => {
+                        rememberSettingsReturn(pathname + search);
+                        navigate('/pm/settings/opening-hours');
+                      }}
+                    />
                   </div>
                 </div>
+                <FilterBar
+                  filters={filters.filter((f) => f.id === 'service' || f.id === 'type')}
+                  onChange={onFilter}
+                  onClear={() => set({ service: null, type: null })}
+                  extra={
+                    <SettingsLink to="services">
+                      Change which services offer video <Icon name="arrow-right" size={11} />
+                    </SettingsLink>
+                  }
+                />
                 <p className="cx-ap__caption">
                   <span>
                     Showing {mode === 'rooms' ? 'rooms' : 'clinicians'} · slots of {slot} minutes, your shortest consultation
                   </span>
-                  <SettingsLink to="rota-setup">Rota setup</SettingsLink>
                   <span className="cx-ap__legend" aria-label="Key">
                     <span className="cx-ap__key is-closed" /> Closed
                     <span className="cx-ap__key is-norota" /> No one on the rota
@@ -480,12 +507,14 @@ export function AppointmentsPage() {
                     oh={oh.value}
                     shifts={mode === 'rooms' ? roomShifts : shifts}
                     away={mode === 'rooms' ? roomAway : away}
-                    rows={all}
+                    rows={calRows}
                     free={free}
                     slot={slot}
                     now={now}
                     highlightFree={highlightFree}
                     hrefFor={(a) => hrefFor(a)}
+                    summary={(a) => <AppointmentSummary a={a} href={hrefFor(a)} />}
+                    onPerson={addShiftFor}
                     onRota={() => set({ view: 'rota' })}
                     onDay={(d) => set({ cal: 'day', date: d })}
                   />
@@ -598,7 +627,7 @@ export function AppointmentsPage() {
                       <>
                         <Button label="Copy last week" variant="secondary" size="sm" icon={<Icon name="copy-alt" size={12} />} onClick={() => setDialog('copy-week')} />
                         <Button label="Add time away" variant="secondary" size="sm" icon={<Icon name="calendar-xmark" size={12} />} onClick={() => setDialog('add-away')} />
-                        <Button label="Add shift" variant="primary" size="sm" icon={<Icon name="time-add" size={12} />} onClick={() => setDialog('add-shift')} />
+                        <Button label="Add shift" variant="primary" size="sm" icon={<Icon name="time-add" size={12} />} onClick={() => addShiftFor()} />
                       </>
                     )}
                   </div>
@@ -659,6 +688,7 @@ export function AppointmentsPage() {
                           }
                         : undefined
                     }
+                    onPerson={addShiftFor}
                     booked={(pid, d) => all.filter((a) => a.clinician?.id === pid && a.start.startsWith(d) && a.status !== 'cancelled').length}
                     edit={
                       rota.value
@@ -703,7 +733,7 @@ export function AppointmentsPage() {
 
       {id && state === 'ready' && services.state === 'ready' && (open ? <AppointmentDetail appt={open} action={action} onAction={(x) => goAppt(open, x ?? undefined)} onClose={closeAppt} ctx={ctx} /> : <Missing onClose={closeAppt} />)}
       {dialog === 'assign-all' && <AssignAll todo={all.filter((a) => inView(a, 'unassigned', now, today))} people={assignable} trainedFor={(sid) => svcOf(sid)?.readiness.trainedUserIds ?? []} shifts={shifts} away={away} rows={all} now={now} onClose={() => setDialog(null)} />}
-      {dialog === 'add-shift' && <AddShift people={people} days={rotaWeek} oh={oh.value} rota={rota.value} shifts={shifts} onClose={() => setDialog(null)} toast={toastIt} />}
+      {dialog === 'add-shift' && <AddShift people={people} who={shiftFor} days={rotaWeek} oh={oh.value} rota={rota.value} shifts={shifts} onClose={() => setDialog(null)} toast={toastIt} />}
       {dialog === 'change-dates' && rota.value && (
         <ChangeDates
           rota={rota.value}

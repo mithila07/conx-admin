@@ -95,6 +95,36 @@ export function actionsFor(a: Appointment, now: Date) {
   };
 }
 
+/** The appointment in short, for the card over a booking on the calendar. The full record is one link away. */
+export function AppointmentSummary({ a, href }: { a: Appointment; href: { pathname: string; search: string } }) {
+  const pay = paymentText(a);
+  return (
+    <div className="cx-ad__card">
+      <p className="cx-od__title">
+        <strong>{a.patient.name}</strong>
+        <StatusBadge tone={STATUS[a.status].tone} label={STATUS[a.status].label} />
+      </p>
+      <dl className="cx-od__facts cx-num">
+        <dt>Service</dt>
+        <dd>{a.service.name}</dd>
+        <dt>Type</dt>
+        <dd>{KIND[a.type].label}</dd>
+        <dt>Clinician</dt>
+        <dd>{a.clinician?.name ?? <span className="cx-od__due">Not assigned</span>}</dd>
+        <dt>Time</dt>
+        <dd>
+          {fmtWhen(a.start).split(', ')[0]}, {a.start.slice(11, 16)} to {hm(minutesOf(a.start.slice(11, 16)) + a.lengthMins)}
+        </dd>
+        <dt>Payment</dt>
+        <dd className={pay.tone !== 'plain' ? 'cx-od__due' : ''}>{pay.text}</dd>
+      </dl>
+      <Link to={href} className="cx-link">
+        Open <Icon name="arrow-right" size={12} />
+      </Link>
+    </div>
+  );
+}
+
 /**
  * One appointment, at its own address (/pm/appointments/:id). Each action opens as a step inside
  * the same modal and says first what it will do; Back returns to the appointment.

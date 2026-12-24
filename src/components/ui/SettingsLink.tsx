@@ -18,13 +18,18 @@ export function SettingsLink({ to, children, reason, className = '' }: { /** Pat
       <Link
         to={`/pm/settings/${to}`}
         className="cx-link cx-setlink__link"
-        onClick={() => sessionStorage.setItem(RETURN, JSON.stringify({ path: pathname + search, y: window.scrollY }))}
+        onClick={() => rememberSettingsReturn(pathname + search)}
       >
         <Icon name="settings" size={12} />
         {children}
       </Link>
     </span>
   );
+}
+
+/** For a button that goes to a setting: remember this page and scroll position first, as SettingsLink does. */
+export function rememberSettingsReturn(path: string) {
+  sessionStorage.setItem(RETURN, JSON.stringify({ path, y: window.scrollY }));
 }
 
 /** On a page reached by Exit settings: back to the same scroll position, once the page has drawn. */

@@ -21,6 +21,8 @@ type Props = {
   oh: OpeningHours | null;
   /** Bookings per person per day, so a shift shows how full it is. */
   booked: (personId: string, day: string) => number;
+  /** Choose a name to add to their rota this week. */
+  onPerson?: (personId: string) => void;
   /** Pharmacy led: clinicians needed that day, how many are on, and whether a change for that date set the number. */
   need?: (day: string) => { need: number; on: number; changed: boolean } | null;
   /** Click a day to change it for that day only (a popover). Locked days (past, closed) stay read only. */
@@ -32,7 +34,7 @@ type Props = {
   };
 };
 
-export function RotaGrid({ rows, days, shifts, away, oh, booked, need, edit }: Props) {
+export function RotaGrid({ rows, days, shifts, away, oh, booked, need, edit, onPerson }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const hours = days.map((d) => ({ day: d, ...hoursOn(d, oh) }));
   return (
@@ -69,7 +71,13 @@ export function RotaGrid({ rows, days, shifts, away, oh, booked, need, edit }: P
             <tr key={r.id}>
               <th scope="row">
                 <span className="cx-rota__person">
-                  <strong>{r.name}</strong>
+                  {onPerson ? (
+                    <button type="button" className="cx-link cx-rota__name" aria-label={`${r.name}. Add a shift this week`} onClick={() => onPerson(r.id)}>
+                      {r.name}
+                    </button>
+                  ) : (
+                    <strong>{r.name}</strong>
+                  )}
                   <span className="cx-rota__role">{r.role}</span>
                   {r.badge}
                 </span>

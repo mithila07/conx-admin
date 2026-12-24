@@ -352,6 +352,15 @@
 .cx-rota__person strong {
   font-weight: var(--conx-weight-semibold);
 }
+.cx-rota__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--conx-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
 .cx-rota__role {
   font-size: var(--conx-text-xs);
   color: var(--conx-text-secondary);
