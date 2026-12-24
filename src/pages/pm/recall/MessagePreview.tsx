@@ -18,8 +18,6 @@ type Props = {
   senderName: string;
   purpose: RecallPurpose;
   nhs: boolean;
-  device: 'desktop' | 'mobile';
-  onDevice: (d: 'desktop' | 'mobile') => void;
 };
 
 const PHARMACY = { name: 'Riverside Pharmacy', email: 'hello@riverside.example.com', address: '12 High Street, Riverside', phone: '01632 960 412' };
@@ -29,7 +27,7 @@ function linkify(text: string): ReactNode[] {
   return text.split(/(rvsd\.uk\/\S+)/).map((part, i) => (/^rvsd\.uk\//.test(part) ? <span key={i} className="cx-dev__link">{part}</span> : part));
 }
 
-/** One branded email: the same body for desktop and mobile, only the frame differs. */
+/** One branded email: Healthya's layout with the pharmacy's words. */
 function EmailBody({ templates, values, purpose, nhs }: Pick<Props, 'templates' | 'values' | 'purpose' | 'nhs'>) {
   const e = templates.email;
   return (
@@ -58,82 +56,23 @@ function EmailBody({ templates, values, purpose, nhs }: Pick<Props, 'templates' 
 }
 
 /**
- * What the patient sees: a text in the Messages app on an iPhone, or the branded email in a
- * desktop mail window or the iPhone Mail app (recall-v2-design.md 5).
+ * What the patient sees: a text in the Messages app on an iPhone, or the branded email in
+ * the iPhone Mail app (recall-v2-design.md 5).
  */
 export function MessagePreview(p: Props) {
   if (p.channel !== 'email') {
     return <SmsPreview {...p} />;
   }
 
-  const e = p.templates.email;
   return (
     <figure className="cx-pv cx-pv--email">
-      <figcaption className="cx-pv__bar">
-        <span className="cx-pv__cap">
-          In {p.who.label.split(',')[0]}’s inbox <span className="cx-pv__muted">· layout, logo and footer are Healthya’s</span>
-        </span>
-        <span className="cx-pv__toggle" role="group" aria-label="Preview size">
-          {(['desktop', 'mobile'] as const).map((d) => (
-            <button key={d} type="button" aria-pressed={p.device === d} className={p.device === d ? 'is-on' : ''} onClick={() => p.onDevice(d)}>
-              <Icon name={d === 'desktop' ? 'computer' : 'mobile-notch'} size={13} /> {d === 'desktop' ? 'Desktop' : 'Mobile'}
-            </button>
-          ))}
-        </span>
+      <figcaption className="cx-pv__cap">
+        In {p.who.label.split(',')[0]}’s inbox <span className="cx-pv__muted">· layout, logo and footer are Healthya’s</span>
       </figcaption>
-
       <div className="cx-pv__stage">
-        {p.device === 'desktop' ? (
-          <div className="cx-win">
-            <div className="cx-win__chrome" aria-hidden="true">
-              <span className="cx-win__dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="cx-win__title">Inbox</span>
-            </div>
-            <div className="cx-win__body">
-              <aside className="cx-win__list" aria-hidden="true">
-                <div className="cx-win__item is-on">
-                  <strong>{PHARMACY.name}</strong>
-                  <span className="cx-win__subj">{merge(e.subject, p.values)}</span>
-                  <span className="cx-win__prev">{merge(e.preview, p.values)}</span>
-                </div>
-                <div className="cx-win__item is-ghost">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <div className="cx-win__item is-ghost">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-              </aside>
-              <div className="cx-win__read">
-                <div className="cx-win__meta">
-                  <span className="cx-win__subject">{merge(e.subject, p.values)}</span>
-                  <span className="cx-win__from">
-                    <span className="cx-win__avatar">RP</span>
-                    <span>
-                      <strong>{PHARMACY.name}</strong> &lt;{PHARMACY.email}&gt;
-                      <br />
-                      <span className="cx-pv__muted">To: {p.who.fullName}</span>
-                    </span>
-                  </span>
-                </div>
-                <div className="cx-win__mailbg">
-                  <EmailBody templates={p.templates} values={p.values} purpose={p.purpose} nhs={p.nhs} />
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <IPhone label={`Email on a phone: ${merge(e.subject, p.values)}`}>
-            <MobileMail {...p} />
-          </IPhone>
-        )}
+        <IPhone label={`Email on a phone: ${merge(p.templates.email.subject, p.values)}`}>
+          <MobileMail {...p} />
+        </IPhone>
       </div>
     </figure>
   );

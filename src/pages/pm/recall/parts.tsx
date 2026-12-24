@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
+import { List, ListItem } from '@astryxdesign/core/List';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import type { RecallCampaign, RecallData } from '../../../types/contract';
 import { Modal } from '../../../components/astryx/Modal';
@@ -90,17 +91,12 @@ export function HistoryModal({ data, c, onClose }: { data: RecallData; c?: Recal
       {rows.length === 0 ? (
         <p className="cx-rv__muted">Nothing yet. Every send, pause and restart is listed here.</p>
       ) : (
-        <ol className="cx-rv__history">
-          {rows.map((h, i) => (
-            <li key={`${h.at}-${i}`}>
-              <span className="cx-num">{fmtDayTime(h.at)}</span>
-              <span>
-                {!c && h.campaignId && <strong>{data.campaigns.find((x) => x.id === h.campaignId)?.name}: </strong>}
-                {h.text}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <List density="balanced" hasDividers aria-label="What Recall did, newest first">
+          {rows.map((h, i) => {
+            const of = !c && h.campaignId ? data.campaigns.find((x) => x.id === h.campaignId)?.name : undefined;
+            return <ListItem key={`${h.at}-${i}`} label={h.text} description={<span className="cx-num">{fmtDayTime(h.at)}{of ? ` · ${of}` : ''}</span>} />;
+          })}
+        </List>
       )}
     </Modal>
   );

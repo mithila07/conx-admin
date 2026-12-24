@@ -1,6 +1,7 @@
-import { useOutletContext, useNavigate } from 'react-router-dom';
+import { Link, useOutletContext, useNavigate } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import type { FreeSlots, PmHome } from '../../../types/contract';
 import { SummaryTile } from '../../../components/patients/bits';
 import { Icon } from '../../../components/ui/Icon';
@@ -11,7 +12,7 @@ import { openInvite } from '../../../lib/inviteSheet';
 import { AUTO_AT, goingOut, liveFor, plainService, spentThisMonth, thisWeek, totalMoney, waiting, whatsappOn } from '../../../lib/recall';
 import { useMock } from '../../../lib/useMock';
 import type { PmContext } from '../PmLayout';
-import { BudgetActions, RowLink, pause } from './parts';
+import { BudgetActions, pause } from './parts';
 import { ActionRow, RecallPage, firstName, fmtDay, useRecall, type Recall } from './shared';
 
 /** Seasons that start on a date (month, day), and the service each one is for. */
@@ -105,22 +106,32 @@ export function ThisWeek() {
             <Button label="Invite patients due now" variant="secondary" size="sm" onClick={() => openInvite()} />
           </div>
         ) : (
-          <ul className="cx-rv__plan">
-            {plan.map((p, i) => (
-              <li key={`${p.at}-${p.campaignId}`}>
-                <span className="cx-rv__day">
-                  {(i === 0 || plan[i - 1].at.slice(0, 10) !== p.at.slice(0, 10)) && new Date(p.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })}
-                </span>
-                <strong className="cx-num">{plural(p.patients, 'patient')}</strong>
-                <span className="cx-rv__what">
-                  <RowLink to={`/pm/recall/invites/${p.campaignId}`}>{p.campaign.name}</RowLink>
-                  <span>{p.automatic ? 'automatic' : `set by ${firstName(p.campaign.createdBy)}`}</span>
-                </span>
-                <span className="cx-num">{formatMoney(p.costGbp)}</span>
-                <MoreMenu label={`More for ${p.campaign.name}`} variant="ghost" items={[{ label: 'Pause this invite', icon: <Icon name="pause" size={14} />, onClick: () => pause(r, p.campaign) }]} />
-              </li>
-            ))}
-          </ul>
+          <div className="cx-ptable__wrap">
+            <Table aria-label="Invites going out in the next 7 days" hasHover verticalAlign="middle">
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell scope="col">Day</TableHeaderCell>
+                  <TableHeaderCell scope="col">Invite</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="cx-table__num">Patients</TableHeaderCell>
+                  <TableHeaderCell scope="col">Set by</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="cx-table__num">Cost</TableHeaderCell>
+                  <TableHeaderCell scope="col"><span className="cx-visually-hidden">More actions</span></TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {plan.map((p) => (
+                  <TableRow key={`${p.at}-${p.campaignId}`}>
+                    <TableCell className="cx-num">{new Date(p.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</TableCell>
+                    <TableCell><Link to={`/pm/recall/invites/${p.campaignId}`} className="cx-ptable__name">{p.campaign.name}</Link></TableCell>
+                    <TableCell className="cx-table__num"><span className="cx-num">{formatCount(p.patients)}</span></TableCell>
+                    <TableCell>{p.automatic ? 'Automatic' : firstName(p.campaign.createdBy)}</TableCell>
+                    <TableCell className="cx-table__num"><span className="cx-num">{formatMoney(p.costGbp)}</span></TableCell>
+                    <TableCell className="cx-table__num"><MoreMenu label={`More for ${p.campaign.name}`} variant="ghost" items={[{ label: 'Pause this invite', icon: <Icon name="pause" size={14} />, onClick: () => pause(r, p.campaign) }]} /></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </section>
 

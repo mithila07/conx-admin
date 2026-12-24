@@ -1,8 +1,10 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { Icon } from '../../../components/ui/Icon';
-import { Skeleton } from '../../../components/ui/States';
+import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { formatCount } from '../../../lib/format';
 import { openInvite, recallToast } from '../../../lib/inviteSheet';
 import { archiveList } from '../../../lib/recall';
@@ -16,10 +18,10 @@ export function ReadyMade({ onPick }: { onPick?: (id: string) => void }) {
     <ul className="cx-rv__ready">
       {READY_MADE.map((t) => (
         <li key={t.id}>
-          <button type="button" onClick={() => (onPick ? onPick(t.id) : navigate(`/pm/recall/lists/new?start=${t.id}`))}>
-            <strong>{t.name}</strong>
-            <span>{t.why}</span>
-          </button>
+          <ClickableCard label={`${t.name}. ${t.why}`} height="100%" onClick={() => (onPick ? onPick(t.id) : navigate(`/pm/recall/lists/new?start=${t.id}`))}>
+            <span className="cx-rv__readyname">{t.name}</span>
+            <span className="cx-rv__muted">{t.why}</span>
+          </ClickableCard>
         </li>
       ))}
     </ul>
@@ -41,27 +43,48 @@ export function ListsPage() {
         {r.state === 'loading' ? (
           <Skeleton height={140} />
         ) : lists.length === 0 ? (
-          <p className="cx-rv__muted">Your saved lists will show here.</p>
+          <EmptyView icon="list" title="No saved lists yet" body="Start from a ready-made list, or make your own." compact />
         ) : (
-          <ul className="cx-rv__rows">
-            {lists.map((l) => {
-              const n = countList(l.questions, l.purpose, r.data!);
-              return (
-                <li key={l.id} className="cx-rv__row">
-                  <div className="cx-rv__rowtext">
-                    <strong>{l.name}</strong> <PurposeTag purpose={l.purpose} />
-                    <span>{l.questions.length ? `Patients who ${l.questions.map((q) => sentence(q, r.services)).join(', ')}` : 'Draft: no questions yet'}</span>
-                    <span className="cx-num">{formatCount(n.count)} match · {formatCount(n.reachable)} can be reached · made by {firstName(l.createdBy)}</span>
-                  </div>
-                  <div className="cx-rv__rowact">
-                    <Button label="Invite" aria-label={`Invite ${l.name}`} variant="primary" size="sm" isDisabled={!l.questions.length} onClick={() => openInvite({ list: l.id })} />
-                    <Button label="Edit" aria-label={`Edit ${l.name}`} variant="secondary" size="sm" onClick={() => navigate(`/pm/recall/lists/${l.id}`)} />
-                    <MoreMenu label={`More for ${l.name}`} variant="ghost" items={[{ label: 'Remove from your lists', icon: <Icon name="box" size={14} />, onClick: () => { archiveList(l.id, true); recallToast(`${l.name} removed. Invites already sent aren’t affected.`); } }]} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="cx-ptable__wrap">
+            <Table aria-label="Your saved lists" hasHover verticalAlign="top">
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell scope="col">List</TableHeaderCell>
+                  <TableHeaderCell scope="col">For</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="cx-table__num">Patients</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="cx-table__num">Can be reached</TableHeaderCell>
+                  <TableHeaderCell scope="col">Made by</TableHeaderCell>
+                  <TableHeaderCell scope="col">Next step</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {lists.map((l) => {
+                  const n = countList(l.questions, l.purpose, r.data!);
+                  return (
+                    <TableRow key={l.id}>
+                      <TableCell>
+                        <span className="cx-ptable__cell">
+                          <Link to={`/pm/recall/lists/${l.id}`} className="cx-ptable__name">{l.name}</Link>
+                          <span className="cx-ptable__sub cx-rv__wrap">{l.questions.length ? `Patients who ${l.questions.map((q) => sentence(q, r.services)).join(', ')}` : 'Draft: no questions yet'}</span>
+                        </span>
+                      </TableCell>
+                      <TableCell><PurposeTag purpose={l.purpose} /></TableCell>
+                      <TableCell className="cx-table__num"><span className="cx-num">{formatCount(n.count)}</span></TableCell>
+                      <TableCell className="cx-table__num"><span className="cx-num">{formatCount(n.reachable)}</span></TableCell>
+                      <TableCell>{firstName(l.createdBy)}</TableCell>
+                      <TableCell>
+                        <span className="cx-rv__rowact">
+                          <Button label="Invite" aria-label={`Invite ${l.name}`} variant="primary" size="sm" isDisabled={!l.questions.length} onClick={() => openInvite({ list: l.id })} />
+                          <Button label="Edit" aria-label={`Edit ${l.name}`} variant="secondary" size="sm" onClick={() => navigate(`/pm/recall/lists/${l.id}`)} />
+                          <MoreMenu label={`More for ${l.name}`} variant="ghost" items={[{ label: 'Remove from your lists', icon: <Icon name="box" size={14} />, onClick: () => { archiveList(l.id, true); recallToast(`${l.name} removed. Invites already sent aren’t affected.`); } }]} />
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </section>
     </RecallPage>

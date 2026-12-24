@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { useLocation, useOutletContext } from 'react-router-dom';
 import { Tab, TabList } from '@astryxdesign/core';
+import { Badge } from '@astryxdesign/core/Badge';
 import { PageHeader } from '../../../components/shell/PageHeader';
 import { EmptyView, ErrorView, SampleDataNote } from '../../../components/ui/States';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
@@ -88,7 +89,7 @@ export function RecallPage({ r, title, actions, children, empty }: { r: Recall; 
 }
 
 export function PurposeTag({ purpose }: { purpose: RecallPurpose }) {
-  return <span className={`cx-rv__tag is-${purpose}`}>{PURPOSE[purpose].label}</span>;
+  return <Badge variant="neutral" label={PURPOSE[purpose].label} className={`cx-rv__tag is-${purpose}`} />;
 }
 
 /** A row with what it is on the left and its buttons on the right. */

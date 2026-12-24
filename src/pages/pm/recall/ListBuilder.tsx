@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer';
+import { FieldStatus } from '@astryxdesign/core/FieldStatus';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { Selector } from '@astryxdesign/core/Selector';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import type { ListQuestion, PatientsPage, RecallPurpose, ServiceSetting } from '../../../types/contract';
 import { Modal } from '../../../components/astryx/Modal';
 import { SearchInput } from '../../../components/astryx/SearchInput';
-import { errorStatus } from '../../../components/astryx/status';
 import { Icon } from '../../../components/ui/Icon';
 import { ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { recallActive } from '../../../lib/addons';
@@ -153,7 +158,7 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
             <RadioListItem value="care" label="A health reminder" description="For care patients are due" />
             <RadioListItem value="offer" label="A special offer" description="Goes only to patients who said yes to offers" />
           </RadioList>
-          {removed && <p className="cx-rv__note" role="status">{removed}</p>}
+          {removed && <Banner status="warning" title={removed} />}
 
           {purpose && (
             <>
@@ -188,17 +193,17 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
           ) : (
             <>
               <p className="cx-lb__count"><strong className="cx-num">{formatCount(n.count)}</strong> {n.count === 1 ? 'patient matches' : 'patients match'}</p>
-              <ul className="cx-rv__kv">
-                <li><span>Can be reached</span><strong className="cx-num">{formatCount(n.reachable)}</strong></li>
-                <li className="is-sub"><span>by email</span><span className="cx-num">{formatCount(n.email)}</span></li>
-                {n.whatsapp > 0 && <li className="is-sub"><span>by WhatsApp</span><span className="cx-num">{formatCount(n.whatsapp)}</span></li>}
-                <li className="is-sub"><span>by text only</span><span className="cx-num">{formatCount(n.sms)}</span></li>
-                <li><span>{purpose === 'offer' ? 'No contact, or no yes to offers' : 'Can’t be reached'}</span><span className="cx-num">{formatCount(n.none)}</span></li>
-              </ul>
+              <MetadataList aria-label="How they can be reached" label={{ position: 'start', width: 170 }}>
+                <MetadataListItem label="Can be reached"><strong className="cx-num">{formatCount(n.reachable)}</strong></MetadataListItem>
+                <MetadataListItem label="By email"><span className="cx-num">{formatCount(n.email)}</span></MetadataListItem>
+                {n.whatsapp > 0 && <MetadataListItem label="By WhatsApp"><span className="cx-num">{formatCount(n.whatsapp)}</span></MetadataListItem>}
+                <MetadataListItem label="By text"><span className="cx-num">{formatCount(n.sms)}</span></MetadataListItem>
+                <MetadataListItem label={purpose === 'offer' ? 'No contact, or no yes to offers' : 'Can’t be reached'}><span className="cx-num">{formatCount(n.none)}</span></MetadataListItem>
+              </MetadataList>
               {n.none > 0 && <Link className="cx-link cx-lb__extra" to="/pm/recall/contacts?show=all">Fix contacts</Link>}
               <ul className="cx-lb__ages" aria-label="Ages">
                 {n.ages.map((a) => (
-                  <li key={a.label}><span>{a.label}</span><i aria-hidden="true"><b style={{ width: `${(a.n / Math.max(1, ...n.ages.map((x) => x.n))) * 100}%` }} /></i><span className="cx-num">{formatCount(a.n)}</span></li>
+                  <li key={a.label}><span>{a.label}</span><ProgressBar label={`Aged ${a.label}`} isLabelHidden value={a.n} max={Math.max(1, ...n.ages.map((x) => x.n))} /><span className="cx-num">{formatCount(a.n)}</span></li>
                 ))}
               </ul>
               <p className="cx-num">
@@ -252,19 +257,13 @@ function Library({ purpose, qs, full, onAdd }: { purpose: RecallPurpose | null; 
       {GROUPS.filter((g) => found.some((x) => x.group === g)).map((g) => (
         <div key={g} className="cx-lb__group">
           <h3>{g}{g === 'Medicines' && <Icon name="lock" size={12} />}</h3>
-          <ul>
+          <List density="compact" aria-label={g}>
             {found.filter((x) => x.group === g).map((x) => {
               const why = purpose ? whyNot(x, purpose, qs) : null;
-              return (
-                <li key={x.key}>
-                  <button type="button" disabled={!purpose || full || !!why} onClick={() => onAdd(x.key)}>
-                    <span>{x.name}</span>
-                    {why ? <small>{why}</small> : <Icon name="plus" size={12} />}
-                  </button>
-                </li>
-              );
+              const off = !purpose || full || !!why;
+              return <ListItem key={x.key} label={x.name} description={why ? <span className="cx-lb__why">{why}</span> : undefined} isDisabled={off} endContent={off ? undefined : <Icon name="plus" size={12} />} onClick={() => onAdd(x.key)} />;
             })}
-          </ul>
+          </List>
           {g === 'Contact' && purpose === 'offer' && <p className="cx-rv__muted">Said yes to offers: always applied.</p>}
         </div>
       ))}
@@ -277,7 +276,6 @@ function Sentence({ q, error, services, onChange, onRemove }: { q: ListQuestion;
   const offered = useMemo(() => services.filter((s) => s.offered).map((s) => ({ value: s.id, label: s.name })), [services]);
   if (!d) return null;
   const set = (b: Blank, v: string | number) => onChange({ ...q.values, [b.id]: v });
-  const status = errorStatus(error ?? undefined);
   return (
     <li className={`cx-lb__q ${error ? 'is-bad' : ''}`}>
       <div className="cx-lb__words">
@@ -290,7 +288,7 @@ function Sentence({ q, error, services, onChange, onRemove }: { q: ListQuestion;
         })}
       </div>
       <Button label={`Remove ${d.name.toLowerCase()}`} isIconOnly variant="ghost" size="sm" icon={<Icon name="cross-small" size={16} />} onClick={onRemove} />
-      {error && <p className="cx-rv__err" role="alert">{status?.message ?? error}</p>}
+      {error && <FieldStatus type="error" message={error} />}
     </li>
   );
 }
@@ -302,16 +300,26 @@ function SeeList({ branchId, qs, n, onClose }: { branchId: string; qs: ListQuest
   const rows = (patients.data?.rows ?? []).filter((p) => !p.isTest && ages.every((a) => p.age >= Number(a.values.from) && p.age <= Number(a.values.to))).slice(0, Math.min(20, n.count));
   return (
     <Modal isOpen onClose={onClose} title={`${formatCount(n.count)} patients`} subtitle={`Showing the first ${rows.length}`} footer={<Button label="Close" variant="secondary" onClick={onClose} />}>
-      <ul className="cx-lb__see">
-        {rows.map((p) => (
-          <li key={p.id}>
-            <strong>{p.name}</strong>
-            <span className="cx-num">{p.age}</span>
-            <span className="cx-num">{p.lastVisit ? `Last visit ${fmtDay(p.lastVisit.date)}` : 'No visit yet'}</span>
-            <span>{p.email ? 'Email' : p.mobile ? 'Text' : 'Can’t be reached'}</span>
-          </li>
-        ))}
-      </ul>
+      <Table aria-label="Patients who match">
+        <TableHeader>
+          <TableRow isHeaderRow>
+            <TableHeaderCell scope="col">Patient</TableHeaderCell>
+            <TableHeaderCell scope="col" className="cx-table__num">Age</TableHeaderCell>
+            <TableHeaderCell scope="col">Last visit</TableHeaderCell>
+            <TableHeaderCell scope="col">Reached by</TableHeaderCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((p) => (
+            <TableRow key={p.id}>
+              <TableCell><strong>{p.name}</strong></TableCell>
+              <TableCell className="cx-table__num"><span className="cx-num">{p.age}</span></TableCell>
+              <TableCell className="cx-num">{p.lastVisit ? fmtDay(p.lastVisit.date) : 'No visit yet'}</TableCell>
+              <TableCell>{p.email ? 'Email' : p.mobile ? 'Text' : 'Can’t be reached'}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </Modal>
   );
 }

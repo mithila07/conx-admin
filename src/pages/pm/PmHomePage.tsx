@@ -13,7 +13,7 @@ import { SetupChecklist } from '../../components/data/SetupChecklist';
 import { GoalsAndStreak, type WeekMark } from '../../components/data/GoalsAndStreak';
 import { MilestoneShelf } from '../../components/data/MilestoneShelf';
 import { ProductBar } from '../../components/data/ProductBar';
-import { recallState, sickNotesActive } from '../../lib/addons';
+import { recallActive, recallState, sickNotesActive } from '../../lib/addons';
 import { withRecall, withSickNotes } from '../../lib/products';
 import { MoneySummary } from '../../components/data/MoneySummary';
 import { FreeSlots } from '../../components/data/FreeSlots';
@@ -29,6 +29,7 @@ import { sampleBranches } from '../../lib/sample';
 import type { PmContext } from './PmLayout';
 import { Patients, TeamGoals } from './PmPeople';
 import { ContactsToFix, PatientsToInvite, RecallThisWeek } from './PmRecall';
+import { inToday } from '../../lib/recall';
 import { useRecall } from './recall/shared';
 
 import './pmhome.css';
@@ -107,6 +108,7 @@ export function PmHomePage() {
   const [daysOverride, setDaysOverride] = useState<number | null>(null);
   const { state, data: raw, retry } = useMock<PmHome>('pm-home', `${branchId}|${period.period.preset}|${period.period.from}`);
   const recall = useRecall();
+  const recallRow = recallActive() && recall.state !== 'error' && recall.state !== 'empty';
 
   const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
   const autoFill = useSetting<RecallSettings>('recall', branchId).saved?.fillQuiet ?? false;
@@ -200,7 +202,8 @@ export function PmHomePage() {
           <ServiceHistory services={state === 'empty' ? [] : (data?.incomeByService ?? [])} weeks={data?.serviceWeeks ?? []} state={loading ? 'loading' : 'ready'} />
         </Cell>
 
-        <Cell span="5" i={i++}>
+        {/* Patients and the two Recall cards share one row and one height; without Recall it is two cards */}
+        <Cell span={recallRow ? '4' : '5'} i={i++}>
           <Patients
             loading={loading}
             patients={data && state === 'empty' ? { ...data.patients, newCount: 0, returningCount: 0, sources: [] } : data?.patients}
@@ -208,9 +211,21 @@ export function PmHomePage() {
           />
         </Cell>
 
-        <Cell span="7" i={i++}>
+        <Cell span={recallRow ? '4' : '7'} i={i++}>
           <PatientsToInvite r={recall} loading={loading || recall.state === 'loading'} isEmpty={state === 'empty'} />
         </Cell>
+
+        {recallRow && (
+          <Cell span="4" i={i++}>
+            <RecallThisWeek r={recall} />
+          </Cell>
+        )}
+
+        {recallRow && inToday(recall.data) > 0 && (
+          <Cell span="12" i={i++}>
+            <ContactsToFix r={recall} />
+          </Cell>
+        )}
 
         {/* Do these now (the four recover items, each with its £ and a button), then the team and money goals, beside the ConX value and group cards */}
         <Cell span="7" i={i++} className="cx-pm__stack">
@@ -232,7 +247,6 @@ export function PmHomePage() {
             allClearNote="Orders not paid, unfinished notes and no-shows to rebook appear here, with their £."
             limit={Infinity}
           />
-          <ContactsToFix r={recall} />
           <TeamGoals loading={loading} goals={state === 'empty' ? [] : (data?.teamGoals ?? [])} periodLabel={periodLabel} />
           <div className="cx-pm__goals">
             <GoalsAndStreak
@@ -246,7 +260,6 @@ export function PmHomePage() {
         </Cell>
 
         <Cell span="5" i={i++} className="cx-pm__stack">
-          <RecallThisWeek r={recall} />
           <ConxValue loading={loading} value={data?.conxValue} periodLabel={periodLabel} />
           <AgainstGroup loading={loading} group={data?.group} periodLabel={periodLabel} />
         </Cell>

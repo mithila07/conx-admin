@@ -288,8 +288,7 @@
   gap: calc(12 * var(--pt));
   padding: calc(8 * var(--pt)) calc(16 * var(--pt)) 0;
 }
-.cx-mmail__avatar,
-.cx-win__avatar {
+.cx-mmail__avatar {
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -303,11 +302,6 @@
   height: calc(40 * var(--pt));
   font-size: calc(15 * var(--pt));
   letter-spacing: calc(0.4 * var(--pt));
-}
-.cx-win__avatar {
-  width: 2.2rem;
-  height: 2.2rem;
-  font-size: 0.8rem;
 }
 .cx-mmail__from {
   flex: 1;

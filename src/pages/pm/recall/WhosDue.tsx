@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { Basis } from '../../../components/ui/Money';
@@ -70,10 +72,10 @@ export function WhosDue() {
                       return (
                         <TableRow key={o.serviceId} className={o.offered ? '' : 'is-off'}>
                           <TableCell>
-                            <button type="button" className="cx-rv__svc" onClick={() => setOpen(o.serviceId)} aria-haspopup="dialog">
-                              <strong>{o.name}</strong>
-                              <span>{o.rule}</span>
-                            </button>
+                            <span className="cx-ptable__cell">
+                              <Button label={o.name} variant="ghost" size="sm" className="cx-rv__open" onClick={() => setOpen(o.serviceId)} aria-haspopup="dialog" />
+                              <span className="cx-ptable__sub cx-rv__wrap">{o.rule}</span>
+                            </span>
                           </TableCell>
                           <TableCell className="cx-table__num"><span className="cx-num">{formatCount(o.dueNow)}</span></TableCell>
                           <TableCell className="cx-table__num">
@@ -113,11 +115,11 @@ function ServiceDrawer({ r, o, onClose }: { r: Recall; o: OpportunityRow; onClos
               <h3 className="cx-inv__h"><span className="cx-num">{formatCount(o.canInvite)}</span> of {formatCount(o.dueNow)} can be invited</h3>
               <PurposeTag purpose={o.purpose} />
             </div>
-            <ul className="cx-rv__kv">
+            <MetadataList aria-label="Left out" label={{ position: 'start', width: 240 }}>
               {o.leftOut.map((x) => (
-                <li key={x.label}><span>{x.label}</span><span className="cx-num">{formatCount(x.n)}</span></li>
+                <MetadataListItem key={x.label} label={x.label}><span className="cx-num">{formatCount(x.n)}</span></MetadataListItem>
               ))}
-            </ul>
+            </MetadataList>
             <Button label="See who" variant="secondary" size="sm" onClick={() => navigate(to)} />
           </section>
           <section>
@@ -125,16 +127,11 @@ function ServiceDrawer({ r, o, onClose }: { r: Recall; o: OpportunityRow; onClos
             {past.length === 0 ? (
               <p className="cx-rv__muted">No invites for this service yet.</p>
             ) : (
-              <ul className="cx-rv__rows">
+              <List density="balanced" hasDividers>
                 {past.map((c) => (
-                  <li key={c.id} className="cx-rv__row">
-                    <div className="cx-rv__rowtext">
-                      <RowLink to={`/pm/recall/invites/${c.id}`}>{c.name}</RowLink>
-                      <span className="cx-num">Started {fmtDay(c.createdAt)} · invited {formatCount(c.sent)} · booked {c.booked} · {formatMoney(c.attended * c.priceGbp)}</span>
-                    </div>
-                  </li>
+                  <ListItem key={c.id} label={c.name} href={`/pm/recall/invites/${c.id}`} description={<span className="cx-num">Started {fmtDay(c.createdAt)} · invited {formatCount(c.sent)} · booked {c.booked} · {formatMoney(c.attended * c.priceGbp)}</span>} />
                 ))}
-              </ul>
+              </List>
             )}
           </section>
           <SettingsLink to={`services/${o.serviceId}#follow-up`} reason="When patients are due back">{o.name}</SettingsLink>

@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import type { ContactTask } from '../../../types/contract';
+import { FieldStatus } from '@astryxdesign/core/FieldStatus';
 import { Modal } from '../../../components/astryx/Modal';
+import { SavedViews } from '../../../components/patients/Tabs';
 import { SearchInput } from '../../../components/astryx/SearchInput';
 import { errorStatus } from '../../../components/astryx/status';
 import { Icon } from '../../../components/ui/Icon';
-import { Skeleton } from '../../../components/ui/States';
+import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { formatCount } from '../../../lib/format';
 import { recallToast } from '../../../lib/inviteSheet';
 import { askByEmail, fixContact, inToday, logRecall, useRecallChanges } from '../../../lib/recall';
@@ -64,37 +67,56 @@ export function ContactsPage() {
           </ul>
         )}
       </section>
-      <section className="cx-pt__card" aria-label="Patients to fix">
-        <div className="cx-rv__bar">
-          <div className="cx-rv__chips" role="group" aria-label="Show">
-            {([['today', 'In today', inToday(d)], ['week', 'This week', d?.contacts.thisWeek ?? 0], ['all', 'All', (d?.contacts.missing ?? 0) + (d?.contacts.checking ?? 0)]] as const).map(([id, label, n]) => (
-              <button key={id} type="button" aria-pressed={show === id} className={`cx-rv__chip ${show === id ? 'is-on' : ''}`} onClick={() => setParams({ show: id }, { replace: true })}>
-                {label} <span className="cx-num">{loading ? '' : formatCount(n)}</span>
-              </button>
-            ))}
+      <section className="cx-pt__card cx-pt__list" aria-label="Patients to fix">
+        <SavedViews
+          label="Show"
+          controls="rv-contacts"
+          current={show}
+          onChange={(id) => setParams({ show: id }, { replace: true })}
+          items={[
+            { id: 'today', label: 'In today', count: loading ? undefined : inToday(d) },
+            { id: 'week', label: 'This week', count: d?.contacts.thisWeek },
+            { id: 'all', label: 'All', count: d ? d.contacts.missing + d.contacts.checking : undefined },
+          ]}
+        />
+        <div id="rv-contacts" role="tabpanel" aria-label="Patients to fix" className="cx-pt__panel">
+          <div className="cx-rv__find">
+            <SearchInput label="Find a patient" placeholder="Find a patient" value={q} onChange={setQ} />
           </div>
-          <SearchInput label="Find a patient" placeholder="Find a patient" value={q} onChange={setQ} />
-        </div>
-        {loading ? (
-          <Skeleton height={260} />
-        ) : rows.length === 0 ? (
-          <p className="cx-rv__muted">{q ? `No one called “${q}” here.` : 'Everyone can be reached. Nice.'}</p>
+        {!loading && rows.length === 0 ? (
+          <EmptyView icon={q ? 'search' : 'check'} title={q ? `No one called “${q}” here` : 'Everyone can be reached'} body={q ? 'Try another name.' : 'Patients show here when a mobile, email or consent is missing.'} compact />
         ) : (
           <>
-            <ul className="cx-rv__contacts">
-              <li className="cx-rv__contactshead" aria-hidden="true"><span>Patient</span><span>Missing</span><span>Visit</span><span /></li>
-              {rows.map((t) => (
-                <li key={t.id}>
-                  <strong>{t.name}</strong>
-                  <span>{t.missing.map((m, i) => (i ? MISSING[m].toLowerCase() : MISSING[m])).join(', ')}</span>
-                  <span className="cx-num">{visit(t)}</span>
-                  <span className="cx-rv__rowact">{action(t)}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="cx-ptable__wrap" aria-busy={loading}>
+              <Table aria-label="Patients to fix" hasHover verticalAlign="middle">
+                <TableHeader>
+                  <TableRow isHeaderRow>
+                    <TableHeaderCell scope="col">Patient</TableHeaderCell>
+                    <TableHeaderCell scope="col">Missing</TableHeaderCell>
+                    <TableHeaderCell scope="col">Visit</TableHeaderCell>
+                    <TableHeaderCell scope="col">Next step</TableHeaderCell>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loading
+                    ? [0, 1, 2, 3, 4, 5].map((i) => (
+                        <TableRow key={i}>{[120, 100, 90, 110].map((w, j) => <TableCell key={j}><Skeleton width={w} height={14} /></TableCell>)}</TableRow>
+                      ))
+                    : rows.map((t) => (
+                        <TableRow key={t.id}>
+                          <TableCell>{t.patientId ? <Link to={`/pm/patients/${t.patientId}`} className="cx-ptable__name">{t.name}</Link> : <strong>{t.name}</strong>}</TableCell>
+                          <TableCell>{t.missing.map((m, i) => (i ? MISSING[m].toLowerCase() : MISSING[m])).join(', ')}</TableCell>
+                          <TableCell className="cx-num">{visit(t)}</TableCell>
+                          <TableCell>{action(t)}</TableCell>
+                        </TableRow>
+                      ))}
+                </TableBody>
+              </Table>
+            </div>
             {rows.length < total && !q && <p className="cx-rv__muted cx-num">Showing {rows.length} of {formatCount(total)}, soonest or most recent visit first.</p>}
           </>
         )}
+        </div>
       </section>
       {asking && <AskForm t={asking} now={r.now} onClose={() => setAsking(null)} />}
     </RecallPage>
@@ -140,7 +162,7 @@ function AskForm({ t, now, onClose }: { t: ContactTask; now: Date; onClose: () =
         <TextInput label="Email" value={email} inputMode="email" onChange={setEmail} status={errorStatus(emailErr)} />
         {(m || !t.missing.includes('mobile')) && <CheckboxInput label="WhatsApp is fine" description="Ask: “Can we message you on WhatsApp instead of by text?”" value={whatsapp} onChange={(on) => setWhatsapp(on)} />}
         <CheckboxInput label="Agrees to offers" description={`Read this out: “${CONSENT.text}”`} value={offers} onChange={(on) => setOffers(on)} />
-        {tried && !needsContact && !offers && <p className="cx-rv__err" role="alert">Tick this if they agree, or close without saving.</p>}
+        {tried && !needsContact && !offers && <FieldStatus type="error" message="Tick this if they agree, or close without saving." />}
         <p className="cx-rv__muted">Saved to their record with your name, the time and wording {CONSENT.version}, in person.</p>
       </div>
     </Modal>

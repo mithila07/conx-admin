@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Selector } from '@astryxdesign/core/Selector';
@@ -108,8 +110,6 @@ function Preview({ r, channels, templates, serviceId, purpose, times }: { r: Rec
         senderName={r.settings?.senderName ?? 'Riverside'}
         purpose={purpose}
         nhs={o?.funding === 'nhs'}
-        device="mobile"
-        onDevice={() => {}}
       />
     </div>
   );
@@ -334,14 +334,13 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
                 <strong className="cx-num">{formatCount(total)}</strong> {total === 1 ? 'patient' : 'patients'} can be invited <PurposeTag purpose={purpose} />
               </p>
               {out > 0 && (
-                <details>
-                  <summary><span className="cx-num">{formatCount(out)}</span> left out · See why</summary>
-                  <ul>
+                <Collapsible defaultIsOpen={false} chevronPosition="start" trigger={<span className="cx-num">{formatCount(out)} left out: see why</span>}>
+                  <MetadataList aria-label="Left out" label={{ position: 'start', width: 260 }}>
                     {leftOut.map((x) => (
-                      <li key={x.label}><span>{x.label}</span><span className="cx-num">{formatCount(x.n)}</span></li>
+                      <MetadataListItem key={x.label} label={x.label}><span className="cx-num">{formatCount(x.n)}</span></MetadataListItem>
                     ))}
-                  </ul>
-                </details>
+                  </MetadataList>
+                </Collapsible>
               )}
               {canPace && free > 0 && <CheckboxInput label={`Invite ${free} now (your free slots), the rest as slots open`} value={pace} onChange={(on) => { setPace(on); onTouch(); }} />}
               {free === 0 && (
@@ -493,12 +492,12 @@ function ReviewForm({ r, c, onClose }: { r: Recall; c: RecallCampaign; onClose: 
     <>
       <div className="cx-inv__body">
         <Banner status="info" title={`${c.createdBy} is asking you to approve this`} description={`${c.approval?.reason ?? 'Needs your OK'}. Asked ${fmtDayTime(c.approval?.at ?? c.createdAt)}.`} />
-        <dl className="cx-inv__facts">
-          <div><dt>Who</dt><dd className="cx-num">{plural(patients, 'patient')}: {list ? list.name : row ? `due ${row.name}` : c.name} <PurposeTag purpose={c.purpose} /></dd></div>
-          <div><dt>Free slots, next 14 days</dt><dd className="cx-num">{free}{patients > free && ` for ${patients} patients, so some may not find a time`}</dd></div>
-          <div><dt>When</dt><dd>{automatic ? 'Automatically, as people become due' : later ? fmtDayTime(later) : 'As soon as you approve'}</dd></div>
-          <div><dt>Cost</dt><dd className="cx-num">About {formatMoney(cost)}: {sentWords(split)}. Email is free. This month: {formatMoney(spent)}{r.settings!.spendCapGbp !== null ? ` of your ${formatMoney(r.settings!.spendCapGbp)} budget` : ''}.</dd></div>
-        </dl>
+        <MetadataList aria-label="About this invite" label={{ position: 'start', width: 176 }}>
+          <MetadataListItem label="Who"><span className="cx-num">{plural(patients, 'patient')}: {list ? list.name : row ? `due ${row.name}` : c.name} <PurposeTag purpose={c.purpose} /></span></MetadataListItem>
+          <MetadataListItem label="Free slots, next 14 days"><span className="cx-num">{free}{patients > free && ` for ${patients} patients, so some may not find a time`}</span></MetadataListItem>
+          <MetadataListItem label="When">{automatic ? 'Automatically, as people become due' : later ? fmtDayTime(later) : 'As soon as you approve'}</MetadataListItem>
+          <MetadataListItem label="Cost"><span className="cx-num">About {formatMoney(cost)}: {sentWords(split)}. Email is free. This month: {formatMoney(spent)}{r.settings!.spendCapGbp !== null ? ` of your ${formatMoney(r.settings!.spendCapGbp)} budget` : ''}.</span></MetadataListItem>
+        </MetadataList>
         <Preview r={r} channels={inOrder(c.channels)} templates={words} serviceId={c.serviceId} purpose={c.purpose} />
         {back && <TextArea label={`Note to ${firstName(c.createdBy)}`} rows={3} value={note} onChange={setNote} status={errorStatus(tried && !note.trim() ? 'Say what to change.' : undefined)} />}
       </div>
