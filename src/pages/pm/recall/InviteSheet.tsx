@@ -209,7 +209,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
   const past = w === 'date' && new Date(`${date}T${time}:00`) <= r.now;
   const why = !canSendInvites() ? 'You don’t have “Send invites” permission' : n > APPROVAL_OVER ? `More than ${APPROVAL_OVER} patients` : over ? 'Over this month’s budget' : null;
   const already = row && w === 'auto' ? data.campaigns.find((c) => c.serviceId === row.serviceId && c.status === 'always-on') : undefined;
-  const problem = !chosen ? 'Choose who to invite.' : total === 0 ? 'No one can be invited right now.' : free === 0 ? 'There are no free slots in the next 14 days. Add hours first.' : ((channels.includes('sms') ? smsError && `Text: ${smsError}` : null) ?? (channels.includes('email') && emailBad ? 'Check the email wording.' : past ? 'Choose a time that hasn’t passed.' : already ? 'This service is already sending automatically.' : null));
+  const problem = !chosen ? 'Choose who to invite.' : total === 0 ? 'No one can be invited right now.' : free === 0 ? 'There are no available appointments in the next 14 days. Add hours first.' : ((channels.includes('sms') ? smsError && `Text: ${smsError}` : null) ?? (channels.includes('email') && emailBad ? 'Check the email wording.' : past ? 'Choose a time that hasn’t passed.' : already ? 'This service is already sending automatically.' : null));
 
   const insert = (f: string) => {
     onTouch();
@@ -243,7 +243,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
       onClose('Asked for approval. Nothing is sent until it’s approved.');
     } else if (w === 'auto') {
       save('always-on');
-      onClose('On. Patients are invited each day at ${AUTO_AT} as they become due.');
+      onClose(`On. Patients are invited each day at ${AUTO_AT} as they become due.`);
     } else if (w === 'date') {
       save('scheduled');
       onClose(`Set for ${fmtDayTime(`${date}T${time}:00`)}.`);
@@ -278,7 +278,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
               <p>
                 <strong>{intro}</strong>
                 {row && <span>Due because: {row.rule.replace(/^./, (c) => c.toLowerCase())}</span>}
-                {timesText && <span>For your empty slots on {timesText}</span>}
+                {timesText && <span>For your available appointments on {timesText}</span>}
               </p>
               {!from && !source && <Button label="Change" variant="secondary" size="sm" onClick={() => setCollapsed(false)} />}
             </div>
@@ -304,7 +304,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
                           value={o.serviceId}
                           label={o.name}
                           description={o.rule}
-                          endContent={<span className="cx-inv__n cx-num">{live?.status === 'always-on' ? 'Sending automatically · ' : ''}<strong>{formatCount(o.canInvite)}</strong> can be invited · {o.freeSlots.fortnight} free slots</span>}
+                          endContent={<span className="cx-inv__n cx-num">{live?.status === 'always-on' ? 'Sending automatically · ' : ''}<strong>{formatCount(o.canInvite)}</strong> can be invited · {o.freeSlots.fortnight} available appointments</span>}
                         />
                       );
                     })}
@@ -342,10 +342,10 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
                   </MetadataList>
                 </Collapsible>
               )}
-              {canPace && free > 0 && <CheckboxInput label={`Invite ${free} now (your free slots), the rest as slots open`} value={pace} onChange={(on) => { setPace(on); onTouch(); }} />}
+              {canPace && free > 0 && <CheckboxInput label={`Invite ${free} now (your available appointments), the rest as more open`} value={pace} onChange={(on) => { setPace(on); onTouch(); }} />}
               {free === 0 && (
                 <p>
-                  No free slots in the next 14 days. <Button label="Add hours first" variant="secondary" size="sm" onClick={() => { onClose(); navigate('/pm/appointments?view=rota'); }} />
+                  No available appointments in the next 14 days. <Button label="Add hours first" variant="secondary" size="sm" onClick={() => { onClose(); navigate('/pm/appointments?view=rota'); }} />
                 </p>
               )}
             </div>
@@ -403,8 +403,8 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
         <section aria-labelledby="sh-3">
           <h3 id="sh-3" className="cx-inv__h">When</h3>
           <RadioList label="When to send" isLabelHidden value={w} onChange={(v) => { setWhen(v as typeof when); onTouch(); }}>
-            <RadioListItem value="now" label="Send now" description="Spread so bookings fit your free slots" />
-            {canAuto ? <RadioListItem value="auto" label="Send automatically as people become due" description={`Each day at ${AUTO_AT}. Waits while the service has fewer than ${AUTO_MIN_SLOTS} free slots`} /> : null}
+            <RadioListItem value="now" label="Send now" description="Spread so bookings fit your available appointments" />
+            {canAuto ? <RadioListItem value="auto" label="Send automatically as people become due" description={`Each day at ${AUTO_AT}. Waits while the service has fewer than ${AUTO_MIN_SLOTS} available appointments`} /> : null}
             <RadioListItem value="date" label="On a date" />
           </RadioList>
           {w === 'date' && (
@@ -494,7 +494,7 @@ function ReviewForm({ r, c, onClose }: { r: Recall; c: RecallCampaign; onClose: 
         <Banner status="info" title={`${c.createdBy} is asking you to approve this`} description={`${c.approval?.reason ?? 'Needs your OK'}. Asked ${fmtDayTime(c.approval?.at ?? c.createdAt)}.`} />
         <MetadataList aria-label="About this invite" label={{ position: 'start', width: 176 }}>
           <MetadataListItem label="Who"><span className="cx-num">{plural(patients, 'patient')}: {list ? list.name : row ? `due ${row.name}` : c.name} <PurposeTag purpose={c.purpose} /></span></MetadataListItem>
-          <MetadataListItem label="Free slots, next 14 days"><span className="cx-num">{free}{patients > free && ` for ${patients} patients, so some may not find a time`}</span></MetadataListItem>
+          <MetadataListItem label="Available appointments, next 14 days"><span className="cx-num">{free}{patients > free && ` for ${patients} patients, so some may not find a time`}</span></MetadataListItem>
           <MetadataListItem label="When">{automatic ? 'Automatically, as people become due' : later ? fmtDayTime(later) : 'As soon as you approve'}</MetadataListItem>
           <MetadataListItem label="Cost"><span className="cx-num">About {formatMoney(cost)}: {sentWords(split)}. Email is free. This month: {formatMoney(spent)}{r.settings!.spendCapGbp !== null ? ` of your ${formatMoney(r.settings!.spendCapGbp)} budget` : ''}.</span></MetadataListItem>
         </MetadataList>

@@ -53,7 +53,7 @@ export function WhosDue() {
                   <TableHeaderCell scope="col">Service</TableHeaderCell>
                   <TableHeaderCell scope="col" className="cx-table__num">Due</TableHeaderCell>
                   <TableHeaderCell scope="col" className="cx-table__num">Can invite</TableHeaderCell>
-                  <TableHeaderCell scope="col" className="cx-table__num">Free slots (14 days)</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="cx-table__num">Available appointments (14 days)</TableHeaderCell>
                   <TableHeaderCell scope="col">So far this month</TableHeaderCell>
                   <TableHeaderCell scope="col"><span className="cx-visually-hidden">What to do</span></TableHeaderCell>
                 </TableRow>

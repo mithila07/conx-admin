@@ -32,7 +32,7 @@ function worthALook(r: Recall, free: FreeSlots | undefined, go: (to: string) => 
     const q = fillInvite(free)!;
     if (r.settings?.fillQuiet)
       out.push({ id: 'quiet', text: `${free.quietest.label} is quiet, so Recall will invite ${plural(Math.min(free.quietest.free, free.fill.due), 'patient')} due ${free.fill.service} at the next ${AUTO_AT} send.`, action: 'Change this', run: () => go('/pm/settings/recall') });
-    else out.push({ id: 'quiet', text: `${free.quietest.label} is quiet: ${free.quietest.free} empty slots, and ${free.fill.due} patients are due ${free.fill.service}.`, action: 'Invite patients to these times', run: () => openInvite(q) });
+    else out.push({ id: 'quiet', text: `${free.quietest.label} is quiet: ${free.quietest.free} available appointments, and ${free.fill.due} patients are due ${free.fill.service}.`, action: 'Invite patients to these times', run: () => openInvite(q) });
   }
   for (const c of d.campaigns) {
     if (c.status === 'finished' && c.followUp.notBooked >= 20 && !c.followedUp && c.reminderIfNotBookedDays === null)

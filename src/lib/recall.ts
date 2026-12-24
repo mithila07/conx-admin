@@ -239,7 +239,7 @@ export function defaultTemplates(purpose: RecallPurpose, service: string, repeat
     return {
       sms: { body: `${body.replace('’', "'")}${s}` },
       whatsapp,
-      email: { subject: 'Your next appointment at {pharmacy}', preview: 'Choose a time that suits you.', heading: 'Time to book your next appointment', body: 'Hi {first name},\n\nIt’s time to book your next appointment at {pharmacy}. The next free slot is {next free date}.', button: 'Book a time' },
+      email: { subject: 'Your next appointment at {pharmacy}', preview: 'Choose a time that suits you.', heading: 'Time to book your next appointment', body: 'Hi {first name},\n\nIt’s time to book your next appointment at {pharmacy}. The next available appointment is {next free date}.', button: 'Book a time' },
     };
   }
   if (opts?.again) {
@@ -254,9 +254,9 @@ export function defaultTemplates(purpose: RecallPurpose, service: string, repeat
     whatsapp,
     email: {
       subject: purpose === 'care' ? `Your ${service} is due` : `${service[0].toUpperCase()}${service.slice(1)} at {pharmacy}`,
-      preview: purpose === 'care' ? 'Book a time that suits you. The next free slot is {next free date}.' : 'Book online in a minute. The next free slot is {next free date}.',
+      preview: purpose === 'care' ? 'Book a time that suits you. The next available appointment is {next free date}.' : 'Book online in a minute. The next available appointment is {next free date}.',
       heading: purpose === 'care' || repeat ? `Time for your ${service}` : `${service[0].toUpperCase()}${service.slice(1)}, now at {pharmacy}`,
-      body: `Hi {first name},\n\n${purpose === 'care' || repeat ? `You’re due your ${service}${purpose === 'offer' ? ', for {price}' : ''}.` : `{pharmacy} now offers ${service}, for {price}.`} It takes about 15 minutes, and the next free slot is {next free date}.\n\nIf you’ve already had it elsewhere, tap “Not for me” on the booking page and we won’t remind you again.`,
+      body: `Hi {first name},\n\n${purpose === 'care' || repeat ? `You’re due your ${service}${purpose === 'offer' ? ', for {price}' : ''}.` : `{pharmacy} now offers ${service}, for {price}.`} It takes about 15 minutes, and the next available appointment is {next free date}.\n\nIf you’ve already had it elsewhere, tap “Not for me” on the booking page and we won’t remind you again.`,
       button: 'Book a time',
     },
   };

@@ -96,7 +96,7 @@ function InviteRow({ r, c, onHistory }: { r: Recall; c: RecallCampaign; onHistor
     : `Sent ${fmtDay(c.when.at)} by ${firstName(c.createdBy)} · ${how}`;
   const m = campaignMoney(c);
   const sent = c.sent > 0;
-  const to = c.status === 'needs-approval' ? `To ${plural(c.approval?.patients ?? 0, 'patient')}. ${c.approval?.reason}` : c.status === 'scheduled' && c.slotsFor ? `To ${plural(c.slotsFor, 'patient')}, one for each free slot` : c.status === 'draft' && c.approval?.note ? `Sent back: ${c.approval.note}` : sent && c.slotsFor ? `Booked ${c.booked} of ${c.slotsFor} free slots` : null;
+  const to = c.status === 'needs-approval' ? `To ${plural(c.approval?.patients ?? 0, 'patient')}. ${c.approval?.reason}` : c.status === 'scheduled' && c.slotsFor ? `To ${plural(c.slotsFor, 'patient')}, one for each available appointment` : c.status === 'draft' && c.approval?.note ? `Sent back: ${c.approval.note}` : sent && c.slotsFor ? `Booked ${c.booked} of ${c.slotsFor} available appointments` : null;
   return (
     <TableRow>
       <TableCell>

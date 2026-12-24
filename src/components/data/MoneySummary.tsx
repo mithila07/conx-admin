@@ -57,7 +57,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
   if (state === 'loading' || (state === 'ready' && !money)) {
     return (
       <section className="cx-money">
-        <LoadingRegion label="money this week">
+        <LoadingRegion label="this week’s money">
           <Skeleton width="30%" height={16} />
           <div className="cx-money__figures">
             {[0, 1, 2, 3].map((k) => (
@@ -77,7 +77,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
   if (state === 'error') {
     return (
       <section className="cx-money">
-        <ErrorView what="Money this week" onRetry={onRetry} />
+        <ErrorView what="This week" onRetry={onRetry} />
       </section>
     );
   }
@@ -85,7 +85,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
     return (
       <section className="cx-money" aria-labelledby="cx-money-title">
         <h2 className="cx-money__title" id="cx-money-title">
-          Money {inSentence(periodLabel)}
+          {periodLabel}
         </h2>
         <EmptyView
           icon="tags"
@@ -109,7 +109,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
       <div className="cx-money__head">
         <div>
           <h2 className="cx-money__title" id="cx-money-title">
-            Money {inSentence(periodLabel)}
+            {periodLabel}
           </h2>
           <p className="cx-money__sub">Your prices × what was delivered, compared with {earned.compareLabel}. Hover a £ to see how it was worked out.</p>
         </div>
@@ -201,11 +201,11 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
           <div className="cx-money__fig is-free">
             <span className="cx-money__label">
               <span className="cx-money__dot is-free" aria-hidden="true" />
-              Empty slots, next 7 days
+              Available appointments, next 7 days
             </span>
             <span className="cx-money__value">
               <NumberFlow className="cx-gbp cx-num" value={free.count} locales="en-GB" />
-              <span className="cx-money__prefix">still empty</span>
+              <span className="cx-money__prefix">still available</span>
             </span>
             {free.count !== free.lastWeek && (
               <span className={`cx-money__delta ${free.count > free.lastWeek ? 'is-critical' : 'is-success'}`}>
@@ -217,7 +217,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
               <Basis basis={free.basis} label={`About ${formatGbp(free.aboutGbp)} you could miss. How it was worked out`}>
                 <strong className="cx-num cx-money__miss">About {formatGbp(free.aboutGbp)}</strong>
               </Basis>{' '}
-              you'll miss if they stay empty
+              you'll miss if nobody books them
             </span>
             <a
               href="#free-slots"
@@ -272,7 +272,7 @@ function Week({ c, services, periodLabel }: { c: PmHome['consultations']; servic
     {
       key: 'saved',
       count: c.saved,
-      label: 'Completed and saved',
+      label: 'Completed',
       share: share(c.saved),
       note: 'Every consultation was saved',
       loss: c.unsaved

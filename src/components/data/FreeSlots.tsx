@@ -36,14 +36,14 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
   if (state === 'error') {
     return (
       <section className="cx-card cx-free" id="free-slots">
-        <ErrorView what="free slots" onRetry={onRetry} />
+        <ErrorView what="available appointments" onRetry={onRetry} />
       </section>
     );
   }
   if (state === 'loading' || !data) {
     return (
       <section className="cx-card cx-free" id="free-slots">
-        <LoadingRegion label="Free slots">
+        <LoadingRegion label="Available appointments">
           <Skeleton width="45%" height={22} />
           <div className="cx-free__days">
             {Array.from({ length: 7 }, (_, i) => (
@@ -59,7 +59,7 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
     return (
       <section className="cx-card cx-free" id="free-slots" aria-labelledby="cx-free-title">
         <h2 className="cx-card__title" id="cx-free-title">
-          Add your rota to see free slots
+          Add your rota to see available appointments
         </h2>
         <Button variant="secondary" size="sm" label="Open rota" onClick={() => navigate('/pm/appointments?view=rota')} />
       </section>
@@ -76,17 +76,17 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
       .slice(0, 2)
       .map((d) => d.date),
   );
-  const basis = `About: empty slots × what a booked slot earned you on average over the last 4 weeks (£${data.avgPerSlotGbp.toFixed(2)}). Not every slot will fill. Use it to see where the gaps are.`;
+  const basis = `About: available appointments × what a booked appointment earned you on average over the last 4 weeks (£${data.avgPerSlotGbp.toFixed(2)}). Not every appointment will fill. Use it to see where the gaps are.`;
 
   return (
     <section className="cx-card cx-free" id="free-slots" aria-labelledby="cx-free-title">
       <div className="cx-free__head">
         <h2 className="cx-card__title" id="cx-free-title">
           {few ? (
-            <>Nearly fully booked: only {free} {free === 1 ? 'slot' : 'slots'} left in the next 7 days</>
+            <>Nearly fully booked: only {free} {free === 1 ? 'appointment' : 'appointments'} left in the next 7 days</>
           ) : (
             <>
-              {free} slots still empty: about{' '}
+              {free} available appointments: about{' '}
               <Basis basis={basis} label={`About ${formatGbp(about)} you could miss. How it was worked out`}>
                 {formatGbp(about)}
               </Basis>{' '}
@@ -95,11 +95,11 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
           )}
         </h2>
         <p className="cx-card__subtitle">
-          Next 7 days · {data.free48h} go unused in the next 48 hours unless someone books
+          Next 7 days · {data.free48h} will go unused in the next 48 hours unless someone books
         </p>
       </div>
 
-      <ol className="cx-free__days" aria-label="Free slots by day, starting today">
+      <ol className="cx-free__days" aria-label="Available appointments by day, starting today">
         {data.days.map((d, i) => {
           const name = i === 0 ? 'Today' : dayName.format(at(d.date));
           const date = dayNum.format(at(d.date));
@@ -117,7 +117,7 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
               ) : (
                 <>
                   <span className="cx-free__big cx-num">{d.free === 0 ? 'Full' : d.free}</span>
-                  <span className="cx-free__sub">{d.free === 0 ? `${d.booked} booked` : `empty of ${total}`}</span>
+                  <span className="cx-free__sub">{d.free === 0 ? `${d.booked} booked` : `available of ${total}`}</span>
                   <span className="cx-free__track" aria-hidden="true">
                     <motion.span
                       className="cx-free__booked"
@@ -142,7 +142,7 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
                 <Link
                   to={`/pm/appointments?view=calendar&cal=day&date=${d.date}&free=1`}
                   className="cx-free__daybody"
-                  aria-label={`${name} ${date}: ${d.free} empty of ${total}${quiet.has(d.date) ? ', one of the quietest days' : ''}${d.noNames ? ', no names on the rota yet' : ''}. Open in the calendar`}
+                  aria-label={`${name} ${date}: ${d.free} available of ${total}${quiet.has(d.date) ? ', one of the quietest days' : ''}${d.noNames ? ', no names on the rota yet' : ''}. Open in the calendar`}
                 >
                   {inner}
                 </Link>
@@ -155,7 +155,7 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
       {!few && data.quietest && (
         <div className="cx-free__fill">
           <p>
-            <strong>{data.quietest.label} is wide open.</strong> <span className="cx-num">{data.quietest.free}</span> empty slots ·{' '}
+            <strong>{data.quietest.label} is wide open.</strong> <span className="cx-num">{data.quietest.free}</span> available appointments ·{' '}
             {data.fill ? (
               <>
                 <span className="cx-num">{data.fill.due}</span> patients are due {data.fill.service} and haven't booked

@@ -115,7 +115,7 @@ export function PatientsToInvite({ r, loading, isEmpty }: { r: Recall; loading: 
           <h2 className="cx-card__title" id="cx-recall-title">
             {!loading && rows.length > 0 ? <><span className="cx-num">{formatCount(people)}</span> patients are due, and no invite is going out to them</> : 'Patients to invite'}
           </h2>
-          <p className="cx-card__subtitle">What you could miss this week if these empty slots stay empty.</p>
+          <p className="cx-card__subtitle">What you could miss this week if nobody books these appointments.</p>
         </div>
       </div>
       {loading ? (
@@ -130,7 +130,7 @@ export function PatientsToInvite({ r, loading, isEmpty }: { r: Recall; loading: 
             <li key={o.serviceId} className={`cx-recall__row ${i === 0 ? 'is-top' : ''}`}>
               <span className="cx-recall__main">
                 <span className="cx-recall__name">{o.name}</span>
-                <span className="cx-recall__reason cx-num">{plural(o.canInvite, 'patient')} to invite, {plural(o.freeSlots.week, 'empty slot')}</span>
+                <span className="cx-recall__reason cx-num">{plural(o.canInvite, 'patient')} to invite, {plural(o.freeSlots.week, 'available appointment')}</span>
                 {atStake(o) > 0 && <span className="cx-recall__bar" aria-hidden="true"><span style={{ width: `${(atStake(o) / most) * 100}%` }} /></span>}
               </span>
               {atStake(o) > 0 && (
@@ -138,7 +138,7 @@ export function PatientsToInvite({ r, loading, isEmpty }: { r: Recall; loading: 
                   <span className="cx-recall__floor">up to</span>
                   <Basis
                     className="cx-recall__gbp cx-num"
-                    basis={`${Math.min(o.canInvite, o.freeSlots.week)} empty slots this week × your price of ${formatMoney(o.price)}, if every one is booked. Not every patient will book.`}
+                    basis={`${Math.min(o.canInvite, o.freeSlots.week)} available appointments this week × your price of ${formatMoney(o.price)}, if every one is booked. Not every patient will book.`}
                     label={`Up to ${formatGbp(atStake(o))} you could miss. How it was worked out`}
                   >
                     {formatGbp(atStake(o))}

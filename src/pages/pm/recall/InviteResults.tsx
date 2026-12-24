@@ -39,7 +39,7 @@ export function InviteResults() {
             </div>
             <p className="cx-rv__muted">{c.when.kind === 'always-on' ? `Sending automatically since ${fmtDay(c.createdAt)}` : `${c.sent ? 'Sent' : 'Set for'} ${fmtDayTime(c.when.at)}`} · {c.createdBy}</p>
             <Numbers c={c} large />
-            {c.slotsFor && c.sent > 0 ? <p className="cx-num cx-rv__slots">Booked {formatCount(c.booked)} of the {formatCount(c.slotsFor)} free slots it was sent for</p> : null}
+            {c.slotsFor && c.sent > 0 ? <p className="cx-num cx-rv__slots">Booked {formatCount(c.booked)} of the {formatCount(c.slotsFor)} available appointments it was sent for</p> : null}
             <div className="cx-rv__cardact">
               {c.status === 'paused' && c.pausedBy === 'budget' && <BudgetActions r={r} c={c} />}
               {f?.can && <Button label={f.label} variant="primary" onClick={f.open} />}

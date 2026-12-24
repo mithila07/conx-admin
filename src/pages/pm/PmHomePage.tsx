@@ -186,7 +186,7 @@ export function PmHomePage() {
                     count: freeSlotsValue(freeSlots).free,
                     aboutGbp: freeSlotsValue(freeSlots).about,
                     lastWeek: freeSlots.lastWeekFree,
-                    basis: `About: empty slots × what a booked slot earned you on average over the last 4 weeks (£${freeSlots.avgPerSlotGbp.toFixed(2)}). Not every slot will fill.`,
+                    basis: `About: available appointments × what a booked appointment earned you on average over the last 4 weeks (£${freeSlots.avgPerSlotGbp.toFixed(2)}). Not every appointment will fill.`,
                   }
                 : undefined
             }

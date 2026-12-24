@@ -353,7 +353,7 @@ export function AppointmentsPage() {
               }
             />
             <SummaryTile
-              label="Free slots"
+              label="Available appointments"
               loading={loading}
               value={
                 <>
@@ -444,7 +444,7 @@ export function AppointmentsPage() {
                     ) : (
                       <Selector label="Clinician" isLabelHidden value={who} onChange={(v: string) => set({ who: v })} options={columns.map((c) => ({ value: c.id, label: c.name }))} width="14rem" />
                     )}
-                    <Button label={highlightFree ? 'Hide free slots' : 'Show free slots'} variant="secondary" size="sm" onClick={() => set({ free: highlightFree ? null : '1' })} />
+                    <Button label={highlightFree ? 'Hide available appointments' : 'Show available appointments'} variant="secondary" size="sm" onClick={() => set({ free: highlightFree ? null : '1' })} />
                     <Button label="Add unavailability" variant="secondary" size="sm" icon={<Icon name="calendar-xmark" size={12} />} onClick={() => setDialog('add-away')} />
                   </div>
                 </div>
@@ -482,7 +482,7 @@ export function AppointmentsPage() {
                     onDay={(d) => set({ cal: 'day', date: d })}
                   />
                 )}
-                {!loading && calMode === 'week' && <p className="cx-ap__note">Choose a day to see each clinician side by side and book free slots.</p>}
+                {!loading && calMode === 'week' && <p className="cx-ap__note">Choose a day to see each clinician side by side and book available appointments.</p>}
               </div>
             )}
 
@@ -689,7 +689,7 @@ export function AppointmentsPage() {
 
       <footer className="cx-pt__footer">
         <SampleDataNote>
-          <span>Sample data for design review. All names and figures are made up. Free slots are worked out from the rota, opening hours and bookings. Refunds are for online payments only.</span>
+          <span>Sample data for design review. All names and figures are made up. Available appointments are worked out from the rota, opening hours and bookings. Refunds are for online payments only.</span>
         </SampleDataNote>
       </footer>
 

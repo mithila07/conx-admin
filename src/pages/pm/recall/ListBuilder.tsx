@@ -207,7 +207,7 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
                 ))}
               </ul>
               <p className="cx-num">
-                {fit && !fit.offered ? `${fit.name} isn’t offered here yet` : <>Free slots{fit ? ` for ${plainService(fit.name)}` : ''}, next 14 days: <strong>{fit?.freeSlots.fortnight ?? data.freeSlots.fortnight}</strong></>}
+                {fit && !fit.offered ? `${fit.name} isn’t offered here yet` : <>Available appointments{fit ? ` for ${plainService(fit.name)}` : ''}, next 14 days: <strong>{fit?.freeSlots.fortnight ?? data.freeSlots.fortnight}</strong></>}
               </p>
               <p className="cx-rv__muted cx-lb__extra">Patient data from {fmtTime(data.asOf)} today</p>
               <Button label={`See the ${formatCount(n.count)}`} variant="secondary" isDisabled={n.count === 0} onClick={() => { setSee(true); if (usesMedicines) logRecall({ at: r.now.toISOString(), campaignId: null, text: `Aisha Patel opened a list using medicines data: ${name}` }); }} />

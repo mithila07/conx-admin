@@ -61,13 +61,13 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
               Texts and WhatsApp messages due between {v.quiet.from} and {v.quiet.to} wait until {v.quiet.to}. Emails can go at any time.
             </p>
             <p className="cx-set__help">
-              Automatic invites go at {AUTO_AT} each day. If a service has fewer than {AUTO_MIN_SLOTS} free slots, they wait and start again on their own.
+              Automatic invites go at {AUTO_AT} each day. If a service has fewer than {AUTO_MIN_SLOTS} available appointments, they wait and start again on their own.
             </p>
           </Block>
 
-          <Block heading="Quiet times" help="Recall can invite patients who are due when a morning or afternoon has 6 or more empty slots.">
+          <Block heading="Quiet times" help="Recall can invite patients who are due when a morning or afternoon has 6 or more available appointments.">
             <Switch label="Fill quiet times automatically" value={v.fillQuiet} onChange={(on) => (on ? setAsking(true) : s.set((x) => ({ ...x, fillQuiet: false })))} />
-            <p className="cx-set__help">{v.fillQuiet ? `On. Recall invites one patient for each empty slot at the next ${AUTO_AT} send.` : 'Off. Recall suggests it on Home and This week, and waits for you.'}</p>
+            <p className="cx-set__help">{v.fillQuiet ? `On. Recall invites one patient for each available appointment at the next ${AUTO_AT} send.` : 'Off. Recall suggests it on Home and This week, and waits for you.'}</p>
           </Block>
 
           <Block heading="When an invite needs your OK" help="These rules are the same for every pharmacy. The invite waits on This week until you approve it.">
