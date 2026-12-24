@@ -24,6 +24,17 @@
   font-weight: var(--conx-weight-semibold);
   line-height: 1.35;
 }
+.cx-rv__headrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-200);
+}
+.cx-rv .cx-rv__headrow > .cx-rv__h + * {
+  margin-top: 0;
+}
+.cx-rv .cx-rv__headrow + *,
 .cx-rv .cx-rv__h + * {
   margin-top: var(--conx-space-300);
 }

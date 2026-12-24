@@ -3,7 +3,9 @@ import { useLocation, useOutletContext } from 'react-router-dom';
 import { Tab, TabList } from '@astryxdesign/core';
 import { Badge } from '@astryxdesign/core/Badge';
 import { PageHeader } from '../../../components/shell/PageHeader';
-import { EmptyView, ErrorView, SampleDataNote } from '../../../components/ui/States';
+import { Icon } from '../../../components/ui/Icon';
+import { formatCount } from '../../../lib/format';
+import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import type { RecallData, RecallPurpose, RecallSettings, ServiceSetting } from '../../../types/contract';
 import { recallActive } from '../../../lib/addons';
@@ -99,6 +101,19 @@ export function ActionRow({ children, actions }: { children: ReactNode; actions:
       <div className="cx-rv__rowtext">{children}</div>
       <div className="cx-rv__rowact">{actions}</div>
     </li>
+  );
+}
+
+/** "3,412 ready, 640 missing something, 58 need checking". On Contacts to fix and on Patients. */
+export function ReachList({ r }: { r: Recall }) {
+  const c = r.data?.contacts;
+  if (!c) return <Skeleton width="70%" height={20} />;
+  return (
+    <ul className="cx-rv__reach cx-num">
+      <li className="is-ready"><Icon name="check" size={14} /><strong>{formatCount(c.ready)}</strong> ready</li>
+      <li className="is-missing"><Icon name="triangle-warning" size={14} /><strong>{formatCount(c.missing)}</strong> missing something</li>
+      <li className="is-check"><Icon name="search" size={14} /><strong>{formatCount(c.checking)}</strong> need checking</li>
+    </ul>
   );
 }
 

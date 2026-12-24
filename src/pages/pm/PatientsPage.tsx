@@ -2,6 +2,8 @@ import { openInvite } from '../../lib/inviteSheet';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
+import { DueTable } from './recall/WhosDue';
+import { ReachList, useRecallFor } from './recall/shared';
 import { recallActive } from '../../lib/addons';
 import { kindOf } from '../../lib/recall';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
@@ -17,7 +19,7 @@ import { AddPatientModal } from '../../components/patients/AddPatient';
 import { FilterBar, type FilterDef, type FilterValue } from '../../components/patients/FilterBar';
 import { SavedViews } from '../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../components/patients/bits';
-import { formatValue, getDelta, plural } from '../../lib/format';
+import { formatCount, formatValue, getDelta, plural } from '../../lib/format';
 import {
   ACCOUNT,
   CONX_URL,
@@ -35,8 +37,9 @@ import {
   sortForView,
   usePatientStore,
   type LastVisitFilter,
+  fmtDateTime,
 } from '../../lib/patients';
-import { PRESET_LABELS, formatRange, inSentence } from '../../lib/period';
+import { inSentence, periodWords } from '../../lib/period';
 import { pmUser, sampleBranches } from '../../lib/sample';
 import { useMock } from '../../lib/useMock';
 import { usePagePeriod } from '../../lib/usePagePeriod';
@@ -71,7 +74,8 @@ export function PatientsPage() {
   const [toast, setToast] = useState<ToastData | null>(null);
 
   const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? data?.branch.name ?? 'This branch';
-  const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
+  const { thisLabel: periodLabel, lastLabel } = periodWords(period.period);
+  const recall = useRecallFor(branchId);
   const loading = state === 'loading';
   const all = useMemo(() => (data && state === 'ready' ? forBranch(applyStore(data.rows, store), branchId) : []), [data, state, store, branchId]);
 
@@ -190,7 +194,7 @@ export function PatientsPage() {
   const recallOn = recallActive();
   const delta = (id: string) => {
     const m = metric(id);
-    const d = m ? getDelta(m) : null;
+    const d = m ? getDelta({ ...m, compareLabel: lastLabel }) : null;
     return d ? (
       <span className={`cx-ptile__delta is-${d.tone}`}>
         <Icon name={d.direction === 'up' ? 'arrow-trend-up' : d.direction === 'down' ? 'arrow-trend-down' : 'minus-small'} size={13} />
@@ -219,7 +223,7 @@ export function PatientsPage() {
     <div className="cx-pt">
       <PageHeader
         title="Patients"
-        subtitle={loading || state !== 'ready' ? branch : `${branch} · ${plural(all.length, 'patient')}`}
+        subtitle={loading || state !== 'ready' ? branch : `${formatCount(all.filter((r) => r.registered).length)} registered with you (PMR) · ${formatCount(metric('active')?.value ?? 0)} used a service in 12 months · PMR last synced ${fmtDateTime(data!.pmrLastSyncedAt)}`}
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'this-month', 'last-30']} compareOptions={['previous-period']} />}
         actions={
           <>
@@ -289,6 +293,29 @@ export function PatientsPage() {
               }
             />
           </div>
+
+          {recallOn && recall.state !== 'error' && recall.state !== 'empty' && (
+            <>
+              <section className="cx-pt__card cx-rv" aria-labelledby="cx-pt-reach">
+                <div className="cx-rv__headrow">
+                  <h2 id="cx-pt-reach" className="cx-rv__h">Can we reach your patients?</h2>
+                  <Link to="/pm/recall/contacts" className="cx-link">
+                    Contacts to fix <Icon name="arrow-right" size={12} />
+                  </Link>
+                </div>
+                <ReachList r={recall} />
+              </section>
+              <section className="cx-pt__card cx-rv" aria-labelledby="cx-pt-due">
+                <div className="cx-rv__headrow">
+                  <h2 id="cx-pt-due" className="cx-rv__h">Patients you could invite</h2>
+                  <Link to="/pm/recall/due" className="cx-link">
+                    See all in Recall <Icon name="arrow-right" size={12} />
+                  </Link>
+                </div>
+                <DueTable r={recall} preview={3} />
+              </section>
+            </>
+          )}
 
           <section className="cx-pt__card cx-pt__list" aria-label="Patient list">
             <SavedViews

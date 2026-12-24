@@ -291,6 +291,8 @@ export type PatientRow = {
 
 export type PatientsPage = {
   branch: { id: string; name: string };
+  /** When the pharmacy's own system (PMR) last sent its patients to ConX. */
+  pmrLastSyncedAt: string;
   total: number;
   summary: Metric[];
   dueBackValueGbp: number; // EXTENSION: £ if everyone due back rebooks

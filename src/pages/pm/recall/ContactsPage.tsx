@@ -15,7 +15,7 @@ import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { formatCount } from '../../../lib/format';
 import { recallToast } from '../../../lib/inviteSheet';
 import { askByEmail, fixContact, inToday, logRecall, useRecallChanges } from '../../../lib/recall';
-import { RecallPage, fmtTime, useRecall } from './shared';
+import { ReachList, RecallPage, fmtTime, useRecall } from './shared';
 
 const MISSING: Record<ContactTask['missing'][number], string> = { mobile: 'Mobile', email: 'Email', offers: 'Agreed to offers', 'nhs-match': 'NHS details don’t match' };
 /** The exact words the patient agrees to. The version is saved with their answer (sample wording). */
@@ -57,15 +57,7 @@ export function ContactsPage() {
     <RecallPage r={r} title="Contacts to fix">
       <section className="cx-pt__card" aria-labelledby="rv-reach">
         <h2 id="rv-reach" className="cx-rv__h">Can we reach your patients?</h2>
-        {loading ? (
-          <Skeleton width="70%" height={20} />
-        ) : (
-          <ul className="cx-rv__reach cx-num">
-            <li className="is-ready"><Icon name="check" size={14} /><strong>{formatCount(d!.contacts.ready)}</strong> ready</li>
-            <li className="is-missing"><Icon name="triangle-warning" size={14} /><strong>{formatCount(d!.contacts.missing)}</strong> missing something</li>
-            <li className="is-check"><Icon name="search" size={14} /><strong>{formatCount(d!.contacts.checking)}</strong> need checking</li>
-          </ul>
-        )}
+        <ReachList r={r} />
       </section>
       <section className="cx-pt__card cx-pt__list" aria-label="Patients to fix">
         <SavedViews
