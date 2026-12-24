@@ -24,6 +24,7 @@
   font-weight: var(--conx-weight-semibold);
   line-height: 1.35;
 }
+.cx-rv__table .cx-table__num .cx-num { white-space: nowrap; }
 .cx-rv__headrow {
   display: flex;
   flex-wrap: wrap;
@@ -474,7 +475,9 @@
 }
 
 /* ---------- Astryx pieces, placed ---------- */
-.cx-rv__find { max-width: 20rem; margin-bottom: var(--conx-space-300); }
+.cx-rv__find { display: flex; align-items: center; justify-content: space-between; gap: var(--conx-space-300); margin-bottom: var(--conx-space-300); }
+.cx-rv__find > :first-child:not(:last-child) { flex: 0 1 20rem; }
+.cx-rv__find.is-end { justify-content: flex-end; }
 .cx-ptable__cell > .cx-rv__wrap { max-width: 26rem; overflow: visible; white-space: normal; }
 .cx-rv__badges { display: flex; flex-direction: column; align-items: flex-start; gap: var(--conx-space-150); }
 .cx-rv__readyname { display: block; font-size: var(--conx-text-lg); font-weight: var(--conx-weight-semibold); }

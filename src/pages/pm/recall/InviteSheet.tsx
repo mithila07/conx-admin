@@ -396,7 +396,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
               <>
                 <span>Insert:</span>
                 <Button label="Patient’s name" variant="secondary" size="sm" onClick={() => insert('first name')} />
-                <Button label="Next free times" variant="secondary" size="sm" onClick={() => insert('next free times')} />
+                {!sickNotes && <Button label="Next free times" variant="secondary" size="sm" onClick={() => insert('next free times')} />}
                 {on === 'sms' && <Button label="Booking link" variant="secondary" size="sm" onClick={() => insert('booking link')} />}
               </>
             )}

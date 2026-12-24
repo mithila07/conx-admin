@@ -10,6 +10,7 @@ import { Modal } from '../../../components/astryx/Modal';
 import { SavedViews } from '../../../components/patients/Tabs';
 import { SearchInput } from '../../../components/astryx/SearchInput';
 import { errorStatus } from '../../../components/astryx/status';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { formatCount } from '../../../lib/format';
@@ -74,6 +75,7 @@ export function ContactsPage() {
         <div id="rv-contacts" role="tabpanel" aria-label="Patients to fix" className="cx-pt__panel">
           <div className="cx-rv__find">
             <SearchInput label="Find a patient" placeholder="Find a patient" value={q} onChange={setQ} />
+            {!loading && rows.length > 0 && <ExportCsv list="Contacts to fix" head={['Patient', 'Missing', 'Visit']} rows={() => rows.map((t) => [t.name, t.missing.map((m) => MISSING[m]).join('; '), visit(t)])} />}
           </div>
         {!loading && rows.length === 0 ? (
           <EmptyView icon={q ? 'search' : 'check'} title={q ? `No one called “${q}” here` : 'Everyone can be reached'} body={q ? 'Try another name.' : 'Patients show here when a mobile, email or consent is missing.'} compact />

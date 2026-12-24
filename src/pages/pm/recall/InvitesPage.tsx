@@ -5,9 +5,10 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import type { RecallCampaign } from '../../../types/contract';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { SavedViews } from '../../../components/patients/Tabs';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { formatCount, formatMoney, plural } from '../../../lib/format';
-import { campaignMoney, channelWords } from '../../../lib/recall';
+import { CAMPAIGN_STATUS, campaignMoney, channelWords } from '../../../lib/recall';
 import { openInvite } from '../../../lib/inviteSheet';
 import { BudgetActions, HistoryModal, InviteMenu, InviteStatus, followUpFor, restart } from './parts';
 import { PurposeTag, RecallPage, firstName, fmtDay, fmtDayTime, useRecall, type Recall } from './shared';
@@ -51,6 +52,15 @@ export function InvitesPage({ create }: { create?: boolean }) {
           items={[{ id: 'all', label: 'All', has: null, warn: false }, ...FILTERS.map((x) => ({ ...x, warn: x.id === 'approval' }))].map((x) => ({ id: x.id, label: x.label, warn: x.warn, count: loading ? undefined : x.has ? all.filter((c) => x.has.includes(c.status)).length : all.length }))}
         />
         <div id="rv-invites" role="tabpanel" aria-label={f?.label ?? 'All'} className="cx-pt__panel">
+          {!loading && shown.length > 0 && (
+            <div className="cx-rv__find is-end">
+              <ExportCsv
+                list="Invites"
+                head={['Invite', 'Status', 'Invited', 'Booked', 'Came in', 'Cost (GBP)', 'Brought in (GBP)']}
+                rows={() => shown.map((c) => { const m = campaignMoney(c); return [c.name, CAMPAIGN_STATUS[c.status].label, c.sent, c.booked, c.attended, m.spentGbp.toFixed(2), m.earnedGbp.toFixed(2)]; })}
+              />
+            </div>
+          )}
           {!loading && shown.length === 0 ? (
             <EmptyView icon="paper-plane" title={f ? f.none : 'No invites yet'} body={f ? 'Other invites are under All.' : 'Start with who’s due.'} action={f ? undefined : <Button label="Who’s due" variant="secondary" onClick={() => navigate('/pm/recall/due')} />} compact />
           ) : (

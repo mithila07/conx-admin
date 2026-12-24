@@ -125,7 +125,7 @@
 .cx-ptile__delta {
   display: inline-flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: var(--conx-space-100);
 }
 .cx-ptile__delta.is-success { color: var(--conx-success-text); }
 .cx-ptile__delta.is-critical { color: var(--conx-critical-text); }
@@ -1222,5 +1222,6 @@
 }
 
 .cx-pt__viewhead .cx-pt__viewnote {
+  flex: 1 1 20rem;
   margin: 0;
 }

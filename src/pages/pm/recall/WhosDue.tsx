@@ -1,3 +1,4 @@
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
@@ -108,7 +109,16 @@ export function WhosDue() {
   return (
     <RecallPage r={r} title="Who’s due">
       <section className="cx-pt__card" aria-labelledby="rv-due">
-        <h2 id="rv-due" className="cx-rv__h">Patients you could invite</h2>
+        <div className="cx-rv__headrow">
+          <h2 id="rv-due" className="cx-rv__h">Patients you could invite</h2>
+          {!loading && r.rows.length > 0 && (
+            <ExportCsv
+              list="Who’s due"
+              head={['Service', 'Eligible or due', 'Patients', 'Can invite', 'Available appointments (14 days)', 'Could bring in, up to (GBP)']}
+              rows={() => r.rows.map((o) => [o.name, o.kind === 'eligible' ? 'Eligible' : 'Due', o.dueNow, o.canInvite, o.freeSlots.fortnight, o.bookableGbp.toFixed(2)])}
+            />
+          )}
+        </div>
         <p className="cx-rv__muted">Eligible means they meet the criteria. Due means it’s time to have it again. Most money you can book in the next 14 days first.</p>
         {!loading && r.rows.length === 0 ? (
           <EmptyView icon="calendar-clock" title="No one to invite right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />

@@ -13,6 +13,7 @@ import type { PatientRow, PatientViewId, PatientsPage as PatientsData } from '..
 import { StatusBadge } from '../../components/data/StatusBadge';
 import { PageHeader } from '../../components/shell/PageHeader';
 import { PeriodControl } from '../../components/shell/PeriodControl';
+import { ExportCsv } from '../../components/ui/ExportCsv';
 import { Icon } from '../../components/ui/Icon';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { AddPatientModal } from '../../components/patients/AddPatient';
@@ -353,6 +354,13 @@ export function PatientsPage() {
                       Recall can invite them for you <Icon name="arrow-right" size={11} />
                     </Link>
                   ))}
+                {!loading && rows.length > 0 && (
+                  <ExportCsv
+                    list="Patients"
+                    head={['Patient ID', 'Name', 'Age', 'Mobile', 'Email', 'Last visit', 'Last service', 'Visits', 'Lifetime spend (GBP)', 'Owes (GBP)', 'Account', 'EPS nomination']}
+                    rows={() => rows.map((r) => [r.id, r.name, r.age, r.mobile ?? '', r.email ?? '', r.lastVisit?.date.slice(0, 10) ?? '', r.lastVisit?.service ?? '', r.visits, r.lifetimeSpendGbp.toFixed(2), r.owesGbp.toFixed(2), ACCOUNT[r.account].label, NOMINATION[r.nomination]])}
+                  />
+                )}
               </div>
 
               {!loading && rows.length === 0 ? (

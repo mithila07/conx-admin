@@ -11,6 +11,7 @@ import { SavedViews } from '../../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../../components/patients/bits';
 import { PageHeader } from '../../../components/shell/PageHeader';
 import { PeriodControl } from '../../../components/shell/PeriodControl';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { Trend } from '../../../components/ui/Trend';
 import { openInvite } from '../../../lib/inviteSheet';
@@ -226,19 +227,28 @@ export function SickNotesPage() {
             <SavedViews label="Requests" controls="cx-sn-panel" current={view} onChange={(v) => update({ view: v === 'all' ? null : v })} items={NOTE_VIEWS.map((v) => ({ id: v.id, label: v.label, count: loading ? undefined : count(v.id), warn: v.warn }))} />
             <FilterBar search={params.get('q') ?? ''} onSearch={(v) => update({ q: v || null })} searchLabel="Search sick notes" searchPlaceholder="Search patient or request ref" filters={filters} onChange={onFilter} onClear={clear} resultLabel={loading ? undefined : plural(rows.length, 'request')} />
             <div id="cx-sn-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">
-                {meta.note}
-                {view !== 'in-progress' && ` Period: ${inSentence(thisLabel)}.`}{' '}
-                {view === 'declined' ? (
-                  <Link to="/pm/help/articles/how-sick-notes-work" className="cx-link">
-                    How sick notes work
-                  </Link>
-                ) : types.length > 0 && settings.value && types.some((t) => !offered.includes(t as never)) ? (
-                  <SettingsLink to="services/sick-notes#sn-types" reason="Why patients can’t ask for some types">
-                    Note types
-                  </SettingsLink>
-                ) : null}
-              </p>
+              <div className="cx-pt__viewhead">
+                <p className="cx-pt__viewnote">
+                  {meta.note}
+                  {view !== 'in-progress' && ` Period: ${inSentence(thisLabel)}.`}{' '}
+                  {view === 'declined' ? (
+                    <Link to="/pm/help/articles/how-sick-notes-work" className="cx-link">
+                      How sick notes work
+                    </Link>
+                  ) : types.length > 0 && settings.value && types.some((t) => !offered.includes(t as never)) ? (
+                    <SettingsLink to="services/sick-notes#sn-types" reason="Why patients can’t ask for some types">
+                      Note types
+                    </SettingsLink>
+                  ) : null}
+                </p>
+                {!loading && rows.length > 0 && (
+                  <ExportCsv
+                    list="Sick notes"
+                    head={['Request', 'Patient', 'Note type', 'From', 'To', 'Requested', 'Status', 'Paid (GBP)', 'Refunded (GBP)', 'Your income (GBP)']}
+                    rows={() => rows.map((r) => [r.ref, r.patient.name, NOTE_TYPE[r.type], (r.issued ?? r.requested).from, (r.issued ?? r.requested).to, r.requestedAt.replace('T', ' ').slice(0, 16), NOTE_STATUS[r.status].label, r.payment.paidGbp.toFixed(2), r.payment.refundedGbp.toFixed(2), r.incomeGbp === null ? '' : r.incomeGbp.toFixed(2)])}
+                  />
+                )}
+              </div>
               {!loading && rows.length === 0 ? (
                 <EmptyView icon={filtersOn ? 'search' : 'file-medical'} title={filtersOn ? 'No requests match' : view === 'in-progress' ? 'Nothing in progress' : `No requests ${inSentence(thisLabel)}`} body={filtersOn ? 'Try the request ref, or clear filters.' : 'Requests appear here when patients ask for a note on your website.'} action={filtersOn ? <Button label="Clear filters" variant="secondary" onClick={clear} /> : undefined} compact />
               ) : (

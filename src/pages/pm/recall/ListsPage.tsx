@@ -3,11 +3,12 @@ import { Button } from '@astryxdesign/core/Button';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { formatCount } from '../../../lib/format';
 import { openInvite, recallToast } from '../../../lib/inviteSheet';
-import { archiveList } from '../../../lib/recall';
+import { PURPOSE, archiveList } from '../../../lib/recall';
 import { READY_MADE, countList, sentence } from '../../../lib/recallLists';
 import { PurposeTag, RecallPage, firstName, useRecall } from './shared';
 
@@ -39,7 +40,16 @@ export function ListsPage() {
         <ReadyMade />
       </section>
       <section className="cx-pt__card" aria-labelledby="rv-saved">
-        <h2 id="rv-saved" className="cx-rv__h">Your saved lists</h2>
+        <div className="cx-rv__headrow">
+          <h2 id="rv-saved" className="cx-rv__h">Your saved lists</h2>
+          {r.data && lists.length > 0 && (
+            <ExportCsv
+              list="Saved patient lists"
+              head={['List', 'For', 'Patients', 'Can be reached', 'Made by']}
+              rows={() => lists.map((l) => { const n = countList(l.questions, l.purpose, r.data!); return [l.name, PURPOSE[l.purpose].label, n.count, n.reachable, l.createdBy]; })}
+            />
+          )}
+        </div>
         {r.state === 'loading' ? (
           <Skeleton height={140} />
         ) : lists.length === 0 ? (

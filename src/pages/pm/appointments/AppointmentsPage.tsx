@@ -21,12 +21,14 @@ import { SavedViews } from '../../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../../components/patients/bits';
 import { PageHeader } from '../../../components/shell/PageHeader';
 import { PeriodControl, type PeriodValue } from '../../../components/shell/PeriodControl';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { recallActive } from '../../../lib/addons';
-import { SettingsLink, rememberSettingsReturn, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
+import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
 import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel, recalledPeriod, rememberPeriod } from '../../../lib/period';
+import { rememberSettingsReturn } from '../../../lib/settingsReturn';
 import { shortestSlot } from '../../../lib/freeSlots';
 import {
   KIND,
@@ -552,6 +554,13 @@ export function AppointmentsPage() {
                           Recall can invite them to rebook <Icon name="arrow-right" size={11} />
                         </Link>
                       ))}
+                    {!loading && rows.length > 0 && (
+                      <ExportCsv
+                        list="Appointments"
+                        head={['Date', 'Time', 'Minutes', 'Booking', 'Patient', 'Service', 'Type', 'Clinician', 'Status', 'Payment', 'Price (GBP)']}
+                        rows={() => rows.map((a) => [a.start.slice(0, 10), a.start.slice(11, 16), a.lengthMins, a.ref, a.patient.name, a.service.name, KIND[a.type].label, a.clinician?.name ?? '', STATUS[a.status].label, paymentText(a).text, a.payment.priceGbp.toFixed(2)])}
+                      />
+                    )}
                   </div>
                   {view === 'refund-due' && rules.state === 'ready' && (!rules.value || rules.value.bands.length === 0) && <Banner status="warning" title="No refund rules set. Patients get nothing back." endContent={<SettingsLink to="refund-rules">Refund rules</SettingsLink>} />}
                   {!loading && rows.length === 0 ? (
@@ -876,6 +885,13 @@ function ByService({ all, offered, period, now, open }: { all: Appointment[]; of
     );
   return (
     <div className="cx-ptable__wrap">
+      <div className="cx-ap__tablemenu">
+        <ExportCsv
+          list="Appointments by service"
+          head={['Service', 'Total', 'Unassigned', 'Completed', 'Cancelled', 'No-show', 'Value (GBP)']}
+          rows={() => rows.map((r) => [r.name, r.total, r.unassigned, r.completed, r.cancelled, r.dna, r.value.toFixed(2)])}
+        />
+      </div>
       <Table aria-label="Appointments by service" verticalAlign="top" className="cx-btable">
         <TableHeader>
           <TableRow isHeaderRow>

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { RETURN, rememberSettingsReturn } from '../../lib/settingsReturn';
 import { Icon } from './Icon';
 import './settingslink.css';
 
-const RETURN = 'conx.settings.return';
 
 /**
  * A link to the setting that controls what's on screen: the settings icon, the setting's name,
@@ -25,11 +25,6 @@ export function SettingsLink({ to, children, reason, className = '' }: { /** Pat
       </Link>
     </span>
   );
-}
-
-/** For a button that goes to a setting: remember this page and scroll position first, as SettingsLink does. */
-export function rememberSettingsReturn(path: string) {
-  sessionStorage.setItem(RETURN, JSON.stringify({ path, y: window.scrollY }));
 }
 
 /** On a page reached by Exit settings: back to the same scroll position, once the page has drawn. */

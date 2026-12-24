@@ -4,6 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { formatCount, formatMoney } from '../../../lib/format';
@@ -60,7 +61,16 @@ export function InviteResults() {
           </section>
 
           <section className="cx-pt__card" aria-labelledby="rv-who">
-            <h2 id="rv-who" className="cx-rv__h">Who</h2>
+            <div className="cx-rv__headrow">
+              <h2 id="rv-who" className="cx-rv__h">Who</h2>
+              {c.patients.length > 0 && (
+                <ExportCsv
+                  list={`${c.name} patients`}
+                  head={['Patient', 'Reached by', 'Where they are', 'Appointment']}
+                  rows={() => c.patients.map((p) => [p.name, CHANNEL[p.channel].label, p.status === 'opened' && p.channel === 'email' ? 'Opened' : PATIENT_STATUS[p.status].label, p.bookedFor?.replace('T', ' ').slice(0, 16) ?? ''])}
+                />
+              )}
+            </div>
             {c.patients.length === 0 ? (
               <p className="cx-rv__muted">{c.sent ? 'Patients show here as invites arrive.' : 'No one has been invited yet.'}</p>
             ) : (

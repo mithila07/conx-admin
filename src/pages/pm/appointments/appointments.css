@@ -143,6 +143,10 @@
   color: var(--conx-text-secondary);
 }
 
+.cx-ap__tablemenu {
+  display: flex;
+  justify-content: flex-end;
+}
 .cx-ap__viewhead {
   display: flex;
   flex-wrap: wrap;

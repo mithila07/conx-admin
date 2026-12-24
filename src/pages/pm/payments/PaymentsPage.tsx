@@ -195,10 +195,7 @@ export function PaymentsPage() {
         subtitle={`${branch} · Every pound in and out: appointments, orders, document fees and sick notes`}
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={['previous-period']} />}
         actions={
-          <>
-            <Button label="Export CSV" variant="secondary" icon={<Icon name="download" size={14} />} onClick={exportCsv} isDisabled={state !== 'ready'} />
-            <MoreMenu label="More for payments" variant="secondary" items={[{ label: 'Payment settings', href: PAYMENT_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />
-          </>
+          <MoreMenu label="More for payments" variant="secondary" items={[{ label: 'Payment settings', href: PAYMENT_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />
         }
       />
 
@@ -294,11 +291,14 @@ export function PaymentsPage() {
               resultLabel={loading ? undefined : plural(rows.length, 'row')}
             />
             <div id="cx-pay-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">
-                {meta.note}
-                {!meta.allTime && ` Period: ${inSentence(periodLabel)}.`}
-                {viewLink && <> {viewLink}</>}
-              </p>
+              <div className="cx-pt__viewhead">
+                <p className="cx-pt__viewnote">
+                  {meta.note}
+                  {!meta.allTime && ` Period: ${inSentence(periodLabel)}.`}
+                  {viewLink && <> {viewLink}</>}
+                </p>
+                {!loading && rows.length > 0 && <MoreMenu label="More for payments list" variant="ghost" size="sm" items={[{ label: 'Export (CSV)', icon: <Icon name="download" size={14} />, onClick: exportCsv }]} />}
+              </div>
               {!loading && rows.length === 0 ? (
                 <EmptyView
                   icon={filtersOn ? 'search' : 'credit-card'}

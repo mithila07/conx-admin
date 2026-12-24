@@ -5,6 +5,7 @@ import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import type { PmHome } from '../../../types/contract';
 import { SummaryTile } from '../../../components/patients/bits';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { Skeleton } from '../../../components/ui/States';
 import { formatCount, formatGbp, formatMoney, plural } from '../../../lib/format';
@@ -133,7 +134,16 @@ export function ThisWeek() {
       </div>
 
       <section className="cx-pt__card" aria-labelledby="rv-out">
-        <h2 id="rv-out" className="cx-rv__h">Going out, next 7 days</h2>
+        <div className="cx-rv__headrow">
+          <h2 id="rv-out" className="cx-rv__h">Going out, next 7 days</h2>
+          {!loading && plan.length > 0 && (
+            <ExportCsv
+              list="Going out"
+              head={['Day', 'Invite', 'Patients', 'Email', 'WhatsApp', 'Text', 'Cost (GBP)', 'Set by']}
+              rows={() => plan.map((p) => [p.at.slice(0, 10), p.campaign.name, p.patients, p.email, p.whatsapp, p.sms, p.costGbp.toFixed(2), p.automatic ? 'Automatic' : p.campaign.createdBy])}
+            />
+          )}
+        </div>
         {loading ? (
           <Skeleton height={120} />
         ) : plan.length === 0 ? (

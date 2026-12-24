@@ -9,8 +9,9 @@ import { StatusBadge } from '../../../components/data/StatusBadge';
 import { FilterBar, type FilterDef, type FilterValue } from '../../../components/patients/FilterBar';
 import { SavedViews } from '../../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../../components/patients/bits';
-import { ExportMenu, PageHeader } from '../../../components/shell/PageHeader';
+import { PageHeader } from '../../../components/shell/PageHeader';
 import { PeriodControl } from '../../../components/shell/PeriodControl';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
@@ -170,10 +171,7 @@ export function OrdersPage() {
         subtitle={`${branch} · Medicines and products patients buy after a consultation or from the shop`}
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={['previous-period']} />}
         actions={
-          <>
-            <ExportMenu />
-            <MoreMenu label="More for orders" variant="secondary" items={[{ label: 'Order settings', href: ORDER_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />
-          </>
+          <MoreMenu label="More for orders" variant="secondary" items={[{ label: 'Order settings', href: ORDER_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />
         }
       />
 
@@ -274,10 +272,19 @@ export function OrdersPage() {
               resultLabel={loading ? undefined : plural(rows.length, 'order')}
             />
             <div id="cx-or-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">
-                {meta.note}
-                {meta.inPeriod && ` Period: ${inSentence(periodLabel)}.`}
-              </p>
+              <div className="cx-pt__viewhead">
+                <p className="cx-pt__viewnote">
+                  {meta.note}
+                  {meta.inPeriod && ` Period: ${inSentence(periodLabel)}.`}
+                </p>
+                {!loading && rows.length > 0 && (
+                  <ExportCsv
+                    list="Orders"
+                    head={['Order', 'Date', 'Patient', 'Items', 'Total (GBP)', 'Payment', 'Stage']}
+                    rows={() => rows.map((o) => [o.number, o.createdAt.slice(0, 10), o.patient.name, itemsText(o), o.totalGbp.toFixed(2), paymentText(o), STAGE[o.stage].label])}
+                  />
+                )}
+              </div>
               {!loading && rows.length === 0 ? (
                 <EmptyView
                   icon={filtersOn ? 'search' : 'box-open'}
