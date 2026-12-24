@@ -47,6 +47,12 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Sample value | Where | Needed from |
 | --- | --- | --- |
 | Repo name | This README | Engineering |
+| When a trend counts as Steady (sample: within ±5%) | Every trend, `STEADY_PCT` in `src/lib/format.ts` | Product |
+| Goal types per role (sample: branch total £, pharmacist £ from consultations, technician services completed, dispenser overdue orders recovered) | Pharmacy manager Home: goals | Clinical lead |
+| Sick notes awareness wording | `SICK_NOTES_WORDS` in `src/lib/recall.ts` | Clinical lead |
+| Standard list of reports | Reports | Product |
+| When the PMR last synced and when details were last checked with NHS (samples: 3 Dec 2026, 07:00 and 06:00) | Patients header; Home, Contacts to fix | Engineering |
+| Opened and tapped figures per channel, and the email, WhatsApp and text split of each planned send | Recall: invite results, Going out | Engineering |
 | Where ConX sets its custom palette | `src/styles/tokens.css` header | Engineering |
 | Signed-in user's name | `src/lib/sample.ts`, top bar | Comes from auth |
 | Product request response time (days) | Product card, "Requested" state | Customer support |
@@ -69,7 +75,7 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Preference fields on the record (sample: preferred contact, language) | Patient record, Overview | Product |
 | Consent rules by purpose | Patient record, Messages and consent | DPO |
 | Whether managers see ethnicity (hidden for now) and what "Corporate Name" is (hidden for now) | Patient record | DPO |
-| Whether managers can export the patient list (no export for now) | Patients | DPO |
+| Whether managers can export the patient list (Export (CSV) added 24 Dec 2026 from the clinical feedback brief, including mobile and email; confirm before release) | Patients, Contacts to fix, Invite results | DPO |
 | Which details a manager may edit (sample: mobile, email, address, postcode) | Patient record, Edit details | Product |
 | Address and GP surgery lookups (sample lists) | Add patient | Engineering |
 | How the NHS lookup (PDS) is reached: staff smartcard or application access | Add patient: Find on NHS (a mock today, `src/lib/pds.ts`) | Engineering / NHS England onboarding |
