@@ -272,6 +272,19 @@ export function defaultTemplates(purpose: RecallPurpose, service: string, kind?:
   };
 }
 
+/** Sick notes awareness: a special offer, asked for online, so it never talks about appointment times. Sample wording until the clinical lead signs it off. */
+export const SICK_NOTES_WORDS: Templates = {
+  sms: { body: "Hi {first name}, {pharmacy} can now help with sick notes. Ask online, and a doctor will review it: {booking link} Reply STOP to stop offers." },
+  whatsapp: { body: 'Hi {first name}, {pharmacy} can now help with sick notes. Ask online, and a doctor will review your request. Reply STOP to stop offers.' },
+  email: {
+    subject: 'Sick notes at {pharmacy}',
+    preview: 'Ask online, and a doctor will review your request.',
+    heading: 'Need a sick note?',
+    body: 'Hi {first name},\n\nYou can now ask for a sick note online through {pharmacy}. A doctor reviews every request and decides whether a note is right for you.\n\nIf they agree, it’s emailed to you. If they don’t, you get your money back.',
+    button: 'Ask for a sick note',
+  },
+};
+
 const toMins = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
 export function inQuietHours(time: string, q: RecallSettings['quiet']) {
   const t = toMins(time);

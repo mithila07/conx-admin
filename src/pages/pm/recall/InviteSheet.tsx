@@ -21,7 +21,7 @@ import { ErrorView, LoadingRegion, Skeleton } from '../../../components/ui/State
 import { recallActive } from '../../../lib/addons';
 import { formatCount, formatMoney, plural } from '../../../lib/format';
 import { closeInvite, recallToast, useInviteSheet } from '../../../lib/inviteSheet';
-import { APPROVAL_OVER, AUTO_AT, AUTO_MIN_SLOTS, CHANNEL, EMAIL_LIMITS, badFields, canSendInvites, channelWords, costOf, defaultTemplates, inOrder, inQuietHours, isSensitive, liveFor, logRecall, patchCampaign, plainService, readinessWord, readyFor, saveCampaign, sentWords, smsSegments, spentThisMonth, splitByChannel, thisWeek, whatsappOn, whatsappWordings, type EmailWords, type Templates } from '../../../lib/recall';
+import { APPROVAL_OVER, AUTO_AT, AUTO_MIN_SLOTS, CHANNEL, EMAIL_LIMITS, badFields, canSendInvites, channelWords, costOf, SICK_NOTES_WORDS, defaultTemplates, inOrder, inQuietHours, isSensitive, liveFor, logRecall, patchCampaign, plainService, readinessWord, readyFor, saveCampaign, sentWords, smsSegments, spentThisMonth, splitByChannel, thisWeek, whatsappOn, whatsappWordings, type EmailWords, type Templates } from '../../../lib/recall';
 import { countList, sentence, serviceOf } from '../../../lib/recallLists';
 import { TIMES } from '../../../lib/settings';
 import { MessagePreview } from './MessagePreview';
@@ -122,6 +122,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
   const draftOf = data.campaigns.find((c) => c.id === params.get('draft'));
   const from = data.campaigns.find((c) => c.id === params.get('from'));
   const source = params.get('source');
+  const sickNotes = source === 'sick-notes';
   const sourceCount = Number(params.get('count')) || 0;
   const timesParam = params.get('times');
   const [days, windowName] = (timesParam ?? '').split(':');
@@ -132,7 +133,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
   const [who, setWho] = useState<'service' | 'list'>(params.get('list') || draftOf?.listId ? 'list' : 'service');
   const [serviceId, setServiceId] = useState<string | null>(params.get('service') ?? draftOf?.serviceId ?? from?.serviceId ?? null);
   const [listId, setListId] = useState<string | null>(params.get('list') ?? draftOf?.listId ?? null);
-  const preset = !!(params.get('service') || params.get('list') || from || draftOf || (source && sourceCount));
+  const preset = !!(params.get('service') || params.get('list') || from || draftOf || (source && (sourceCount || sickNotes)));
   const [collapsed, setCollapsed] = useState(preset);
   const [showAll, setShowAll] = useState(false);
   const [pace, setPace] = useState(true);
@@ -149,21 +150,23 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
   /* ---------- Who ---------- */
   const row = who === 'service' ? r.rows.find((o) => o.serviceId === serviceId) : undefined;
   const list = who === 'list' ? lists.find((l) => l.id === listId) : undefined;
-  const count = list ? countList(list.questions, list.purpose, data) : null;
+  // Sick notes go to everyone who said yes to offers: never a list picked by health
+  const count = list ? countList(list.questions, list.purpose, data) : sickNotes ? countList([], 'offer', data) : null;
   const bookFor = list ? r.rows.find((o) => o.serviceId === serviceOf(list.questions) && o.offered) : row;
   const msgService = bookFor?.serviceId ?? (from ? from.serviceId : null);
-  const purpose: RecallPurpose = from?.purpose ?? list?.purpose ?? row?.purpose ?? (source === 'lapsed' ? 'offer' : 'care');
+  const purpose: RecallPurpose = from?.purpose ?? list?.purpose ?? row?.purpose ?? (source === 'lapsed' || sickNotes ? 'offer' : 'care');
   const unbooked = from ? from.sent - from.booked : 0;
-  const total = from ? Math.max(0, unbooked - from.answers.notForMe - from.answers.walkIn) : source ? Math.round(sourceCount * 0.92) : list ? count!.reachable : (row?.canInvite ?? 0);
+  const total = from ? Math.max(0, unbooked - from.answers.notForMe - from.answers.walkIn) : sickNotes ? count!.reachable : source ? Math.round(sourceCount * 0.92) : list ? count!.reachable : (row?.canInvite ?? 0);
   const leftOut = from
     ? [{ label: 'Said not for me', n: from.answers.notForMe }, { label: 'Will walk in', n: from.answers.walkIn }].filter((x) => x.n > 0)
-    : source
+    : source && !sickNotes
       ? [{ label: 'No mobile or email', n: sourceCount - total }].filter((x) => x.n > 0)
-      : list
-        ? [{ label: purpose === 'offer' ? 'Haven’t said yes to offers, or no mobile or email' : 'Opted out, or no mobile or email', n: count!.none }].filter((x) => x.n > 0)
+      : count
+        ? [{ label: purpose === 'offer' ? 'Haven’t said yes to offers, or no mobile or email' : 'Opted out, or no mobile or email', n: count.none }].filter((x) => x.n > 0)
         : (row?.leftOut ?? []);
   const out = leftOut.reduce((n, x) => n + x.n, 0);
-  const free = timesParam && sourceCount ? sourceCount : (bookFor?.freeSlots.fortnight ?? (from?.serviceId ? (r.rows.find((o) => o.serviceId === from.serviceId)?.freeSlots.fortnight ?? 0) : data.freeSlots.fortnight));
+  // Sick notes are asked for online, so they take no appointments
+  const free = sickNotes ? total : timesParam && sourceCount ? sourceCount : (bookFor?.freeSlots.fortnight ?? (from?.serviceId ? (r.rows.find((o) => o.serviceId === from.serviceId)?.freeSlots.fortnight ?? 0) : data.freeSlots.fortnight));
   const chosen = !!(from || source || list || row);
   const canPace = total > free;
   const n = canPace && pace ? free : total;
@@ -180,14 +183,14 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
   const kind = bookFor?.kind;
   const standard = useMemo(() => {
     if (draftOf?.words) return { ...defaultTemplates(purpose, word), sms: { body: draftOf.words.sms }, email: draftOf.words.email };
-    const raw = defaultTemplates(purpose, word, kind, { isPrivate: locked, again: !!from && !locked });
+    const raw = sickNotes ? SICK_NOTES_WORDS : defaultTemplates(purpose, word, kind, { isPrivate: locked, again: !!from && !locked });
     // Only the patient's name, free times and booking link stay as blanks: the rest reads as the patient will see it
     const fill = (s: string) => s.replace(/\{service\}/g, word).replace(/\{pharmacy\}/g, 'Riverside Pharmacy').replace(/\{price\}/g, formatMoney(bookFor?.price ?? 0));
     const email = Object.fromEntries(Object.entries(raw.email).map(([k, s]) => [k, fill(s)])) as EmailWords;
     const t = { ...raw, sms: { body: fill(raw.sms.body) }, email };
     return timesParam && !locked ? { ...t, sms: { body: t.sms.body.replace('Book a time that suits you:', 'Next free: {next free times}. Book:') } } : t;
-  }, [purpose, word, kind, locked, from, timesParam, draftOf, bookFor?.price]);
-  const wordings = whatsappWordings(purpose, word, kind, { isPrivate: locked, again: !!from }).map((x) => ({ ...x, body: x.body.replace(/\{pharmacy\}/g, 'Riverside Pharmacy') }));
+  }, [purpose, word, kind, locked, from, timesParam, draftOf, bookFor?.price, sickNotes]);
+  const wordings = (sickNotes ? [{ id: 'standard', label: 'Sick notes awareness', body: SICK_NOTES_WORDS.whatsapp.body }] : whatsappWordings(purpose, word, kind, { isPrivate: locked, again: !!from })).map((x) => ({ ...x, body: x.body.replace(/\{pharmacy\}/g, 'Riverside Pharmacy') }));
   const [waId, setWaId] = useState(timesParam ? 'times' : 'standard');
   const wording = wordings.find((x) => x.id === waId) ?? wordings[0];
   const [edited, setEdited] = useState<{ sms?: string; email?: Partial<EmailWords> }>({});
@@ -215,7 +218,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
     onTouch();
     setEdited((e) => (on === 'email' ? { ...e, email: { ...e.email, body: `${(e.email?.body ?? standard.email.body).trimEnd()} {${f}}` } } : { ...e, sms: `${(e.sms ?? standard.sms.body).trimEnd()} {${f}}` }));
   };
-  const name = from ? `${from.name}, follow-up` : list ? list.name : source ? `Rebook and due back, ${fmtDay(r.now.toISOString())}` : (row?.name ?? 'Invite');
+  const name = sickNotes ? 'Sick notes awareness' : from ? `${from.name}, follow-up` : list ? list.name : source ? `Rebook and due back, ${fmtDay(r.now.toISOString())}` : (row?.name ?? 'Invite');
 
   const save = (status: RecallCampaign['status'], approval?: RecallCampaign['approval']) => {
     const id = draftOf?.id ?? `i-${Date.now()}`;
@@ -223,7 +226,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
     const sent = status === 'sending' ? n : 0;
     const part = (c: RecallChannel) => ({ channel: c, sent: sent ? split[c] : 0, delivered: 0, tapped: 0, booked: 0, spentGbp: sent ? costs[c] : 0 });
     saveCampaign({
-      id, name, serviceId: from?.serviceId ?? row?.serviceId ?? null, listId: list?.id ?? null, slotsFor: Math.min(n, free), purpose, status, approval, channels,
+      id, name, serviceId: from?.serviceId ?? row?.serviceId ?? null, listId: list?.id ?? null, slotsFor: sickNotes ? null : Math.min(n, free), purpose, status, approval, channels,
       words: { sms, whatsapp: templates.whatsapp.body, email: templates.email },
       when: w === 'auto' ? { kind: 'always-on', daysBeforeDue: 7 } : { kind: 'once', at },
       reminderIfNotBookedDays: !from && followUp ? 3 : null, reminderBeforeAppointment: true, followedUp: !!from,
@@ -258,7 +261,9 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
   };
 
   const shown = showAll ? offered : offered.slice(0, 5);
-  const intro = from
+  const intro = sickNotes
+    ? 'Everyone who said yes to offers'
+    : from
     ? `${plural(unbooked, 'patient')} who didn’t book from ${from.name}`
     : source
       ? `${plural(sourceCount, 'patient')}: ${SOURCES[source] ?? 'the ones you picked'}`
@@ -403,7 +408,7 @@ function InviteForm({ r, params, onClose, onTouch, asking, onKeep }: { r: Recall
         <section aria-labelledby="sh-3">
           <h3 id="sh-3" className="cx-inv__h">When</h3>
           <RadioList label="When to send" isLabelHidden value={w} onChange={(v) => { setWhen(v as typeof when); onTouch(); }}>
-            <RadioListItem value="now" label="Send now" description="Spread so bookings fit your available appointments" />
+            <RadioListItem value="now" label="Send now" description={sickNotes ? 'Patients ask for a note online' : 'Spread so bookings fit your available appointments'} />
             {canAuto ? <RadioListItem value="auto" label={`Send automatically as people become ${row.kind}`} description={`Each day at ${AUTO_AT}. Waits while the service has fewer than ${AUTO_MIN_SLOTS} available appointments`} /> : null}
             <RadioListItem value="date" label="On a date" />
           </RadioList>
