@@ -21,6 +21,7 @@ import { formatValue, getDelta, plural } from '../../lib/format';
 import {
   ACCOUNT,
   CONX_URL,
+  NOMINATION,
   VIEWS,
   actions,
   applyStore,
@@ -42,8 +43,8 @@ import type { PmContext } from './PmLayout';
 import './patients.css';
 
 const PAGE_SIZE = 15;
-const LIST = ['account', 'service', 'pay', 'sex'] as const;
-const FILTER_KEYS = ['account', 'last', 'service', 'pay', 'ageMin', 'ageMax', 'sex', 'pc', 'contact'];
+const LIST = ['account', 'service', 'pay', 'sex', 'nom'] as const;
+const FILTER_KEYS = ['account', 'nom', 'last', 'service', 'pay', 'ageMin', 'ageMax', 'sex', 'pc', 'contact'];
 type SortId = 'name' | 'last' | 'visits' | 'spend' | 'owes';
 
 const SORTS: Record<SortId, (r: PatientRow) => string | number> = {
@@ -92,6 +93,7 @@ export function PatientsPage() {
 
   const filters: FilterDef[] = [
     { id: 'account', label: 'Account', kind: 'multi', value: list('account'), options: Object.entries(ACCOUNT).map(([value, a]) => ({ value, label: a.label })) },
+    { id: 'nom', label: 'EPS nomination', kind: 'multi', value: list('nom'), options: Object.entries(NOMINATION).map(([value, label]) => ({ value, label })) },
     {
       id: 'last',
       label: 'Last visit',
@@ -140,7 +142,7 @@ export function PatientsPage() {
   const clearFilters = () => update(Object.fromEntries([...FILTER_KEYS, 'q'].map((k) => [k, null])));
 
   const filtered = useMemo(() => {
-    const [account, service, pay, sex] = LIST.map((k) => (params.get(k) ? params.get(k)!.split(',') : []));
+    const [account, service, pay, sex, nom] = LIST.map((k) => (params.get(k) ? params.get(k)!.split(',') : []));
     const last = (params.get('last') ?? '') as LastVisitFilter;
     const min = Number(params.get('ageMin')) || 0;
     const max = Number(params.get('ageMax')) || 200;
@@ -156,6 +158,7 @@ export function PatientsPage() {
         r.age >= min &&
         r.age <= max &&
         (!sex.length || sex.includes(r.sex)) &&
+        (!nom.length || nom.includes(r.nomination)) &&
         (!pc || r.postcode.replace(/\s/g, '').toUpperCase().startsWith(pc)) &&
         (!contact || (contact === 'none' ? !r.mobile && !r.email : contact === 'no-mobile' ? !r.mobile : !r.email)),
     );
@@ -445,6 +448,7 @@ export function PatientsPage() {
                                 <TableCell className="cx-table__num"><span className="cx-ptable__cell is-num cx-num">{r.owesGbp > 0 && <span className="cx-ptable__owes cx-num">{fmtMoney(r.owesGbp)}</span>}</span></TableCell>
                                 <TableCell><span className="cx-ptable__cell">
                                   <StatusBadge tone={ACCOUNT[r.account].tone} label={ACCOUNT[r.account].label} />
+                                  <StatusBadge tone="neutral" label={NOMINATION[r.nomination]} />
                                 </span></TableCell>
                                 <TableCell><span className="cx-ptable__cell cx-ptable__menu">
                                   <MoreMenu

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
-import type { AccountStatus, PatientConsent } from '../../types/contract';
-import { ACCOUNT, fmtDate } from '../../lib/patients';
+import type { AccountStatus, Nomination, PatientConsent } from '../../types/contract';
+import { ACCOUNT, NOMINATION, fmtDate } from '../../lib/patients';
 import { StatusBadge } from '../data/StatusBadge';
 import { Icon } from '../ui/Icon';
 import { Basis } from '../ui/Money';
@@ -67,12 +67,13 @@ type HeaderProps = {
   since: string;
   account: AccountStatus;
   mobileVerified: boolean;
+  nomination?: Nomination;
   hasMobile?: boolean;
   actions?: ReactNode;
 };
 
 /** Name, the two separate statuses (account and phone), one line of facts, then the actions. */
-export function PatientHeader({ name, id, age, sex, since, account, mobileVerified, hasMobile = true, actions }: HeaderProps) {
+export function PatientHeader({ name, id, age, sex, since, account, mobileVerified, hasMobile = true, nomination, actions }: HeaderProps) {
   const a = ACCOUNT[account];
   return (
     <header className={`cx-phead ${account === 'deactivated' ? 'is-deactivated' : ''}`}>
@@ -81,6 +82,7 @@ export function PatientHeader({ name, id, age, sex, since, account, mobileVerifi
           <h1 className="cx-phead__name">{name}</h1>
           <StatusBadge tone={a.tone} label={a.label} />
           <PhoneBadge verified={mobileVerified} hasMobile={hasMobile} />
+          {nomination && <StatusBadge tone="neutral" label={NOMINATION[nomination]} />}
         </div>
         <p className="cx-phead__meta cx-num">
           #{id} · {age} · {sex} · Patient since {fmtDate(since)}

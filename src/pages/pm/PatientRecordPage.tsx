@@ -172,6 +172,7 @@ export function PatientRecordPage() {
         account={rec.account}
         mobileVerified={rec.contact.mobileVerified}
         hasMobile={!!rec.contact.mobile}
+        nomination={row?.nomination}
         actions={
           <>
             <Button label="Open clinical record in ConX" variant="secondary" href={rec.conxRecordUrl} target="_blank" rel="noreferrer" icon={<Icon name="arrow-up-right-from-square" size={14} />} />

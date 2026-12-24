@@ -249,6 +249,9 @@ export type PayChannel = 'online' | 'in-pharmacy';
  *  The brief calls this PatientSource; that name is taken by Home's "where patients came from". */
 export type RecordSource = { kind: 'pds' | 'manual'; checkedAt: string | null; restricted: boolean };
 
+/** The patient's EPS nomination, in the PMR's own words. */
+export type Nomination = 'here' | 'elsewhere' | 'none';
+
 export type PatientRow = {
   id: string;
   name: string;
@@ -264,6 +267,9 @@ export type PatientRow = {
   owesGbp: number;
   account: AccountStatus;
   isTest: boolean; // excluded from counts and lists
+  nomination: Nomination;
+  /** Registered with this pharmacy in the PMR. */
+  registered: boolean;
   // EXTENSIONS: the views, filters and search need these
   dob: string;
   postcode: string;
