@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import { Basis } from '../../../components/ui/Money';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
-import { formatCount, formatGbp, formatMoney } from '../../../lib/format';
+import { formatCount, formatGbp, formatMoney, plural } from '../../../lib/format';
 import { openInvite } from '../../../lib/inviteSheet';
 import { liveFor, monthFor, readinessWord, readyFor, type OpportunityRow } from '../../../lib/recall';
 import { InviteStatus, RowLink } from './parts';
@@ -33,11 +33,47 @@ function RowAction({ r, o }: { r: Recall; o: OpportunityRow }) {
   return <Button label="Invite" aria-label={`Invite patients ${readyFor(o.kind, o.name)}`} variant="primary" size="sm" isDisabled={o.canInvite === 0} onClick={() => openInvite({ service: o.serviceId })} />;
 }
 
-/** The services table: every row on Who's due; the first few, with what they could bring in, on Patients. */
-export function DueTable({ r, preview }: { r: Recall; preview?: number }) {
+/** The top services on Patients: who to invite, what they could bring in, one action each. */
+export function DueTop({ r, count = 3 }: { r: Recall; count?: number }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const rows = r.rows.filter((o) => o.offered).slice(0, count);
+  const picked = rows.find((o) => o.serviceId === open);
+  const most = Math.max(1, ...rows.map((o) => o.bookableGbp));
+  if (r.state === 'loading')
+    return <div className="cx-rv__top">{Array.from({ length: count }, (_, i) => <Skeleton key={i} height={56} />)}</div>;
+  if (!rows.length) return <p className="cx-rv__muted">No one to invite right now. Patients appear here when they’re eligible or due.</p>;
+  return (
+    <>
+      <ul className="cx-rv__top">
+        {rows.map((o) => (
+          <li key={o.serviceId}>
+            <div className="cx-rv__topmain">
+              <Button label={o.name} variant="ghost" size="sm" className="cx-rv__open" onClick={() => setOpen(o.serviceId)} aria-haspopup="dialog" />
+              <span className="cx-rv__topfact cx-num">
+                <strong>{plural(o.canInvite, 'patient')}</strong> to invite, {plural(o.freeSlots.fortnight, 'available appointment')}
+              </span>
+              <span className="cx-rv__topbar" aria-hidden="true"><span style={{ width: `${(o.bookableGbp / most) * 100}%` }} /></span>
+            </div>
+            <div className="cx-rv__topgbp">
+              <span>up to</span>
+              <Basis className="cx-num" basis={`${formatCount(Math.min(o.canInvite, o.freeSlots.fortnight))} available appointments in the next 14 days × your price of ${formatMoney(o.price)}, if every one is booked. Not every patient will book.`} label={`Up to ${formatGbp(o.bookableGbp)}. How it was worked out`}>
+                {formatGbp(o.bookableGbp)}
+              </Basis>
+            </div>
+            <div className="cx-rv__topdo"><RowAction r={r} o={o} /></div>
+          </li>
+        ))}
+      </ul>
+      {picked && <ServiceDrawer r={r} o={picked} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+/** The services table on Who's due: every service, most £ that can be booked first. */
+export function DueTable({ r }: { r: Recall }) {
   const [open, setOpen] = useState<string | null>(null);
   const loading = r.state === 'loading';
-  const rows = preview ? r.rows.filter((o) => o.offered).slice(0, preview) : r.rows;
+  const rows = r.rows;
   const picked = r.rows.find((o) => o.serviceId === open);
   return (
     <>
@@ -49,13 +85,13 @@ export function DueTable({ r, preview }: { r: Recall; preview?: number }) {
               <TableHeaderCell scope="col" className="cx-table__num">Patients</TableHeaderCell>
               <TableHeaderCell scope="col" className="cx-table__num">Can invite</TableHeaderCell>
               <TableHeaderCell scope="col" className="cx-table__num">Available appointments (14 days)</TableHeaderCell>
-              {preview ? <TableHeaderCell scope="col" className="cx-table__num">Could bring in</TableHeaderCell> : <TableHeaderCell scope="col">So far this month</TableHeaderCell>}
+              <TableHeaderCell scope="col">So far this month</TableHeaderCell>
               <TableHeaderCell scope="col"><span className="cx-visually-hidden">What to do</span></TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading
-              ? Array.from({ length: preview ?? 6 }, (_, i) => (
+              ? Array.from({ length: 6 }, (_, i) => (
                   <TableRow key={i}>
                     {[180, 50, 50, 50, 140, 80].map((w, j) => (
                       <TableCell key={j}><Skeleton width={w} height={14} /></TableCell>
@@ -79,17 +115,9 @@ export function DueTable({ r, preview }: { r: Recall; preview?: number }) {
                         </Basis>
                       </TableCell>
                       <TableCell className="cx-table__num"><span className="cx-num">{o.offered ? o.freeSlots.fortnight : '–'}</span></TableCell>
-                      {preview ? (
-                        <TableCell className="cx-table__num">
-                          <Basis basis={`${formatCount(Math.min(o.canInvite, o.freeSlots.fortnight))} available appointments in the next 14 days × your price of ${formatMoney(o.price)}, if every one is booked. Not every patient will book.`} label={`Up to ${formatGbp(o.bookableGbp)}. How it was worked out`}>
-                            <span className="cx-num">up to {formatGbp(o.bookableGbp)}</span>
-                          </Basis>
-                        </TableCell>
-                      ) : (
-                        <TableCell>
+                      <TableCell>
                         {m.sent ? <span className="cx-num">Invited {m.sent} · booked {m.booked} · came in {m.attended}</span> : <span className="cx-rv__muted">No campaigns yet</span>}
                       </TableCell>
-                      )}
                       <TableCell className="cx-rv__do"><RowAction r={r} o={o} /></TableCell>
                     </TableRow>
                   );

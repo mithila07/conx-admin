@@ -199,8 +199,8 @@ export function applyStore(base: PatientRow[], s: Store): PatientRow[] {
 }
 
 /** A record for any row. #16326 has the full mock; the others get a short history built from their row. */
-/** EPS nomination, in the PMR's words. */
-export const NOMINATION: Record<Nomination, string> = { here: 'Nominated here', elsewhere: 'Nominated elsewhere', none: 'Not nominated' };
+/** Where the patient's prescriptions are sent (EPS nomination). Always shown under or after the words "EPS nomination". */
+export const NOMINATION: Record<Nomination, string> = { here: 'This pharmacy', elsewhere: 'Another pharmacy', none: 'None' };
 
 export function recordFor(row: PatientRow, full: PatientRecord | null, branch: string): PatientRecord {
   if (full && full.id === row.id) {
