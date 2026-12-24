@@ -91,7 +91,7 @@ export function StatTile({
         {delta ? (
           <p className={`cx-stat__delta is-${delta.tone}`}>
             <Icon
-              name={delta.direction === 'up' ? 'arrow-small-up' : delta.direction === 'down' ? 'arrow-small-down' : 'minus-small'}
+              name={delta.direction === 'up' ? 'arrow-trend-up' : delta.direction === 'down' ? 'arrow-trend-down' : 'minus-small'}
               size={14}
             />
             <span aria-hidden="true">{delta.label}</span>

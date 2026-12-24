@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import type { ContactTask, RecallCampaign, RecallCampaignStatus, RecallChannel, RecallData, RecallList, RecallOpportunity, RecallPurpose, RecallSettings, ServiceSetting, Tone } from '../types/contract';
+import type { ContactTask, ReadinessKind, RecallCampaign, RecallCampaignStatus, RecallChannel, RecallData, RecallList, RecallOpportunity, RecallPurpose, RecallSettings, ServiceSetting, Tone } from '../types/contract';
+import { formatCount } from './format';
 
 /**
  * Recall rules (recall-v2-design.md). Every £ is the service's own price from Settings › Services,
@@ -13,7 +14,7 @@ export const CHANNEL: Record<RecallChannel, { label: string; icon: string }> = {
 };
 
 export const PURPOSE: Record<RecallPurpose, { label: string; help: string }> = {
-  care: { label: 'Health reminder', help: 'For patients due NHS or clinical care. Goes to everyone due who hasn’t opted out of health reminders.' },
+  care: { label: 'Health reminder', help: 'For NHS or clinical care. Goes to everyone who needs it and hasn’t opted out of health reminders.' },
   offer: { label: 'Special offer', help: 'For private services and promotions. Goes only to patients who agreed to offers.' },
 };
 
@@ -43,6 +44,13 @@ export const MATCHED: Record<NonNullable<RecallCampaign['patients'][number]['mat
   phone: 'Phoned, matched by NHS number',
   'in-pharmacy': 'In the pharmacy, matched by NHS number',
 };
+
+/** "1,284 eligible" or "46 due". Eligible: meets the criteria for a one-off or seasonal service. Due: the time since their last one has passed. */
+export const readinessWord = (kind: ReadinessKind, n: number) => (kind === 'eligible' ? `${formatCount(n)} eligible` : `${formatCount(n)} due`);
+/** "eligible for flu vaccination" or "due a blood pressure check". */
+export const readyFor = (kind: ReadinessKind, service: string) => (kind === 'eligible' ? `eligible for ${service}` : `due ${service}`);
+/** For records that only name the service: vaccines are seasonal or one-off, so patients are eligible, never due. */
+export const kindOf = (service: string): ReadinessKind => (/flu|pneumo|covid|travel|vaccin/i.test(service) ? 'eligible' : 'due');
 
 /** The service's own price: the NHS fee for an NHS service, otherwise your private price. */
 export const priceOf = (s: ServiceSetting | undefined) => (s?.funding === 'nhs' ? (s.price.nhsFeeGbp ?? s.price.privatePriceGbp) : (s?.price.privatePriceGbp ?? s?.price.nhsFeeGbp)) ?? 0;
@@ -173,6 +181,8 @@ export function costOf(split: Split, price: RecallSettings['pricePence'], segmen
 const BY: Record<RecallChannel, string> = { email: 'by email', whatsapp: 'by WhatsApp', sms: 'by text' };
 /** "5 by email, 4 by WhatsApp, 9 by text". */
 export const sentWords = (split: Split) => CHANNEL_ORDER.filter((c) => split[c] > 0).map((c) => `${split[c]} ${BY[c]}`).join(', ');
+/** "8 email, 16 WhatsApp, 14 text". */
+export const channelCounts = (split: Split) => CHANNEL_ORDER.filter((c) => split[c] > 0).map((c) => `${split[c]} ${c === 'whatsapp' ? 'WhatsApp' : c === 'sms' ? 'text' : 'email'}`).join(', ');
 /** "email first, then WhatsApp, then text". */
 export function channelWords(cs: RecallChannel[]) {
   const o = inOrder(cs);
@@ -210,18 +220,17 @@ export function merge(body: string, p: { firstName: string; pharmacy: string; se
     .replace(/\{booking link\}/g, 'rvsd.uk/b/7KQ2');
 }
 
-/** A service the patient has had here before and is due again (flu every year, a review), from its due rule. */
-export const isRepeat = (rule: string | undefined) => !!rule && /last year|again|review|repeat|recheck|supply|second dose/i.test(rule);
-
 /** WhatsApp only sends wording it has approved, so the manager picks one and can't write their own. The booking link is a button. */
-export function whatsappWordings(purpose: RecallPurpose, service: string, repeat = false, opts?: { isPrivate?: boolean; again?: boolean }): { id: string; label: string; body: string }[] {
+export function whatsappWordings(purpose: RecallPurpose, service: string, kind?: ReadinessKind, opts?: { isPrivate?: boolean; again?: boolean }): { id: string; label: string; body: string }[] {
   const stop = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
   if (opts?.isPrivate) return [{ id: 'standard', label: 'Private wording', body: `Hi {first name}, it’s time to book your next appointment at {pharmacy}. Tap below to choose a time.${stop}` }];
   const lead = opts?.again
     ? `Hi {first name}, there’s still time to book your ${service} at {pharmacy}.`
     : purpose === 'care'
-      ? `Hi {first name}, you’re due your ${service} at {pharmacy}.`
-      : repeat
+      ? kind === 'due'
+        ? `Hi {first name}, you’re due your ${service} at {pharmacy}.`
+        : `Hi {first name}, you can now book your ${service} at {pharmacy}.`
+      : kind === 'due'
         ? `Hi {first name}, your ${service} is due again at {pharmacy}.`
         : `Hi {first name}, {pharmacy} now offers ${service}.`;
   return [
@@ -230,8 +239,8 @@ export function whatsappWordings(purpose: RecallPurpose, service: string, repeat
   ];
 }
 
-export function defaultTemplates(purpose: RecallPurpose, service: string, repeat = false, opts?: { isPrivate?: boolean; again?: boolean }): Templates {
-  const whatsapp = { body: whatsappWordings(purpose, service, repeat, opts)[0].body };
+export function defaultTemplates(purpose: RecallPurpose, service: string, kind?: ReadinessKind, opts?: { isPrivate?: boolean; again?: boolean }): Templates {
+  const whatsapp = { body: whatsappWordings(purpose, service, kind, opts)[0].body };
   // Private wording: only the pharmacy is named
   if (opts?.isPrivate) {
     const s = ' Reply STOP to stop reminders.';
@@ -239,28 +248,42 @@ export function defaultTemplates(purpose: RecallPurpose, service: string, repeat
     return {
       sms: { body: `${body.replace('’', "'")}${s}` },
       whatsapp,
-      email: { subject: 'Your next appointment at {pharmacy}', preview: 'Choose a time that suits you.', heading: 'Time to book your next appointment', body: 'Hi {first name},\n\nIt’s time to book your next appointment at {pharmacy}. The next free slot is {next free date}.', button: 'Book a time' },
+      email: { subject: 'Your next appointment at {pharmacy}', preview: 'Choose a time that suits you.', heading: 'Time to book your next appointment', body: 'Hi {first name},\n\nIt’s time to book your next appointment at {pharmacy}. The next available appointment is {next free date}.', button: 'Book a time' },
     };
   }
   if (opts?.again) {
     const s = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
-    const t = defaultTemplates(purpose, service, repeat);
+    const t = defaultTemplates(purpose, service, kind);
     return { ...t, whatsapp, sms: { body: `Hi {first name}, there's still time to book your ${service} at {pharmacy}. Next free: {next free times}. Book: {booking link}${s}` }, email: { ...t.email, subject: `Still time to book your ${service}`, heading: `Still time to book your ${service}` } };
   }
   const stop = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
-  const lead = purpose === 'care' ? `Hi {first name}, you're due your {service} at {pharmacy}.` : repeat ? `Hi {first name}, your {service} is due again at {pharmacy}.` : `Hi {first name}, {pharmacy} now offers {service}.`;
+  const due = kind === 'due';
+  const lead = purpose === 'care' ? (due ? `Hi {first name}, you're due your {service} at {pharmacy}.` : `Hi {first name}, you can now book your {service} at {pharmacy}.`) : due ? `Hi {first name}, your {service} is due again at {pharmacy}.` : `Hi {first name}, {pharmacy} now offers {service}.`;
   return {
     sms: { body: `${lead} Book a time that suits you: {booking link}${stop}` },
     whatsapp,
     email: {
-      subject: purpose === 'care' ? `Your ${service} is due` : `${service[0].toUpperCase()}${service.slice(1)} at {pharmacy}`,
-      preview: purpose === 'care' ? 'Book a time that suits you. The next free slot is {next free date}.' : 'Book online in a minute. The next free slot is {next free date}.',
-      heading: purpose === 'care' || repeat ? `Time for your ${service}` : `${service[0].toUpperCase()}${service.slice(1)}, now at {pharmacy}`,
-      body: `Hi {first name},\n\n${purpose === 'care' || repeat ? `You’re due your ${service}${purpose === 'offer' ? ', for {price}' : ''}.` : `{pharmacy} now offers ${service}, for {price}.`} It takes about 15 minutes, and the next free slot is {next free date}.\n\nIf you’ve already had it elsewhere, tap “Not for me” on the booking page and we won’t remind you again.`,
+      subject: purpose === 'care' ? (due ? `Your ${service} is due` : `You can now book your ${service}`) : `${service[0].toUpperCase()}${service.slice(1)} at {pharmacy}`,
+      preview: purpose === 'care' ? 'Book a time that suits you. The next available appointment is {next free date}.' : 'Book online in a minute. The next available appointment is {next free date}.',
+      heading: purpose === 'care' || due ? `Time for your ${service}` : `${service[0].toUpperCase()}${service.slice(1)}, now at {pharmacy}`,
+      body: `Hi {first name},\n\n${purpose === 'care' || due ? `${due ? 'You’re due' : 'You can now book'} your ${service}${purpose === 'offer' ? ', for {price}' : ''}.` : `{pharmacy} now offers ${service}, for {price}.`} It takes about 15 minutes, and the next available appointment is {next free date}.\n\nIf you’ve already had it elsewhere, tap “Not for me” on the booking page and we won’t remind you again.`,
       button: 'Book a time',
     },
   };
 }
+
+/** Sick notes awareness: a special offer, asked for online, so it never talks about appointment times. Sample wording until the clinical lead signs it off. */
+export const SICK_NOTES_WORDS: Templates = {
+  sms: { body: "Hi {first name}, {pharmacy} can now help with sick notes. Ask online, and a doctor will review it: {booking link} Reply STOP to stop offers." },
+  whatsapp: { body: 'Hi {first name}, {pharmacy} can now help with sick notes. Ask online, and a doctor will review your request. Reply STOP to stop offers.' },
+  email: {
+    subject: 'Sick notes at {pharmacy}',
+    preview: 'Ask online, and a doctor will review your request.',
+    heading: 'Need a sick note?',
+    body: 'Hi {first name},\n\nYou can now ask for a sick note online through {pharmacy}. A doctor reviews every request and decides whether a note is right for you.\n\nIf they agree, it’s emailed to you. If they don’t, you get your money back.',
+    button: 'Ask for a sick note',
+  },
+};
 
 const toMins = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
 export function inQuietHours(time: string, q: RecallSettings['quiet']) {

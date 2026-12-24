@@ -1,3 +1,4 @@
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
@@ -8,9 +9,9 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import { Basis } from '../../../components/ui/Money';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
-import { formatCount, formatMoney } from '../../../lib/format';
+import { formatCount, formatGbp, formatMoney } from '../../../lib/format';
 import { openInvite } from '../../../lib/inviteSheet';
-import { liveFor, monthFor, type OpportunityRow } from '../../../lib/recall';
+import { liveFor, monthFor, readinessWord, readyFor, type OpportunityRow } from '../../../lib/recall';
 import { InviteStatus, RowLink } from './parts';
 import { PurposeTag, RecallPage, fmtDay, useRecall, type Recall } from './shared';
 
@@ -29,74 +30,102 @@ function RowAction({ r, o }: { r: Recall; o: OpportunityRow }) {
       </span>
     );
   if (o.freeSlots.fortnight === 0) return <Button label="Add hours first" variant="secondary" size="sm" onClick={() => navigate('/pm/appointments?view=rota')} />;
-  return <Button label="Invite" aria-label={`Invite patients due ${o.name}`} variant="primary" size="sm" isDisabled={o.canInvite === 0} onClick={() => openInvite({ service: o.serviceId })} />;
+  return <Button label="Invite" aria-label={`Invite patients ${readyFor(o.kind, o.name)}`} variant="primary" size="sm" isDisabled={o.canInvite === 0} onClick={() => openInvite({ service: o.serviceId })} />;
+}
+
+/** The services table: every row on Who's due; the first few, with what they could bring in, on Patients. */
+export function DueTable({ r, preview }: { r: Recall; preview?: number }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const loading = r.state === 'loading';
+  const rows = preview ? r.rows.filter((o) => o.offered).slice(0, preview) : r.rows;
+  const picked = r.rows.find((o) => o.serviceId === open);
+  return (
+    <>
+      <div className="cx-ptable__wrap" aria-busy={loading}>
+        <Table aria-label="Patients eligible or due, by service" hasHover verticalAlign="top" className="cx-rv__table">
+          <TableHeader>
+            <TableRow isHeaderRow>
+              <TableHeaderCell scope="col">Service</TableHeaderCell>
+              <TableHeaderCell scope="col" className="cx-table__num">Patients</TableHeaderCell>
+              <TableHeaderCell scope="col" className="cx-table__num">Can invite</TableHeaderCell>
+              <TableHeaderCell scope="col" className="cx-table__num">Available appointments (14 days)</TableHeaderCell>
+              {preview ? <TableHeaderCell scope="col" className="cx-table__num">Could bring in</TableHeaderCell> : <TableHeaderCell scope="col">So far this month</TableHeaderCell>}
+              <TableHeaderCell scope="col"><span className="cx-visually-hidden">What to do</span></TableHeaderCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading
+              ? Array.from({ length: preview ?? 6 }, (_, i) => (
+                  <TableRow key={i}>
+                    {[180, 50, 50, 50, 140, 80].map((w, j) => (
+                      <TableCell key={j}><Skeleton width={w} height={14} /></TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              : rows.map((o) => {
+                  const m = monthFor(r.data?.campaigns ?? [], o.serviceId, r.now);
+                  return (
+                    <TableRow key={o.serviceId} className={o.offered ? '' : 'is-off'}>
+                      <TableCell>
+                        <span className="cx-ptable__cell">
+                          <Button label={o.name} variant="ghost" size="sm" className="cx-rv__open" onClick={() => setOpen(o.serviceId)} aria-haspopup="dialog" />
+                          <span className="cx-ptable__sub cx-rv__wrap">{o.rule}</span>
+                        </span>
+                      </TableCell>
+                      <TableCell className="cx-table__num"><span className="cx-num">{readinessWord(o.kind, o.dueNow)}</span></TableCell>
+                      <TableCell className="cx-table__num">
+                        <Basis basis={`${readinessWord(o.kind, o.dueNow)}, less: ${o.leftOut.map((x) => `${formatCount(x.n)} ${x.label.replace(/^./, (c) => c.toLowerCase())}`).join(', ')}.`} label={`${o.name}: ${formatCount(o.canInvite)} can be invited. Who is left out`}>
+                          <strong className="cx-num">{formatCount(o.canInvite)}</strong>
+                        </Basis>
+                      </TableCell>
+                      <TableCell className="cx-table__num"><span className="cx-num">{o.offered ? o.freeSlots.fortnight : '–'}</span></TableCell>
+                      {preview ? (
+                        <TableCell className="cx-table__num">
+                          <Basis basis={`${formatCount(Math.min(o.canInvite, o.freeSlots.fortnight))} available appointments in the next 14 days × your price of ${formatMoney(o.price)}, if every one is booked. Not every patient will book.`} label={`Up to ${formatGbp(o.bookableGbp)}. How it was worked out`}>
+                            <span className="cx-num">up to {formatGbp(o.bookableGbp)}</span>
+                          </Basis>
+                        </TableCell>
+                      ) : (
+                        <TableCell>
+                        {m.sent ? <span className="cx-num">Invited {m.sent} · booked {m.booked} · came in {m.attended}</span> : <span className="cx-rv__muted">No campaigns yet</span>}
+                      </TableCell>
+                      )}
+                      <TableCell className="cx-rv__do"><RowAction r={r} o={o} /></TableCell>
+                    </TableRow>
+                  );
+                })}
+          </TableBody>
+        </Table>
+      </div>
+      {picked && <ServiceDrawer r={r} o={picked} onClose={() => setOpen(null)} />}
+    </>
+  );
 }
 
 /** One row per service, most £ that can be booked first. */
 export function WhosDue() {
   const r = useRecall();
-  const [open, setOpen] = useState<string | null>(null);
   const loading = r.state === 'loading';
-  const picked = r.rows.find((o) => o.serviceId === open);
   return (
     <RecallPage r={r} title="Who’s due">
       <section className="cx-pt__card" aria-labelledby="rv-due">
-        <h2 id="rv-due" className="cx-rv__h">Patients due a service</h2>
-        <p className="cx-rv__muted">Most money you can book in the next 14 days first.</p>
+        <div className="cx-rv__headrow">
+          <h2 id="rv-due" className="cx-rv__h">Patients you could invite</h2>
+          {!loading && r.rows.length > 0 && (
+            <ExportCsv
+              list="Who’s due"
+              head={['Service', 'Eligible or due', 'Patients', 'Can invite', 'Available appointments (14 days)', 'Could bring in, up to (GBP)']}
+              rows={() => r.rows.map((o) => [o.name, o.kind === 'eligible' ? 'Eligible' : 'Due', o.dueNow, o.canInvite, o.freeSlots.fortnight, o.bookableGbp.toFixed(2)])}
+            />
+          )}
+        </div>
+        <p className="cx-rv__muted">Eligible means they meet the criteria. Due means it’s time to have it again. Most money you can book in the next 14 days first.</p>
         {!loading && r.rows.length === 0 ? (
-          <EmptyView icon="calendar-clock" title="No one is due right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />
+          <EmptyView icon="calendar-clock" title="No one to invite right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />
         ) : (
-          <div className="cx-ptable__wrap" aria-busy={loading}>
-            <Table aria-label="Patients due a service" hasHover verticalAlign="top" className="cx-rv__table">
-              <TableHeader>
-                <TableRow isHeaderRow>
-                  <TableHeaderCell scope="col">Service</TableHeaderCell>
-                  <TableHeaderCell scope="col" className="cx-table__num">Due</TableHeaderCell>
-                  <TableHeaderCell scope="col" className="cx-table__num">Can invite</TableHeaderCell>
-                  <TableHeaderCell scope="col" className="cx-table__num">Free slots (14 days)</TableHeaderCell>
-                  <TableHeaderCell scope="col">So far this month</TableHeaderCell>
-                  <TableHeaderCell scope="col"><span className="cx-visually-hidden">What to do</span></TableHeaderCell>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading
-                  ? Array.from({ length: 6 }, (_, i) => (
-                      <TableRow key={i}>
-                        {[180, 50, 50, 50, 140, 80].map((w, j) => (
-                          <TableCell key={j}><Skeleton width={w} height={14} /></TableCell>
-                        ))}
-                      </TableRow>
-                    ))
-                  : r.rows.map((o) => {
-                      const m = monthFor(r.data?.campaigns ?? [], o.serviceId, r.now);
-                      return (
-                        <TableRow key={o.serviceId} className={o.offered ? '' : 'is-off'}>
-                          <TableCell>
-                            <span className="cx-ptable__cell">
-                              <Button label={o.name} variant="ghost" size="sm" className="cx-rv__open" onClick={() => setOpen(o.serviceId)} aria-haspopup="dialog" />
-                              <span className="cx-ptable__sub cx-rv__wrap">{o.rule}</span>
-                            </span>
-                          </TableCell>
-                          <TableCell className="cx-table__num"><span className="cx-num">{formatCount(o.dueNow)}</span></TableCell>
-                          <TableCell className="cx-table__num">
-                            <Basis basis={`${formatCount(o.dueNow)} due, less: ${o.leftOut.map((x) => `${formatCount(x.n)} ${x.label.replace(/^./, (c) => c.toLowerCase())}`).join(', ')}.`} label={`${o.name}: ${formatCount(o.canInvite)} can be invited. Who is left out`}>
-                              <strong className="cx-num">{formatCount(o.canInvite)}</strong>
-                            </Basis>
-                          </TableCell>
-                          <TableCell className="cx-table__num"><span className="cx-num">{o.offered ? o.freeSlots.fortnight : '–'}</span></TableCell>
-                          <TableCell>
-                            {m.sent ? <span className="cx-num">Invited {m.sent} · booked {m.booked} · came in {m.attended}</span> : <span className="cx-rv__muted">No invites yet</span>}
-                          </TableCell>
-                          <TableCell className="cx-rv__do"><RowAction r={r} o={o} /></TableCell>
-                        </TableRow>
-                      );
-                    })}
-              </TableBody>
-            </Table>
-          </div>
+          <DueTable r={r} />
         )}
       </section>
-      {picked && <ServiceDrawer r={r} o={picked} onClose={() => setOpen(null)} />}
     </RecallPage>
   );
 }
@@ -108,11 +137,11 @@ function ServiceDrawer({ r, o, onClose }: { r: Recall; o: OpportunityRow; onClos
   return (
     <Drawer isOpen onOpenChange={(v) => !v && onClose()} side="end" width={480} label={o.name} padding={0}>
       <div className="cx-rv cx-inv">
-        <DrawerHeader title={o.name} subtitle={`Due because: ${o.rule.replace(/^./, (c) => c.toLowerCase())}`} onOpenChange={(v) => !v && onClose()} hasDivider />
+        <DrawerHeader title={o.name} subtitle={`${o.kind === 'eligible' ? 'Eligible' : 'Due'} because: ${o.rule.replace(/^./, (c) => c.toLowerCase())}`} onOpenChange={(v) => !v && onClose()} hasDivider />
         <div className="cx-inv__body">
           <section>
             <div className="cx-inv__hrow">
-              <h3 className="cx-inv__h"><span className="cx-num">{formatCount(o.canInvite)}</span> of {formatCount(o.dueNow)} can be invited</h3>
+              <h3 className="cx-inv__h"><span className="cx-num">{formatCount(o.canInvite)}</span> of {readinessWord(o.kind, o.dueNow)} can be invited</h3>
               <PurposeTag purpose={o.purpose} />
             </div>
             <MetadataList aria-label="Left out" label={{ position: 'start', width: 240 }}>
@@ -123,9 +152,9 @@ function ServiceDrawer({ r, o, onClose }: { r: Recall; o: OpportunityRow; onClos
             <Button label="See who" variant="secondary" size="sm" onClick={() => navigate(to)} />
           </section>
           <section>
-            <h3 className="cx-inv__h">Last invites</h3>
+            <h3 className="cx-inv__h">Last campaigns</h3>
             {past.length === 0 ? (
-              <p className="cx-rv__muted">No invites for this service yet.</p>
+              <p className="cx-rv__muted">No campaigns for this service yet.</p>
             ) : (
               <List density="balanced" hasDividers>
                 {past.map((c) => (

@@ -5,9 +5,10 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import type { RecallCampaign } from '../../../types/contract';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { SavedViews } from '../../../components/patients/Tabs';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { formatCount, formatMoney, plural } from '../../../lib/format';
-import { campaignMoney, channelWords } from '../../../lib/recall';
+import { CAMPAIGN_STATUS, campaignMoney, channelWords } from '../../../lib/recall';
 import { openInvite } from '../../../lib/inviteSheet';
 import { BudgetActions, HistoryModal, InviteMenu, InviteStatus, followUpFor, restart } from './parts';
 import { PurposeTag, RecallPage, firstName, fmtDay, fmtDayTime, useRecall, type Recall } from './shared';
@@ -16,7 +17,7 @@ const FILTERS: { id: string; label: string; has: RecallCampaign['status'][]; non
   { id: 'approval', label: 'Needs approval', has: ['needs-approval'], none: 'Nothing is waiting for your OK.' },
   { id: 'sending', label: 'Sending', has: ['always-on', 'sending', 'paused'], none: 'Nothing is sending right now.' },
   { id: 'scheduled', label: 'Scheduled', has: ['scheduled'], none: 'Nothing is set for a later date.' },
-  { id: 'finished', label: 'Finished', has: ['finished'], none: 'No invites have finished yet.' },
+  { id: 'finished', label: 'Finished', has: ['finished'], none: 'No campaigns have finished yet.' },
   { id: 'drafts', label: 'Drafts', has: ['draft'], none: 'No drafts.' },
 ];
 
@@ -36,13 +37,13 @@ export function InvitesPage({ create }: { create?: boolean }) {
   }, [create]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <RecallPage r={r} title="Invites" actions={
+    <RecallPage r={r} title="Campaigns" actions={
         <>
           <Button label="What Recall did" variant="secondary" icon={<Icon name="time-past" size={14} />} onClick={() => setHistory('all')} />
           <Button label="Invite patients" variant="primary" icon={<Icon name="paper-plane" size={14} />} onClick={() => openInvite()} />
         </>
       }>
-      <section className="cx-pt__card cx-pt__list" aria-label="Invites">
+      <section className="cx-pt__card cx-pt__list" aria-label="Campaigns">
         <SavedViews
           label="Show"
           controls="rv-invites"
@@ -51,14 +52,23 @@ export function InvitesPage({ create }: { create?: boolean }) {
           items={[{ id: 'all', label: 'All', has: null, warn: false }, ...FILTERS.map((x) => ({ ...x, warn: x.id === 'approval' }))].map((x) => ({ id: x.id, label: x.label, warn: x.warn, count: loading ? undefined : x.has ? all.filter((c) => x.has.includes(c.status)).length : all.length }))}
         />
         <div id="rv-invites" role="tabpanel" aria-label={f?.label ?? 'All'} className="cx-pt__panel">
+          {!loading && shown.length > 0 && (
+            <div className="cx-rv__find is-end">
+              <ExportCsv
+                list="Campaigns"
+                head={['Campaign', 'Status', 'Invited', 'Booked', 'Came in', 'Cost (GBP)', 'Brought in (GBP)']}
+                rows={() => shown.map((c) => { const m = campaignMoney(c); return [c.name, CAMPAIGN_STATUS[c.status].label, c.sent, c.booked, c.attended, m.spentGbp.toFixed(2), m.earnedGbp.toFixed(2)]; })}
+              />
+            </div>
+          )}
           {!loading && shown.length === 0 ? (
-            <EmptyView icon="paper-plane" title={f ? f.none : 'No invites yet'} body={f ? 'Other invites are under All.' : 'Start with who’s due.'} action={f ? undefined : <Button label="Who’s due" variant="secondary" onClick={() => navigate('/pm/recall/due')} />} compact />
+            <EmptyView icon="paper-plane" title={f ? f.none : 'No campaigns yet'} body={f ? 'Other campaigns are under All.' : 'Start with who’s due.'} action={f ? undefined : <Button label="Who’s due" variant="secondary" onClick={() => navigate('/pm/recall/due')} />} compact />
           ) : (
             <div className="cx-ptable__wrap" aria-busy={loading}>
-              <Table aria-label={`Invites: ${f?.label ?? 'All'}`} hasHover verticalAlign="top">
+              <Table aria-label={`Campaigns: ${f?.label ?? 'All'}`} hasHover verticalAlign="top">
                 <TableHeader>
                   <TableRow isHeaderRow>
-                    <TableHeaderCell scope="col">Invite</TableHeaderCell>
+                    <TableHeaderCell scope="col">Campaign</TableHeaderCell>
                     <TableHeaderCell scope="col">Status</TableHeaderCell>
                     {['Invited', 'Booked', 'Came in', 'Cost', 'Brought in'].map((h) => (
                       <TableHeaderCell key={h} scope="col" className="cx-table__num">{h}</TableHeaderCell>
@@ -96,7 +106,7 @@ function InviteRow({ r, c, onHistory }: { r: Recall; c: RecallCampaign; onHistor
     : `Sent ${fmtDay(c.when.at)} by ${firstName(c.createdBy)} · ${how}`;
   const m = campaignMoney(c);
   const sent = c.sent > 0;
-  const to = c.status === 'needs-approval' ? `To ${plural(c.approval?.patients ?? 0, 'patient')}. ${c.approval?.reason}` : c.status === 'scheduled' && c.slotsFor ? `To ${plural(c.slotsFor, 'patient')}, one for each free slot` : c.status === 'draft' && c.approval?.note ? `Sent back: ${c.approval.note}` : sent && c.slotsFor ? `Booked ${c.booked} of ${c.slotsFor} free slots` : null;
+  const to = c.status === 'needs-approval' ? `To ${plural(c.approval?.patients ?? 0, 'patient')}. ${c.approval?.reason}` : c.status === 'scheduled' && c.slotsFor ? `To ${plural(c.slotsFor, 'patient')}, one for each available appointment` : c.status === 'draft' && c.approval?.note ? `Sent back: ${c.approval.note}` : sent && c.slotsFor ? `Booked ${c.booked} of ${c.slotsFor} available appointments` : null;
   return (
     <TableRow>
       <TableCell>

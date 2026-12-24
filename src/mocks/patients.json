@@ -3,6 +3,7 @@
   "id": "riverside",
   "name": "Riverside Pharmacy"
  },
+ "pmrLastSyncedAt": "2026-12-03T07:00:00",
  "total": 38,
  "summary": [
   {
@@ -67,6 +68,8 @@
    "owesGbp": 20.42,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Weight management"
@@ -108,6 +111,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Contraception",
     "Weight management"
@@ -143,6 +148,8 @@
    "owesGbp": 25,
    "account": "active",
    "isTest": false,
+   "nomination": "none",
+   "registered": true,
    "services": [
     "Contraception",
     "Ear wax removal"
@@ -175,6 +182,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Contraception",
     "Pharmacy First"
@@ -211,6 +220,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "elsewhere",
+   "registered": false,
    "services": [
     "Flu vaccination",
     "Weight management"
@@ -244,6 +255,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Travel vaccinations",
     "Weight management"
@@ -277,6 +290,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "none",
+   "registered": true,
    "services": [
     "Flu vaccination",
     "Travel vaccinations"
@@ -307,6 +322,8 @@
    "owesGbp": 0,
    "account": "invited",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [],
    "paid": [],
    "nextDue": null,
@@ -334,6 +351,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Ear wax removal",
     "Flu vaccination"
@@ -375,6 +394,8 @@
    "owesGbp": 20.42,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Travel vaccinations",
     "Weight management"
@@ -410,6 +431,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "none",
+   "registered": true,
    "services": [
     "Flu vaccination",
     "Weight management"
@@ -442,6 +465,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Ear wax removal",
     "Flu vaccination"
@@ -475,6 +500,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "elsewhere",
+   "registered": false,
    "services": [
     "Contraception",
     "Pharmacy First"
@@ -507,6 +534,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Travel vaccinations"
@@ -539,6 +568,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "none",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Contraception"
@@ -579,6 +610,8 @@
    "owesGbp": 18,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Flu vaccination"
@@ -612,6 +645,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Ear wax removal",
     "Weight management"
@@ -647,6 +682,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "none",
+   "registered": false,
    "services": [
     "Contraception",
     "Pharmacy First"
@@ -682,6 +719,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Pharmacy First"
@@ -715,6 +754,8 @@
    "owesGbp": 0,
    "account": "deactivated",
    "isTest": false,
+   "nomination": "elsewhere",
+   "registered": false,
    "services": [
     "Flu vaccination",
     "Weight management"
@@ -748,6 +789,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Weight management"
@@ -784,6 +827,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Ear wax removal"
@@ -816,6 +861,8 @@
    "owesGbp": 0,
    "account": "invited",
    "isTest": false,
+   "nomination": "none",
+   "registered": true,
    "services": [],
    "paid": [],
    "nextDue": null,
@@ -843,6 +890,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Contraception"
    ],
@@ -874,6 +923,8 @@
    "owesGbp": 18,
    "account": "active",
    "isTest": false,
+   "nomination": "elsewhere",
+   "registered": false,
    "services": [
     "Flu vaccination",
     "Weight management"
@@ -909,6 +960,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Flu vaccination"
@@ -941,6 +994,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "none",
+   "registered": true,
    "services": [
     "Pharmacy First",
     "Weight management"
@@ -976,6 +1031,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Pharmacy First"
@@ -1008,6 +1065,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Pharmacy First"
@@ -1040,6 +1099,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Ear wax removal",
     "Weight management"
@@ -1073,6 +1134,8 @@
    "owesGbp": 0,
    "account": "invited",
    "isTest": false,
+   "nomination": "none",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Pharmacy First"
@@ -1108,6 +1171,8 @@
    "owesGbp": 9,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Blood pressure check",
     "Contraception"
@@ -1143,6 +1208,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "elsewhere",
+   "registered": false,
    "services": [
     "Contraception",
     "Travel vaccinations"
@@ -1175,6 +1242,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Ear wax removal",
     "Pharmacy First"
@@ -1207,6 +1276,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "none",
+   "registered": true,
    "services": [
     "Flu vaccination",
     "Pharmacy First"
@@ -1239,6 +1310,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Pharmacy First"
    ],
@@ -1275,6 +1348,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Pharmacy First"
    ],
@@ -1311,6 +1386,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": false,
+   "nomination": "none",
+   "registered": false,
    "services": [
     "Pharmacy First"
    ],
@@ -1347,6 +1424,8 @@
    "owesGbp": 0,
    "account": "active",
    "isTest": true,
+   "nomination": "here",
+   "registered": true,
    "services": [
     "Flu vaccination"
    ],
@@ -1375,6 +1454,8 @@
    "owesGbp": 0,
    "account": "invited",
    "isTest": true,
+   "nomination": "elsewhere",
+   "registered": false,
    "services": [],
    "paid": [],
    "nextDue": null,

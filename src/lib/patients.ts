@@ -4,7 +4,7 @@
  * so the flows can be tried end to end on mock data. The real API replaces it.
  */
 import { useSyncExternalStore } from 'react';
-import type { AccountStatus, PatientActivity, PatientRecord, PatientRow, PatientViewId } from '../types/contract';
+import type { AccountStatus, Nomination, PatientActivity, PatientRecord, PatientRow, PatientViewId } from '../types/contract';
 
 /** The mock's "today". Real data uses the server date. */
 export const TODAY = '2026-12-08';
@@ -199,6 +199,9 @@ export function applyStore(base: PatientRow[], s: Store): PatientRow[] {
 }
 
 /** A record for any row. #16326 has the full mock; the others get a short history built from their row. */
+/** EPS nomination, in the PMR's words. */
+export const NOMINATION: Record<Nomination, string> = { here: 'Nominated here', elsewhere: 'Nominated elsewhere', none: 'Not nominated' };
+
 export function recordFor(row: PatientRow, full: PatientRecord | null, branch: string): PatientRecord {
   if (full && full.id === row.id) {
     return {

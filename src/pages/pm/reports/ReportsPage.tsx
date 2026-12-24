@@ -257,10 +257,10 @@ function Report({ id, title, question, state, data, period, compare, branch, ret
           {controls}
           <DropdownMenu
             hasChevron
-            button={{ label: 'Export', variant: 'secondary', icon: <Icon name="download" size={14} />, isDisabled: !built }}
+            button={{ label: 'Download', variant: 'secondary', icon: <Icon name="download" size={14} />, isDisabled: !built }}
             items={[
-              { label: 'Download as CSV', description: 'Every chart’s figures, as on screen', onClick: exportCsv },
-              { label: 'Download as PDF', description: 'Print this page, then save as PDF', onClick: () => window.print() },
+              { label: 'CSV', description: 'Every chart’s figures, as on screen', onClick: exportCsv },
+              { label: 'PDF', description: 'Print this page, then save as PDF', onClick: () => window.print() },
             ]}
           />
         </div>

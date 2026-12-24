@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { RETURN, rememberSettingsReturn } from '../../lib/settingsReturn';
 import { Icon } from './Icon';
 import './settingslink.css';
 
-const RETURN = 'conx.settings.return';
 
 /**
  * A link to the setting that controls what's on screen: the settings icon, the setting's name,
@@ -18,7 +18,7 @@ export function SettingsLink({ to, children, reason, className = '' }: { /** Pat
       <Link
         to={`/pm/settings/${to}`}
         className="cx-link cx-setlink__link"
-        onClick={() => sessionStorage.setItem(RETURN, JSON.stringify({ path: pathname + search, y: window.scrollY }))}
+        onClick={() => rememberSettingsReturn(pathname + search)}
       >
         <Icon name="settings" size={12} />
         {children}

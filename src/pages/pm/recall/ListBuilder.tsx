@@ -155,7 +155,7 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
 
         <section className="cx-pt__card cx-lb__list" aria-label="Your list">
           <RadioList label="Is this for a health reminder or a special offer?" value={purpose ?? ''} onChange={(v) => pickPurpose(v as RecallPurpose)}>
-            <RadioListItem value="care" label="A health reminder" description="For care patients are due" />
+            <RadioListItem value="care" label="A health reminder" description="For NHS and clinical care" />
             <RadioListItem value="offer" label="A special offer" description="Goes only to patients who said yes to offers" />
           </RadioList>
           {removed && <Banner status="warning" title={removed} />}
@@ -207,7 +207,7 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
                 ))}
               </ul>
               <p className="cx-num">
-                {fit && !fit.offered ? `${fit.name} isn’t offered here yet` : <>Free slots{fit ? ` for ${plainService(fit.name)}` : ''}, next 14 days: <strong>{fit?.freeSlots.fortnight ?? data.freeSlots.fortnight}</strong></>}
+                {fit && !fit.offered ? `${fit.name} isn’t offered here yet` : <>Available appointments{fit ? ` for ${plainService(fit.name)}` : ''}, next 14 days: <strong>{fit?.freeSlots.fortnight ?? data.freeSlots.fortnight}</strong></>}
               </p>
               <p className="cx-rv__muted cx-lb__extra">Patient data from {fmtTime(data.asOf)} today</p>
               <Button label={`See the ${formatCount(n.count)}`} variant="secondary" isDisabled={n.count === 0} onClick={() => { setSee(true); if (usesMedicines) logRecall({ at: r.now.toISOString(), campaignId: null, text: `Aisha Patel opened a list using medicines data: ${name}` }); }} />

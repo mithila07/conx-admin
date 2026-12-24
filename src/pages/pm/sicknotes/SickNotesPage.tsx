@@ -10,19 +10,23 @@ import { FilterBar, type FilterDef, type FilterValue } from '../../../components
 import { SavedViews } from '../../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../../components/patients/bits';
 import { PageHeader } from '../../../components/shell/PageHeader';
-import { PeriodControl, type PeriodValue } from '../../../components/shell/PeriodControl';
+import { PeriodControl } from '../../../components/shell/PeriodControl';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
+import { Trend } from '../../../components/ui/Trend';
+import { openInvite } from '../../../lib/inviteSheet';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
-import { formatMoney, plural } from '../../../lib/format';
+import { formatMoney, plural, trendOf } from '../../../lib/format';
 import { fmtDateTime } from '../../../lib/patients';
-import { PRESET_LABELS, formatRange, inSentence, presetRange } from '../../../lib/period';
-import { inRange } from '../../../lib/appointments';
+import { inSentence, periodWords } from '../../../lib/period';
+import { inRange, previousRange } from '../../../lib/appointments';
 import { NOTE_STATUS, NOTE_TYPE, NOTE_VIEWS, changedDates, coverText, inNoteView, inProgress, waitingHours, waitingText, type NoteView } from '../../../lib/sicknotes';
 import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
-import { sickNotesActive } from '../../../lib/addons';
+import { usePagePeriod } from '../../../lib/usePagePeriod';
+import { recallActive, sickNotesActive } from '../../../lib/addons';
 import type { PmContext } from '../PmLayout';
 import { SickNoteDetail } from './SickNoteDetail';
 import '../patients.css';
@@ -39,7 +43,7 @@ export function SickNotesPage() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-month'), compare: 'previous-period' });
+  const [period, setPeriod] = usePagePeriod();
   const { state, data, retry } = useMock<SickNotesData>('sick-notes', branchId);
   const settings = useSetting<SickNoteSettings>('sick-notes', branchId);
   const [toast, setToast] = useState<ToastData | null>(null);
@@ -51,7 +55,7 @@ export function SickNotesPage() {
   const now = useMemo(() => new Date(data?.now ?? '2026-12-03T11:20:00'), [data]);
   const target = data?.reviewTargetHours ?? 4;
   const all = useMemo(() => (data && state === 'ready' ? data.requests : []), [data, state]);
-  const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
+  const { thisLabel, lastLabel } = periodWords(period.period);
 
   const view = (NOTE_VIEWS.find((v) => v.id === params.get('view'))?.id ?? 'all') as NoteView;
   const meta = NOTE_VIEWS.find((v) => v.id === view)!;
@@ -105,7 +109,10 @@ export function SickNotesPage() {
   const declined = inP.filter((r) => r.status === 'declined');
   const progress = all.filter(inProgress);
   const sum = (xs: SickNoteRequest[], f: (r: SickNoteRequest) => number) => xs.reduce((n, r) => n + f(r), 0);
-  const share = settings.value?.sharePct ?? 40;
+  // What the pharmacy keeps, never what the patient paid
+  const before = previousRange(period.period);
+  const earned = sum(issued, (r) => r.incomeGbp ?? 0);
+  const earnedBefore = sum(all.filter((r) => r.status === 'issued' && inRange(r.requestedAt, before)), (r) => r.incomeGbp ?? 0);
 
   const open = all.find((r) => r.id === id) ?? null;
   const closeRow = () => navigate({ pathname: '/pm/sick-notes', search });
@@ -174,6 +181,18 @@ export function SickNotesPage() {
         <>
           <div className="cx-pt__tiles">
             <SummaryTile
+              label={`You earned ${inSentence(thisLabel)} from sick notes`}
+              loading={loading}
+              value={formatMoney(earned)}
+              basis="Patient price minus the ConX fee and card fee."
+              sub={
+                <>
+                  <Trend t={trendOf(earned, earnedBefore, { format: formatMoney })} vs={lastLabel} className="cx-ptile__delta" />
+                  <span className="cx-num">Your share of {plural(issued.length, 'issued note')}</span>
+                </>
+              }
+            />
+            <SummaryTile
               label="In progress"
               loading={loading}
               value={String(progress.length)}
@@ -189,36 +208,49 @@ export function SickNotesPage() {
                 </>
               }
             />
-            <SummaryTile label={`Issued ${inSentence(periodLabel)}`} loading={loading} value={String(issued.length)} basis="Notes emailed to the patient. The price paid is what the patient paid online." sub={<span className="cx-num">{formatMoney(sum(issued, (r) => r.payment.paidGbp))} paid</span>} />
+            <SummaryTile label={`Issued ${inSentence(thisLabel)}`} loading={loading} value={String(issued.length)} basis="Notes emailed to the patient. The price paid is what the patient paid online." sub={<span className="cx-num">{formatMoney(sum(issued, (r) => r.payment.paidGbp))} paid</span>} />
             <SummaryTile label="Declined" loading={loading} value={String(declined.length)} basis="Declined by the doctor and refunded automatically. A declined note counts as neither earned nor lost." sub={<span className="cx-num">{formatMoney(sum(declined, (r) => r.payment.refundedGbp))} refunded automatically</span>} />
-            <SummaryTile
-              label="Your income"
-              loading={loading}
-              value={formatMoney(sum(issued, (r) => r.incomeGbp ?? 0))}
-              basis={`Your share of each issued note: ${share}% of the price. The rest is Healthya’s fee for the doctor’s review.`}
-              sub={<span className="cx-num">You keep {share}% of each note; Healthya’s fee is {100 - share}%</span>}
-            />
           </div>
+          <p className="cx-pt__tilelink">
+            {recallActive() ? (
+              <button type="button" className="cx-link" onClick={() => openInvite({ source: 'sick-notes' })}>
+                Tell patients about sick notes <Icon name="arrow-right" size={12} />
+              </button>
+            ) : (
+              <Link to="/pm/recall" className="cx-link">
+                Tell patients about sick notes <Icon name="arrow-right" size={12} />
+              </Link>
+            )}
+          </p>
 
           <section className="cx-pt__card cx-pt__list" aria-label="Sick note requests">
             <SavedViews label="Requests" controls="cx-sn-panel" current={view} onChange={(v) => update({ view: v === 'all' ? null : v })} items={NOTE_VIEWS.map((v) => ({ id: v.id, label: v.label, count: loading ? undefined : count(v.id), warn: v.warn }))} />
             <FilterBar search={params.get('q') ?? ''} onSearch={(v) => update({ q: v || null })} searchLabel="Search sick notes" searchPlaceholder="Search patient or request ref" filters={filters} onChange={onFilter} onClear={clear} resultLabel={loading ? undefined : plural(rows.length, 'request')} />
             <div id="cx-sn-panel" role="tabpanel" aria-label={meta.label} className="cx-pt__panel">
-              <p className="cx-pt__viewnote">
-                {meta.note}
-                {view !== 'in-progress' && ` Period: ${inSentence(periodLabel)}.`}{' '}
-                {view === 'declined' ? (
-                  <Link to="/pm/help/articles/how-sick-notes-work" className="cx-link">
-                    How sick notes work
-                  </Link>
-                ) : types.length > 0 && settings.value && types.some((t) => !offered.includes(t as never)) ? (
-                  <SettingsLink to="services/sick-notes#sn-types" reason="Why patients can’t ask for some types">
-                    Note types
-                  </SettingsLink>
-                ) : null}
-              </p>
+              <div className="cx-pt__viewhead">
+                <p className="cx-pt__viewnote">
+                  {meta.note}
+                  {view !== 'in-progress' && ` Period: ${inSentence(thisLabel)}.`}{' '}
+                  {view === 'declined' ? (
+                    <Link to="/pm/help/articles/how-sick-notes-work" className="cx-link">
+                      How sick notes work
+                    </Link>
+                  ) : types.length > 0 && settings.value && types.some((t) => !offered.includes(t as never)) ? (
+                    <SettingsLink to="services/sick-notes#sn-types" reason="Why patients can’t ask for some types">
+                      Note types
+                    </SettingsLink>
+                  ) : null}
+                </p>
+                {!loading && rows.length > 0 && (
+                  <ExportCsv
+                    list="Sick notes"
+                    head={['Request', 'Patient', 'Note type', 'From', 'To', 'Requested', 'Status', 'Paid (GBP)', 'Refunded (GBP)', 'Your income (GBP)']}
+                    rows={() => rows.map((r) => [r.ref, r.patient.name, NOTE_TYPE[r.type], (r.issued ?? r.requested).from, (r.issued ?? r.requested).to, r.requestedAt.replace('T', ' ').slice(0, 16), NOTE_STATUS[r.status].label, r.payment.paidGbp.toFixed(2), r.payment.refundedGbp.toFixed(2), r.incomeGbp === null ? '' : r.incomeGbp.toFixed(2)])}
+                  />
+                )}
+              </div>
               {!loading && rows.length === 0 ? (
-                <EmptyView icon={filtersOn ? 'search' : 'file-medical'} title={filtersOn ? 'No requests match' : view === 'in-progress' ? 'Nothing in progress' : `No requests ${inSentence(periodLabel)}`} body={filtersOn ? 'Try the request ref, or clear filters.' : 'Requests appear here when patients ask for a note on your website.'} action={filtersOn ? <Button label="Clear filters" variant="secondary" onClick={clear} /> : undefined} compact />
+                <EmptyView icon={filtersOn ? 'search' : 'file-medical'} title={filtersOn ? 'No requests match' : view === 'in-progress' ? 'Nothing in progress' : `No requests ${inSentence(thisLabel)}`} body={filtersOn ? 'Try the request ref, or clear filters.' : 'Requests appear here when patients ask for a note on your website.'} action={filtersOn ? <Button label="Clear filters" variant="secondary" onClick={clear} /> : undefined} compact />
               ) : (
                 <div className="cx-ptable__wrap" aria-busy={loading}>
                   <Table aria-label={`Sick notes: ${meta.label}`} hasHover verticalAlign="top" className="cx-sntable">

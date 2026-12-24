@@ -10,6 +10,7 @@ import { Modal } from '../../components/astryx/Modal';
 import type { PatientRecord, PatientsPage as PatientsData } from '../../types/contract';
 import { Icon } from '../../components/ui/Icon';
 import { recallActive } from '../../lib/addons';
+import { kindOf } from '../../lib/recall';
 import { Basis } from '../../components/ui/Money';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { MergeDialog } from '../../components/patients/MergeDialog';
@@ -171,6 +172,7 @@ export function PatientRecordPage() {
         account={rec.account}
         mobileVerified={rec.contact.mobileVerified}
         hasMobile={!!rec.contact.mobile}
+        nomination={row?.nomination}
         actions={
           <>
             <Button label="Open clinical record in ConX" variant="secondary" href={rec.conxRecordUrl} target="_blank" rel="noreferrer" icon={<Icon name="arrow-up-right-from-square" size={14} />} />
@@ -233,7 +235,7 @@ export function PatientRecordPage() {
           }
         />
         <SummaryTile
-          label="Next due"
+          label={rec.summary.nextDue && kindOf(rec.summary.nextDue.service) === 'eligible' ? 'Next eligible' : 'Next due'}
           value={rec.summary.nextDue ? fmtDate(rec.summary.nextDue.date) : 'Nothing due'}
           sub={
             rec.summary.nextDue ? (

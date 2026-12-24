@@ -73,3 +73,31 @@ export function previousLabel(preset: Period['preset']): string {
 
 /** A period label inside a sentence: "This week" becomes "this week"; "2 Nov – 15 Nov 2026" stays as it is. */
 export const inSentence = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
+
+/** The words every label uses for the page's period: "This week" and "last week". Lower-case the first with `inSentence`. */
+export function periodWords(p: Period): { thisLabel: string; lastLabel: string } {
+  const thisLabel = p.preset === 'custom' ? formatRange(p) : PRESET_LABELS[p.preset];
+  const lastLabel = p.preset === 'last-7' ? 'the 7 days before' : p.preset === 'last-30' ? 'the 30 days before' : previousLabel(p.preset);
+  return { thisLabel, lastLabel };
+}
+
+/* The period chosen last, kept for the session so every page opens on it. Storage can be blocked: then it's this week. */
+const KEY = 'conx.period';
+export function rememberPeriod(p: Period) {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(p));
+  } catch {
+    /* Not remembered */
+  }
+}
+/** The remembered period, when this page offers it. */
+export function recalledPeriod(presets: Period['preset'][]): Period {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Period | null;
+    if (p?.preset === 'custom' && /^\d{4}-\d\d-\d\d$/.test(p.from) && /^\d{4}-\d\d-\d\d$/.test(p.to)) return p;
+    if (p && p.preset !== 'custom' && presets.includes(p.preset)) return presetRange(p.preset);
+  } catch {
+    /* Fall back to this week */
+  }
+  return presetRange('this-week');
+}

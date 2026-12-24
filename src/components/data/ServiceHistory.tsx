@@ -3,9 +3,10 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LoadState, PmHome } from '../../types/contract';
-import { formatCount, formatGbp } from '../../lib/format';
+import { formatCount, formatGbp, trendOf } from '../../lib/format';
 import { Icon } from '../ui/Icon';
 import { Gbp, Num } from '../ui/Money';
+import { Trend } from '../ui/Trend';
 import { ChartCard } from './ChartCard';
 import { HistoryAreaChart } from './charts';
 import { FundingBadge } from './FundingBadge';
@@ -31,7 +32,7 @@ export function ServiceHistory({ services, weeks, state = 'ready' }: Props) {
   const last = weeks.length - 1;
   const [picked, setPicked] = useState(ALL);
   const [week, setWeek] = useState<number | null>(null);
-  const [measure, setMeasure] = useState<'count' | 'gbp'>('count');
+  const [measure, setMeasure] = useState<'count' | 'gbp'>('gbp');
 
   const at = Math.min(week ?? last, last);
   const labels = weeks.map((w, i) => (i === last ? 'This week' : dayMonth.format(new Date(`${w}T00:00:00`))));
@@ -55,7 +56,7 @@ export function ServiceHistory({ services, weeks, state = 'ready' }: Props) {
   const values = series(row);
   const now = values[at] ?? 0;
   const before = at > 0 ? (values[at - 1] ?? 0) : null;
-  const diff = before === null ? null : now - before;
+  const since = trendOf(values[last] ?? 0, values[0] ?? 0, { format: fmt });
   const start = values[0] ?? 0;
   const end = values[last] ?? 0;
   const best = Math.max(0, ...values);
@@ -101,17 +102,14 @@ export function ServiceHistory({ services, weeks, state = 'ready' }: Props) {
               </h3>
               <p className="cx-history__now">
                 <strong>{measure === 'count' ? <Num value={now} /> : <Gbp value={now} />}</strong>
-                {diff !== null && (
-                  <span className={`cx-history__diff cx-num is-${diff > 0 ? 'up' : diff < 0 ? 'down' : 'same'}`}>
-                    <Icon name={diff > 0 ? 'arrow-trend-up' : diff < 0 ? 'arrow-trend-down' : 'minus-small'} size={12} />
-                    {diff === 0 ? 'No change' : `${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))}`} vs the week before
-                  </span>
+                {before !== null && (
+                  <Trend t={trendOf(now, before, { format: fmt })} vs="the week before" className="cx-history__diff" />
                 )}
               </p>
             </div>
             <SegmentedControl label="Show" size="sm" value={measure} onChange={(v) => setMeasure(v as typeof measure)}>
-              <SegmentedControlItem value="count" label="Consultations" />
               <SegmentedControlItem value="gbp" label="Income" />
+              <SegmentedControlItem value="count" label="Consultations" />
             </SegmentedControl>
           </div>
 
@@ -133,15 +131,15 @@ export function ServiceHistory({ services, weeks, state = 'ready' }: Props) {
 
           <ul className="cx-history__facts">
             <li>
-              <Icon name={end > start ? 'arrow-trend-up' : end < start ? 'arrow-trend-down' : 'minus-small'} size={14} />
+              <Icon name={since.direction === 'up' ? 'arrow-trend-up' : since.direction === 'down' ? 'arrow-trend-down' : 'minus-small'} size={14} />
               <span>
-                {end === start ? (
+                {since.direction === 'flat' ? (
                   <>
                     <strong>Steady</strong> at {fmt(end)} since {first}
                   </>
                 ) : (
                   <>
-                    <strong>{end > start ? 'Growing' : 'Slipping'}:</strong> {fmt(start)} to {fmt(end)} since {first}
+                    <strong>{since.word}:</strong> {fmt(start)} to {fmt(end)} since {first}
                   </>
                 )}
               </span>
@@ -164,7 +162,7 @@ export function ServiceHistory({ services, weeks, state = 'ready' }: Props) {
         <div className="cx-history__side">
           <div className="cx-history__cols" aria-hidden="true">
             <span>Service</span>
-            <span>{measure === 'count' ? 'Number' : 'Income'}</span>
+            <span>Done · £</span>
             <span>Share</span>
           </div>
           <List density="balanced" aria-label={`Services, ${what} ${weekName}. Pick one to chart it`} className="cx-history__list">
@@ -186,7 +184,12 @@ export function ServiceHistory({ services, weeks, state = 'ready' }: Props) {
                   }
                   endContent={
                     <span className="cx-history__nums cx-num">
-                      <strong>{fmt(v)}</strong>
+                      <strong aria-hidden="true">
+                        {formatCount(r.counts[at] ?? 0)} · {formatGbp(r.income[at] ?? 0)}
+                      </strong>
+                      <span className="cx-visually-hidden">
+                        {formatCount(r.counts[at] ?? 0)} done, {formatGbp(r.income[at] ?? 0)}
+                      </span>
                       <span>{total > 0 ? Math.round((v / total) * 100) : 0}%</span>
                     </span>
                   }

@@ -33,11 +33,38 @@ function formatDiff(diff: number, unit: Metric['unit']): string {
   }
 }
 
+/** Within 5% either way is Steady (sample threshold, for Product to confirm). */
+export const STEADY_PCT = 5;
+
+export type Trend = {
+  direction: 'up' | 'down' | 'flat';
+  word: 'Growing' | 'Steady' | 'Falling';
+  /** The size of the change: "+12%", or the difference when the previous value is under 5: "+1". */
+  text: string;
+  tone: Extract<Tone, 'success' | 'critical' | 'neutral'>;
+};
+
+/**
+ * The one way a trend is worded. Always show the arrow and the word together, never colour alone.
+ * `higherIsBetter`: false for money lost, null for no judgement. `format` writes a small difference.
+ */
+export function trendOf(current: number, previous: number, opts: { higherIsBetter?: boolean | null; format?: (n: number) => string } = {}): Trend {
+  const { higherIsBetter = true, format = (n: number) => int.format(n) } = opts;
+  const diff = current - previous;
+  const pct = previous === 0 ? (diff === 0 ? 0 : Math.sign(diff) * Infinity) : (diff / Math.abs(previous)) * 100;
+  const direction = Math.abs(pct) <= STEADY_PCT ? 'flat' : diff > 0 ? 'up' : 'down';
+  const sign = diff > 0 ? '+' : '−';
+  const shown = Math.round(Math.abs(pct));
+  const text = diff === 0 ? 'no change' : previous >= 5 ? (shown === 0 ? 'under 1%' : `${sign}${int.format(shown)}%`) : `${sign}${format(Math.abs(diff))}`;
+  const better = higherIsBetter === null || direction === 'flat' ? null : higherIsBetter ? diff > 0 : diff < 0;
+  return { direction, word: direction === 'flat' ? 'Steady' : diff > 0 ? 'Growing' : 'Falling', text, tone: better === null ? 'neutral' : better ? 'success' : 'critical' };
+}
+
 export type Delta = {
   direction: 'up' | 'down' | 'flat';
   /** Follows higherIsBetter: up isn't always good. */
   tone: Extract<Tone, 'success' | 'critical' | 'neutral'>;
-  /** Always says what it's compared with: "+9 vs last week", "2 pts below group average". */
+  /** Always says what it's compared with: "Growing +30% vs last week", "2 pts below group average". */
   label: string;
   /** For screen readers: "9 more than last week, better" */
   spoken: string;
@@ -45,7 +72,7 @@ export type Delta = {
 
 /**
  * Builds the delta line for a metric.
- * Averages read as "above/below group average"; periods read as "+9 vs last week".
+ * Averages read as "above/below group average"; periods read as "Growing +30% vs last week".
  */
 export function getDelta(metric: Metric): Delta | null {
   const { value, compareValue, compareLabel, unit, higherIsBetter } = metric;
@@ -59,22 +86,24 @@ export function getDelta(metric: Metric): Delta | null {
     return {
       direction: 'flat',
       tone: 'neutral',
-      label: isAverage ? `In line with ${compareLabel}` : `No change vs ${compareLabel}`,
+      label: isAverage ? `In line with ${compareLabel}` : `Steady, no change vs ${compareLabel}`,
       spoken: isAverage ? `In line with ${compareLabel}` : `No change compared with ${compareLabel}`,
     };
   }
 
-  const direction = diff > 0 ? 'up' : 'down';
   const better = higherIsBetter ? diff > 0 : diff < 0;
   const amount = formatDiff(diff, unit);
-  const label = isAverage
-    ? `${amount} ${diff > 0 ? 'above' : 'below'} ${compareLabel}`
-    : `${diff > 0 ? '+' : '−'}${amount} vs ${compareLabel}`;
+  if (!isAverage) {
+    const t = trendOf(value, compareValue, { higherIsBetter });
+    // A rate changes in points: a percentage of a percentage misleads
+    const size = unit === 'percent' ? `${diff > 0 ? '+' : '−'}${amount}` : t.text;
+    return { direction: t.direction, tone: t.tone, label: `${t.word} ${size} vs ${compareLabel}`, spoken: `${t.word}, ${amount} ${diff > 0 ? 'more than' : 'less than'} ${compareLabel}` };
+  }
 
   return {
-    direction,
+    direction: diff > 0 ? 'up' : 'down',
     tone: better ? 'success' : 'critical',
-    label,
+    label: `${amount} ${diff > 0 ? 'above' : 'below'} ${compareLabel}`,
     spoken: `${amount} ${diff > 0 ? 'more than' : 'less than'} ${compareLabel}, ${better ? 'better' : 'worse'}`,
   };
 }

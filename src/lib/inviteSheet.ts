@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 /**
  * The invite sheet opens over whatever page you're on. The query says how it is filled in:
  * service, list, from (a follow-up), draft, review (an approval), source and count, times.
+ * source 'sick-notes' tells everyone who said yes to offers: no list, and no appointment to book.
  */
 type State = { query: string | null; toast: string | null };
 let state: State = { query: null, toast: null };

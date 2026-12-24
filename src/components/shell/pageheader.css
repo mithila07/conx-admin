@@ -27,3 +27,34 @@
   flex-wrap: wrap;
   gap: var(--conx-space-300);
 }
+
+/* The page's period: the one thing in the header that stays put. Full width of the content, so cards pass under it cleanly. */
+.cx-page-header:has(+ .cx-page-period) {
+  margin-bottom: 0;
+}
+.cx-page-period {
+  position: sticky;
+  top: calc(var(--conx-topbar-height) + env(safe-area-inset-top, 0px));
+  z-index: 10;
+  margin: var(--conx-space-200) calc(-1 * var(--conx-space-600)) var(--conx-space-300);
+  padding: var(--conx-space-200) var(--conx-space-600);
+  background: var(--conx-bg);
+  border-bottom: 1px solid transparent;
+}
+.cx-page-period.is-stuck {
+  border-bottom-color: var(--conx-border);
+}
+/* A grid row is as tall as its content, so nothing can stick in it: these pages stack instead */
+.cx-pt:has(> .cx-page-period) {
+  display: flex;
+  flex-direction: column;
+}
+.cx-pt > .cx-page-period {
+  margin-block: calc(-1 * var(--conx-space-200));
+}
+@media (max-width: 767px) {
+  .cx-page-period {
+    margin-inline: calc(-1 * var(--conx-space-400));
+    padding-inline: var(--conx-space-400);
+  }
+}

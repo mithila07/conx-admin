@@ -3,7 +3,9 @@ import { useLocation, useOutletContext } from 'react-router-dom';
 import { Tab, TabList } from '@astryxdesign/core';
 import { Badge } from '@astryxdesign/core/Badge';
 import { PageHeader } from '../../../components/shell/PageHeader';
-import { EmptyView, ErrorView, SampleDataNote } from '../../../components/ui/States';
+import { Icon } from '../../../components/ui/Icon';
+import { formatCount } from '../../../lib/format';
+import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import type { RecallData, RecallPurpose, RecallSettings, ServiceSetting } from '../../../types/contract';
 import { recallActive } from '../../../lib/addons';
@@ -50,7 +52,7 @@ export type Recall = ReturnType<typeof useRecall>;
 const TABS = [
   { to: '/pm/recall', label: 'This week' },
   { to: '/pm/recall/due', label: 'Who’s due' },
-  { to: '/pm/recall/invites', label: 'Invites' },
+  { to: '/pm/recall/invites', label: 'Campaigns' },
   { to: '/pm/recall/lists', label: 'Patient lists' },
   { to: '/pm/recall/contacts', label: 'Contacts to fix' },
 ];
@@ -75,7 +77,7 @@ export function RecallPage({ r, title, actions, children, empty }: { r: Recall; 
           <ErrorView what="Recall" onRetry={r.retry} />
         </div>
       ) : r.state === 'empty' ? (
-        <div className="cx-pt__card">{empty ?? <EmptyView icon="calendar-clock" title="No one is due right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />}</div>
+        <div className="cx-pt__card">{empty ?? <EmptyView icon="calendar-clock" title="No one to invite right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />}</div>
       ) : (
         children
       )}
@@ -99,6 +101,19 @@ export function ActionRow({ children, actions }: { children: ReactNode; actions:
       <div className="cx-rv__rowtext">{children}</div>
       <div className="cx-rv__rowact">{actions}</div>
     </li>
+  );
+}
+
+/** "3,412 ready, 640 missing something, 58 need checking". On Contacts to fix and on Patients. */
+export function ReachList({ r }: { r: Recall }) {
+  const c = r.data?.contacts;
+  if (!c) return <Skeleton width="70%" height={20} />;
+  return (
+    <ul className="cx-rv__reach cx-num">
+      <li className="is-ready"><Icon name="check" size={14} /><strong>{formatCount(c.ready)}</strong> ready</li>
+      <li className="is-missing"><Icon name="triangle-warning" size={14} /><strong>{formatCount(c.missing)}</strong> missing something</li>
+      <li className="is-check"><Icon name="search" size={14} /><strong>{formatCount(c.checking)}</strong> need checking</li>
+    </ul>
   );
 }
 

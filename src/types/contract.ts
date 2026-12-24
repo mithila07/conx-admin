@@ -178,23 +178,30 @@ export type PmHome = {
 };
 
 /** One day of the next 7, starting today. Closed days carry the reason. */
-export type FreeSlotDay = { date: string; booked: number; free: number; closed?: string; noNames?: boolean };
+export type FreeSlotDay = {
+  date: string;
+  booked: number;
+  /** Free rota time for each clinician, in minutes. Appointments = minutes ÷ the shortest appointment. */
+  freeMins: number[];
+  closed?: string;
+  noNames?: boolean;
+};
 /**
  * Appointments not booked yet, from now to the end of day 7, inside opening hours and not blocked
- * (break, time away, room closed). Slot length is the shortest consultation, as on the calendar.
+ * (break, time away, room closed). lib/freeSlots.ts turns the minutes into appointments.
  * Always looks forward from today, whatever period Home is set to.
  */
 export type FreeSlots = {
   rotaSet: boolean;
   days: FreeSlotDay[];
-  free48h: number;
+  free48hMins: number[];
   /** Free slots in the 7 days from the same day last week, for the trend. */
   lastWeekFree: number;
   /** Income from completed consultations ÷ booked slots, last 4 weeks at this branch. */
   avgPerSlotGbp: number;
-  quietest: { label: string; window: 'morning' | 'afternoon' | 'evening'; dates: string[]; free: number } | null;
+  quietest: { label: string; window: 'morning' | 'afternoon' | 'evening'; dates: string[]; freeMins: number[] } | null;
   /** From Recall's Who's due: the service with the most contactable patients due who fit that window. */
-  fill: { serviceId: string; service: string; due: number } | null;
+  fill: { serviceId: string; service: string; kind: ReadinessKind; due: number } | null;
 };
 
 export type ConxIncomeLine = { id: string; label: string; count: number; gbp: number };
@@ -249,6 +256,9 @@ export type PayChannel = 'online' | 'in-pharmacy';
  *  The brief calls this PatientSource; that name is taken by Home's "where patients came from". */
 export type RecordSource = { kind: 'pds' | 'manual'; checkedAt: string | null; restricted: boolean };
 
+/** The patient's EPS nomination, in the PMR's own words. */
+export type Nomination = 'here' | 'elsewhere' | 'none';
+
 export type PatientRow = {
   id: string;
   name: string;
@@ -264,6 +274,9 @@ export type PatientRow = {
   owesGbp: number;
   account: AccountStatus;
   isTest: boolean; // excluded from counts and lists
+  nomination: Nomination;
+  /** Registered with this pharmacy in the PMR. */
+  registered: boolean;
   // EXTENSIONS: the views, filters and search need these
   dob: string;
   postcode: string;
@@ -278,6 +291,8 @@ export type PatientRow = {
 
 export type PatientsPage = {
   branch: { id: string; name: string };
+  /** When the pharmacy's own system (PMR) last sent its patients to ConX. */
+  pmrLastSyncedAt: string;
   total: number;
   summary: Metric[];
   dueBackValueGbp: number; // EXTENSION: £ if everyone due back rebooks
@@ -838,10 +853,14 @@ export type RecallPurpose = 'care' | 'offer';
 export type RecallChannel = 'sms' | 'whatsapp' | 'email';
 export type RecallCampaignStatus = 'needs-approval' | 'always-on' | 'scheduled' | 'sending' | 'paused' | 'finished' | 'draft';
 
+/** Eligible: meets the criteria for a one-off or seasonal service. Due: the time since their last one has passed. Never mix the words. */
+export type ReadinessKind = 'eligible' | 'due';
+
 /** Patients a service could bring back. Price and £ come from the service's own price in Settings. */
 export type RecallOpportunity = {
   serviceId: string;
-  /** Why they're due, in plain words. */
+  kind: ReadinessKind;
+  /** Why they're eligible or due, in plain words. */
   rule: string;
   dueNow: number;
   /** Due, with consent and a contact detail on at least one channel, less the exclusions. */
@@ -906,7 +925,8 @@ export type RecallCampaign = {
   followUp: { notOpened: number; notBooked: number; notAttended: number };
   /** Share of bookings made within 48 hours of the invite. */
   within48hPct: number | null;
-  byChannel: { channel: RecallChannel; sent: number; delivered: number; booked: number; spentGbp: number }[];
+  /** Opened is for email only: texts and WhatsApp aren't counted as opened. */
+  byChannel: { channel: RecallChannel; sent: number; delivered: number; opened?: number; tapped: number; booked: number; spentGbp: number }[];
   weeks: RecallWeek[];
   patients: RecallPatientRow[];
 };
@@ -937,7 +957,8 @@ export type ContactTask = {
 };
 
 /** One send in the next 7 days. */
-export type RecallPlanRow = { at: string; campaignId: string; patients: number; costGbp: number; automatic: boolean };
+/** One send still to go out; email, whatsapp and sms add up to patients. */
+export type RecallPlanRow = { at: string; campaignId: string; patients: number; email: number; whatsapp: number; sms: number; costGbp: number; automatic: boolean };
 
 export type RecallData = {
   branch: { id: string; name: string };

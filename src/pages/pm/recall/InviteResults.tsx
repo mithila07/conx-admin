@@ -4,6 +4,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { formatCount, formatMoney } from '../../../lib/format';
@@ -22,12 +23,12 @@ export function InviteResults() {
   const people = c ? (more ? c.patients : c.patients.slice(0, 10)) : [];
   const days = r.settings?.countWithinDays ?? 14;
   return (
-    <RecallPage r={r} title={c?.name ?? 'Invite'}>
-      <Link to="/pm/recall/invites" className="cx-link cx-rv__back"><Icon name="angle-small-left" size={14} /> Invites</Link>
+    <RecallPage r={r} title={c?.name ?? 'Campaign'}>
+      <Link to="/pm/recall/invites" className="cx-link cx-rv__back"><Icon name="angle-small-left" size={14} /> Campaigns</Link>
       {r.state === 'loading' ? (
         <div className="cx-pt__card"><Skeleton width="40%" height={22} /><Skeleton height={72} style={{ marginTop: 16 }} /></div>
       ) : !c ? (
-        <div className="cx-pt__card"><EmptyView icon="paper-plane" title="We can’t find that invite" body="It may have been removed." /></div>
+        <div className="cx-pt__card"><EmptyView icon="paper-plane" title="We can’t find that campaign" body="It may have been removed." /></div>
       ) : (
         <>
           <section className="cx-pt__card cx-rv__card">
@@ -39,7 +40,7 @@ export function InviteResults() {
             </div>
             <p className="cx-rv__muted">{c.when.kind === 'always-on' ? `Sending automatically since ${fmtDay(c.createdAt)}` : `${c.sent ? 'Sent' : 'Set for'} ${fmtDayTime(c.when.at)}`} · {c.createdBy}</p>
             <Numbers c={c} large />
-            {c.slotsFor && c.sent > 0 ? <p className="cx-num cx-rv__slots">Booked {formatCount(c.booked)} of the {formatCount(c.slotsFor)} free slots it was sent for</p> : null}
+            {c.slotsFor && c.sent > 0 ? <p className="cx-num cx-rv__slots">Booked {formatCount(c.booked)} of the {formatCount(c.slotsFor)} available appointments it was sent for</p> : null}
             <div className="cx-rv__cardact">
               {c.status === 'paused' && c.pausedBy === 'budget' && <BudgetActions r={r} c={c} />}
               {f?.can && <Button label={f.label} variant="primary" onClick={f.open} />}
@@ -52,14 +53,24 @@ export function InviteResults() {
             <h2 id="rv-how" className="cx-rv__h">By how we reached them</h2>
             <ul className="cx-rv__how cx-num">
               {[...c.byChannel].sort((a, b) => CHANNEL_ORDER.indexOf(a.channel) - CHANNEL_ORDER.indexOf(b.channel)).map((b) => (
-                <li key={b.channel}><strong>{CHANNEL[b.channel].label}</strong> {formatCount(b.sent)} · booked {formatCount(b.booked)} · {b.spentGbp ? formatMoney(b.spentGbp) : 'free'}</li>
+                <li key={b.channel}><strong>{CHANNEL[b.channel].label}</strong> {formatCount(b.sent)} sent{b.channel === 'email' && b.opened !== undefined ? ` · ${formatCount(b.opened)} opened` : ''} · {formatCount(b.tapped)} tapped the link · booked {formatCount(b.booked)} · {b.spentGbp ? formatMoney(b.spentGbp) : 'free'}</li>
               ))}
             </ul>
+            <p className="cx-rv__muted">Text messages can’t tell us when they’re opened.</p>
             <p className="cx-rv__muted">Counts bookings made after the invite, within {days} days, online, by phone or in person. <SettingsLink to="recall">Recall settings</SettingsLink></p>
           </section>
 
           <section className="cx-pt__card" aria-labelledby="rv-who">
-            <h2 id="rv-who" className="cx-rv__h">Who</h2>
+            <div className="cx-rv__headrow">
+              <h2 id="rv-who" className="cx-rv__h">Who</h2>
+              {c.patients.length > 0 && (
+                <ExportCsv
+                  list={`${c.name} patients`}
+                  head={['Patient', 'Reached by', 'Where they are', 'Appointment']}
+                  rows={() => c.patients.map((p) => [p.name, CHANNEL[p.channel].label, p.status === 'opened' && p.channel === 'email' ? 'Opened' : PATIENT_STATUS[p.status].label, p.bookedFor?.replace('T', ' ').slice(0, 16) ?? ''])}
+                />
+              )}
+            </div>
             {c.patients.length === 0 ? (
               <p className="cx-rv__muted">{c.sent ? 'Patients show here as invites arrive.' : 'No one has been invited yet.'}</p>
             ) : (

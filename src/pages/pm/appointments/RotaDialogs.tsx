@@ -84,17 +84,18 @@ export function AssignAll({ todo, people, trainedFor, shifts, away, rows, now, o
 
 /* ---------------- Add shift ---------------- */
 
-export function AddShift({ people, days, oh, rota, shifts, onClose, toast }: { people: Person[]; days: string[]; oh: OpeningHours | null; rota: RotaSetup | null; shifts: Shift[]; onClose: () => void; toast: (t: string) => void }) {
+export function AddShift({ people, who, days, oh, rota, shifts, onClose, toast }: { people: Person[]; /** Opened from someone's name: picked already, on their first open day without a shift. */ who?: string; days: string[]; oh: OpeningHours | null; rota: RotaSetup | null; shifts: Shift[]; onClose: () => void; toast: (t: string) => void }) {
   const open = days.filter((d) => hoursOn(d, oh).open);
-  const [person, setPerson] = useState(people[0]?.id ?? '');
-  const [day, setDay] = useState(open[0] ?? '');
+  const [person, setPerson] = useState(who ?? people[0]?.id ?? '');
+  const first = (who && open.find((d) => !shifts.some((s) => s.personId === who && s.date === d))) || open[0] || '';
+  const [day, setDay] = useState(first);
   // Each day starts from its working hours: a change for that date, a changed week, or the usual week
   const fill = (d: string): HoursValue => {
     const t = d ? rotaOn(d, rota, oh).times : [];
     const h = hoursOn(d, oh);
     return { open: true, times: t.length ? t.map((x) => ({ ...x })) : [{ start: h.start, end: h.end }] };
   };
-  const [value, setValue] = useState<HoursValue>(fill(open[0] ?? ''));
+  const [value, setValue] = useState<HoursValue>(fill(first));
   const [tried, setTried] = useState(false);
   const h = hoursOn(day, oh);
   const name = people.find((p) => p.id === person)?.name ?? '';

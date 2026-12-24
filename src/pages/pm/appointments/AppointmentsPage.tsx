@@ -21,12 +21,15 @@ import { SavedViews } from '../../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../../components/patients/bits';
 import { PageHeader } from '../../../components/shell/PageHeader';
 import { PeriodControl, type PeriodValue } from '../../../components/shell/PeriodControl';
+import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { recallActive } from '../../../lib/addons';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
-import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel } from '../../../lib/period';
+import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel, recalledPeriod, rememberPeriod } from '../../../lib/period';
+import { rememberSettingsReturn } from '../../../lib/settingsReturn';
+import { shortestSlot } from '../../../lib/freeSlots';
 import {
   KIND,
   STATUS,
@@ -57,7 +60,7 @@ import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { isClinical, roleNames } from '../../../lib/users';
 import type { PmContext } from '../PmLayout';
-import { AppointmentDetail, actionsFor, refundableAppt, type AppointmentAction, type DetailCtx } from './AppointmentDetail';
+import { AppointmentDetail, AppointmentSummary, actionsFor, refundableAppt, type AppointmentAction, type DetailCtx } from './AppointmentDetail';
 import { AddShift, AddUnavailability, AssignAll, ChangeDates, CopyWeek } from './RotaDialogs';
 import '../patients.css';
 import '../orders/orders.css';
@@ -131,6 +134,7 @@ export function AppointmentsPage() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const toastDone = useCallback(() => setToast(null), []);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [shiftFor, setShiftFor] = useState<string | undefined>();
 
   const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   const loading = state === 'loading';
@@ -148,13 +152,20 @@ export function AppointmentsPage() {
   };
   const list = (k: string) => (params.get(k) ? params.get(k)!.split(',') : []);
   const tab = (['calendar', 'list', 'by-service', 'rota'].includes(params.get('view') ?? '') ? params.get('view') : 'calendar') as Tab;
-  const preset = (params.get('p') ?? 'this-week') as Period['preset'];
+  // No period in the address: the one chosen last on any page
+  const kept = recalledPeriod(['today', 'this-week', 'this-month']);
+  const preset = (params.get('p') ?? kept.preset) as Period['preset'];
   const period: Period =
     preset === 'custom' && params.get('from') && params.get('to')
       ? { preset, from: params.get('from')!, to: params.get('to')! }
-      : presetRange((['today', 'this-week', 'this-month'].includes(preset) ? preset : 'this-week') as 'today' | 'this-week' | 'this-month');
+      : preset === 'custom' && kept.preset === 'custom'
+        ? kept
+        : presetRange((['today', 'this-week', 'this-month'].includes(preset) ? preset : 'this-week') as 'today' | 'this-week' | 'this-month');
   const periodValue: PeriodValue = { period, compare: 'previous-period' };
-  const onPeriod = (v: PeriodValue) => set({ p: v.period.preset === 'this-week' ? null : v.period.preset, from: v.period.preset === 'custom' ? v.period.from : null, to: v.period.preset === 'custom' ? v.period.to : null, date: null });
+  const onPeriod = (v: PeriodValue) => {
+    rememberPeriod(v.period);
+    set({ p: v.period.preset, from: v.period.preset === 'custom' ? v.period.from : null, to: v.period.preset === 'custom' ? v.period.to : null, date: null });
+  };
   const periodLabel = period.preset === 'custom' ? formatRange(period) : PRESET_LABELS[period.preset];
   const prev = previousRange(period);
   const prevLabel = period.preset === 'custom' ? 'the period before' : previousLabel(period.preset);
@@ -188,7 +199,7 @@ export function AppointmentsPage() {
   const people = team.map((u) => ({ id: u.id, name: u.name }));
   // Only people who have signed in and can work take bookings; an invite isn't enough
   const assignable = team.filter((u) => u.lastSignedIn).map((u) => ({ id: u.id, name: u.name }));
-  const slot = Math.min(...(offered.length ? offered.flatMap((s) => s.types.map((t) => t.lengthMins)) : [15]));
+  const slot = shortestSlot(services.value);
   const mode = rota.value?.mode ?? 'pharmacy';
 
   /* Summary: from the same rows as the views */
@@ -272,6 +283,13 @@ export function AppointmentsPage() {
   const shownColumns = wide ? columns : columns.filter((c) => c.id === who);
   const moveCal = (n: number) => set({ date: isoDay(addDays(new Date(`${calDate}T00:00:00`), calMode === 'day' ? n : n * 7)) });
 
+  // The calendar has the two filters that say what it shows; the rest belong to the list
+  const calRows = all.filter((a) => (!list('service').length || list('service').includes(a.service.id)) && (!list('type').length || list('type').includes(a.type)));
+  const addShiftFor = (pid?: string) => {
+    setShiftFor(pid);
+    setDialog('add-shift');
+  };
+
   /* Rota */
   const rotaWeek = weekOf(calDate);
   /* Rooms mode: each room's hours stand in for shifts, and its closures for time away, so the calendar shades them */
@@ -353,7 +371,7 @@ export function AppointmentsPage() {
               }
             />
             <SummaryTile
-              label="Free slots"
+              label="Available appointments"
               loading={loading}
               value={
                 <>
@@ -444,15 +462,34 @@ export function AppointmentsPage() {
                     ) : (
                       <Selector label="Clinician" isLabelHidden value={who} onChange={(v: string) => set({ who: v })} options={columns.map((c) => ({ value: c.id, label: c.name }))} width="14rem" />
                     )}
-                    <Button label={highlightFree ? 'Hide free slots' : 'Show free slots'} variant="secondary" size="sm" onClick={() => set({ free: highlightFree ? null : '1' })} />
+                    <Button label={highlightFree ? 'Hide available appointments' : 'Show available appointments'} variant="secondary" size="sm" onClick={() => set({ free: highlightFree ? null : '1' })} />
                     <Button label="Add unavailability" variant="secondary" size="sm" icon={<Icon name="calendar-xmark" size={12} />} onClick={() => setDialog('add-away')} />
+                    <Button
+                      label="Opening hours and rota"
+                      variant="secondary"
+                      size="sm"
+                      icon={<Icon name="settings" size={12} />}
+                      onClick={() => {
+                        rememberSettingsReturn(pathname + search);
+                        navigate('/pm/settings/opening-hours');
+                      }}
+                    />
                   </div>
                 </div>
+                <FilterBar
+                  filters={filters.filter((f) => f.id === 'service' || f.id === 'type')}
+                  onChange={onFilter}
+                  onClear={() => set({ service: null, type: null })}
+                  extra={
+                    <SettingsLink to="services">
+                      Change which services offer video <Icon name="arrow-right" size={11} />
+                    </SettingsLink>
+                  }
+                />
                 <p className="cx-ap__caption">
                   <span>
                     Showing {mode === 'rooms' ? 'rooms' : 'clinicians'} · slots of {slot} minutes, your shortest consultation
                   </span>
-                  <SettingsLink to="rota-setup">Rota setup</SettingsLink>
                   <span className="cx-ap__legend" aria-label="Key">
                     <span className="cx-ap__key is-closed" /> Closed
                     <span className="cx-ap__key is-norota" /> No one on the rota
@@ -472,17 +509,19 @@ export function AppointmentsPage() {
                     oh={oh.value}
                     shifts={mode === 'rooms' ? roomShifts : shifts}
                     away={mode === 'rooms' ? roomAway : away}
-                    rows={all}
+                    rows={calRows}
                     free={free}
                     slot={slot}
                     now={now}
                     highlightFree={highlightFree}
                     hrefFor={(a) => hrefFor(a)}
+                    summary={(a) => <AppointmentSummary a={a} href={hrefFor(a)} />}
+                    onPerson={addShiftFor}
                     onRota={() => set({ view: 'rota' })}
                     onDay={(d) => set({ cal: 'day', date: d })}
                   />
                 )}
-                {!loading && calMode === 'week' && <p className="cx-ap__note">Choose a day to see each clinician side by side and book free slots.</p>}
+                {!loading && calMode === 'week' && <p className="cx-ap__note">Choose a day to see each clinician side by side and book available appointments.</p>}
               </div>
             )}
 
@@ -515,6 +554,13 @@ export function AppointmentsPage() {
                           Recall can invite them to rebook <Icon name="arrow-right" size={11} />
                         </Link>
                       ))}
+                    {!loading && rows.length > 0 && (
+                      <ExportCsv
+                        list="Appointments"
+                        head={['Date', 'Time', 'Minutes', 'Booking', 'Patient', 'Service', 'Type', 'Clinician', 'Status', 'Payment', 'Price (GBP)']}
+                        rows={() => rows.map((a) => [a.start.slice(0, 10), a.start.slice(11, 16), a.lengthMins, a.ref, a.patient.name, a.service.name, KIND[a.type].label, a.clinician?.name ?? '', STATUS[a.status].label, paymentText(a).text, a.payment.priceGbp.toFixed(2)])}
+                      />
+                    )}
                   </div>
                   {view === 'refund-due' && rules.state === 'ready' && (!rules.value || rules.value.bands.length === 0) && <Banner status="warning" title="No refund rules set. Patients get nothing back." endContent={<SettingsLink to="refund-rules">Refund rules</SettingsLink>} />}
                   {!loading && rows.length === 0 ? (
@@ -590,7 +636,7 @@ export function AppointmentsPage() {
                       <>
                         <Button label="Copy last week" variant="secondary" size="sm" icon={<Icon name="copy-alt" size={12} />} onClick={() => setDialog('copy-week')} />
                         <Button label="Add time away" variant="secondary" size="sm" icon={<Icon name="calendar-xmark" size={12} />} onClick={() => setDialog('add-away')} />
-                        <Button label="Add shift" variant="primary" size="sm" icon={<Icon name="time-add" size={12} />} onClick={() => setDialog('add-shift')} />
+                        <Button label="Add shift" variant="primary" size="sm" icon={<Icon name="time-add" size={12} />} onClick={() => addShiftFor()} />
                       </>
                     )}
                   </div>
@@ -651,6 +697,7 @@ export function AppointmentsPage() {
                           }
                         : undefined
                     }
+                    onPerson={addShiftFor}
                     booked={(pid, d) => all.filter((a) => a.clinician?.id === pid && a.start.startsWith(d) && a.status !== 'cancelled').length}
                     edit={
                       rota.value
@@ -689,13 +736,13 @@ export function AppointmentsPage() {
 
       <footer className="cx-pt__footer">
         <SampleDataNote>
-          <span>Sample data for design review. All names and figures are made up. Free slots are worked out from the rota, opening hours and bookings. Refunds are for online payments only.</span>
+          <span>Sample data for design review. All names and figures are made up. Available appointments are worked out from the rota, opening hours and bookings. Refunds are for online payments only.</span>
         </SampleDataNote>
       </footer>
 
       {id && state === 'ready' && services.state === 'ready' && (open ? <AppointmentDetail appt={open} action={action} onAction={(x) => goAppt(open, x ?? undefined)} onClose={closeAppt} ctx={ctx} /> : <Missing onClose={closeAppt} />)}
       {dialog === 'assign-all' && <AssignAll todo={all.filter((a) => inView(a, 'unassigned', now, today))} people={assignable} trainedFor={(sid) => svcOf(sid)?.readiness.trainedUserIds ?? []} shifts={shifts} away={away} rows={all} now={now} onClose={() => setDialog(null)} />}
-      {dialog === 'add-shift' && <AddShift people={people} days={rotaWeek} oh={oh.value} rota={rota.value} shifts={shifts} onClose={() => setDialog(null)} toast={toastIt} />}
+      {dialog === 'add-shift' && <AddShift people={people} who={shiftFor} days={rotaWeek} oh={oh.value} rota={rota.value} shifts={shifts} onClose={() => setDialog(null)} toast={toastIt} />}
       {dialog === 'change-dates' && rota.value && (
         <ChangeDates
           rota={rota.value}
@@ -838,6 +885,13 @@ function ByService({ all, offered, period, now, open }: { all: Appointment[]; of
     );
   return (
     <div className="cx-ptable__wrap">
+      <div className="cx-ap__tablemenu">
+        <ExportCsv
+          list="Appointments by service"
+          head={['Service', 'Total', 'Unassigned', 'Completed', 'Cancelled', 'No-show', 'Value (GBP)']}
+          rows={() => rows.map((r) => [r.name, r.total, r.unassigned, r.completed, r.cancelled, r.dna, r.value.toFixed(2)])}
+        />
+      </div>
       <Table aria-label="Appointments by service" verticalAlign="top" className="cx-btable">
         <TableHeader>
           <TableRow isHeaderRow>

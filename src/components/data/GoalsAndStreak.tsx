@@ -146,20 +146,10 @@ export function GoalsAndStreak({ goals, streakWeeks, weeks, nextMilestoneWeeks =
           <Art3D name="flame" size={64} halo className="cx-streak__art" />
           <div>
             <p className="cx-streak__title" id="cx-streak-title">
-              {money ? (
-                <>
-                  <span className="cx-num">{streakWeeks}</span> {weekWord} in a row with nothing left to recover
-                </>
-              ) : (
-                <>
-                  <span className="cx-num">{streakWeeks}</span> clean {weekWord} in a row
-                </>
-              )}
+              <span className="cx-num">{streakWeeks}</span> {weekWord} in a row · {toMilestone > 0 ? `${toMilestone} to go` : `${nextMilestoneWeeks}-week milestone reached`}
             </p>
             <p className="cx-streak__note">
-              {toMilestone > 0
-                ? `${toMilestone} more for the ${nextMilestoneWeeks}-week milestone.`
-                : `${nextMilestoneWeeks}-week milestone reached.`}{' '}
+              {toMilestone > 0 && `The next milestone is ${nextMilestoneWeeks} weeks. `}
               {money
                 ? 'A week counts when it ends with no unfinished notes, no orders overdue for payment and every no-show rebooked.'
                 : 'A clean week ends with no unfinished notes and no questionnaire older than 24 hours.'}

@@ -247,6 +247,10 @@ export function sourceHref(r: LedgerRow) {
 
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
+/** Plain rows as CSV. A cell a spreadsheet would run as a formula is kept as text. */
+export const csvText = (head: string[], rows: (string | number)[][]) =>
+  [head, ...rows].map((r) => r.map((v) => csvCell(typeof v === 'string' && /^[=+@-]/.test(v) ? `'${v}` : String(v))).join(',')).join('\n');
+
 /** CSV for the accountant: exactly the rows on screen. */
 export function ledgerCsv(rows: LedgerRow[]) {
   const head = ['Date', 'Reference', 'Patient', 'For', 'Method', 'Amount (GBP)', 'Status', 'Refund of'];

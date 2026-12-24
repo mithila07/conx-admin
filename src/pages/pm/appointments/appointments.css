@@ -57,6 +57,16 @@
   margin: 0;
 }
 
+.cx-ad__card {
+  display: grid;
+  gap: var(--conx-space-300);
+  width: 19rem;
+  max-width: 100%;
+  font-size: var(--conx-text-lg);
+  white-space: normal;
+}
+.cx-ad__card .cx-od__title { margin: 0; }
+.cx-ad__card .cx-od__facts { grid-template-columns: 5rem minmax(0, 1fr); }
 .cx-ap__toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -133,6 +143,10 @@
   color: var(--conx-text-secondary);
 }
 
+.cx-ap__tablemenu {
+  display: flex;
+  justify-content: flex-end;
+}
 .cx-ap__viewhead {
   display: flex;
   flex-wrap: wrap;
@@ -520,4 +534,10 @@
 }
 @media (max-width: 599px) {
   .cx-ap__shift4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The calendar has no search, so its two filters sit flush with the toolbar */
+.cx-ap__panel > .cx-fbar:not(:has(.cx-fbar__search)) {
+  padding: 0;
+  border: 0;
 }

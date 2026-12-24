@@ -38,11 +38,11 @@ export function BudgetActions({ r, c }: { r: Recall; c: RecallCampaign }) {
   const now = c.budgetMonthlyGbp ?? 0;
   const [v, setV] = useState<number | null>(now + 5);
   const cap = r.settings?.spendCapGbp ?? null;
-  const err = v === null || v <= now ? `More than ${formatMoney(now)}.` : cap !== null && v > cap ? `Your budget for every invite is ${formatMoney(cap)} a month.` : undefined;
+  const err = v === null || v <= now ? `More than ${formatMoney(now)}.` : cap !== null && v > cap ? `Your budget for every campaign is ${formatMoney(cap)} a month.` : undefined;
   return (
     <>
       <Button label="Raise budget" variant="secondary" size="sm" onClick={() => setOpen(true)} />
-      <Button label="Email only" variant="secondary" size="sm" onClick={() => restart(r, c, { channels: ['email'], byChannel: [...c.byChannel.filter((b) => b.sent), ...(c.byChannel.some((b) => b.channel === 'email') ? [] : [{ channel: 'email' as const, sent: 0, delivered: 0, booked: 0, spentGbp: 0 }])] }, 'Restarted by Aisha, by email only')} />
+      <Button label="Email only" variant="secondary" size="sm" onClick={() => restart(r, c, { channels: ['email'], byChannel: [...c.byChannel.filter((b) => b.sent), ...(c.byChannel.some((b) => b.channel === 'email') ? [] : [{ channel: 'email' as const, sent: 0, delivered: 0, tapped: 0, booked: 0, spentGbp: 0 }])] }, 'Restarted by Aisha, by email only')} />
       <Modal
         isOpen={open}
         onClose={() => setOpen(false)}
@@ -56,7 +56,7 @@ export function BudgetActions({ r, c }: { r: Recall; c: RecallCampaign }) {
           </>
         }
       >
-        <MoneyInput label="Budget for this invite, each month" description={`Now ${formatMoney(now)}. ${formatMoney(c.spentGbp)} used.`} value={v} onChange={setV} error={err} />
+        <MoneyInput label="Budget for this campaign, each month" description={`Now ${formatMoney(now)}. ${formatMoney(c.spentGbp)} used.`} value={v} onChange={setV} error={err} />
       </Modal>
     </>
   );

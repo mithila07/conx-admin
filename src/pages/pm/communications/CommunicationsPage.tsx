@@ -10,19 +10,20 @@ import { FilterBar, type FilterDef, type FilterValue } from '../../../components
 import { SavedViews } from '../../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../../components/patients/bits';
 import { PageHeader } from '../../../components/shell/PageHeader';
-import { PeriodControl, type PeriodValue } from '../../../components/shell/PeriodControl';
+import { PeriodControl } from '../../../components/shell/PeriodControl';
 import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
 import { fmtDate, fmtDateTime, usePatientStore } from '../../../lib/patients';
-import { PRESET_LABELS, formatRange, inSentence, presetRange } from '../../../lib/period';
+import { PRESET_LABELS, formatRange, inSentence } from '../../../lib/period';
 import { applyChanges, inRange, useAppointmentChanges } from '../../../lib/appointments';
 import { applyOrderChanges, useOrderChanges } from '../../../lib/orders';
 import { CALL_KIND, CHANNEL_LABEL, ENQUIRY_STATUS, KIND_LABEL, MSG_STATUS, buildMessages, fixFor, useCommStore, type CommView } from '../../../lib/communications';
 import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
+import { usePagePeriod } from '../../../lib/usePagePeriod';
 import type { PmContext } from '../PmLayout';
 import { EnquiryDetail, LogCall, MessageDetail } from './CommDialogs';
 import '../patients.css';
@@ -33,7 +34,7 @@ const MESSAGE_SETTINGS = '/pm/settings?only=notifications,message-templates,serv
 const FILTER_KEYS = ['channel', 'kind', 'status', 'q'];
 
 const VIEWS: { id: CommView; label: string; note: string; warn?: boolean }[] = [
-  { id: 'messages', label: 'Messages', note: 'Every email and SMS sent to patients in the period, automatic and from your team, newest first. Invites are in Recall.' },
+  { id: 'messages', label: 'Messages', note: 'Every email and SMS sent to patients in the period, automatic and from your team, newest first. Campaigns are in Recall.' },
   { id: 'failed', label: 'Failed', note: 'Messages that didn’t reach the patient in the period, with why and what to do next.', warn: true },
   { id: 'calls', label: 'Calls and notes', note: 'Calls and notes logged by your team in the period. Log a call is the only way to add one; opening a record never does.' },
   { id: 'enquiries', label: 'Website enquiries', note: 'Messages from the contact form on your website, newest first. New ones show whatever the date.', warn: true },
@@ -44,7 +45,7 @@ export function CommunicationsPage() {
   const { branchId } = useOutletContext<PmContext>();
   const { pathname, search } = useLocation();
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-month'), compare: 'previous-period' });
+  const [period, setPeriod] = usePagePeriod();
   const comm = useMock<CommunicationsData>('communications', branchId);
   const appts = useMock<AppointmentsData>('appointments', branchId);
   const orders = useMock<OrdersData>('orders', branchId);
@@ -158,7 +159,7 @@ export function CommunicationsPage() {
               variant="secondary"
               items={[
                 { label: 'Message settings', href: MESSAGE_SETTINGS, icon: <Icon name="settings" size={14} /> },
-                { label: 'Invites in Recall', href: '/pm/recall/invites', icon: <Icon name="megaphone" size={14} /> },
+                { label: 'Campaigns in Recall', href: '/pm/recall/invites', icon: <Icon name="megaphone" size={14} /> },
               ]}
             />
           </>

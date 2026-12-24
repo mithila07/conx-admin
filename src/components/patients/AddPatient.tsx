@@ -158,7 +158,7 @@ function useAddPatient({ rows, onAdd, onClose, initial }: FlowProps): Parts & { 
   const set = (patch: Partial<AddState>) => setSt((s) => ({ ...s, ...patch }));
   const reset = () => setSt({ ...START, ...initial });
   const nextId = () => String(Math.max(...rows.map((r) => Number(r.id))) + 1);
-  const base = { visits: 0, lifetimeSpendGbp: 0, periodSpendGbp: 0, owesGbp: 0, lastVisit: null, added: TODAY, account: 'invited' as const, isTest: false, services: [], paid: [], nextDue: null, duplicate: null, mobileVerified: false };
+  const base = { visits: 0, lifetimeSpendGbp: 0, periodSpendGbp: 0, owesGbp: 0, lastVisit: null, added: TODAY, account: 'invited' as const, isTest: false, services: [], paid: [], nextDue: null, duplicate: null, mobileVerified: false, nomination: 'none' as const, registered: false };
 
   const stepper = (active: number) => (
     <ol className="cx-add__steps" aria-label="Steps">

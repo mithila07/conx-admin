@@ -2,24 +2,29 @@ import { openInvite } from '../../lib/inviteSheet';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
+import { DueTable } from './recall/WhosDue';
+import { ReachList, useRecallFor } from './recall/shared';
 import { recallActive } from '../../lib/addons';
+import { kindOf } from '../../lib/recall';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import type { PatientRow, PatientViewId, PatientsPage as PatientsData } from '../../types/contract';
 import { StatusBadge } from '../../components/data/StatusBadge';
 import { PageHeader } from '../../components/shell/PageHeader';
-import { PeriodControl, type PeriodValue } from '../../components/shell/PeriodControl';
+import { PeriodControl } from '../../components/shell/PeriodControl';
+import { ExportCsv } from '../../components/ui/ExportCsv';
 import { Icon } from '../../components/ui/Icon';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../components/ui/States';
 import { AddPatientModal } from '../../components/patients/AddPatient';
 import { FilterBar, type FilterDef, type FilterValue } from '../../components/patients/FilterBar';
 import { SavedViews } from '../../components/patients/Tabs';
 import { SummaryTile, Toast, type ToastData } from '../../components/patients/bits';
-import { formatValue, getDelta, plural } from '../../lib/format';
+import { formatCount, formatValue, getDelta, plural } from '../../lib/format';
 import {
   ACCOUNT,
   CONX_URL,
+  NOMINATION,
   VIEWS,
   actions,
   applyStore,
@@ -33,16 +38,18 @@ import {
   sortForView,
   usePatientStore,
   type LastVisitFilter,
+  fmtDateTime,
 } from '../../lib/patients';
-import { PRESET_LABELS, formatRange, presetRange, inSentence } from '../../lib/period';
+import { inSentence, periodWords } from '../../lib/period';
 import { pmUser, sampleBranches } from '../../lib/sample';
 import { useMock } from '../../lib/useMock';
+import { usePagePeriod } from '../../lib/usePagePeriod';
 import type { PmContext } from './PmLayout';
 import './patients.css';
 
 const PAGE_SIZE = 15;
-const LIST = ['account', 'service', 'pay', 'sex'] as const;
-const FILTER_KEYS = ['account', 'last', 'service', 'pay', 'ageMin', 'ageMax', 'sex', 'pc', 'contact'];
+const LIST = ['account', 'service', 'pay', 'sex', 'nom'] as const;
+const FILTER_KEYS = ['account', 'nom', 'last', 'service', 'pay', 'ageMin', 'ageMax', 'sex', 'pc', 'contact'];
 type SortId = 'name' | 'last' | 'visits' | 'spend' | 'owes';
 
 const SORTS: Record<SortId, (r: PatientRow) => string | number> = {
@@ -61,14 +68,15 @@ export function PatientsPage() {
   const { branchId } = useOutletContext<PmContext>();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState<PeriodValue>({ period: presetRange('this-week'), compare: 'previous-period' });
+  const [period, setPeriod] = usePagePeriod();
   const { state, data, retry } = useMock<PatientsData>('patients', `${branchId}|${period.period.preset}`);
   const store = usePatientStore();
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
 
   const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? data?.branch.name ?? 'This branch';
-  const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
+  const { thisLabel: periodLabel, lastLabel } = periodWords(period.period);
+  const recall = useRecallFor(branchId);
   const loading = state === 'loading';
   const all = useMemo(() => (data && state === 'ready' ? forBranch(applyStore(data.rows, store), branchId) : []), [data, state, store, branchId]);
 
@@ -91,6 +99,7 @@ export function PatientsPage() {
 
   const filters: FilterDef[] = [
     { id: 'account', label: 'Account', kind: 'multi', value: list('account'), options: Object.entries(ACCOUNT).map(([value, a]) => ({ value, label: a.label })) },
+    { id: 'nom', label: 'EPS nomination', kind: 'multi', value: list('nom'), options: Object.entries(NOMINATION).map(([value, label]) => ({ value, label })) },
     {
       id: 'last',
       label: 'Last visit',
@@ -139,7 +148,7 @@ export function PatientsPage() {
   const clearFilters = () => update(Object.fromEntries([...FILTER_KEYS, 'q'].map((k) => [k, null])));
 
   const filtered = useMemo(() => {
-    const [account, service, pay, sex] = LIST.map((k) => (params.get(k) ? params.get(k)!.split(',') : []));
+    const [account, service, pay, sex, nom] = LIST.map((k) => (params.get(k) ? params.get(k)!.split(',') : []));
     const last = (params.get('last') ?? '') as LastVisitFilter;
     const min = Number(params.get('ageMin')) || 0;
     const max = Number(params.get('ageMax')) || 200;
@@ -155,6 +164,7 @@ export function PatientsPage() {
         r.age >= min &&
         r.age <= max &&
         (!sex.length || sex.includes(r.sex)) &&
+        (!nom.length || nom.includes(r.nomination)) &&
         (!pc || r.postcode.replace(/\s/g, '').toUpperCase().startsWith(pc)) &&
         (!contact || (contact === 'none' ? !r.mobile && !r.email : contact === 'no-mobile' ? !r.mobile : !r.email)),
     );
@@ -185,10 +195,10 @@ export function PatientsPage() {
   const recallOn = recallActive();
   const delta = (id: string) => {
     const m = metric(id);
-    const d = m ? getDelta(m) : null;
+    const d = m ? getDelta({ ...m, compareLabel: lastLabel }) : null;
     return d ? (
       <span className={`cx-ptile__delta is-${d.tone}`}>
-        <Icon name={d.direction === 'up' ? 'arrow-small-up' : d.direction === 'down' ? 'arrow-small-down' : 'minus-small'} size={13} />
+        <Icon name={d.direction === 'up' ? 'arrow-trend-up' : d.direction === 'down' ? 'arrow-trend-down' : 'minus-small'} size={13} />
         <span aria-hidden="true">{d.label}</span>
         <span className="cx-visually-hidden">{d.spoken}</span>
       </span>
@@ -214,7 +224,7 @@ export function PatientsPage() {
     <div className="cx-pt">
       <PageHeader
         title="Patients"
-        subtitle={loading || state !== 'ready' ? branch : `${branch} · ${plural(all.length, 'patient')}`}
+        subtitle={loading || state !== 'ready' ? branch : `${formatCount(all.filter((r) => r.registered).length)} registered with you (PMR) · ${formatCount(metric('active')?.value ?? 0)} used a service in 12 months · PMR last synced ${fmtDateTime(data!.pmrLastSyncedAt)}`}
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'this-month', 'last-30']} compareOptions={['previous-period']} />}
         actions={
           <>
@@ -285,6 +295,29 @@ export function PatientsPage() {
             />
           </div>
 
+          {recallOn && recall.state !== 'error' && recall.state !== 'empty' && (
+            <>
+              <section className="cx-pt__card cx-rv" aria-labelledby="cx-pt-reach">
+                <div className="cx-rv__headrow">
+                  <h2 id="cx-pt-reach" className="cx-rv__h">Can we reach your patients?</h2>
+                  <Link to="/pm/recall/contacts" className="cx-link">
+                    Contacts to fix <Icon name="arrow-right" size={12} />
+                  </Link>
+                </div>
+                <ReachList r={recall} />
+              </section>
+              <section className="cx-pt__card cx-rv" aria-labelledby="cx-pt-due">
+                <div className="cx-rv__headrow">
+                  <h2 id="cx-pt-due" className="cx-rv__h">Patients you could invite</h2>
+                  <Link to="/pm/recall/due" className="cx-link">
+                    See all in Recall <Icon name="arrow-right" size={12} />
+                  </Link>
+                </div>
+                <DueTable r={recall} preview={3} />
+              </section>
+            </>
+          )}
+
           <section className="cx-pt__card cx-pt__list" aria-label="Patient list">
             <SavedViews
               label="Saved views"
@@ -321,6 +354,13 @@ export function PatientsPage() {
                       Recall can invite them for you <Icon name="arrow-right" size={11} />
                     </Link>
                   ))}
+                {!loading && rows.length > 0 && (
+                  <ExportCsv
+                    list="Patients"
+                    head={['Patient ID', 'Name', 'Age', 'Mobile', 'Email', 'Last visit', 'Last service', 'Visits', 'Lifetime spend (GBP)', 'Owes (GBP)', 'Account', 'EPS nomination']}
+                    rows={() => rows.map((r) => [r.id, r.name, r.age, r.mobile ?? '', r.email ?? '', r.lastVisit?.date.slice(0, 10) ?? '', r.lastVisit?.service ?? '', r.visits, r.lifetimeSpendGbp.toFixed(2), r.owesGbp.toFixed(2), ACCOUNT[r.account].label, NOMINATION[r.nomination]])}
+                  />
+                )}
               </div>
 
               {!loading && rows.length === 0 ? (
@@ -425,7 +465,7 @@ export function PatientsPage() {
                                     <>
                                       <span className="cx-num">{fmtDate(r.lastVisit.date)}</span>
                                       <span className="cx-ptable__sub">
-                                        {view === 'due-back' && r.nextDue ? `${r.nextDue.service} due ${fmtDate(r.nextDue.date)}` : r.lastVisit.service}
+                                        {view === 'due-back' && r.nextDue ? `${r.nextDue.service}: ${kindOf(r.nextDue.service) === 'eligible' ? 'eligible from' : 'due'} ${fmtDate(r.nextDue.date)}` : r.lastVisit.service}
                                       </span>
                                     </>
                                   ) : (
@@ -444,6 +484,7 @@ export function PatientsPage() {
                                 <TableCell className="cx-table__num"><span className="cx-ptable__cell is-num cx-num">{r.owesGbp > 0 && <span className="cx-ptable__owes cx-num">{fmtMoney(r.owesGbp)}</span>}</span></TableCell>
                                 <TableCell><span className="cx-ptable__cell">
                                   <StatusBadge tone={ACCOUNT[r.account].tone} label={ACCOUNT[r.account].label} />
+                                  <StatusBadge tone="neutral" label={NOMINATION[r.nomination]} />
                                 </span></TableCell>
                                 <TableCell><span className="cx-ptable__cell cx-ptable__menu">
                                   <MoreMenu

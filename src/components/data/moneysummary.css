@@ -208,9 +208,14 @@
   display: flex;
   align-items: center;
   gap: var(--conx-space-300);
-  white-space: nowrap;
 }
 .cx-week__services {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--conx-space-200);
   flex: 1;
   min-width: 0;
   align-items: center;
@@ -227,18 +232,18 @@
   font-weight: var(--conx-weight-bold);
   color: var(--conx-soft-violet-text);
 }
-.cx-week__more {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--conx-space-200);
-  min-width: 12rem;
+button.cx-week__pill {
+  border: 0;
+  font-family: inherit;
+  color: var(--conx-soft-violet-text);
+  cursor: pointer;
 }
-.cx-week__more li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--conx-space-600);
+button.cx-week__pill:hover {
+  text-decoration: underline;
+}
+button.cx-week__pill:focus-visible {
+  outline: 2px solid var(--conx-emphasis);
+  outline-offset: 2px;
 }
 
 @media (max-width: 1100px) {
