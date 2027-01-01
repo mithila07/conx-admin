@@ -82,7 +82,7 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Preference fields on the record (sample: preferred contact, language) | Patient record, Overview | Product |
 | Consent rules by purpose | Patient record, Messages and consent | DPO |
 | Whether managers see ethnicity (hidden for now) and what "Corporate Name" is (hidden for now) | Patient record | DPO |
-| Whether managers can export other tables that name patients (the patient list itself has no export, 24 Dec 2026: data protection) | Appointments, Orders, Sick notes, Contacts to fix, Campaign results | DPO |
+| Which patient details each export includes (exports stay on these tables, decided 1 Jan 2027; the patient list itself has none) | Appointments, Orders, Sick notes, Contacts to fix, audiences and campaigns | Product / DPO |
 | Which details a manager may edit (sample: mobile, email, address, postcode) | Patient record, Edit details | Product |
 | Address and GP surgery lookups (sample lists) | Add patient | Engineering |
 | How the NHS lookup (PDS) is reached: staff smartcard or application access | Add patient: Find on NHS (a mock today, `src/lib/pds.ts`) | Engineering / NHS England onboarding |
@@ -158,7 +158,7 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Who checks email wording that names a prescription-only medicine (not built yet) | Campaigns: New campaign | Compliance |
 | Data protection sign-off for care reminders (sample: approved 12 Nov 2026) | Campaigns: New campaign, checks | DPO |
 | Free slots per service, next 14 days (sample) | Campaigns: audiences, New campaign | Comes from the rota |
-| Approval needed over 100 patients; automatic campaigns go at 09:30; a service needs 3 free slots to keep sending; one follow-up after 3 days, then no other campaign for 14 days (samples) | Campaigns: New campaign, Settings: Campaigns | Product / compliance |
+| Approval needed over 100 patients; automatic campaigns go at 09:30; a service needs 3 free slots to keep sending; one follow-up after 3 days, then no other campaign for a set time (not agreed yet: the setting shows 14 days as a sample, other screens give no number) | Campaigns: New campaign, Settings: Campaigns | Product / compliance |
 | WhatsApp: the order (sample: email, then WhatsApp, then text), the two approved wordings, the number, how many patients said it's fine (1,026), and the consent question asked at the counter | Campaigns: New campaign, Contacts to fix, Settings: Campaigns | Product / DPO |
 | Consent wording version (sample: v3, Nov 2026) and contact counts (3,247, 1,486 and 158) | Contacts to fix | DPO / data |
 | Last week's empty slots (sample: 58) and average time for video and phone (samples) | Home: Money | Data |

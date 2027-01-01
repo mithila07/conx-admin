@@ -144,10 +144,10 @@ function once(key: string, make: () => PatientLine[]) {
 }
 const reachKey = (r: Source) => r.data!.reach.map((x) => x.channel + x.reachable).join();
 
-export const recentlyContacted = (r: Source) => `Contacted in the last ${r.settings?.coolOffDays ?? 14} days`;
+export const recentlyContacted = 'Contacted recently';
 
 function eligibilityLines(r: Source, o: OpportunityRow): PatientLine[] {
-  const label = recentlyContacted(r);
+  const label = recentlyContacted;
   return once(`e|${o.serviceId}|${r.branch}|${reachKey(r)}|${label}`, () => {
     const seed = `svc-${o.serviceId}`;
     const rnd = random(`${seed}+`);
@@ -174,7 +174,7 @@ function eligibilityLines(r: Source, o: OpportunityRow): PatientLine[] {
 
 /** Everyone who matches a custom audience's questions. Also shown while the audience is being built. */
 export function listLines(r: Source, l: Pick<RecallList, 'id' | 'questions'>): PatientLine[] {
-  const label = recentlyContacted(r);
+  const label = recentlyContacted;
   return once(`c|${l.id}|${JSON.stringify(l.questions)}|${r.branch}|${reachKey(r)}|${label}|${r.services?.length}`, () => {
     const data = r.data!;
     const care = countList(l.questions, 'care', data);

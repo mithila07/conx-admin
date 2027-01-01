@@ -75,7 +75,7 @@ export type OpportunityRow = RecallOpportunity & {
 export const careAllowed = (s: ServiceSetting | undefined) => !s || s.funding === 'nhs' || s.followUp.dueBack !== null;
 
 /** One row per service, most £ that can be booked first; services the branch doesn't offer last. */
-export function opportunityRows(opps: RecallOpportunity[], services: ServiceSetting[] | undefined, coolOffDays = 14): OpportunityRow[] {
+export function opportunityRows(opps: RecallOpportunity[], services: ServiceSetting[] | undefined): OpportunityRow[] {
   return opps
     .map((o) => {
       const s = services?.find((x) => x.id === o.serviceId);
@@ -89,7 +89,7 @@ export function opportunityRows(opps: RecallOpportunity[], services: ServiceSett
         { label: 'Opted out', n: ex.optedOut },
         { label: 'No mobile or email', n: ex.noContact },
         { label: 'Said not for me', n: ex.notForMe },
-        { label: `Messaged in the last ${coolOffDays} days`, n: ex.contactedRecently },
+        { label: 'Messaged recently', n: ex.contactedRecently },
         { label: 'Died (NHS records)', n: ex.deceased },
       ].filter((v) => v.n > 0);
       return { ...o, service: s, name: s?.name ?? o.serviceId, funding: s?.funding ?? 'private', offered: s?.offered ?? false, price, purpose, canInvite, leftOut, bookableGbp: Math.min(canInvite, o.freeSlots.fortnight) * price };

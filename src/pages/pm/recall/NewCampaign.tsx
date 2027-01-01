@@ -321,9 +321,9 @@ function Form({ r, records }: { r: Recall; records: PatientsPage['rows'] }) {
                 {quiet && <p className="cx-rv__muted">Some messages will wait until {settings.quiet.to}.</p>}
                 {canPace && <CheckboxInput label="Spread over your available appointments" description={`${formatCount(free)} go first, one for each available appointment. The other ${formatCount(total - free)} go as more open up.`} value={pace} onChange={change(setPace)} />}
                 {from ? (
-                  <p className="cx-rv__muted">This is their second and last message for this campaign. After it, they get no other campaign for {settings.coolOffDays} days.</p>
+                  <p className="cx-rv__muted">This is their second and last message for this campaign. After it, they get no other campaign for a while.</p>
                 ) : (
-                  <CheckboxInput label="If they don’t book in 3 days, one more try" description={`A different way from the first. Then it stops, with no other campaign for ${settings.coolOffDays} days.`} value={followUp} onChange={change(setFollowUp)} />
+                  <CheckboxInput label="If they don’t book in 3 days, one more try" description={`A different way from the first. Then it stops, with no other campaign for a while.`} value={followUp} onChange={change(setFollowUp)} />
                 )}
                 <div className="cx-nc__budget">
                   <StatusMark tone={over ? 'warn' : 'pass'} label={over ? 'Over budget' : 'Within budget'} />
@@ -338,10 +338,10 @@ function Form({ r, records }: { r: Recall; records: PatientsPage['rows'] }) {
             {at === 3 && (
               <div className="cx-nc__fields">
                 <ul className="cx-nc__checks">
-                  <Check ok={!problems[0]} title={audience ? `${plural(total, 'patient')} in ${audience.name}` : 'No audience chosen'} text={audience ? `${manual.length ? `${formatCount(manual.length)} excluded by you, ` : ''}${formatCount(auto.length)} excluded automatically: opted out, died, no contact details, or contacted in the last ${settings.coolOffDays} days.` : 'Choose who it goes to.'} onEdit={() => go(0)} what="audience" />
+                  <Check ok={!problems[0]} title={audience ? `${plural(total, 'patient')} in ${audience.name}` : 'No audience chosen'} text={audience ? `${manual.length ? `${formatCount(manual.length)} excluded by you, ` : ''}${formatCount(auto.length)} excluded automatically: opted out, died, no contact details, or contacted recently.` : 'Choose who it goes to.'} onEdit={() => go(0)} what="audience" />
                   <Check ok={!problems[1]} title={`${tpl.name} (${PURPOSE[purpose].label.toLowerCase()})`} text={problems[1] ?? `${channels.includes('whatsapp') ? 'WhatsApp has approved this wording. ' : ''}${sickNotes ? 'The link to ask online works.' : 'The booking link works and only offers available appointments.'}`} onEdit={() => go(1)} what="message" />
                   <Check ok={!problems[2]} title={`${channels.length ? channelWords(channels, channels).replace(/^./, (c) => c.toUpperCase()) : 'No channel'}, ${w === 'now' ? 'now' : w === 'auto' ? `every day at ${AUTO_AT}` : fmtDayTime(`${date}T${time}:00`)}`} text={problems[2] ?? (paced ? `${formatCount(n)} go first, one for each available appointment, then the other ${formatCount(total - n)} as more open up.` : sickNotes ? 'No appointment is needed.' : `${plural(free, 'available appointment')}${times ? ' at these times' : ' in the next 14 days'}.`)} onEdit={() => go(2)} what="channels and timing" />
-                  <Check ok title={`One message each, ${from ? 'their last for this campaign' : followUp ? 'and one more try if they don’t book' : 'with no follow-up'}`} text={`No one gets another campaign for ${settings.coolOffDays} days after that.`} />
+                  <Check ok title={`One message each, ${from ? 'their last for this campaign' : followUp ? 'and one more try if they don’t book' : 'with no follow-up'}`} text={`After that, no one gets another campaign for a while.`} />
                   <Check ok={!over} warn title={`Up to ${formatMoney(allCost)}`} text={budget === null ? 'No monthly budget is set.' : over ? `Over your ${formatMoney(budget)} monthly budget, so it needs approval.` : `Within your ${formatMoney(budget)} monthly budget.`} />
                 </ul>
                 {problem ? <Banner status="warning" title={problem} /> : why ? <Banner status="info" title={`${why}, so it needs approval`} description="It waits on Campaigns overview until a manager approves it. Nothing is sent until then." /> : null}

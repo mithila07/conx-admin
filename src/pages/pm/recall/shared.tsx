@@ -30,7 +30,7 @@ export function useRecallFor(branchId: string) {
     return d && !wa ? { ...d, reach: d.reach.filter((x) => x.channel !== 'whatsapp') } : d;
   }, [mock.state, mock.data, changes, wa]);
   const svc = services.saved ?? undefined;
-  const rows = useMemo(() => (data ? opportunityRows(data.opportunities, svc, saved?.coolOffDays) : []), [data, svc, saved?.coolOffDays]);
+  const rows = useMemo(() => (data ? opportunityRows(data.opportunities, svc) : []), [data, svc]);
   const now = useMemo(() => new Date(data?.now ?? '2026-12-03T11:20:00'), [data]);
   const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   return {

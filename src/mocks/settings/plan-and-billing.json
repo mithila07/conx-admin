@@ -78,7 +78,7 @@
       },
       {
         "id": "recall",
-        "what": "Recall (Campaigns)",
+        "what": "Campaigns & recall",
         "priceGbp": 25,
         "unit": "month",
         "note": "Fixed"
@@ -384,7 +384,7 @@
       },
       {
         "id": "recall",
-        "name": "Recall (Campaigns)",
+        "name": "Campaigns & recall",
         "line": "Messages patients who are eligible for a service",
         "state": "in-use",
         "priceGbp": 25
