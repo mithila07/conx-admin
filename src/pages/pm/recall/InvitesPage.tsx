@@ -9,7 +9,9 @@ import { SavedViews } from '../../../components/patients/Tabs';
 import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { formatCount, formatMoney } from '../../../lib/format';
-import { CAMPAIGN_STATUS, CHANNEL, campaignMoney, channelWords, inOrder } from '../../../lib/recall';
+import { ASKS, askOf } from '../../../lib/asks';
+import { Reach } from './PatientTable';
+import { CAMPAIGN_STATUS, CHANNEL, campaignMoney, inOrder } from '../../../lib/recall';
 import { reviewCampaign, startCampaign } from '../../../lib/campaignNav';
 import { BudgetActions, HistoryModal, InviteMenu, InviteStatus, followUpFor, restart } from './parts';
 import { PurposeTag, RecallPage, firstName, fmtDay, fmtDayTime, useRecall, type Recall } from './shared';
@@ -103,7 +105,6 @@ const channelNames = (c: RecallCampaign) => (c.order ?? inOrder(c.channels)).map
 
 function InviteRow({ r, c, onHistory }: { r: Recall; c: RecallCampaign; onHistory: () => void }) {
   const f = followUpFor(c);
-  const how = channelWords(c.channels, c.order);
   const size = sizeOf(r, c);
   const line =
     c.status === 'needs-approval' ? `Made by ${c.createdBy} on ${fmtDay(c.createdAt)}`
@@ -113,7 +114,8 @@ function InviteRow({ r, c, onHistory }: { r: Recall; c: RecallCampaign; onHistor
     : `Sent ${fmtDay(c.when.at)} by ${firstName(c.createdBy)}`;
   const m = campaignMoney(c);
   const sent = c.sent > 0;
-  const to = c.status === 'needs-approval' ? c.approval?.reason : c.status === 'draft' && c.approval?.note ? `Sent back: ${c.approval.note}` : sent && c.slotsFor ? `Booked ${c.booked} of ${c.slotsFor} available appointments` : null;
+  const ask = askOf(c);
+  const to = c.status === 'needs-approval' ? c.approval?.reason : c.status === 'draft' && c.approval?.note ? `Sent back: ${c.approval.note}` : sent && ask ? `${ASKS[ask].done}: ${formatCount(c.booked)}` : sent && c.slotsFor ? `Booked ${c.booked} of ${c.slotsFor} available appointments` : null;
   return (
     <TableRow>
       <TableCell>
@@ -126,13 +128,13 @@ function InviteRow({ r, c, onHistory }: { r: Recall; c: RecallCampaign; onHistor
       <TableCell>
         <span className="cx-rv__badges">
           <InviteStatus c={c} />
-          <PurposeTag purpose={c.purpose} />
+          <PurposeTag purpose={c.purpose} ask={ask} />
         </span>
       </TableCell>
-      <TableCell><span title={how}>{channelNames(c)}</span></TableCell>
+      <TableCell><Reach ways={c.order ?? inOrder(c.channels)} /></TableCell>
       <TableCell className="cx-table__num"><span className="cx-num">{size === null ? '–' : formatCount(size)}</span></TableCell>
       {[formatCount(c.sent), formatCount(c.booked), formatCount(c.attended), formatMoney(m.spentGbp), formatMoney(m.earnedGbp)].map((v, i) => (
-        <TableCell key={i} className="cx-table__num"><span className="cx-num">{sent ? v : '–'}</span></TableCell>
+        <TableCell key={i} className="cx-table__num"><span className="cx-num">{sent && !(ask && [1, 2, 4].includes(i)) ? v : '–'}</span></TableCell>
       ))}
       <TableCell>
         <span className="cx-rv__cardact">

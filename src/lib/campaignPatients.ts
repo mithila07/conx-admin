@@ -1,4 +1,5 @@
 import type { PatientRow, RecallCampaign, RecallChannel, RecallData, RecallList, RecallPurpose, RecallSettings, ServiceSetting, Tone } from '../types/contract';
+import { ASKS } from './asks';
 import { capital } from './format';
 import { countList, sentence, serviceOf } from './recallLists';
 import { inOrder, splitByChannel, type OpportunityRow } from './recall';
@@ -15,8 +16,9 @@ export type PatientLine = {
   /** Their record in Patients, when this sample has one. */
   recordId: string | null;
   name: string;
-  age: number;
-  sex: 'Female' | 'Male' | 'Other';
+  /** Null when the record has only contact details. */
+  age: number | null;
+  sex: 'Female' | 'Male' | 'Other' | null;
   nhs4: string | null;
   why: string;
   lastVisit: string | null;
@@ -208,6 +210,39 @@ export function listLines(r: Source, l: Pick<RecallList, 'id' | 'questions'>): P
   });
 }
 
+/** Registered patients who haven't chosen a pharmacy for NHS prescriptions. Those who chose another one are never in it. */
+const noNomination = (r: Source) =>
+  once(`n|${r.branch}|${reachKey(r)}|${r.data!.nomination.none}`, () => {
+    const n = r.data!.nomination.none;
+    const c = r.data!.contacts;
+    const rnd = random('nominate+');
+    const lines = people({ seed: 'nominate', n, now: r.now, branch: r.branch, why: 'No pharmacy chosen for NHS prescriptions', ages: agesBetween(18, 88, n, rnd), lastDays: [3, 400] });
+    const ok = lines.slice(0, Math.round((n * c.ready) / Math.max(1, c.ready + c.missing + c.checking)));
+    giveReach(ok, r.data!.reach, rnd);
+    const agreed = flags(Math.round(ok.length * 0.65), ok.length, rnd);
+    ok.forEach((l, i) => {
+      l.offers = agreed[i];
+    });
+    lines.slice(ok.length).forEach((l, i) => {
+      l.out = i % 20 < 14 ? 'No mobile or email' : i % 20 < 19 ? 'Opted out' : 'Died (NHS records)';
+      if (l.out !== 'No mobile or email') l.reach = ['sms'];
+    });
+    return lines;
+  });
+
+/** Records with only a mobile or an email: no age, sex or NHS number to show. */
+const contactOnly = (r: Source) =>
+  once(`k|${r.branch}|${JSON.stringify(r.data!.contactOnly)}`, () => {
+    const { mobile, email, both } = r.data!.contactOnly;
+    const lines = people({ seed: 'details', n: mobile + email + both, now: r.now, branch: r.branch, why: '', ages: [0], lastDays: [0, 1] });
+    return lines.map((l, i) => ({
+      ...l, age: null, sex: null, nhs4: null, lastVisit: null,
+      why: i < mobile ? 'Only a mobile on record' : i < mobile + email ? 'Only an email on record' : 'Only a mobile and email on record',
+      reach: i < mobile ? (['sms'] as RecallChannel[]) : i < mobile + email ? (['email'] as RecallChannel[]) : (['email', 'sms'] as RecallChannel[]),
+      ...(i % 46 === 7 ? { out: 'Opted out' } : {}),
+    }));
+  });
+
 /** Rows from Patients or Appointments, picked there. Consent for offers isn't in those rows, so it is a sample. */
 const fromRecord = (r: Source, p: PatientRow, why: string): PatientLine => ({
   id: p.id, recordId: p.id, name: p.name, age: p.age, sex: p.sex === 'Female' || p.sex === 'Male' ? p.sex : 'Other', nhs4: p.nhsNumber?.slice(-4) ?? null, why,
@@ -255,6 +290,8 @@ export function audienceFrom(r: Source, params: URLSearchParams, edits: Edits, r
   }
   const source = params.get('source');
   if (source === 'sick-notes') return { id: 'sick-notes', name: 'Everyone who said yes to offers', kind: 'picked', criteria: 'Said yes to offers', purpose: 'offer', serviceId: null, lines: listLines(r, { id: 'everyone', questions: [] }).filter((l) => l.offers || l.out).map((l) => ({ ...l, why: 'Said yes to offers' })) };
+  if (source === 'nominate') return { id: source, name: 'Patients with no nomination', kind: 'picked', criteria: 'Registered here, with no pharmacy chosen for NHS prescriptions', purpose: ASKS.nominate.purpose, serviceId: null, lines: noNomination(r) };
+  if (source === 'details') return { id: source, name: 'Records with only a phone number or email', kind: 'picked', criteria: 'Can’t be checked with NHS records until the patient adds their details', purpose: ASKS.details.purpose, serviceId: null, lines: contactOnly(r) };
   if (source && PICKED[source]) {
     const ids = (params.get('ids') ?? '').split(',').filter(Boolean);
     const s = PICKED[source];

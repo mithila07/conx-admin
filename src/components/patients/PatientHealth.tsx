@@ -49,12 +49,14 @@ export function PatientHealth({ health: h, r }: { health?: PatientHealthData; r:
               <dl className="cx-ph__facts">
                 <div><dt>Registered</dt><dd>{formatCount(h.registered)}</dd></div>
                 <div><dt>Used a service in 12 months</dt><dd>{formatCount(h.activeIn12Months)}</dd></div>
+                {r.data && <div><dt>Nominated you for NHS prescriptions</dt><dd>{formatCount(r.data.nomination.here)}</dd></div>}
                 <div><dt>PDS checked<span>Last checked {fmtDateTime(h.pds.lastCheckedAt)}</span></dt><dd>{formatCount(h.pds.checked)} of {formatCount(h.registered)}</dd></div>
               </dl>
               <h3>Missing details</h3>
               <dl className="cx-ph__facts">
                 <div><dt>No mobile</dt><dd>{formatCount(h.gaps.mobile)}</dd></div>
                 <div><dt>No email</dt><dd>{formatCount(h.gaps.email)}</dd></div>
+                {r.data && <div><dt>Only a phone number or email<span>Not counted as registered</span></dt><dd>{formatCount(r.data.contactOnly.mobile + r.data.contactOnly.email + r.data.contactOnly.both)}</dd></div>}
                 <div><dt>No consent for messages</dt><dd>{formatCount(h.gaps.consent)}</dd></div>
               </dl>
               <Link to="/pm/patients/contacts?show=all" className="cx-link">Fix contacts <Icon name="arrow-right" size={12} /></Link>

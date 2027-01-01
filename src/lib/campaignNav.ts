@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 /**
  * Start a campaign from any page. It opens New campaign at step 1, filled in from the query:
  * service, list, from (a follow-up), draft, source with ids (patients picked on another page) and
- * times. source 'sick-notes' is everyone who said yes to offers, with no appointment to book.
+ * times. source 'sick-notes', 'nominate' and 'details' ask for something other than a booking (asks.ts).
  */
 type State = { go: string | null; toast: string | null };
 let state: State = { go: null, toast: null };

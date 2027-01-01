@@ -1,3 +1,4 @@
+import { Icon } from '../../../components/ui/Icon';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
@@ -9,13 +10,14 @@ import { Modal } from '../../../components/astryx/Modal';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { Skeleton } from '../../../components/ui/States';
+import { ASKS, isAsk } from '../../../lib/asks';
 import { CAMPAIGN_TEMPLATES, templateOf, templateWords, type CampaignTemplate } from '../../../lib/campaignTemplates';
 import { formatMoney } from '../../../lib/format';
 import { CHANNEL, isSensitive, plainService, whatsappOn } from '../../../lib/recall';
 import { Preview } from './NewCampaign';
 import { RecallPage, useRecall, type Recall } from './shared';
 
-const USED_FOR: Record<CampaignTemplate['fits'], string> = { any: 'Any campaign', 'follow-up': 'Follow-ups', private: 'Sensitive services', 'sick-notes': 'Sick notes' };
+const USED_FOR: Record<CampaignTemplate['fits'], string> = { any: 'Any campaign', 'follow-up': 'Follow-ups', private: 'Sensitive services', 'sick-notes': 'Sick notes', nominate: 'NHS prescriptions', details: 'Incomplete records' };
 
 /** The wording campaigns can start from, whether WhatsApp has approved it, and where it's used. */
 export function TemplatesPage() {
@@ -86,18 +88,19 @@ function PreviewModal({ r, t, onClose }: { r: Recall; t: CampaignTemplate; onClo
   const [serviceId, setServiceId] = useState(choices[0]?.serviceId ?? '');
   const [channel, setChannel] = useState<RecallChannel>('email');
   const o = choices.find((x) => x.serviceId === serviceId);
-  const purpose: RecallPurpose = t.fits === 'sick-notes' ? 'offer' : (o?.purpose ?? 'care');
+  const ask = isAsk(t.fits) ? t.fits : null;
+  const purpose: RecallPurpose = ask ? ASKS[ask].purpose : (o?.purpose ?? 'care');
   const channels: RecallChannel[] = whatsappOn(r.settings) ? ['email', 'whatsapp', 'sms'] : ['email', 'sms'];
   return (
     <Modal isOpen onClose={onClose} title={t.name} subtitle={t.help} width={640} footer={<Button label="Close" variant="secondary" onClick={onClose} />}>
       <div className="cx-rv cx-nc__preview">
         <div className="cx-tp__pick">
-          {t.fits !== 'sick-notes' && choices.length > 0 && <Selector label="Show it for" value={serviceId} onChange={setServiceId} options={choices.map((x) => ({ value: x.serviceId, label: x.name }))} />}
+          {!ask && choices.length > 0 && <Selector label="Show it for" value={serviceId} onChange={setServiceId} options={choices.map((x) => ({ value: x.serviceId, label: x.name }))} />}
           <SegmentedControl label="Preview" value={channel} onChange={(v) => setChannel(v as RecallChannel)}>
-            {channels.map((x) => <SegmentedControlItem key={x} value={x} label={CHANNEL[x].label} />)}
+            {channels.map((x) => <SegmentedControlItem key={x} value={x} label={CHANNEL[x].label} icon={<Icon name={CHANNEL[x].icon} size={14} />} />)}
           </SegmentedControl>
         </div>
-        <Preview r={r} channel={channel} words={templateWords(t.id, { purpose, word: plainService(o?.name ?? 'appointment'), kind: o?.kind, price: o ? formatMoney(o.price) : undefined })} serviceId={t.fits === 'sick-notes' ? null : serviceId} purpose={purpose} />
+        <Preview r={r} channel={channel} words={templateWords(t.id, { purpose, word: plainService(o?.name ?? 'appointment'), kind: o?.kind, price: o ? formatMoney(o.price) : undefined })} serviceId={ask ? null : serviceId} purpose={purpose} ask={ask} />
       </div>
     </Modal>
   );

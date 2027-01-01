@@ -4,6 +4,7 @@ import { IOSStatusBar, IPhone } from '../../../components/ui/IPhone';
 import './preview.css';
 import './ios.css';
 import { fade, spring } from '../../../lib/motion';
+import { ASKS, type Ask } from '../../../lib/asks';
 import type { RecallChannel, RecallPurpose } from '../../../types/contract';
 import { Icon } from '../../../components/ui/Icon';
 import { merge, type Templates } from '../../../lib/recall';
@@ -18,6 +19,8 @@ type Props = {
   senderName: string;
   purpose: RecallPurpose;
   nhs: boolean;
+  /** Set when it asks for something other than a booking. */
+  ask?: Ask | null;
 };
 
 const PHARMACY = { name: 'Riverside Pharmacy', email: 'hello@riverside.example.com', address: '12 High Street, Riverside', phone: '01632 960 412' };
@@ -48,7 +51,7 @@ function EmailBody({ templates, values, purpose, nhs }: Pick<Props, 'templates' 
         <span>
           {PHARMACY.name} · {PHARMACY.address} · {PHARMACY.phone}
         </span>
-        <span>{purpose === 'care' ? 'You’re getting this because this pharmacy sends you health reminders.' : 'You’re getting this because you agreed to offers from this pharmacy.'}</span>
+        <span>{purpose === 'care' ? 'You’re getting this because this pharmacy sends you health reminders.' : purpose === 'record' ? 'You’re getting this because this pharmacy has your contact details.' : 'You’re getting this because you agreed to offers from this pharmacy.'}</span>
         <span className="cx-mail__unsub">Unsubscribe</span>
       </footer>
     </article>
@@ -94,7 +97,7 @@ function SmsPreview(p: Props) {
         On {first}’s phone <span className="cx-pv__muted">· {p.who.label.split(', ')[1]}</span>
       </figcaption>
       <IPhone crop label={`${wa ? 'WhatsApp message' : 'Text message'} from ${wa ? PHARMACY.name : p.senderName}: ${body}`}>
-        {wa ? <WhatsAppThread body={body} /> : (
+        {wa ? <WhatsAppThread body={body} button={p.ask ? ASKS[p.ask].button : 'Choose a time'} /> : (
         <div className="cx-imsg" aria-hidden="true">
           <header className="cx-imsg__bar">
             <IOSStatusBar />
@@ -133,12 +136,10 @@ function SmsPreview(p: Props) {
       </IPhone>
       <div className="cx-pv__landing">
         <span className="cx-pv__landtitle">
-          <Icon name="link-alt" size={12} /> {wa ? 'The button' : 'The link'} opens your booking page, with three answers
+          <Icon name="link-alt" size={12} /> {wa ? 'The button' : 'The link'} {p.ask ? ASKS[p.ask].opens : 'opens your booking page, with three answers'}
         </span>
         <span className="cx-pv__answers">
-          <span className="is-primary">Book</span>
-          <span>I’ll walk in</span>
-          <span>Not for me</span>
+          {(p.ask ? ASKS[p.ask].answers : ['Book', 'I’ll walk in', 'Not for me']).map((a, i) => <span key={a} className={i === 0 && p.ask !== 'details' ? 'is-primary' : undefined}>{a}</span>)}
         </span>
       </div>
     </figure>
@@ -146,7 +147,7 @@ function SmsPreview(p: Props) {
 }
 
 /** The approved message in a WhatsApp business chat: white bubble, the time, and the button that opens the booking page. */
-function WhatsAppThread({ body }: { body: string }) {
+function WhatsAppThread({ body, button }: { body: string; button: string }) {
   const reduce = useReducedMotion();
   return (
     <div className="cx-wa" aria-hidden="true">
@@ -164,7 +165,7 @@ function WhatsAppThread({ body }: { body: string }) {
         <motion.div className="cx-wa__bubble" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={reduce ? fade : spring}>
           <p>{body}</p>
           <span className="cx-wa__time">10:00</span>
-          <span className="cx-wa__button">Choose a time</span>
+          <span className="cx-wa__button">{button}</span>
         </motion.div>
       </div>
     </div>

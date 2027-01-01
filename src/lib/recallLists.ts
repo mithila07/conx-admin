@@ -141,7 +141,7 @@ const SHARE: Record<string, (v: ListQuestion['values']) => number> = {
   'not-invited': (v) => Math.max(0.5, 1 - Number(v.days) / 400),
 };
 /** Share of agreed-to-offers, or not opted out of reminders, among matching patients with a contact detail. */
-const REACHED: Record<RecallPurpose, number> = { care: 0.87, offer: 0.66 };
+const REACHED: Record<RecallPurpose, number> = { care: 0.87, offer: 0.66, record: 0.87 };
 
 export type ListCount = { count: number; reachable: number; email: number; whatsapp: number; sms: number; none: number; ages: { label: string; n: number }[] };
 

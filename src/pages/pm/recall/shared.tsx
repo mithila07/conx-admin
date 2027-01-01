@@ -7,6 +7,7 @@ import { formatCount } from '../../../lib/format';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import type { RecallData, RecallPurpose, RecallSettings, ServiceSetting } from '../../../types/contract';
+import { ASKS, type Ask } from '../../../lib/asks';
 import { recallActive } from '../../../lib/addons';
 import { PURPOSE, asOfText, opportunityRows, useRecallChanges, whatsappOn, withChanges } from '../../../lib/recall';
 import { useSetting } from '../../../lib/settings';
@@ -75,8 +76,9 @@ export function RecallPage({ r, title, subtitle, actions, children, empty, back,
   );
 }
 
-export function PurposeTag({ purpose }: { purpose: RecallPurpose }) {
-  return <Badge variant="neutral" label={PURPOSE[purpose].label} className={`cx-rv__tag is-${purpose}`} />;
+export const purposeWords = (purpose: RecallPurpose, ask?: Ask | null) => (ask && ASKS[ask].kind) || PURPOSE[purpose];
+export function PurposeTag({ purpose, ask }: { purpose: RecallPurpose; ask?: Ask | null }) {
+  return <Badge variant="neutral" label={purposeWords(purpose, ask).label} className={`cx-rv__tag is-${ask && ASKS[ask].kind ? 'record' : purpose}`} />;
 }
 
 /** A row with what it is on the left and its buttons on the right. */

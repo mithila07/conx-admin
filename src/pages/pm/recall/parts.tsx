@@ -8,6 +8,7 @@ import { MoneyInput } from '../../../components/astryx/MoneyInput';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { Icon } from '../../../components/ui/Icon';
 import { formatCount, formatMoney } from '../../../lib/format';
+import { askOf } from '../../../lib/asks';
 import { startCampaign, campaignToast } from '../../../lib/campaignNav';
 import { csvText, downloadText } from '../../../lib/payments';
 import { CAMPAIGN_STATUS, CHANNEL, logRecall, patchCampaign } from '../../../lib/recall';
@@ -65,7 +66,7 @@ export function BudgetActions({ r, c }: { r: Recall; c: RecallCampaign }) {
 /** The one follow-up a campaign may have: the other way of reaching them, to everyone who didn't book. */
 export function followUpFor(c: RecallCampaign) {
   const n = c.sent - c.booked;
-  const can = ['finished', 'paused'].includes(c.status) && c.reminderIfNotBookedDays === null && !c.followedUp && n > 0;
+  const can = ['finished', 'paused'].includes(c.status) && c.reminderIfNotBookedDays === null && !c.followedUp && !askOf(c) && n > 0;
   const verb = !c.channels.includes('email') ? 'Email' : 'Text';
   return { can, n, label: `${verb} the ${formatCount(n)} who didn’t book`, open: () => startCampaign({ from: c.id }) };
 }
