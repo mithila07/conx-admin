@@ -14,7 +14,7 @@ import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { formatCount } from '../../../lib/format';
-import { recallToast } from '../../../lib/inviteSheet';
+import { campaignToast } from '../../../lib/campaignNav';
 import { askByEmail, fixContact, inToday, logRecall, useRecallChanges } from '../../../lib/recall';
 import { ReachList, RecallPage, fmtTime, useRecall } from './shared';
 
@@ -49,13 +49,13 @@ export function ContactsPage() {
       return emailed.includes(t.id) ? (
         <span className="cx-rv__asked"><Icon name="check" size={13} /> Email sent today</span>
       ) : (
-        <Button label="Send email asking for mobile" aria-label={`Send ${t.name} an email asking for their mobile`} variant="secondary" size="sm" onClick={() => { askByEmail(t.id); logRecall({ at: r.now.toISOString(), campaignId: null, text: `Emailed ${t.name} to ask for a mobile number` }); recallToast(`Email sent to ${surname(t.name)}.`); }} />
+        <Button label="Send email asking for mobile" aria-label={`Send ${t.name} an email asking for their mobile`} variant="secondary" size="sm" onClick={() => { askByEmail(t.id); logRecall({ at: r.now.toISOString(), campaignId: null, text: `Emailed ${t.name} to ask for a mobile number` }); campaignToast(`Email sent to ${surname(t.name)}.`); }} />
       );
     return <Button label={t.visit.kind === 'last' ? 'Add details' : 'Ask at counter'} aria-label={`${t.visit.kind === 'last' ? 'Add details for' : 'Ask at counter:'} ${t.name}`} variant="secondary" size="sm" onClick={() => setAsking(t)} />;
   };
 
   return (
-    <RecallPage r={r} title="Contacts to fix">
+    <RecallPage r={r} title="Contacts to fix" always>
       <section className="cx-pt__card" aria-labelledby="rv-reach">
         <h2 id="rv-reach" className="cx-rv__h">Can we reach your patients?</h2>
         <ReachList r={r} />
@@ -134,7 +134,7 @@ function AskForm({ t, now, onClose }: { t: ContactTask; now: Date; onClose: () =
     if (mobileErr || emailErr || nothing) return;
     fixContact(t.id);
     logRecall({ at: now.toISOString(), campaignId: null, text: `Aisha Patel saved ${[m && 'a mobile', email.trim() && 'an email', whatsapp && '“WhatsApp is fine”', offers && `“agrees to offers” (wording ${CONSENT.version}, in person)`].filter(Boolean).join(', ')} for ${t.name}` });
-    recallToast(`${surname(t.name)} can now get ${m || (!needsContact && t.missing.length === 1) ? 'texts' : email.trim() ? 'emails' : 'texts'}.`);
+    campaignToast(`${surname(t.name)} can now get ${m || (!needsContact && t.missing.length === 1) ? 'texts' : email.trim() ? 'emails' : 'texts'}.`);
     onClose();
   };
   return (

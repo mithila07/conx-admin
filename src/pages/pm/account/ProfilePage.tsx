@@ -11,7 +11,7 @@ import { Toast, type ToastData } from '../../../components/patients/bits';
 import { SaveBar } from '../../../components/settings/SaveBar';
 import { PageHeader } from '../../../components/shell/PageHeader';
 import { Icon } from '../../../components/ui/Icon';
-import { SettingsLink } from '../../../components/ui/SettingsLink';
+import { SettingsCog } from '../../../components/ui/SettingsLink';
 import { ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { LOCK_OPTIONS, saveProfile, signOutDevice, useAccountStore } from '../../../lib/account';
 import { fmtDateTime } from '../../../lib/patients';
@@ -138,11 +138,8 @@ export function ProfilePage() {
             </ul>
           </Section>
 
-          <Section heading="Your emails from ConX">
+          <Section heading="Your emails from ConX" actions={<SettingsCog to="team-alerts" name="Team alerts" reason="Branch alerts are set for the whole team" />}>
             <p className="cx-acc__p">Emails about your account, such as OTPs and password changes, always reach you.</p>
-            <SettingsLink to="team-alerts" reason="Branch alerts are set for the whole team">
-              Team alerts
-            </SettingsLink>
           </Section>
 
           <SampleDataNote />

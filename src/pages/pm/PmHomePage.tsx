@@ -123,7 +123,7 @@ export function PmHomePage() {
   const recallRow = recallActive() && recall.state !== 'error' && recall.state !== 'empty';
 
   const periodLabel = periodWords(period.period).thisLabel;
-  const autoFill = useSetting<RecallSettings>('recall', branchId).saved?.fillQuiet ?? false;
+  const autoFill = useSetting<RecallSettings>('campaigns', branchId).saved?.fillQuiet ?? false;
   const services = useSetting<ServiceSetting[]>('services', branchId);
   const { lastLabel } = periodWords(period.period);
   const data = useMemo(() => (raw ? comparedWith(forBranch(raw, branchId), lastLabel) : null), [raw, branchId, lastLabel]);
@@ -133,7 +133,7 @@ export function PmHomePage() {
   const header = (
     <PageHeader
       title="Home"
-      subtitle={`${data && !loading ? data.branch.name : 'This branch'}: what you delivered, what it was worth and what can still come in.`}
+      subtitle="What you delivered, what it was worth and what can still come in"
       period={<PeriodControl value={period} onChange={setPeriod} compareOptions={['previous-period']} />}
     />
   );
@@ -209,7 +209,7 @@ export function PmHomePage() {
           />
         </Cell>
 
-        {/* Free slots always look forward from today, whatever the page period */}
+        {/* Available appointments always look forward from today, whatever the page period */}
         <Cell span="12" i={i++}>
           <FreeSlots data={freeSlots} state={slotsLoading ? 'loading' : 'ready'} recallOn={recallState() === 'in-use'} autoFill={autoFill} />
         </Cell>
@@ -218,7 +218,7 @@ export function PmHomePage() {
           <ServiceHistory services={state === 'empty' ? [] : (data?.incomeByService ?? [])} weeks={data?.serviceWeeks ?? []} state={loading ? 'loading' : 'ready'} />
         </Cell>
 
-        {/* Patients and the two Recall cards share one row and one height; without Recall it is two cards */}
+        {/* Patients and the two Campaigns cards share one row and one height; without Campaigns it is two cards */}
         <Cell span={recallRow ? '4' : '5'} i={i++}>
           <Patients
             loading={loading}

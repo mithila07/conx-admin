@@ -106,7 +106,7 @@ function SupportStrip() {
             <Icon name="bulb" size={14} /> Request a feature
           </Link>
           <a href="https://ilm.example.com" target="_blank" rel="noopener" className="cx-link">
-            <Icon name="graduation-cap" size={14} /> Training in iLM ↗
+            <Icon name="graduation-cap" size={14} /> Training in iLM <Icon name="arrow-up-right-from-square" size={12} />
           </a>
         </div>
       </Section>
@@ -185,7 +185,7 @@ function ArticlePage({ id }: { id: string }) {
           {a.video && (
             <Section heading="Watch it in iLM">
               <a href={a.video} target="_blank" rel="noopener" className="cx-link">
-                <Icon name="play-alt" size={14} /> Training video ↗
+                <Icon name="play-alt" size={14} /> Training video <Icon name="arrow-up-right-from-square" size={12} />
               </a>
             </Section>
           )}

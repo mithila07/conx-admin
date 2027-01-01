@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import { Link, useLocation } from 'react-router-dom';
 import { RETURN, rememberSettingsReturn } from '../../lib/settingsReturn';
 import { Icon } from './Icon';
@@ -23,6 +24,28 @@ export function SettingsLink({ to, children, reason, className = '' }: { /** Pat
         <Icon name="settings" size={12} />
         {children}
       </Link>
+    </span>
+  );
+}
+
+/**
+ * The same link as an icon only, with the setting's name in its tooltip. Use it wherever a card, section or toolbar
+ * also has an action or a link of its own, so the two never read as a pair of buttons.
+ * `corner` puts it in the top right corner of the element it sits directly in.
+ */
+export function SettingsCog({ to, name, reason, corner = false }: { /** As for SettingsLink. */ to: string; /** The setting's name, such as "Refund rules". */ name: string; /** One short sentence added to the tooltip. */ reason?: string; corner?: boolean }) {
+  const { pathname, search } = useLocation();
+  return (
+    <span className={`cx-setcog ${corner ? 'is-corner' : ''}`}>
+      <IconButton
+        label={`${name} settings`}
+        tooltip={`Settings: ${name}${reason ? `. ${reason}` : ''}`}
+        icon={<Icon name="settings" />}
+        variant="ghost"
+        size="sm"
+        href={`/pm/settings/${to}`}
+        onClick={() => rememberSettingsReturn(pathname + search)}
+      />
     </span>
   );
 }

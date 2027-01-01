@@ -41,6 +41,6 @@ export function freeSlotsValue(f: Available) {
 export const freeSlotsBasis = (f: Available) =>
   `About: free rota time ÷ your shortest appointment (${f.slotMins} min), times what a booked appointment earned you on average over the last 4 weeks (£${f.avgPerSlotGbp.toFixed(2)}). Not every appointment will fill.`;
 
-/** The invite sheet's query for the quietest times: the best-fitting service, one patient a slot. Null when nobody is due. */
+/** New campaign's query for the quietest times: the best-fitting service, one patient an appointment. Null when nobody is eligible. */
 export const fillInvite = (f: Available) =>
   f.fill && f.quietest ? { service: f.fill.serviceId, count: f.quietest.free, times: `${f.quietest.dates.join(',')}:${f.quietest.window}` } : null;

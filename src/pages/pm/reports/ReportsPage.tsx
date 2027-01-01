@@ -10,7 +10,7 @@ import { OpportunityList } from '../../../components/data/OpportunityList';
 import { ComparisonBarChart, TrendLineChart, type SeriesInk } from '../../../components/data/charts';
 import { StatTile } from '../../../components/data/StatTile';
 import { Icon } from '../../../components/ui/Icon';
-import { SettingsLink } from '../../../components/ui/SettingsLink';
+import { SettingsCog } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatCount, formatGbp, formatMoney, formatValue } from '../../../lib/format';
 import { sickNotesActive } from '../../../lib/addons';
@@ -65,6 +65,7 @@ type ChartSpec = {
   ink?: SeriesInk;
   table: { columns: string[]; rows: (string | number)[][] };
   footer?: ReactNode;
+  settings?: ReactNode;
   source?: string;
   points?: number;
   minPoints?: number;
@@ -77,8 +78,8 @@ export function ReportsPage() {
   const { id } = useParams();
   const { branchId } = useOutletContext<PmContext>();
   const { state, data, retry } = useMock<ReportsData>('reports', branchId);
-  const [params, setParams] = useSearchParams();
   const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
+  const [params, setParams] = useSearchParams();
   const report = REPORTS.find((r) => r.id === id);
 
   // Period and comparison live in the URL, so Exit settings comes back to the same view
@@ -126,14 +127,14 @@ export function ReportsPage() {
     </div>
   );
 
-  if (!report) return <ReportIndex state={state} data={data} period={period} branch={branch} retry={retry} controls={controls} />;
+  if (!report) return <ReportIndex state={state} data={data} period={period} retry={retry} controls={controls} />;
 
   return <Report id={report.id} title={report.title} question={report.question} state={state} data={data} period={period} compare={compare} branch={branch} retry={retry} controls={controls} />;
 }
 
 /* ---------------- Index ---------------- */
 
-function ReportIndex({ state, data, period, branch, retry, controls }: { state: LoadState; data: ReportsData | null; period: ReportPeriod | null; branch: string; retry: () => void; controls: ReactNode }) {
+function ReportIndex({ state, data, period, retry, controls }: { state: LoadState; data: ReportsData | null; period: ReportPeriod | null; retry: () => void; controls: ReactNode }) {
   const [search] = useSearchParams();
   const qs = search.toString() ? `?${search.toString()}` : '';
   const head = (rid: ReportId): { value: string; line: string } | null => {
@@ -159,7 +160,7 @@ function ReportIndex({ state, data, period, branch, retry, controls }: { state: 
       <div className="cx-page-header">
         <div className="cx-page-header__text">
           <h1 className="cx-page-header__title">Reports</h1>
-          <p className="cx-page-header__subtitle">{branch} · How the branch is trending, where it’s slipping, and how it compares with your group</p>
+          <p className="cx-page-header__subtitle">How the branch is trending, where it’s slipping, and how it compares with your group</p>
         </div>
         <div className="cx-page-header__controls">{controls}</div>
       </div>
@@ -250,7 +251,9 @@ function Report({ id, title, question, state, data, period, compare, branch, ret
           </Link>
           <h1 className="cx-page-header__title">{title}</h1>
           <p className="cx-page-header__subtitle">
-            {branch} · {question}
+            {/* Printing hides the top bar, so a saved PDF still says whose report it is */}
+            <span className="cx-rp__printname">{branch} · </span>
+            {question}
           </p>
         </div>
         <div className="cx-page-header__controls">
@@ -309,6 +312,7 @@ function Report({ id, title, question, state, data, period, compare, branch, ret
                   legend={c.compareLabel ? [{ label: c.valueLabel, kind: 'series' }, { label: c.compareLabel, kind: 'compare' }] : undefined}
                   table={c.table}
                   footer={c.footer}
+                  settings={c.settings}
                   source={c.source}
                 >
                   {c.kind === 'trend' && c.trend ? <TrendLineChart data={c.trend} valueLabel={c.valueLabel} compareLabel={c.compareLabel} format={c.format} /> : c.bars ? <ComparisonBarChart data={c.bars} valueLabel={c.valueLabel} compareLabel={c.compareLabel ?? ''} format={c.format} ink={c.ink} /> : null}
@@ -423,7 +427,7 @@ function money(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Built {
       compareLabel: 'Previous period',
       format: formatGbp,
       table: { columns: ['Service', 'This period', 'Previous period'], rows: services.map((s) => [s.name, formatGbp(s.value), formatGbp(s.compare)]) },
-      footer: <SettingsLink to="consultation-prices" reason="What each service costs">Consultation prices</SettingsLink>,
+      settings: <SettingsCog to="consultation-prices" name="Consultation prices" reason="What each service costs" />,
     },
     {
       id: 'lost',
@@ -436,7 +440,7 @@ function money(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Built {
       format: formatGbp,
       ink: '--conx-soft-rose-ink',
       table: { columns: ['Cause', 'This period', 'Previous period'], rows: lostRows.map((s) => [s.name, formatGbp(s.value), formatGbp(s.compare)]) },
-      footer: <SettingsLink to="refund-rules" reason="What patients get back">Refund rules</SettingsLink>,
+      settings: <SettingsCog to="refund-rules" name="Refund rules" reason="What patients get back" />,
     },
   ];
   if (sickNotesActive()) {
@@ -513,7 +517,7 @@ function clinical(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Buil
         points: dna.length,
         minPoints: min,
         table: trendTable(dna, pct),
-        footer: <SettingsLink to="notifications" reason="Reminders cut no-shows">Patient messages</SettingsLink>,
+        settings: <SettingsCog to="notifications" name="Patient messages" reason="Reminders cut no-shows" />,
       },
       {
         id: 'wait',
@@ -527,12 +531,8 @@ function clinical(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Buil
         points: wait.length,
         minPoints: min,
         table: { columns: [monthly ? 'Month' : 'Week', 'Median days', 'Slowest 1 in 10', ...(lab ? [lab] : [])], rows: by.map((b, i) => [b.long, round1(mean(b.weeks, (w) => w.waitMedianDays)), round1(mean(b.weeks, (w) => w.waitP90Days)), ...(lab ? [wait[i].compare ?? '—'] : [])]) },
-        footer: (
-          <span className="cx-rp__links">
-            <SettingsLink to="services" reason="How far ahead patients can book">Booking rules</SettingsLink>
-            <Link to="/pm/appointments?view=rota" className="cx-link">Rota</Link>
-          </span>
-        ),
+        footer: <Link to="/pm/appointments?view=rota" className="cx-link">Rota</Link>,
+        settings: <SettingsCog to="services" name="Booking rules" reason="How far ahead patients can book" />,
       },
       {
         id: 'capacity',
@@ -544,12 +544,8 @@ function clinical(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Buil
         compareLabel: 'Bookable hours',
         format: (n) => `${n} h`,
         table: { columns: ['Day', 'Booked hours', 'Bookable hours'], rows: d.capacity.map((c) => [c.day, c.bookedHours, c.bookableHours]) },
-        footer: (
-          <span className="cx-rp__links">
-            <Link to="/pm/appointments?view=rota" className="cx-link">Rota</Link>
-            <SettingsLink to="opening-hours">Opening hours</SettingsLink>
-          </span>
-        ),
+        footer: <Link to="/pm/appointments?view=rota" className="cx-link">Rota</Link>,
+        settings: <SettingsCog to="opening-hours" name="Opening hours" />,
       },
       {
         id: 'length',
@@ -561,7 +557,7 @@ function clinical(d: ReportsData, p: ReportPeriod, compare: ReportCompare): Buil
         compareLabel: 'Branch average',
         format: (n) => `${n} min`,
         table: { columns: ['Clinician', 'Median minutes', 'Branch average'], rows: d.lengths.map((l) => [l.clinician, l.medianMins, d.branchMedianMins]) },
-        footer: <SettingsLink to="services" reason="Consultation length per service">Who and how</SettingsLink>,
+        settings: <SettingsCog to="services" name="Who and how" reason="Consultation length per service" />,
       },
       {
         id: 'saved',

@@ -1,4 +1,4 @@
-import { openInvite } from '../../../lib/inviteSheet';
+import { startCampaign } from '../../../lib/campaignNav';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -24,11 +24,10 @@ import { PeriodControl, type PeriodValue } from '../../../components/shell/Perio
 import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { recallActive } from '../../../lib/addons';
-import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
+import { SettingsCog, SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
 import { PRESET_LABELS, formatRange, inSentence, presetRange, previousLabel, recalledPeriod, rememberPeriod } from '../../../lib/period';
-import { rememberSettingsReturn } from '../../../lib/settingsReturn';
 import { shortestSlot } from '../../../lib/freeSlots';
 import {
   KIND,
@@ -55,7 +54,6 @@ import {
   useRotaChanges,
   type ViewId,
 } from '../../../lib/appointments';
-import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { isClinical, roleNames } from '../../../lib/users';
@@ -136,7 +134,6 @@ export function AppointmentsPage() {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [shiftFor, setShiftFor] = useState<string | undefined>();
 
-  const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   const loading = state === 'loading';
   const now = useMemo(() => new Date(data?.now ?? '2026-12-03T11:20:00'), [data]);
   const today = isoDay(now);
@@ -321,14 +318,12 @@ export function AppointmentsPage() {
     <div className="cx-pt cx-ap">
       <PageHeader
         title="Appointments"
-        subtitle={`${branch} · Who is booked, what was paid, and which slots are still free`}
+        subtitle="Who is booked, what was paid, and which appointments are still available"
         period={<PeriodControl value={periodValue} onChange={onPeriod} presets={['today', 'this-week', 'this-month']} compareOptions={['previous-period']} />}
         actions={
           <>
-            <a className="cx-ap__book" href={conxBookingUrl({})} target="_blank" rel="noreferrer">
-              Book in ConX <Icon name="arrow-up-right-from-square" size={12} />
-            </a>
-            <MoreMenu label="More for appointments" variant="secondary" items={[{ label: 'Appointment settings', href: APPOINTMENT_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />
+            <Button label="Book in ConX" variant="secondary" href={conxBookingUrl({})} target="_blank" rel="noreferrer" icon={<Icon name="arrow-up-right-from-square" size={16} />} />
+            <MoreMenu label="More for appointments" variant="secondary" items={[{ label: 'Which services offer video', href: '/pm/settings/services', icon: <Icon name="video-camera-alt" size={14} /> }, { label: 'Appointment settings', href: APPOINTMENT_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />
           </>
         }
       />
@@ -378,7 +373,7 @@ export function AppointmentsPage() {
                   {free.length} <span className="cx-ap__tilemoney">· {formatMoney(free.length * avgPrice)}</span>
                 </>
               }
-              basis={`Slots of ${slot} minutes (your shortest consultation) inside opening hours and someone's shift, from now to ${formatRange({ from: period.to, to: period.to })}, less bookings and time off. £ if each were filled at the period's average price, ${formatMoney(avgPrice)}.`}
+              basis={`Appointments of ${slot} minutes (your shortest consultation) inside opening hours and someone's shift, from now to ${formatRange({ from: period.to, to: period.to })}, less bookings and time off. £ if each were filled at the period's average price, ${formatMoney(avgPrice)}.`}
               sub={
                 <>
                   <span>From now to the end of the period</span>
@@ -386,8 +381,8 @@ export function AppointmentsPage() {
                     Show on calendar <Icon name="arrow-right" size={11} />
                   </button>
                   {free.length > 0 && (
-                    <Link to="/pm/recall" className="cx-link">
-                      Fill them with Recall <Icon name="arrow-right" size={11} />
+                    <Link to="/pm/campaigns" className="cx-link">
+                      Fill them with a campaign <Icon name="arrow-right" size={11} />
                     </Link>
                   )}
                 </>
@@ -416,6 +411,7 @@ export function AppointmentsPage() {
             />
             <SummaryTile
               label={`Refunded ${inSentence(periodLabel)}`}
+              settings={<SettingsCog to="refund-rules" name="Refund rules" corner />}
               loading={loading}
               value={formatMoney(refunded(period))}
               basis="Refunds for cancellations and missed appointments, by the refund rules. Online payments only."
@@ -424,12 +420,9 @@ export function AppointmentsPage() {
                   <span className="cx-num">
                     {formatMoney(refunded(prev))} {prevLabel} · {formatMoney(sum(refundDue, (a) => a.payment.refundDueGbp))} still owed
                   </span>
-                  <span className="cx-ap__tilelinks">
-                    <button type="button" className="cx-link" onClick={() => set({ view: 'list', v: 'refund-due' })}>
+                  <button type="button" className="cx-link" onClick={() => set({ view: 'list', v: 'refund-due' })}>
                       Refund due <Icon name="arrow-right" size={11} />
                     </button>
-                    <SettingsLink to="refund-rules">Refund rules</SettingsLink>
-                  </span>
                 </>
               }
             />
@@ -464,31 +457,17 @@ export function AppointmentsPage() {
                     )}
                     <Button label={highlightFree ? 'Hide available appointments' : 'Show available appointments'} variant="secondary" size="sm" onClick={() => set({ free: highlightFree ? null : '1' })} />
                     <Button label="Add unavailability" variant="secondary" size="sm" icon={<Icon name="calendar-xmark" size={12} />} onClick={() => setDialog('add-away')} />
-                    <Button
-                      label="Opening hours and rota"
-                      variant="secondary"
-                      size="sm"
-                      icon={<Icon name="settings" size={12} />}
-                      onClick={() => {
-                        rememberSettingsReturn(pathname + search);
-                        navigate('/pm/settings/opening-hours');
-                      }}
-                    />
+                    <SettingsCog to="opening-hours" name="Opening hours" />
                   </div>
                 </div>
                 <FilterBar
                   filters={filters.filter((f) => f.id === 'service' || f.id === 'type')}
                   onChange={onFilter}
                   onClear={() => set({ service: null, type: null })}
-                  extra={
-                    <SettingsLink to="services">
-                      Change which services offer video <Icon name="arrow-right" size={11} />
-                    </SettingsLink>
-                  }
                 />
                 <p className="cx-ap__caption">
                   <span>
-                    Showing {mode === 'rooms' ? 'rooms' : 'clinicians'} · slots of {slot} minutes, your shortest consultation
+                    Showing {mode === 'rooms' ? 'rooms' : 'clinicians'} · appointments of {slot} minutes, your shortest consultation
                   </span>
                   <span className="cx-ap__legend" aria-label="Key">
                     <span className="cx-ap__key is-closed" /> Closed
@@ -500,7 +479,7 @@ export function AppointmentsPage() {
                 {loading ? (
                   <Skeleton height={480} />
                 ) : columns.length === 0 && calMode === 'day' ? (
-                  <EmptyView icon="calendar" title="No one is on the rota this day" body="Add a shift in the Rota to open slots for booking." action={<Button label="Open the rota" variant="secondary" onClick={() => set({ view: 'rota' })} />} compact />
+                  <EmptyView icon="calendar" title="No one is on the rota this day" body="Add a shift in the Rota to open appointments for booking." action={<Button label="Open the rota" variant="secondary" onClick={() => set({ view: 'rota' })} />} compact />
                 ) : (
                   <CalendarGrid
                     mode={calMode}
@@ -545,15 +524,15 @@ export function AppointmentsPage() {
                       {!meta.allTime && view !== 'today' && ` Period: ${inSentence(periodLabel)}.`}
                     </p>
                     {view === 'unassigned' && count('unassigned') > 0 && <Button label={`Assign ${count('unassigned')}`} variant="primary" size="sm" onClick={() => setDialog('assign-all')} />}
-                    {view === 'refund-due' && <SettingsLink to="refund-rules" reason="Why these amounts">Refund rules</SettingsLink>}
                     {view === 'rebook' && count('rebook') > 0 &&
                       (recallActive() ? (
-                        <Button label={`Send rebook invites to ${count('rebook')}`} variant="primary" size="sm" icon={<Icon name="paper-plane" size={13} />} onClick={() => openInvite({ source: 'rebook', count: count('rebook') })} />
+                        <Button label={`New campaign to rebook ${count('rebook')}`} variant="primary" size="sm" icon={<Icon name="paper-plane" size={13} />} onClick={() => startCampaign({ source: 'rebook', ids: [...new Set(all.filter((a) => inView(a, 'rebook', now, today)).map((a) => a.patient.id))].join(',') })} />
                       ) : (
-                        <Link to="/pm/recall" className="cx-link">
-                          Recall can invite them to rebook <Icon name="arrow-right" size={11} />
+                        <Link to="/pm/campaigns" className="cx-link">
+                          Campaigns can ask them to rebook <Icon name="arrow-right" size={11} />
                         </Link>
                       ))}
+                    {view === 'refund-due' && <SettingsCog to="refund-rules" name="Refund rules" reason="Why these amounts" />}
                     {!loading && rows.length > 0 && (
                       <ExportCsv
                         list="Appointments"
@@ -639,11 +618,11 @@ export function AppointmentsPage() {
                         <Button label="Add shift" variant="primary" size="sm" icon={<Icon name="time-add" size={12} />} onClick={() => addShiftFor()} />
                       </>
                     )}
+                    <SettingsCog to="rota-setup" name="Rota setup" />
                   </div>
                 </div>
                 <p className="cx-ap__caption">
                   <span>Scheduling mode: {MODE_LABEL[mode]}</span>
-                  <SettingsLink to="rota-setup">Rota setup</SettingsLink>
                 </p>
                 {weekChanges.length > 0 && (
                   <ul className="cx-ap__changes" aria-label="Changes for particular dates this week">
@@ -767,7 +746,7 @@ function TrainingBadge({ label }: { label: string }) {
   return (
     <span className="cx-ap__train">
       <StatusBadge tone="warning" label={label} />
-      <SettingsLink to="users-and-roles">Users and roles</SettingsLink>
+      <SettingsCog to="users-and-roles" name="Users and roles" />
     </span>
   );
 }
@@ -798,8 +777,8 @@ function ListRow({ a, now, go, href }: { a: Appointment; now: Date; go: (a: Appo
             {a.patient.name}
           </Link>
           {a.recallCampaign ? (
-            <Link to={`/pm/recall/invites/${a.recallCampaign.id}`} className="cx-ptable__sub cx-ap__recall">
-              Recall · {a.recallCampaign.name}
+            <Link to={`/pm/campaigns/all/${a.recallCampaign.id}`} className="cx-ptable__sub cx-ap__recall">
+              Campaign · {a.recallCampaign.name}
             </Link>
           ) : (
             <span className="cx-ptable__sub">{THROUGH[a.bookedThrough]}</span>

@@ -11,7 +11,7 @@ import { Modal } from '../../../components/astryx/Modal';
 import { MoneyInput } from '../../../components/astryx/MoneyInput';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { Icon } from '../../../components/ui/Icon';
-import { SettingsLink } from '../../../components/ui/SettingsLink';
+import { SettingsCog, SettingsLink } from '../../../components/ui/SettingsLink';
 import { formatMoney } from '../../../lib/format';
 import { fmtDateTime, fmtMobile } from '../../../lib/patients';
 import { SOURCE, STAGE, changeOrder, moneyError, nextStep, overdueDays, owes, paymentText, STEP_LABEL } from '../../../lib/orders';
@@ -110,6 +110,7 @@ export function OrderDetail({ order: o, action, onAction, onClose, ctx }: { orde
           <h3 id="od-items" className="cx-od__h">
             Items
           </h3>
+          {o.items.some((i) => i.source === 'prescription') && <SettingsCog to="medicine-pricing" name="Medicine pricing" reason="Prices come from here" corner />}
           <table className="cx-od__items">
             <thead>
               <tr>
@@ -148,15 +149,13 @@ export function OrderDetail({ order: o, action, onAction, onClose, ctx }: { orde
               </tr>
             </tfoot>
           </table>
-          <p className="cx-od__links">
-            {o.items.some((i) => i.source === 'prescription') && <SettingsLink to="medicine-pricing" reason="Prices come from your medicine pricing">Medicine pricing</SettingsLink>}
-          </p>
         </section>
 
         <section className="cx-od__section" aria-labelledby="od-pay">
           <h3 id="od-pay" className="cx-od__h">
             Payment
           </h3>
+          <SettingsCog to="refund-rules" name="Refund rules" reason="Refunds follow your rules, online payments only" corner />
           <dl className="cx-od__facts cx-num">
             <dt>Status</dt>
             <dd>{paymentText(o)}</dd>
@@ -179,9 +178,6 @@ export function OrderDetail({ order: o, action, onAction, onClose, ctx }: { orde
             <dt>Balance due</dt>
             <dd className={owes(o) ? 'cx-od__due' : ''}>{formatMoney(o.stage === 'cancelled' ? 0 : o.payment.balanceGbp)}</dd>
           </dl>
-          <p className="cx-od__links">
-            <SettingsLink to="refund-rules" reason="Refunds follow your rules, online payments only">Refund rules</SettingsLink>
-          </p>
         </section>
 
         <section className="cx-od__section" aria-labelledby="od-msg">

@@ -11,10 +11,26 @@
 .cx-nav__brand {
   display: flex;
   align-items: center;
-  height: 2.5rem;
-  padding: 0 var(--conx-space-200);
+  gap: var(--conx-space-200);
+  min-height: 2.5rem;
+  flex-shrink: 0;
+  padding: 0 0 0 var(--conx-space-200);
   margin-bottom: var(--conx-space-200);
-  overflow: hidden;
+}
+
+/* Opens and closes the menu: the sidebar's top right corner, or under the mark when collapsed */
+.cx-nav .cx-nav__toggle {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--conx-shell-text);
+}
+/* The Astryx button on the dark sidebar */
+.cx-nav .cx-nav__toggle:hover { background: var(--conx-shell-selected); }
+.cx-nav .cx-nav__toggle:focus-visible { outline: 2px solid var(--conx-shell-accent, var(--conx-primary)); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .cx-nav .cx-nav__toggle { width: 2.75rem; height: 2.75rem; }
 }
 
 .cx-nav__logo {
@@ -25,9 +41,11 @@
 }
 
 .cx-nav.is-collapsed .cx-nav__brand {
-  justify-content: center;
+  flex-direction: column;
   padding: 0;
 }
+
+.cx-nav.is-collapsed .cx-nav__toggle { margin-inline: auto; }
 
 .cx-nav.is-collapsed .cx-nav__logo {
   /* Collapsed: the X mark on its own */
@@ -41,7 +59,7 @@
   overflow-x: hidden;
   display: grid;
   align-content: start;
-  gap: var(--conx-space-400);
+  gap: var(--conx-space-300);
   scrollbar-width: thin;
   scrollbar-color: var(--conx-shell-divider) transparent;
 }
@@ -52,8 +70,27 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--conx-shell-text-muted);
-  padding: 0 var(--conx-space-300) var(--conx-space-150);
+  display: flex;
+  align-items: center;
+  gap: var(--conx-space-200);
+  flex: 1;
 }
+
+/* Section headings fold (Astryx Collapsible, on the dark sidebar) */
+.cx-nav__fold .astryx-collapsible-trigger {
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0 var(--conx-space-300);
+  border-radius: var(--conx-radius-md);
+  color: var(--conx-shell-text-muted);
+  background: transparent;
+}
+.cx-nav__fold .astryx-collapsible-trigger:hover { color: var(--conx-shell-text); background: var(--conx-shell-hover); }
+.cx-nav__fold .astryx-collapsible-trigger:focus-visible { outline: 2px solid var(--conx-shell-accent, var(--conx-primary)); outline-offset: -2px; }
+/* The section you're in can't be folded, so it reads as a plain heading */
+.cx-nav__fold.is-here .astryx-collapsible-trigger { opacity: 1; cursor: default; background: transparent; }
+.cx-nav__fold.is-here .astryx-collapsible-trigger > :last-child:not(:first-child) { visibility: hidden; }
+.cx-nav__fold .cx-nav__badge { margin-inline-start: auto; letter-spacing: 0; }
 
 .cx-nav__divider {
   border: 0;
@@ -171,10 +208,6 @@
   padding-top: var(--conx-space-200);
   display: grid;
   gap: var(--conx-space-050);
-}
-
-.cx-nav__collapse {
-  font-weight: var(--conx-weight-regular);
 }
 
 /* Collapsed: icons only, centred, badge becomes a dot on the icon */

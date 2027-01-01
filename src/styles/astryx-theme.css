@@ -94,6 +94,17 @@
     color: var(--conx-on-primary);
   }
 
+  /*
+   * The icon in a button fills the box Astryx gives it (16 px, 20 px in a large button), whatever
+   * size it was given, so every icon sits on whole pixels and the gap to the label is always 8 px.
+   * Icon sets its own size inline, so this has to be important.
+   */
+  .astryx-button .cx-icon {
+    width: 1em !important;
+    height: 1em !important;
+    font-size: inherit !important;
+  }
+
   /* Secondary: white, violet text and icon, soft violet outline */
   .astryx-button[data-variant='secondary'] {
     background-color: var(--conx-surface);

@@ -242,8 +242,8 @@ export function PatientRecordPage() {
               <>
                 <span>{rec.summary.nextDue.service}</span>
                 {recallActive() && (
-                  <Link className="cx-link" to={`/pm/recall/invites/new?source=due-back&count=1`}>
-                    Invite now <Icon name="arrow-right" size={11} />
+                  <Link className="cx-link" to={`/pm/campaigns/new?source=due-back&ids=${rec.id}`}>
+                    New campaign <Icon name="arrow-right" size={11} />
                   </Link>
                 )}
               </>

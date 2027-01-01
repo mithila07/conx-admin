@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { Edits, PatientLine } from './campaignPatients';
 import type { ContactTask, ReadinessKind, RecallCampaign, RecallCampaignStatus, RecallChannel, RecallData, RecallList, RecallOpportunity, RecallPurpose, RecallSettings, ServiceSetting, Tone } from '../types/contract';
 import { formatCount } from './format';
 
@@ -29,26 +30,26 @@ export const CAMPAIGN_STATUS: Record<RecallCampaignStatus, { label: string; tone
 };
 
 export const PATIENT_STATUS: Record<RecallCampaign['patients'][number]['status'], { label: string; tone: Tone }> = {
-  sent: { label: 'Invited', tone: 'neutral' },
-  opened: { label: 'Invited', tone: 'neutral' },
-  tapped: { label: 'Tapped the link', tone: 'neutral' },
+  sent: { label: 'Sent', tone: 'neutral' },
+  opened: { label: 'Opened', tone: 'neutral' },
+  tapped: { label: 'Clicked', tone: 'neutral' },
   booked: { label: 'Booked', tone: 'info' },
-  attended: { label: 'Came in', tone: 'success' },
+  attended: { label: 'Attended', tone: 'success' },
   'did-not-attend': { label: 'Missed appointment', tone: 'critical' },
   'walk-in': { label: 'Will walk in', tone: 'info' },
   'not-for-me': { label: 'Said not for me', tone: 'neutral' },
 };
 
 export const MATCHED: Record<NonNullable<RecallCampaign['patients'][number]['matched']>, string> = {
-  link: 'Booked from the invite',
+  link: 'Booked from the message',
   phone: 'Phoned, matched by NHS number',
   'in-pharmacy': 'In the pharmacy, matched by NHS number',
 };
 
 /** "1,284 eligible" or "46 due". Eligible: meets the criteria for a one-off or seasonal service. Due: the time since their last one has passed. */
-export const readinessWord = (kind: ReadinessKind, n: number) => (kind === 'eligible' ? `${formatCount(n)} eligible` : `${formatCount(n)} due`);
+export const readinessWord = (n: number) => `${formatCount(n)} eligible`;
 /** "eligible for flu vaccination" or "due a blood pressure check". */
-export const readyFor = (kind: ReadinessKind, service: string) => (kind === 'eligible' ? `eligible for ${service}` : `due ${service}`);
+export const readyFor = (service: string) => `eligible for ${service}`;
 /** For records that only name the service: vaccines are seasonal or one-off, so patients are eligible, never due. */
 export const kindOf = (service: string): ReadinessKind => (/flu|pneumo|covid|travel|vaccin/i.test(service) ? 'eligible' : 'due');
 
@@ -88,7 +89,7 @@ export function opportunityRows(opps: RecallOpportunity[], services: ServiceSett
         { label: 'Opted out', n: ex.optedOut },
         { label: 'No mobile or email', n: ex.noContact },
         { label: 'Said not for me', n: ex.notForMe },
-        { label: `Invited in the last ${coolOffDays} days`, n: ex.contactedRecently },
+        { label: `Messaged in the last ${coolOffDays} days`, n: ex.contactedRecently },
         { label: 'Died (NHS records)', n: ex.deceased },
       ].filter((v) => v.n > 0);
       return { ...o, service: s, name: s?.name ?? o.serviceId, funding: s?.funding ?? 'private', offered: s?.offered ?? false, price, purpose, canInvite, leftOut, bookableGbp: Math.min(canInvite, o.freeSlots.fortnight) * price };
@@ -107,6 +108,8 @@ export const isSensitive = (serviceId: string | null | undefined) => !!serviceId
 export const APPROVAL_OVER = 100;
 /** Automatic invites: when they go each day, and the free slots a service needs to keep sending (sample values). */
 export const AUTO_AT = '09:30';
+/** When every audience is worked out again, each night (sample: still to confirm). */
+export const AUDIENCE_REFRESH = '06:00';
 export const AUTO_MIN_SLOTS = 3;
 
 /** Review aid: ?send=off is a team member without "Send invites" permission. */
@@ -184,8 +187,8 @@ export const sentWords = (split: Split) => CHANNEL_ORDER.filter((c) => split[c] 
 /** "8 email, 16 WhatsApp, 14 text". */
 export const channelCounts = (split: Split) => CHANNEL_ORDER.filter((c) => split[c] > 0).map((c) => `${split[c]} ${c === 'whatsapp' ? 'WhatsApp' : c === 'sms' ? 'text' : 'email'}`).join(', ');
 /** "email first, then WhatsApp, then text". */
-export function channelWords(cs: RecallChannel[]) {
-  const o = inOrder(cs);
+export function channelWords(cs: RecallChannel[], order?: RecallChannel[]) {
+  const o = order ?? inOrder(cs);
   if (o.length === 1) return o[0] === 'email' ? 'email only' : BY[o[0]];
   const w = o.map((c) => (c === 'whatsapp' ? 'WhatsApp' : c === 'sms' ? 'text' : 'email'));
   return `${w[0]} first, then ${w.slice(1).join(', then ')}`;
@@ -194,14 +197,14 @@ export function channelWords(cs: RecallChannel[]) {
 const GSM = /^[\n\r -~£€¥èéùìòÇØøÅå_ÆæßÉÄÖÑÜ§¿äöñüà]*$/;
 /** SMS segments: 160 characters, or 153 each when longer (70 and 67 outside the GSM set). The link counts as 23. */
 export function smsSegments(body: string) {
-  const text = body.replace(/\{booking link\}/g, 'x'.repeat(23)).replace(/\{first name\}/g, 'Margaret').replace(/\{pharmacy\}/g, 'Riverside Pharmacy').replace(/\{service\}/g, 'flu jab').replace(/\{next free times\}/g, 'Tue 14:00, 14:20 or 15:00');
+  const text = body.replace(/\{booking link\}/g, 'x'.repeat(23)).replace(/\{first name\}/g, 'Margaret').replace(/\{pharmacy\}/g, 'Riverside Pharmacy').replace(/\{service\}/g, 'flu jab').replace(/\{next available times\}/g, 'Tue 14:00, 14:20 or 15:00');
   const gsm = GSM.test(text);
   const [one, many] = gsm ? [160, 153] : [70, 67];
   const n = text.length <= one ? 1 : Math.ceil(text.length / many);
   return { chars: text.length, segments: Math.max(1, n), gsm };
 }
 
-export const MERGE_FIELDS = ['first name', 'pharmacy', 'service', 'booking link', 'next free date', 'next free times', 'price'] as const;
+export const MERGE_FIELDS = ['first name', 'pharmacy', 'service', 'booking link', 'next available date', 'next available times', 'price'] as const;
 
 /** Healthya's branded email: the pharmacy edits the words only (recall-v2-design.md 5). Limits per field. */
 export const EMAIL_LIMITS = { subject: 80, preview: 100, heading: 60, body: 600, button: 25 } as const;
@@ -212,8 +215,8 @@ export const badFields = (body: string) => [...body.matchAll(/\{([^}]*)\}/g)].ma
 export function merge(body: string, p: { firstName: string; pharmacy: string; service: string; price?: string; nextFree?: string; nextTimes?: string }) {
   return body
     .replace(/\{price\}/g, p.price ?? '£18.00')
-    .replace(/\{next free date\}/g, p.nextFree ?? 'Fri 4 Dec')
-    .replace(/\{next free times\}/g, p.nextTimes ?? 'Tue 14:00, 14:20 or 15:00')
+    .replace(/\{next available date\}/g, p.nextFree ?? 'Fri 4 Dec')
+    .replace(/\{next available times\}/g, p.nextTimes ?? 'Tue 14:00, 14:20 or 15:00')
     .replace(/\{first name\}/g, p.firstName)
     .replace(/\{pharmacy\}/g, p.pharmacy)
     .replace(/\{service\}/g, p.service)
@@ -234,8 +237,8 @@ export function whatsappWordings(purpose: RecallPurpose, service: string, kind?:
         ? `Hi {first name}, your ${service} is due again at {pharmacy}.`
         : `Hi {first name}, {pharmacy} now offers ${service}.`;
   return [
-    { id: 'standard', label: 'Invite to book', body: `${lead} Tap below to choose a time that suits you.${stop}` },
-    { id: 'times', label: 'With your next free times', body: `${lead} Next free: {next free times}. Tap below to choose.${stop}` },
+    { id: 'standard', label: 'Ask to book', body: `${lead} Tap below to choose a time that suits you.${stop}` },
+    { id: 'times', label: 'With your next available times', body: `${lead} Next available: {next available times}. Tap below to choose.${stop}` },
   ];
 }
 
@@ -248,13 +251,13 @@ export function defaultTemplates(purpose: RecallPurpose, service: string, kind?:
     return {
       sms: { body: `${body.replace('’', "'")}${s}` },
       whatsapp,
-      email: { subject: 'Your next appointment at {pharmacy}', preview: 'Choose a time that suits you.', heading: 'Time to book your next appointment', body: 'Hi {first name},\n\nIt’s time to book your next appointment at {pharmacy}. The next available appointment is {next free date}.', button: 'Book a time' },
+      email: { subject: 'Your next appointment at {pharmacy}', preview: 'Choose a time that suits you.', heading: 'Time to book your next appointment', body: 'Hi {first name},\n\nIt’s time to book your next appointment at {pharmacy}. The next available appointment is {next available date}.', button: 'Book a time' },
     };
   }
   if (opts?.again) {
     const s = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
     const t = defaultTemplates(purpose, service, kind);
-    return { ...t, whatsapp, sms: { body: `Hi {first name}, there's still time to book your ${service} at {pharmacy}. Next free: {next free times}. Book: {booking link}${s}` }, email: { ...t.email, subject: `Still time to book your ${service}`, heading: `Still time to book your ${service}` } };
+    return { ...t, whatsapp, sms: { body: `Hi {first name}, there's still time to book your ${service} at {pharmacy}. Next available: {next available times}. Book: {booking link}${s}` }, email: { ...t.email, subject: `Still time to book your ${service}`, heading: `Still time to book your ${service}` } };
   }
   const stop = purpose === 'offer' ? ' Reply STOP to stop offers.' : ' Reply STOP to stop reminders.';
   const due = kind === 'due';
@@ -264,9 +267,9 @@ export function defaultTemplates(purpose: RecallPurpose, service: string, kind?:
     whatsapp,
     email: {
       subject: purpose === 'care' ? (due ? `Your ${service} is due` : `You can now book your ${service}`) : `${service[0].toUpperCase()}${service.slice(1)} at {pharmacy}`,
-      preview: purpose === 'care' ? 'Book a time that suits you. The next available appointment is {next free date}.' : 'Book online in a minute. The next available appointment is {next free date}.',
+      preview: purpose === 'care' ? 'Book a time that suits you. The next available appointment is {next available date}.' : 'Book online in a minute. The next available appointment is {next available date}.',
       heading: purpose === 'care' || due ? `Time for your ${service}` : `${service[0].toUpperCase()}${service.slice(1)}, now at {pharmacy}`,
-      body: `Hi {first name},\n\n${purpose === 'care' || due ? `${due ? 'You’re due' : 'You can now book'} your ${service}${purpose === 'offer' ? ', for {price}' : ''}.` : `{pharmacy} now offers ${service}, for {price}.`} It takes about 15 minutes, and the next available appointment is {next free date}.\n\nIf you’ve already had it elsewhere, tap “Not for me” on the booking page and we won’t remind you again.`,
+      body: `Hi {first name},\n\n${purpose === 'care' || due ? `${due ? 'You’re due' : 'You can now book'} your ${service}${purpose === 'offer' ? ', for {price}' : ''}.` : `{pharmacy} now offers ${service}, for {price}.`} It takes about 15 minutes, and the next available appointment is {next available date}.\n\nIf you’ve already had it elsewhere, tap “Not for me” on the booking page and we won’t remind you again.`,
       button: 'Book a time',
     },
   };
@@ -296,8 +299,8 @@ export function inQuietHours(time: string, q: RecallSettings['quiet']) {
 /* ---------------- Changes made in this review session ---------------- */
 
 type HistoryLine = RecallData['history'][number];
-type Store = { added: RecallCampaign[]; patch: Record<string, Partial<RecallCampaign>>; archived: Record<string, boolean>; lists: RecallList[]; fixed: string[]; emailed: string[]; history: HistoryLine[] };
-let store: Store = { added: [], patch: {}, archived: {}, lists: [], fixed: [], emailed: [], history: [] };
+type Store = { edits: Edits; added: RecallCampaign[]; patch: Record<string, Partial<RecallCampaign>>; archived: Record<string, boolean>; lists: RecallList[]; fixed: string[]; emailed: string[]; history: HistoryLine[] };
+let store: Store = { edits: {}, added: [], patch: {}, archived: {}, lists: [], fixed: [], emailed: [], history: [] };
 const subs = new Set<() => void>();
 const put = (p: Partial<Store>) => {
   store = { ...store, ...p };
@@ -320,8 +323,17 @@ export function saveCampaign(c: RecallCampaign) {
 export const patchCampaign = (id: string, p: Partial<RecallCampaign>) => put({ patch: { ...store.patch, [id]: { ...store.patch[id], ...p } } });
 export const saveList = (l: RecallList) => put({ lists: [l, ...store.lists.filter((x) => x.id !== l.id)] });
 export const archiveList = (id: string, archived: boolean) => put({ archived: { ...store.archived, [id]: archived } });
-/** Every action is written to "What Recall did". */
+/** Every action is written to the campaign history. */
 export const logRecall = (line: HistoryLine) => put({ history: [line, ...store.history] });
+/** Moves patients from one custom audience to another. Either end can be left out. */
+export function moveLines(lines: PatientLine[], from: string | null, to: string) {
+  const edits = { ...store.edits };
+  const ids = lines.map((l) => l.id);
+  const was = (id: string) => edits[id] ?? { added: [], removed: [] };
+  if (from) edits[from] = { added: was(from).added.filter((l) => !ids.includes(l.id)), removed: [...was(from).removed, ...ids] };
+  edits[to] = { added: [...lines, ...was(to).added.filter((l) => !ids.includes(l.id))], removed: was(to).removed.filter((id) => !ids.includes(id)) };
+  put({ edits });
+}
 export const fixContact = (id: string) => put({ fixed: [...store.fixed, id] });
 export const askByEmail = (id: string) => put({ emailed: [...store.emailed, id] });
 

@@ -5,14 +5,27 @@
  },
  "pmrLastSyncedAt": "2026-12-03T07:00:00",
  "total": 38,
- "summary": [
+ "health": {
+    "registered": 4891,
+    "activeIn12Months": 3118,
+    "pds": { "checked": 4733, "lastCheckedAt": "2026-12-03T09:14:00" },
+    "sex": { "female": 2574, "male": 2310, "other": 7 },
+    "ages": [
+      { "label": "0–17", "n": 712 },
+      { "label": "18–39", "n": 1204 },
+      { "label": "40–64", "n": 1698 },
+      { "label": "65+", "n": 1277 }
+    ],
+    "gaps": { "mobile": 641, "email": 1102, "consent": 874 }
+  },
+  "summary": [
   {
    "id": "active",
    "label": "Active patients",
-   "value": 31,
+   "value": 3118,
    "unit": "count",
    "higherIsBetter": true,
-   "compareValue": 29,
+   "compareValue": 3064,
    "compareLabel": "last month"
   },
   {

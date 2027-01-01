@@ -13,7 +13,7 @@ import { PageHeader } from '../../../components/shell/PageHeader';
 import { PeriodControl } from '../../../components/shell/PeriodControl';
 import { Icon } from '../../../components/ui/Icon';
 import { Trend } from '../../../components/ui/Trend';
-import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
+import { SettingsCog, SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural, trendOf } from '../../../lib/format';
 import { fmtDateTime } from '../../../lib/patients';
@@ -21,7 +21,6 @@ import { inSentence, periodWords, presetRange } from '../../../lib/period';
 import { applyChanges, inRange, previousRange, useAppointmentChanges } from '../../../lib/appointments';
 import { applyOrderChanges, useOrderChanges } from '../../../lib/orders';
 import { FOR_LABEL, METHOD_LABEL, PAY_STATUS, PAY_VIEWS, amountText, buildLedger, counts, downloadText, inPayView, isRefund, isTaken, ledgerCsv, sourceHref, type LedgerRow, type PayView } from '../../../lib/payments';
-import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { usePagePeriod } from '../../../lib/usePagePeriod';
@@ -57,7 +56,6 @@ export function PaymentsPage() {
   const state = sources.some((s) => s.state === 'error') ? 'error' : sources.some((s) => s.state === 'loading') ? 'loading' : sources.some((s) => s.state === 'empty') ? 'empty' : 'ready';
   const retry = () => sources.forEach((s) => s.state === 'error' && s.retry());
   const loading = state === 'loading';
-  const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   const now = useMemo(() => new Date(appts.data?.now ?? '2026-12-03T11:20:00'), [appts.data]);
 
   const all = useMemo<LedgerRow[]>(() => {
@@ -179,20 +177,16 @@ export function PaymentsPage() {
 
   const viewLink =
     view === 'online' || view === 'in-pharmacy' ? (
-      <SettingsLink to="payment-methods" reason="Which ways you take payment">
-        Payment methods
-      </SettingsLink>
+      <SettingsCog to="payment-methods" name="Payment methods" reason="Which ways you take payment" />
     ) : view === 'refunds' ? (
-      <SettingsLink to="refund-rules" reason="How refund amounts are worked out">
-        Refund rules
-      </SettingsLink>
+      <SettingsCog to="refund-rules" name="Refund rules" reason="How refund amounts are worked out" />
     ) : null;
 
   return (
     <div className="cx-pt cx-pay">
       <PageHeader
         title="Payments"
-        subtitle={`${branch} · Every pound in and out: appointments, orders, document fees and sick notes`}
+        subtitle="Every pound in and out: appointments, orders, document fees and sick notes"
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={['previous-period']} />}
         actions={
           <MoreMenu label="More for payments" variant="secondary" items={[{ label: 'Payment settings', href: PAYMENT_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />
@@ -295,8 +289,8 @@ export function PaymentsPage() {
                 <p className="cx-pt__viewnote">
                   {meta.note}
                   {!meta.allTime && ` Period: ${inSentence(periodLabel)}.`}
-                  {viewLink && <> {viewLink}</>}
                 </p>
+                {viewLink}
                 {!loading && rows.length > 0 && <MoreMenu label="More for payments list" variant="ghost" size="sm" items={[{ label: 'Export (CSV)', icon: <Icon name="download" size={14} />, onClick: exportCsv }]} />}
               </div>
               {!loading && rows.length === 0 ? (

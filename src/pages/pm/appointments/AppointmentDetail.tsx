@@ -9,7 +9,7 @@ import { MoneyInput } from '../../../components/astryx/MoneyInput';
 import { FundingBadge } from '../../../components/data/FundingBadge';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { Icon } from '../../../components/ui/Icon';
-import { SettingsLink } from '../../../components/ui/SettingsLink';
+import { SettingsCog, SettingsLink } from '../../../components/ui/SettingsLink';
 import { formatMoney } from '../../../lib/format';
 import { fmtDateTime } from '../../../lib/patients';
 import { moneyError } from '../../../lib/orders';
@@ -234,7 +234,7 @@ export function AppointmentDetail({ appt: a, action, onAction, onClose, ctx }: {
             <>
               {' '}
               from{' '}
-              <Link to={`/pm/recall/invites/${a.recallCampaign.id}`} className="cx-link">
+              <Link to={`/pm/campaigns/all/${a.recallCampaign.id}`} className="cx-link">
                 {a.recallCampaign.name}
               </Link>
             </>
@@ -274,6 +274,7 @@ export function AppointmentDetail({ appt: a, action, onAction, onClose, ctx }: {
             <h3 id="ad-pay" className="cx-od__h">
               Payment
             </h3>
+            <SettingsCog to={serviceSetting(a.service.id)} name={a.service.name} reason="Price, length, journey and messages" corner />
             <div className="cx-ad__pay">
             <dl className="cx-ad__sums cx-num">
               <dt>{nhs ? 'NHS fee' : 'Price'}</dt>
@@ -305,9 +306,6 @@ export function AppointmentDetail({ appt: a, action, onAction, onClose, ctx }: {
               <dt className="is-total">{nhs ? 'Patient pays' : 'Balance due'}</dt>
               <dd className={`is-total ${p.balanceGbp > 0 ? 'cx-od__due' : ''}`}>{formatMoney(nhs ? 0 : p.balanceGbp)}</dd>
             </dl>
-            <SettingsLink to={serviceSetting(a.service.id)} reason="Price, length, journey and messages">
-              {a.service.name} settings
-            </SettingsLink>
             </div>
           </section>
         </div>
@@ -406,7 +404,7 @@ function Step({ a, action, ctx, title, subtitle, onBack, onDone }: { a: Appointm
               <strong>{refund.text}</strong>
             </p>
           )}
-          <p className="cx-od__note">The patient is told by the service’s cancellation message. The slot becomes free.</p>
+          <p className="cx-od__note">The patient is told by the service’s cancellation message. The appointment becomes available again.</p>
           <p className="cx-od__links">
             <RulesLink a={a} own={own} />
           </p>

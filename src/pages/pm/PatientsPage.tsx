@@ -1,9 +1,9 @@
-import { openInvite } from '../../lib/inviteSheet';
+import { startCampaign } from '../../lib/campaignNav';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
-import { DueTop } from './recall/WhosDue';
-import { ReachList, useRecallFor } from './recall/shared';
+import { PatientHealth } from '../../components/patients/PatientHealth';
+import { useRecallFor } from './recall/shared';
 import { recallActive } from '../../lib/addons';
 import { kindOf } from '../../lib/recall';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
@@ -40,7 +40,7 @@ import {
   fmtDateTime,
 } from '../../lib/patients';
 import { inSentence, periodWords } from '../../lib/period';
-import { pmUser, sampleBranches } from '../../lib/sample';
+import { pmUser } from '../../lib/sample';
 import { useMock } from '../../lib/useMock';
 import { usePagePeriod } from '../../lib/usePagePeriod';
 import type { PmContext } from './PmLayout';
@@ -73,7 +73,6 @@ export function PatientsPage() {
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
 
-  const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? data?.branch.name ?? 'This branch';
   const { thisLabel: periodLabel, lastLabel } = periodWords(period.period);
   const recall = useRecallFor(branchId);
   const loading = state === 'loading';
@@ -223,7 +222,7 @@ export function PatientsPage() {
     <div className="cx-pt">
       <PageHeader
         title="Patients"
-        subtitle={loading || state !== 'ready' ? branch : `${formatCount(all.filter((r) => r.registered).length)} registered with you (PMR) · ${formatCount(metric('active')?.value ?? 0)} used a service in 12 months · PMR last synced ${fmtDateTime(data!.pmrLastSyncedAt)}`}
+        subtitle={loading || state !== 'ready' ? 'Everyone registered with you or seen here' : `${formatCount(data!.health.registered)} registered with you (PMR) · ${formatCount(metric('active')?.value ?? 0)} used a service in 12 months · PMR last synced ${fmtDateTime(data!.pmrLastSyncedAt)}`}
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'this-month', 'last-30']} compareOptions={['previous-period']} />}
         actions={
           <>
@@ -285,8 +284,8 @@ export function PatientsPage() {
                       See who <Icon name="arrow-right" size={11} />
                     </button>
                   ) : (
-                    <Link to="/pm/recall" className="cx-link">
-                      Recall can message them for you <Icon name="arrow-right" size={11} />
+                    <Link to="/pm/campaigns" className="cx-link">
+                      Campaigns can message them for you <Icon name="arrow-right" size={11} />
                     </Link>
                   )}
                 </>
@@ -294,28 +293,7 @@ export function PatientsPage() {
             />
           </div>
 
-          {recallOn && recall.state !== 'error' && recall.state !== 'empty' && (
-            <div className="cx-pt__recall">
-              <section className="cx-pt__card cx-rv" aria-labelledby="cx-pt-reach">
-                <h2 id="cx-pt-reach" className="cx-rv__h">Can we reach your patients?</h2>
-                <ReachList r={recall} />
-                {recall.data && (
-                  <p className="cx-pt__reachnote cx-num">{plural(recall.data.contacts.missing + recall.data.contacts.checking, 'patient')} could miss your invites until their details are fixed.</p>
-                )}
-                <Button label="Fix contact details" variant="secondary" size="sm" className="cx-pt__reachdo" onClick={() => navigate('/pm/recall/contacts')} />
-              </section>
-              <section className="cx-pt__card cx-rv" aria-labelledby="cx-pt-due">
-                <div className="cx-rv__headrow">
-                  <h2 id="cx-pt-due" className="cx-rv__h">Patients you could invite</h2>
-                  <Link to="/pm/recall/due" className="cx-link">
-                    See all in Recall <Icon name="arrow-right" size={12} />
-                  </Link>
-                </div>
-                <p className="cx-rv__muted">What each service could bring in over the next 14 days, most first.</p>
-                <DueTop r={recall} />
-              </section>
-            </div>
-          )}
+          <PatientHealth health={loading ? undefined : data?.health} r={recall} />
 
           <section className="cx-pt__card cx-pt__list" aria-label="Patient list">
             <SavedViews
@@ -342,15 +320,15 @@ export function PatientsPage() {
                 {(view === 'due-back' || view === 'lapsed') && !loading && rows.length > 0 &&
                   (recallOn ? (
                     <Button
-                      label={`Invite ${rows.length} to book`}
+                      label={`New campaign to these ${rows.length}`}
                       variant="primary"
                       size="sm"
                       icon={<Icon name="paper-plane" size={13} />}
-                      onClick={() => openInvite({ source: view, count: rows.length })}
+                      onClick={() => startCampaign({ source: view, ids: rows.map((r) => r.id).join(',') })}
                     />
                   ) : (
-                    <Link to="/pm/recall" className="cx-link">
-                      Recall can invite them for you <Icon name="arrow-right" size={11} />
+                    <Link to="/pm/campaigns" className="cx-link">
+                      Campaigns can message them for you <Icon name="arrow-right" size={11} />
                     </Link>
                   ))}
               </div>
@@ -520,7 +498,7 @@ export function PatientsPage() {
       <footer className="cx-pt__footer">
         <SampleDataNote>
           <span>
-            Sample data for design review. All names and figures are made up.
+            Sample data for design review. All names and figures are made up. The list holds a sample of your patients, so its counts are smaller than the totals above.
             {tests > 0 && ` ${plural(tests, 'test account')} hidden and left out of every count.`} Spend follows the prices the pharmacy sets.
           </span>
         </SampleDataNote>

@@ -21,10 +21,12 @@ type TileProps = {
   sub?: ReactNode;
   tone?: 'critical' | 'neutral';
   loading?: boolean;
+  /** A corner SettingsCog for the setting behind the figure. */
+  settings?: ReactNode;
 };
 
 /** A plain, flat tile for the Patients pages: label, one figure, one line under it. */
-export function SummaryTile({ label, value, basis, sub, tone = 'neutral', loading = false }: TileProps) {
+export function SummaryTile({ label, value, basis, sub, tone = 'neutral', loading = false, settings }: TileProps) {
   return (
     <div className={`cx-ptile ${tone === 'critical' ? 'is-critical' : ''}`}>
       <span className="cx-ptile__label">{label}</span>
@@ -46,6 +48,7 @@ export function SummaryTile({ label, value, basis, sub, tone = 'neutral', loadin
           {sub && <span className="cx-ptile__sub">{sub}</span>}
         </>
       )}
+      {settings}
     </div>
   );
 }

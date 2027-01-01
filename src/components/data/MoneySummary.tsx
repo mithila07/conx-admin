@@ -71,7 +71,7 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
     return (
       <section className="cx-money" aria-labelledby="cx-money-title">
         <h2 className="cx-money__title" id="cx-money-title">
-          {periodLabel}
+          Activity highlights
         </h2>
         <EmptyView
           icon="tags"
@@ -95,9 +95,9 @@ export function MoneySummary({ money, consultations, services = [], recoverCount
       <div className="cx-money__head">
         <div>
           <h2 className="cx-money__title" id="cx-money-title">
-            {periodLabel}
+            Activity highlights
           </h2>
-          <p className="cx-money__sub">Your prices × what was delivered, compared with {earned.compareLabel}. Hover a £ to see how it was worked out.</p>
+          <p className="cx-money__sub">{periodLabel}: your prices × what was delivered, compared with {earned.compareLabel}. Hover a £ to see how it was worked out.</p>
         </div>
         {consultations && (
           <dl className="cx-money__facts">

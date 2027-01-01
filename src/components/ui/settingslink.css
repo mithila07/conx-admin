@@ -12,3 +12,32 @@
 .cx-setlink__link .cx-icon {
   flex: none;
 }
+
+/* Icon only, beside other controls or in the top right corner of a card or section */
+.cx-setcog {
+  display: inline-flex;
+  flex: none;
+}
+.cx-setcog .cx-icon {
+  color: var(--conx-text-secondary);
+}
+.cx-setcog .astryx-button:is(:hover, :focus-visible) .cx-icon {
+  color: var(--conx-emphasis);
+}
+:has(> .cx-setcog.is-corner) {
+  position: relative;
+}
+.cx-setcog.is-corner {
+  position: absolute;
+  top: var(--conx-space-200);
+  right: var(--conx-space-200);
+}
+/* In a detail section the corner is the heading's own line */
+.cx-ad__cols > section > .cx-setcog.is-corner,
+.cx-od .cx-setcog.is-corner {
+  top: -0.3125rem;
+  right: 0;
+}
+.cx-od__section + .cx-od__section > .cx-setcog.is-corner {
+  top: calc(var(--conx-space-500) - 0.3125rem);
+}

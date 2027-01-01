@@ -115,3 +115,5 @@ export const formatGbp = (n: number) => gbp0.format(n);
 
 /** Money that is owed, paid or refunded: always £ with 2 decimals ("£1,234.56"), never a raw number. */
 export const formatMoney = (n: number) => gbp2.format(Number.isFinite(n) ? Math.round(n * 100) / 100 : 0);
+
+export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

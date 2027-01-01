@@ -1,6 +1,7 @@
 .cx-chart__toggle {
   display: flex;
-  gap: var(--conx-space-100);
+  align-items: center;
+  gap: var(--conx-space-200);
   flex-shrink: 0;
 }
 

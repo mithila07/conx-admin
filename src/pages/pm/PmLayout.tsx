@@ -1,13 +1,14 @@
-import { InviteSheet } from './recall/InviteSheet';
 import { useRecallFor } from './recall/shared';
 import { inToday, waiting } from '../../lib/recall';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell } from '../../components/shell/AppShell';
 import { ContextSwitcher } from '../../components/shell/ContextSwitcher';
-import { pmNav } from '../../components/shell/nav';
+import { activeItem, pmNav } from '../../components/shell/nav';
 import { SettingsNav } from '../../components/settings/SettingsNav';
+import { Toast } from '../../components/patients/bits';
 import { Icon } from '../../components/ui/Icon';
+import { campaignArrived, campaignToast, useCampaignNav } from '../../lib/campaignNav';
 import { DEFAULT_SETTING } from '../../lib/settings';
 import { pmUser, sampleBranches } from '../../lib/sample';
 import { recallActive, sickNotesActive } from '../../lib/addons';
@@ -15,7 +16,7 @@ import { rememberPage } from '../../lib/account';
 import { ILM_URL, SUPPORT, setAssistantOpen } from '../../lib/help';
 import { Assistant } from '../../components/help/Assistant';
 import type { ShellMenus } from '../../components/shell/TopBar';
-import type { NavConfig } from '../../components/shell/nav';
+import type { NavConfig, NavItem } from '../../components/shell/nav';
 
 export type PmContext = { branchId: string };
 
@@ -39,7 +40,7 @@ function pmMenus(signOut: () => void): ShellMenus {
     help: [
       { label: 'Help and FAQ', icon: icon('interrogation'), href: '/pm/help' },
       { label: 'Ask the assistant', icon: icon('comment-alt'), onClick: () => setAssistantOpen(true) },
-      { label: 'Training in iLM ↗', icon: icon('graduation-cap'), href: ILM_URL, target: '_blank', rel: 'noopener' },
+      { label: 'Training in iLM', icon: icon('graduation-cap'), href: ILM_URL, target: '_blank', rel: 'noopener' },
       { label: 'Request a feature', icon: icon('bulb'), href: '/pm/help/request' },
       { label: 'Report an issue', icon: icon('comment-exclamation'), href: '/pm/help/issues' },
       { label: `Call support: ${SUPPORT.phone}`, description: SUPPORT.hours, icon: icon('phone-call'), href: `tel:${SUPPORT.tel}` },
@@ -57,7 +58,6 @@ function pmMenus(signOut: () => void): ShellMenus {
 export function PmLayout() {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const activeId = pathname.split('/')[2] ?? 'home';
   const [branchId, setBranchId] = useState(sampleBranches[0].id);
   const { inSettings, from } = useCameFrom(pathname, search);
   useEffect(() => {
@@ -65,18 +65,34 @@ export function PmLayout() {
   }, [pathname, search]);
   // Sick notes is in the menu only while the add-on is active; otherwise the Products page offers it
   const sickNotes = sickNotesActive();
-  // Recall's badge counts what needs this person: campaigns to approve, and patients in today who can't be reached
+  // Two jobs, two badges: campaigns waiting for approval, and patients in today who can't be reached
   const recall = useRecallFor(branchId);
-  const needs = recallActive() ? waiting(recall.data).length + inToday(recall.data) : 0;
+  const on = recallActive();
+  const asks = on ? waiting(recall.data).length : 0;
+  const fixes = inToday(recall.data);
+  const badges: Record<string, NavItem['badge']> = {
+    campaigns: asks ? { count: asks, label: `${asks} ${asks === 1 ? 'campaign needs' : 'campaigns need'} approval` } : undefined,
+    contacts: fixes ? { count: fixes, label: `${fixes} patients in today can’t be reached` } : undefined,
+  };
   const nav: NavConfig = {
     ...pmNav,
     groups: pmNav.groups.map((g) => ({
       ...g,
       items: g.items
-        .filter((i) => sickNotes || i.id !== 'sick-notes')
-        .map((i) => (i.id === 'recall' && needs ? { ...i, badge: { count: needs, label: `${needs} things need you: campaigns to approve and contacts to fix today` } } : i)),
+        .filter((i) => (sickNotes || i.id !== 'sick-notes') && (on || !i.id.startsWith('campaigns-')))
+        // Without the add-on, one item opens the page that explains it. Messages always stays
+        .map((i) => (i.id === 'campaigns' && !on ? { ...i, label: 'Campaigns', icon: 'megaphone' } : badges[i.id] ? { ...i, badge: badges[i.id] } : i)),
     })),
   };
+  const activeId = activeItem(nav, pathname);
+
+  // Starting a campaign from any page comes through here, so each page only says who it's for
+  const { go, toast } = useCampaignNav();
+  useEffect(() => {
+    if (!go) return;
+    campaignArrived();
+    navigate(go);
+  }, [go, navigate]);
 
   return (
     <AppShell
@@ -106,7 +122,7 @@ export function PmLayout() {
     >
       <Outlet context={{ branchId } satisfies PmContext} />
       <Assistant />
-      <InviteSheet branchId={branchId} />
+      <Toast toast={toast ? { text: toast } : null} onDone={() => campaignToast(null)} />
     </AppShell>
   );
 }

@@ -33,7 +33,7 @@
     "lastWeekFree": 58,
     "avgPerSlotGbp": 17.24,
     "quietest": { "label": "Tuesday afternoon", "window": "afternoon", "dates": ["2026-12-29"], "freeMins": [115, 100] },
-    "fill": { "serviceId": "travel-vacc", "service": "a travel vaccine second dose", "kind": "eligible", "due": 43 }
+    "fill": { "serviceId": "travel-vacc", "service": "a travel vaccine second dose", "kind": "eligible", "due": 47 }
   },
   "setup": [
     {
@@ -116,7 +116,7 @@
     },
     {
       "id": "recall",
-      "name": "Recall",
+      "name": "Campaigns",
       "state": "requested",
       "capabilities": [
         "Reminds patients when a service is due",
@@ -232,7 +232,7 @@
     ],
     "costs": [
       { "id": "licence", "label": "ConX licence", "monthlyGbp": 90, "gbp": 20.77 },
-      { "id": "recall", "label": "Recall", "monthlyGbp": 25, "gbp": 5.77 },
+      { "id": "recall", "label": "Campaigns", "monthlyGbp": 25, "gbp": 5.77 },
       { "id": "private", "label": "Private consultations", "count": 7, "unitGbp": 1.5, "wasUnitGbp": 2, "gbp": 10.5 },
       { "id": "sms", "label": "Text messages", "count": 70, "unitGbp": 0.04, "gbp": 2.8 },
       { "id": "nhs", "label": "NHS consultations", "count": 21, "unitGbp": null, "gbp": 0 }

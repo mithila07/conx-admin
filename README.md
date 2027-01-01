@@ -16,10 +16,12 @@ npm run build      # type-check and build
 | `/pm/patients/:id` | Patient record: summary, history, payments, messages and consent, activity. `16326` has the full mock |
 | `/pm/settings`, `/pm/settings/:id` | Settings for one branch: 16 settings in two panes, each with its own address. Add `?save=fail` to see a failed save |
 | `/pm/sick-notes`, `/pm/sick-notes/:id` | Sick note requests reviewed by Healthya doctors. Add `?sicknotes=off` to see the branch without the add-on (`?sicknotes=on` to undo) |
-| `/pm/recall` | Recall, This week: what it brought in, what needs you, what's going out. `?recall=off` or `requested` shows the page without the add-on, `?recall=on` undoes it; `?send=off` shows it to someone who needs approval to send |
-| `/pm/recall/due`, `/pm/recall/contacts` | Who's due by service, with Invite; and patients whose contact details need fixing |
-| `/pm/recall/invites`, `/invites/new`, `/invites/:id` | Campaigns, the invite sheet (prefilled from `?service`, `?list`, `?from`, `?draft`) and each campaign's results |
-| `/pm/recall/lists`, `/lists/new` | Patient lists and the list builder. The old `/campaigns` and `/audiences` addresses redirect |
+| `/pm/campaigns` | Campaigns overview: what needs you, what campaigns brought in, what's going out. `?recall=off` or `requested` shows the page without the add-on, `?recall=on` undoes it; `?send=off` shows it to someone who needs approval to send |
+| `/pm/campaigns/all`, `/all/:id` | Every campaign, and one campaign: overview, audience patient by patient, message, results |
+| `/pm/campaigns/new` | New campaign in four steps (prefilled from `?service`, `?list`, `?from`, `?draft`, or `?source` with `ids`) |
+| `/pm/campaigns/audiences`, `/:id`, `/new` | Audiences, the patients in one, and the builder. Old `/pm/recall` addresses redirect |
+| `/pm/campaigns/templates` | Ready wording for each channel |
+| `/pm/patients/contacts` | Contacts to fix |
 | `/pm/communications` | Messages sent (automatic and by staff), failed messages, calls and website enquiries |
 | `/pm/payments`, `/pm/payments/:id` | Every payment and refund, worked out from appointments, orders and sick notes. Refund and receipt open in the detail |
 | `/pm/reports`, `/pm/reports/:id` | Money, clinical quality, health assessments and compared with your group. Period and comparison live in the URL |
@@ -33,7 +35,7 @@ Rules for working in this repo are in [CLAUDE.md](CLAUDE.md).
 
 ## Sample values to confirm
 
-- Home free slots (23 Dec 2026 to 29 Dec 2026): 76 free, 6 in the next 48 hours, £17.24 average per booked slot, quietest Tuesday afternoon (21 free), 43 patients due a travel vaccine second dose. Closed days follow the opening hours sample (stocktake 24 Dec, Christmas Day, Sunday). The back end needs the free-slots endpoint in `home-free-slots.md` §5.
+- Home free slots (23 Dec 2026 to 29 Dec 2026): 76 free, 6 in the next 48 hours, £17.24 average per booked slot, quietest Tuesday afternoon (21 free), 47 patients eligible for a travel vaccine second dose. Closed days follow the opening hours sample (stocktake 24 Dec, Christmas Day, Sunday). The back end needs the free-slots endpoint in `home-free-slots.md` §5.
 
 - Home's "ConX brought in …× what it costs" (Riverside Pharmacy, this week): licence £90 and Recall £25 a month at a week's share (× 12 ÷ 52), 7 private consultations at £1.50 (was £2.00), 70 texts at 4p, 21 NHS consultations free; income £340 private and £315 NHS. Prices match Settings › Plan and billing.
 
@@ -50,9 +52,14 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | When a trend counts as Steady (sample: within ±5%) | Every trend, `STEADY_PCT` in `src/lib/format.ts` | Product |
 | Goal types per role (sample: branch total £, pharmacist £ from consultations, technician services completed, dispenser overdue orders recovered) | Pharmacy manager Home: goals | Clinical lead |
 | Sick notes awareness wording | `SICK_NOTES_WORDS` in `src/lib/recall.ts` | Clinical lead |
+| When audiences refresh (sample: 06:00 every day) | `AUDIENCE_REFRESH` in `src/lib/recall.ts` | Engineering |
+| WhatsApp read receipts: whether Vonage gives us them (sample: shown as read), and WhatsApp approval of each template | Campaigns: results, Templates | Engineering |
+| Your patient data: 4,891 registered, 3,118 active in 12 months, 4,733 PDS checked at 09:14, age and sex counts, missing mobile 641, email 1,102 and consent 874 | Patients, `health` in `src/mocks/patients.json` | Data |
+| The patients listed in each audience and campaign (made up from the counts, the same every time) | `src/lib/campaignPatients.ts` | Data |
+| CSV import of patients (not built: needs the data protection officer) | Patients | DPO |
 | Standard list of reports | Reports | Product |
 | When the PMR last synced and when details were last checked with NHS (samples: 3 Dec 2026, 07:00 and 06:00) | Patients header; Home, Contacts to fix | Engineering |
-| Opened and tapped figures per channel, and the email, WhatsApp and text split of each planned send | Recall: campaign results, Going out | Engineering |
+| Opened and tapped figures per channel, and the email, WhatsApp and text split of each planned send | Campaigns: results, Going out | Engineering |
 | Where ConX sets its custom palette | `src/styles/tokens.css` header | Engineering |
 | Signed-in user's name | `src/lib/sample.ts`, top bar | Comes from auth |
 | Product request response time (days) | Product card, "Requested" state | Customer support |
@@ -145,19 +152,19 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Support phone hours (sample: Monday to Friday 9am to 6pm, Saturday 9am to 1pm) and the iLM address | Help menu, Help, Billing | Customer support / iLM team |
 | Help articles: titles, steps, screenshots and iLM videos (17 sample articles) | Help, assistant | Healthya help team |
 | Which Healthya products a branch can have, including Sick notes, and their value lines | Account: Healthya products, Home product bar | Head of partnerships |
-| Recall opportunities, counts and prices (10 services, 2,084 patients you can contact, £54,563.74 waiting) and the 7 sample campaigns | Recall, Home: Patients to invite | Product / data |
-| Message costs (sample: SMS 4p a 160-character part, email free; WhatsApp 3p, a sample nobody has confirmed), each campaign's monthly budget (sample: £40 suggested) and the account-wide limit (sample £60) | Recall: invite sheet, results, Settings: Recall | Finance |
-| Branded email per service: Healthya's default words, and the pharmacy's address and phone in the footer (sample) | Recall: invite sheet, Message | Healthya brand / product |
-| Who checks email wording that names a prescription-only medicine (not built yet) | Recall: invite sheet | Compliance |
-| Data protection sign-off for care reminders (sample: approved 12 Nov 2026) | Recall: invite sheet, checks | DPO |
-| Free slots per service, next 14 days (sample) | Recall: Who's due, invite sheet | Comes from the rota |
-| Approval needed over 100 patients; automatic campaigns go at 09:30; a service needs 3 free slots to keep sending; one follow-up after 3 days, then no other invite for 14 days (samples) | Recall: invite sheet, Settings: Recall | Product / compliance |
-| WhatsApp: the order (sample: email, then WhatsApp, then text), the two approved wordings, the number, how many patients said it's fine (1,026), and the consent question asked at the counter | Recall: invite sheet, Contacts to fix, Settings: Recall | Product / DPO |
-| Consent wording version (sample: v3, Nov 2026) and contact counts (3,247, 1,486 and 158) | Recall: Contacts to fix | DPO / data |
+| Audiences, counts and prices (10 services, 2,084 patients you can contact, £54,563.74 waiting) and the 7 sample campaigns | Campaigns, Home: Eligible patients | Product / data |
+| Message costs (sample: SMS 4p a 160-character part, email free; WhatsApp 3p, a sample nobody has confirmed), each campaign's monthly budget (sample: £40 suggested) and the account-wide limit (sample £60) | Campaigns: New campaign, results, Settings: Campaigns | Finance |
+| Branded email per service: Healthya's default words, and the pharmacy's address and phone in the footer (sample) | Campaigns: New campaign, Message | Healthya brand / product |
+| Who checks email wording that names a prescription-only medicine (not built yet) | Campaigns: New campaign | Compliance |
+| Data protection sign-off for care reminders (sample: approved 12 Nov 2026) | Campaigns: New campaign, checks | DPO |
+| Free slots per service, next 14 days (sample) | Campaigns: audiences, New campaign | Comes from the rota |
+| Approval needed over 100 patients; automatic campaigns go at 09:30; a service needs 3 free slots to keep sending; one follow-up after 3 days, then no other campaign for 14 days (samples) | Campaigns: New campaign, Settings: Campaigns | Product / compliance |
+| WhatsApp: the order (sample: email, then WhatsApp, then text), the two approved wordings, the number, how many patients said it's fine (1,026), and the consent question asked at the counter | Campaigns: New campaign, Contacts to fix, Settings: Campaigns | Product / DPO |
+| Consent wording version (sample: v3, Nov 2026) and contact counts (3,247, 1,486 and 158) | Contacts to fix | DPO / data |
 | Last week's empty slots (sample: 58) and average time for video and phone (samples) | Home: Money | Data |
-| Finding mobiles from NHS records for patients with none (sample: a confirm and a toast; nothing is looked up) | Recall: Contacts to fix | Product / NHS integration |
-| Reach by channel (sample: about 75% of due patients have a mobile) and patient list counts (sample, the same rules always give the same count) | Recall: Patient lists | Data |
-| The mobile a test message goes to (sample: the signed-in user's) | Recall: invite sheet, Send me a test | Product |
+| Finding mobiles from NHS records for patients with none (sample: a confirm and a toast; nothing is looked up) | Contacts to fix | Product / NHS integration |
+| Reach by channel (sample: about 75% of due patients have a mobile) and patient list counts (sample, the same rules always give the same count) | Campaigns: audiences | Data |
+| The mobile a test message goes to (sample: the signed-in user's) | Campaigns: New campaign, Send me a test | Product |
 
 ## Decisions to confirm
 
@@ -169,9 +176,9 @@ Each one now shows a sample value on screen until someone supplies the real one.
 - **Team goals and rewards** (7 Dec 2026) reverse the brief's "no rewards, managers only" rule. Rewards are free text the manager chooses; ConX only tracks progress. Goals tied to individual sales need a check against GPhC guidance on targets and incentives before this ships.
 - **Build audit, 17 Dec 2026 (build-audit.md)**. Fixed: the New campaign NaN and blocked Send (B2); Recall bookings dated before the invite (B6); Home's Earn more naming services that were selling (B3); EC shown as bookable with an expired PGD, now "Paused" in the Services list with a Home alert (B4); sick notes counted in full on Payments, now the branch's 40% share (B5); SMS opens, the funnel headline and follow-up counts (H1 to H3); "can contact" counted after consent everywhere (H4); Find mobiles from NHS records removed until the DPO rules on it (H5); Care reminder only for NHS services or a private course of treatment (H6); preview patient and "due again" wording (H7); sensitive services unnamed in texts (H9); like-for-like comparison on Payments (H10); Home's online income, overdue orders and missed appointments now match Orders, Appointments and Payments; This week as the default period on Patients, Orders, Payments and Recall; Services opens on Offered; a Paused tab on Campaigns; no warning icon or nav badge on Sick notes; page titles on Account and Help; Invite now on a patient's Next due.
 - **Not done from the audit, and why**: one shared data fixture behind every page (B1) is a rebuild of the mocks, so only the contradictions the audit named were fixed; SMS for transactional messages (H8) needs a decision on the default channel; payouts, NHS claims and a Recall report are new pages; the Astryx swap of the shell, tabs, filter bar and tiles (6a) is its own piece of work, and its `defineTheme` step is against this repo's rule that `tokens.css` is the only colour source; Reports › Group still ranks the account's own branches, which CLAUDE.md allows; Reports' earned-before-refunds (M8) and calendar name truncation (L3) are still open.
-- **Recall is the source for Home's Recall cards** (updated 23 Dec 2026): Recall this week, Patients to invite (top three) and Contacts to fix read the same store as the Recall pages, so the figures always match.
-- **Recall's Who's due is sorted by what the free slots can take** (23 Dec 2026): patients you can invite or free slots, whichever is fewer, × your price.
-- **Recall entry points**: Appointments, Patients, a patient's record, a service's Follow-up section and Home's cards all open the same invite sheet.
+- **Campaigns is the source for Home's campaign cards** (updated 23 Dec 2026): Campaigns this week, Eligible patients (top three) and Contacts to fix read the same store as the Campaigns pages, so the figures always match.
+- **Audiences on Home are sorted by what the available appointments can take** (23 Dec 2026): patients you can invite or free slots, whichever is fewer, × your price.
+- **Campaign entry points**: Appointments, Patients, a patient's record, a service's Follow-up section and Home's cards all open New campaign with the audience filled in.
 - **Patients to contact is not added to Untapped.** Its £ sits on its own card so the summary total does not change; decide whether it should count.
 - **No seats.** ConX is priced per branch with unlimited users, so "Is ConX paying off?" drops the brief's seats paid, seats used and unused-seat cost (removed from `conxValue` in `contract.ts`). It shows income minus plan cost instead. Super Admin Home still has a "Seats used" tile from the brief; it needs rethinking when Super Admin work resumes.
 

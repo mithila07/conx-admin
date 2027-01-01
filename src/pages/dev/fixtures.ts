@@ -139,7 +139,7 @@ export const products: Product[] = [
   },
   {
     id: 'recall',
-    name: 'Recall',
+    name: 'Campaigns',
     job: 'Bring patients due a service back to book',
     icon: 'megaphone',
     state: 'requested',

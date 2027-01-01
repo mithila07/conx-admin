@@ -1,6 +1,5 @@
 import { usePageTitle } from '../../../lib/title';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import type { PmHome, PmProductState } from '../../../types/contract';
 import { PRODUCT_ICON, PRODUCT_TINT } from '../../../components/data/ProductBar';
@@ -90,11 +89,9 @@ export function ProductsPage() {
                   <div className="cx-acc__paction">
                     {st === 'in-use' && p.ssoUrl ? (
                       internal ? (
-                        <Link to={p.ssoUrl} className="cx-link">
-                          Open {p.name} <Icon name="arrow-small-right" size={14} />
-                        </Link>
+                        <Button label={`Open ${p.name}`} variant="secondary" href={p.ssoUrl} />
                       ) : (
-                        <Button label={`Open ${p.name} ↗`} variant="secondary" href={p.ssoUrl} target="_blank" rel="noopener" />
+                        <Button label={`Open ${p.name}`} variant="secondary" icon={<Icon name="arrow-up-right-from-square" size={16} />} href={p.ssoUrl} target="_blank" rel="noopener" />
                       )
                     ) : st === 'requested' ? (
                       <span className="cx-acc__muted">{when ? `Requested on ${fmtDate(when)}. ` : ''}Customer support will be in touch.</span>

@@ -608,7 +608,7 @@ function Invoices({ v, toast }: { v: BillingView; toast: (t: string) => void }) 
                     {i.status === 'failed' && <RyftButton label="Pay in Ryft" variant="primary" />}
                     {i.status !== 'upcoming' && <Button label="Download PDF" variant="ghost" size="sm" icon={<Icon name="download" size={13} />} onClick={() => printInvoice(i, v)} />}
                     {i.status !== 'upcoming' && (
-                      <MoreMenu
+                      <MoreMenu size="sm" variant="ghost"
                         label={`More for invoice ${i.number}`}
                         items={[
                           { label: "See what's in it", onClick: () => setOpen(i) },

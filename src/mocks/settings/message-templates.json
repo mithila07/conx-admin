@@ -14,7 +14,7 @@
     "own": [
       {
         "id": "t1",
-        "name": "Flu season invite",
+        "name": "Flu season message",
         "channel": "sms",
         "services": [
           "Flu vaccination (NHS)",

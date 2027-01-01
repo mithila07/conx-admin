@@ -7,19 +7,19 @@ import '../patients.css';
 import './recall.css';
 
 const DOES = [
-  ['calendar-clock', 'Fills your available appointments', 'Invites patients who are eligible or due, and only offers times that are really free.'],
+  ['calendar-clock', 'Fills your available appointments', 'Messages patients who are eligible, and only offers times that are really available.'],
   ['envelope', 'Email, WhatsApp and text', 'Free email first, then the cheapest way to reach them. One follow-up if they don’t book, then it stops.'],
-  ['receipt', 'Shows what it brought in', 'Who booked, who came in, what it cost and what you earned.'],
+  ['receipt', 'Shows what it brought in', 'Who booked, who attended, what it cost and what you earned.'],
 ];
 
-/** Every Recall address shows this one page until the branch has Recall. */
+/** Every Campaigns page shows this one until the branch has the add-on. */
 export function RecallOff() {
   const [state, setState] = useState(recallState());
   return (
     <div className="cx-pt cx-rv">
-      <title>Recall · ConX admin</title>
-      <PageHeader title="Recall" subtitle="Bring patients back in, and fill your available appointments" actions={null} />
-      <section className="cx-pt__card cx-rv__off" aria-label="What Recall does">
+      <title>Campaigns · ConX admin</title>
+      <PageHeader title="Campaigns" subtitle="Bring patients back in, and fill your available appointments" actions={null} />
+      <section className="cx-pt__card cx-rv__off" aria-label="What Campaigns does">
         <ul>
           {DOES.map(([icon, title, text]) => (
             <li key={title}>
@@ -41,7 +41,7 @@ export function RecallOff() {
             </p>
           ) : (
             <Button
-              label="Ask about Recall"
+              label="Ask about Campaigns"
               variant="primary"
               onClick={() => {
                 requestRecall();
