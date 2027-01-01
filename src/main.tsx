@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import '@flaticon/flaticon-uicons/css/regular/straight.css';
+import '@flaticon/flaticon-uicons/css/brands/all.css';
 import './styles/tokens.css';
 import './styles/base.css';
 // Astryx: component styles, then our theme layer (every Astryx token reads a --conx-* token)

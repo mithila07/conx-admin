@@ -18,7 +18,7 @@ npm run build      # type-check and build
 | `/pm/sick-notes`, `/pm/sick-notes/:id` | Sick note requests reviewed by Healthya doctors. Add `?sicknotes=off` to see the branch without the add-on (`?sicknotes=on` to undo) |
 | `/pm/campaigns` | Campaigns overview: what needs you, what campaigns brought in, what's going out. `?recall=off` or `requested` shows the page without the add-on, `?recall=on` undoes it; `?send=off` shows it to someone who needs approval to send |
 | `/pm/campaigns/all`, `/all/:id` | Every campaign, and one campaign: overview, audience patient by patient, message, results |
-| `/pm/campaigns/new` | New campaign in four steps (prefilled from `?service`, `?list`, `?from`, `?draft`, or `?source` with `ids`) |
+| `/pm/campaigns/new` | New campaign in four steps (prefilled from `?service`, `?list`, `?from`, `?draft`, or `?source` with `ids`; `?source=nominate` and `details` ask for a nomination or missing details) |
 | `/pm/campaigns/audiences`, `/:id`, `/new` | Audiences, the patients in one, and the builder. Old `/pm/recall` addresses redirect |
 | `/pm/campaigns/templates` | Ready wording for each channel |
 | `/pm/patients/contacts` | Contacts to fix |
@@ -53,6 +53,10 @@ Each one now shows a sample value on screen until someone supplies the real one.
 | Goal types per role (sample: branch total £, pharmacist £ from consultations, technician services completed, dispenser overdue orders recovered) | Pharmacy manager Home: goals | Clinical lead |
 | Sick notes awareness wording | `SICK_NOTES_WORDS` in `src/lib/recall.ts` | Clinical lead |
 | When audiences refresh (sample: 06:00 every day) | `AUDIENCE_REFRESH` in `src/lib/recall.ts` | Engineering |
+| NHS prescription nominations (sample: 2,874 here, 1,121 elsewhere, 896 none), and whether ConX can read them for every patient | Campaigns overview, Patients: Your patient data | Engineering / PMR |
+| Nomination request: who may be asked, the wording, the consent needed and how the patient confirms it, checked against the NHS terms of service | Campaigns: New campaign, Templates | Compliance / DPO |
+| Records with only a mobile or email (sample: 412), the wording that asks for details, and the secure form that runs the PDS check (not built) | Campaigns overview, New campaign | Product / DPO / Engineering |
+| The booking link carrying the campaign and service into ConX, so the appointment and consultation open on that service (shown here, not connected) | Campaigns: New campaign | Engineering |
 | WhatsApp read receipts: whether Vonage gives us them (sample: shown as read), and WhatsApp approval of each template | Campaigns: results, Templates | Engineering |
 | Your patient data: 4,891 registered, 3,118 active in 12 months, 4,733 PDS checked at 09:14, age and sex counts, missing mobile 641, email 1,102 and consent 874 | Patients, `health` in `src/mocks/patients.json` | Data |
 | The patients listed in each audience and campaign (made up from the counts, the same every time) | `src/lib/campaignPatients.ts` | Data |

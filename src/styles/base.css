@@ -98,6 +98,7 @@
 .cx-mark.is-fail { background: var(--conx-critical-bg); color: var(--conx-critical-text); }
 .cx-mark.is-warn { background: var(--conx-warning-bg); color: var(--conx-warning-text); }
 .cx-mark > .cx-icon { vertical-align: 0; }
+.cx-icon.is-whatsapp { color: var(--conx-brand-whatsapp); }
 .cx-icon::before {
   display: block;
   line-height: 1;

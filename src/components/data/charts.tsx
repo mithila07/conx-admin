@@ -11,6 +11,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ComposedChart,
   LabelList,
   Line,
@@ -38,6 +39,8 @@ const TOKENS = [
   '--conx-soft-rose-ink',
 ] as const;
 
+const WEEK_TOKENS = ['--conx-chart-series-1', '--conx-soft-violet-2', '--conx-chart-grid', '--conx-text', '--conx-text-secondary'] as const;
+
 /** Which token draws the one coloured series. A chart never uses two soft inks together. */
 export type SeriesInk = '--conx-chart-series-1' | '--conx-soft-violet-ink' | '--conx-soft-sky-ink' | '--conx-soft-lime-ink' | '--conx-soft-rose-ink';
 
@@ -59,6 +62,28 @@ function TooltipCard({ title, rows, unit, format = formatCount }: { title: strin
           </span>
         </span>
       ))}
+    </div>
+  );
+}
+
+/* ---------------- Weekly bars: one series, the week so far in the lighter step ---------------- */
+
+/** Every bar carries its own number, so there is no axis to read. The last bar is the week still running. */
+export function WeekBarChart({ data, valueLabel, height = 168 }: { data: { label: string; value: number }[]; valueLabel: string; height?: number }) {
+  const t = useCssVars(WEEK_TOKENS);
+  const reduce = useReducedMotion();
+  return (
+    <div style={{ width: '100%', height }}>
+      <ResponsiveContainer>
+        <BarChart data={data} margin={{ top: 20, right: 0, bottom: 0, left: 0 }} barCategoryGap="28%">
+          <XAxis dataKey="label" interval={0} tickLine={false} axisLine={{ stroke: t['--conx-chart-grid'] }} tick={{ fill: t['--conx-text-secondary'], fontSize: 12 }} />
+          <Tooltip cursor={false} content={({ active, payload, label }) => (active && payload?.length ? <TooltipCard title={`Week of ${label}`} rows={[{ name: valueLabel, value: Number(payload[0]?.value), kind: 'series' }]} /> : null)} />
+          <Bar dataKey="value" name={valueLabel} maxBarSize={28} radius={[4, 4, 0, 0]} isAnimationActive={!reduce} animationDuration={500}>
+            {data.map((d, i) => <Cell key={d.label} fill={t[i === data.length - 1 ? '--conx-soft-violet-2' : '--conx-chart-series-1']} />)}
+            <LabelList dataKey="value" position="top" fill={t['--conx-text']} fontSize={12} fontWeight={600} />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
 }

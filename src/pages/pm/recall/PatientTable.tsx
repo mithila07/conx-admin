@@ -39,7 +39,7 @@ const SORT: Record<SortId, (l: PatientLine) => string | number> = {
 const maskNhs = (l: PatientLine) => (l.nhs4 ? `••• ••• ${l.nhs4}` : 'Not known');
 
 /** The ways a patient can be reached: an icon each, named for screen readers and on hover. */
-function Reach({ ways }: { ways: RecallChannel[] }) {
+export function Reach({ ways }: { ways: RecallChannel[] }) {
   if (!ways.length) return <span className="cx-rv__muted">None</span>;
   return (
     <span className="cx-plt__reach">
@@ -111,8 +111,8 @@ export function PatientTable({ label, lines, loading = false, pick, actions, wit
       .filter(
         (l) =>
           (!t || l.name.toLowerCase().includes(t) || (digits.length >= 2 && !!l.nhs4 && digits.slice(-4).length >= 2 && l.nhs4.includes(digits.slice(-4)))) &&
-          (!f.age.length || AGES.some(([a, lo, hi]) => f.age.includes(a) && l.age >= lo && l.age <= hi)) &&
-          (!f.sex.length || f.sex.includes(l.sex)) &&
+          (!f.age.length || AGES.some(([a, lo, hi]) => f.age.includes(a) && l.age !== null && l.age >= lo && l.age <= hi)) &&
+          (!f.sex.length || (!!l.sex && f.sex.includes(l.sex))) &&
           (!f.last || (f.last === 'over' ? ago(l) > 365 : ago(l) <= Number(f.last))) &&
           (!f.reach.length || l.reach.some((c) => f.reach.includes(c))) &&
           (!f.branch.length || f.branch.includes(l.branch)) &&
@@ -160,7 +160,7 @@ export function PatientTable({ label, lines, loading = false, pick, actions, wit
 
   const exported = () => {
     onExport?.();
-    return (actions && on.length ? on : pick ? found.filter(isOn) : found).map((l) => [l.name, l.age, l.nhs4 ? `ending ${l.nhs4}` : '', booking ? (l.bookedFor ?? '').replace('T', ' ').slice(0, 16) : l.why, l.lastVisit ?? '', l.reach.map((c) => CHANNEL[c].label).join('; '), l.branch, ...(withStatus ? [l.status ? SEND_STATUS[l.status].label : ''] : [])]);
+    return (actions && on.length ? on : pick ? found.filter(isOn) : found).map((l) => [l.name, l.age ?? '', l.nhs4 ? `ending ${l.nhs4}` : '', booking ? (l.bookedFor ?? '').replace('T', ' ').slice(0, 16) : l.why, l.lastVisit ?? '', l.reach.map((c) => CHANNEL[c].label).join('; '), l.branch, ...(withStatus ? [l.status ? SEND_STATUS[l.status].label : ''] : [])]);
   };
 
   if (!loading && lines.length === 0) return <EmptyView icon="users" title={empty?.title ?? 'No patients here'} body={empty?.body ?? 'Patients show here when they meet the criteria.'} compact />;
@@ -243,7 +243,7 @@ export function PatientTable({ label, lines, loading = false, pick, actions, wit
                         <TableCell>
                           <span className="cx-ptable__cell">
                             {l.recordId ? <Link to={`/pm/patients/${l.recordId}`} className="cx-ptable__name">{l.name}</Link> : <strong className="cx-plt__name">{l.name}</strong>}
-                            <span className="cx-ptable__sub cx-num">{l.age}, {l.sex.toLowerCase()}</span>
+                            <span className="cx-ptable__sub cx-num">{l.age === null ? 'Age not known' : `${l.age}, ${l.sex?.toLowerCase()}`}</span>
                           </span>
                         </TableCell>
                         {withStatus && (
@@ -337,7 +337,7 @@ export function ExcludedPanel({ manual, auto, onAddBack, open = false }: { manua
               <TableBody>
                 {rows.slice((at - 1) * size, at * size).map((a) => (
                   <TableRow key={a.line.id}>
-                    <TableCell><strong className="cx-plt__name">{a.line.name}</strong>, <span className="cx-num">{a.line.age}</span></TableCell>
+                    <TableCell><strong className="cx-plt__name">{a.line.name}</strong>{a.line.age !== null && <>, <span className="cx-num">{a.line.age}</span></>}</TableCell>
                     <TableCell>{a.reason}</TableCell>
                     <TableCell className="cx-table__num">{a.mine && onAddBack ? <Button label="Add back" aria-label={`Add ${a.line.name} back`} variant="secondary" size="sm" onClick={() => onAddBack([a.line.id])} /> : a.mine ? null : <span className="cx-rv__muted">Can’t be added</span>}</TableCell>
                   </TableRow>

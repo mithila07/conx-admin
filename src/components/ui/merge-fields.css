@@ -1,0 +1,18 @@
+.cx-merge { display: grid; gap: var(--conx-space-200); }
+.cx-merge__help { margin: 0; color: var(--conx-text-secondary); font-size: var(--conx-text-md); }
+.cx-merge__list { display: flex; flex-wrap: wrap; gap: var(--conx-space-200); }
+.cx-merge__list > * {
+  min-height: 1.75rem;
+  background: var(--conx-selected-bg);
+  color: var(--conx-emphasis);
+  font-weight: var(--conx-weight-semibold);
+  cursor: pointer;
+}
+.cx-merge__list > :hover { box-shadow: inset 0 0 0 1px var(--conx-emphasis); }
+.cx-merge__list button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}

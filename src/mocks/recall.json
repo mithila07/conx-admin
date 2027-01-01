@@ -2074,6 +2074,8 @@
    "createdAt": "2026-11-18T10:00:00"
   }
  ],
+ "nomination": { "here": 2874, "elsewhere": 1121, "none": 896, "hereLastMonth": 2836 },
+ "contactOnly": { "mobile": 168, "email": 93, "both": 151 },
  "contacts": {
   "ready": 3247,
   "missing": 1486,

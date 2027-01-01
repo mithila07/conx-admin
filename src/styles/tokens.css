@@ -169,7 +169,8 @@
   --conx-soft-violet-2: #e5deff;
   --conx-soft-violet-ink: #9270f4;
 
-  /* Payment brand marks: the card schemes' own colours, used only inside their logos */
+  /* Brand marks: WhatsApp's and the card schemes' own colours, used only inside their logos */
+  --conx-brand-whatsapp: #25d366;
   --conx-brand-visa: #1434cb;
   --conx-brand-mc-red: #ea001b;
   --conx-brand-mc-yellow: #f79f1a;

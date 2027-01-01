@@ -90,7 +90,8 @@
   font-weight: var(--conx-weight-medium);
   color: var(--conx-text-secondary);
 }
-.cx-ptile__value {
+/* Two classes, so it wins over the explanation button (.cx-basis) whatever order the styles load in */
+.cx-ptile .cx-ptile__value {
   justify-self: start;
   font-size: var(--conx-text-2xl);
   font-weight: var(--conx-weight-bold);

@@ -532,12 +532,6 @@ button.cx-set__strong {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.cx-set__merge {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--conx-space-100);
-}
 .cx-set__history {
   display: grid;
   margin: 0;

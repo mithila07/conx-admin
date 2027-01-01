@@ -1,3 +1,4 @@
+import { Icon } from '../../../components/ui/Icon';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -34,7 +35,7 @@ export function RecallSettingsPage({ def, branchId }: PageProps) {
             </div>
             {v.whatsapp.status === 'approved' ? (
               <>
-                <Switch label="Send campaigns by WhatsApp" value={v.whatsapp.on} onChange={(on) => s.set((x) => ({ ...x, whatsapp: { ...x.whatsapp, on } }))} />
+                <Switch label="Send campaigns by WhatsApp" labelIcon={<Icon name="whatsapp" size={16} />} value={v.whatsapp.on} onChange={(on) => s.set((x) => ({ ...x, whatsapp: { ...x.whatsapp, on } }))} />
                 <p className="cx-set__help">
                   {v.whatsapp.on ? `From ${v.whatsapp.number}, only to patients who said WhatsApp is fine. WhatsApp approves the wording, so you pick it rather than write it.` : 'Off. These patients get a text instead.'}
                 </p>

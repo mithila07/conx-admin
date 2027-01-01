@@ -10,7 +10,7 @@ import { Icon } from '../../../components/ui/Icon';
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import { EmptyView, Skeleton } from '../../../components/ui/States';
 import { campaignToast, reviewCampaign, startCampaign } from '../../../lib/campaignNav';
-import { canReach, customAudience, eligibilityAudience, type Audience } from '../../../lib/campaignPatients';
+import { audienceQuery, canReach, customAudience, eligibilityAudience, type Audience } from '../../../lib/campaignPatients';
 import { formatCount, plural } from '../../../lib/format';
 import { AUDIENCE_REFRESH, archiveList, useRecallChanges } from '../../../lib/recall';
 import { PurposeTag, RecallPage, useRecall, type Recall } from './shared';
@@ -19,7 +19,7 @@ type Row = Audience & { reach: number; offered: boolean };
 
 /** Campaigns an audience has been used for, newest first. */
 export const usedBy = (r: Recall, a: Pick<Audience, 'kind' | 'id'>) =>
-  (r.data?.campaigns ?? []).filter((c) => c.status !== 'draft' && (a.kind === 'custom' ? c.listId === a.id : c.serviceId === a.id && !c.listId));
+  (r.data?.campaigns ?? []).filter((c) => c.status !== 'draft' && (a.kind === 'custom' ? c.listId === a.id : !c.listId && new URLSearchParams(audienceQuery(c)).get('service') === a.id));
 
 /** Every audience in one table: one for each service, and the ones built here (campaigns-rework-plan.md 3.2). */
 export function AudiencesPage() {

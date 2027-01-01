@@ -862,7 +862,8 @@ export type AccountData = { profile: Profile; billing: Billing; issues: IssueRep
 /* ---------------- Campaigns (campaigns-rework-plan.md). The code still calls it recall ---------------- */
 
 /** Care reminder: patients due NHS or clinical care. Offer: private services, only to patients who agreed to offers. */
-export type RecallPurpose = 'care' | 'offer';
+/** 'record' asks a patient to complete their own record: no service, no offer. */
+export type RecallPurpose = 'care' | 'offer' | 'record';
 export type RecallChannel = 'sms' | 'whatsapp' | 'email';
 export type RecallCampaignStatus = 'needs-approval' | 'always-on' | 'scheduled' | 'sending' | 'paused' | 'finished' | 'draft';
 
@@ -994,6 +995,10 @@ export type RecallData = {
   asOf: string;
   opportunities: RecallOpportunity[];
   reach: { channel: RecallChannel; reachable: number }[];
+  /** Where registered patients' NHS prescriptions go (EPS nomination). Adds up to every registered patient. */
+  nomination: { here: number; elsewhere: number; none: number; hereLastMonth: number };
+  /** Records with only a mobile, an email or both, so NHS records (PDS) can't be checked. Not counted as registered. */
+  contactOnly: { mobile: number; email: number; both: number };
   /** Free slots across every service. The next 7 days is Home's figure. */
   freeSlots: { week: number; fortnight: number };
   campaigns: RecallCampaign[];

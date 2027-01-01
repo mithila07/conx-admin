@@ -2,6 +2,7 @@ import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import { CheckboxList, CheckboxListItem } from '@astryxdesign/core/CheckboxList';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Icon } from '../../../components/ui/Icon';
+import { MergeFields, useInsertField } from '../../../components/ui/MergeFields';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
@@ -107,6 +108,7 @@ export function MessageTemplatesPage({ def, branchId, branch }: PageProps) {
   const prices = useMock<SettingFile<ConsultationPrices>>('settings/consultation-prices', branchId);
   const services = prices.data?.value.rows.map((r) => r.service) ?? [];
   const [d, setD] = useState<TDraft | null>(null);
+  const { track, insert } = useInsertField();
   const [tried, setTried] = useState(false);
   const [del, setDel] = useState<MessageTemplate | null>(null);
 
@@ -229,13 +231,11 @@ export function MessageTemplatesPage({ def, branchId, branch }: PageProps) {
                         { value: 'email', label: 'Email' },
                       ]} />
                     {d.channel === 'email' && <TextInput label="Subject" value={d.subject} status={errorStatus(tried ? err.subject : undefined)} onChange={(e) => setD((x) => x && { ...x, subject: text(e) })} />}
-                    <TextArea label="Message" rows={5} value={d.body} status={errorStatus(tried ? err.body : undefined)} onChange={(e) => setD((x) => x && { ...x, body: text(e) })} />
-                    <div className="cx-set__merge" role="group" aria-label="Add a merge field to the message">
-                      <span className="cx-set__help">Add:</span>
-                      {MERGE.map((m) => (
-                        <Button label={`${m}`} variant="ghost" key={m} onClick={() => setD((x) => x && { ...x, body: `${x.body}${x.body && !x.body.endsWith(' ') ? ' ' : ''}{{${m}}}` })} />
-                      ))}
-                    </div>
+                    <TextArea label="Message" rows={5} value={d.body} onBlur={track('body')} status={errorStatus(tried ? err.body : undefined)} onChange={(e) => setD((x) => x && { ...x, body: text(e) })} />
+                    <MergeFields fields={MERGE} onAdd={(m) => {
+                      const { key, value } = insert(m, 'body', (k) => (k === 'body' ? d.body : undefined));
+                      setD((x) => x && { ...x, [key]: value });
+                    }} />
                     <CheckboxList label="Services it is for" description="Tick none and it can be used for any service." value={d.services} onChange={(values) => setD((x) => x && { ...x, services: values })}>
                       {services.map((n) => (
                         <CheckboxListItem key={n} value={n} label={`${n}`} />
