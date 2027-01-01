@@ -49,6 +49,12 @@
     background: none;
   }
 
+  /* Astryx steps keep their own padding */
+  .cx-nc__steps button {
+    border: 0;
+    background: none;
+  }
+
   a {
     color: var(--conx-emphasis);
   }
@@ -178,6 +184,8 @@
   font-weight: var(--conx-weight-medium);
   text-decoration: none;
   cursor: pointer;
+  /* Whole pixels, so the text and its arrow centre on the same line */
+  line-height: 1.25rem;
 }
 .cx-link:hover {
   text-decoration: underline;

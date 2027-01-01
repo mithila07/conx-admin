@@ -34,7 +34,7 @@ const PAGES: Record<string, ComponentType<PageProps>> = {
   'discount-codes': DiscountCodesPage,
   notifications: NotificationsPage,
   'message-templates': MessageTemplatesPage,
-  recall: RecallSettingsPage,
+  campaigns: RecallSettingsPage,
   'team-alerts': TeamAlertsPage,
   'plan-and-billing': PlanBillingPage,
 };

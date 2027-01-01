@@ -83,7 +83,7 @@ export function pageName(path: string) {
     payments: 'Payments',
     reports: 'Reports',
     settings: 'Settings',
-    recall: 'Recall',
+    campaigns: 'Campaigns',
   };
   const base = names[section] ?? 'ConX admin';
   return id ? `${base} › ${decodeURIComponent(id)}` : base;

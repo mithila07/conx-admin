@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--conx-space-300);
+  gap: var(--conx-space-200);
 }
 
 /* The page's period: the one thing in the header that stays put. Full width of the content, so cards pass under it cleanly. */

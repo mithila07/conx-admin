@@ -5,7 +5,7 @@ import type { SickNoteRequest } from '../../../types/contract';
 import { Modal } from '../../../components/astryx/Modal';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { Icon } from '../../../components/ui/Icon';
-import { SettingsLink } from '../../../components/ui/SettingsLink';
+import { SettingsCog } from '../../../components/ui/SettingsLink';
 import { formatMoney } from '../../../lib/format';
 import { fmtDateTime, fmtMobile } from '../../../lib/patients';
 import { NOTE_STATUS, NOTE_TYPE, STEP, changedDates, coverText, resendNote, useNoteResends, waitingHours, waitingText } from '../../../lib/sicknotes';
@@ -142,6 +142,7 @@ export function SickNoteDetail({ r, now, target, onClose, toast }: Props) {
             <h3 id="sn-pay" className="cx-od__h">
               Payment
             </h3>
+            <SettingsCog to="services/sick-notes#sn-price" name="Sick note price" corner />
             <div className="cx-ad__pay">
               <dl className="cx-ad__sums cx-num">
                 <div className="cx-pd__line">
@@ -162,9 +163,6 @@ export function SickNoteDetail({ r, now, target, onClose, toast }: Props) {
               <Link to={`/pm/payments/${r.payment.paymentId}`} className="cx-link">
                 Open payment <Icon name="arrow-right" size={11} />
               </Link>
-              <SettingsLink to="services/sick-notes#sn-price" reason="Where this price comes from">
-                Sick note price
-              </SettingsLink>
             </div>
           </section>
         </div>

@@ -181,12 +181,13 @@ export const SETTINGS: SettingDef[] = [
     effect: 'A new template can be used straight away.',
   }),
   def({
-    id: 'recall',
+    id: 'campaigns',
     group: 'messages',
-    title: 'Recall',
+    title: 'Campaigns',
     icon: 'megaphone',
-    summary: 'How Recall invites patients: how you reach them, how often, when, and what you spend.',
+    summary: 'The rules every campaign follows: how you reach patients, how often, when, and what you spend.',
     keywords: ['recall', 'campaigns', 'sender name', 'quiet hours', 'frequency cap', 'spend cap', 'whatsapp', 'attribution', 'invites'],
+    oldNames: ['Recall'],
     effect: 'Applies to campaigns sent from now on. Campaigns already sending pick it up within the hour.',
   }),
   def({

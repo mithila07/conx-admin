@@ -14,15 +14,14 @@ import { PeriodControl } from '../../../components/shell/PeriodControl';
 import { ExportCsv } from '../../../components/ui/ExportCsv';
 import { Icon } from '../../../components/ui/Icon';
 import { Trend } from '../../../components/ui/Trend';
-import { openInvite } from '../../../lib/inviteSheet';
-import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
+import { startCampaign } from '../../../lib/campaignNav';
+import { SettingsCog, SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural, trendOf } from '../../../lib/format';
 import { fmtDateTime } from '../../../lib/patients';
 import { inSentence, periodWords } from '../../../lib/period';
 import { inRange, previousRange } from '../../../lib/appointments';
 import { NOTE_STATUS, NOTE_TYPE, NOTE_VIEWS, changedDates, coverText, inNoteView, inProgress, waitingHours, waitingText, type NoteView } from '../../../lib/sicknotes';
-import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { usePagePeriod } from '../../../lib/usePagePeriod';
@@ -50,7 +49,6 @@ export function SickNotesPage() {
   const toastDone = useCallback(() => setToast(null), []);
 
   const active = sickNotesActive();
-  const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   const loading = state === 'loading';
   const now = useMemo(() => new Date(data?.now ?? '2026-12-03T11:20:00'), [data]);
   const target = data?.reviewTargetHours ?? 4;
@@ -121,7 +119,7 @@ export function SickNotesPage() {
   if (!active) {
     return (
       <div className="cx-pt">
-        <PageHeader title="Sick notes" subtitle={branch} actions={null} />
+        <PageHeader title="Sick notes" subtitle="Requests from your website, reviewed by Healthya doctors" actions={null} />
         <div className="cx-pt__card">
           <EmptyView
             icon="file-medical"
@@ -142,7 +140,7 @@ export function SickNotesPage() {
     <div className="cx-pt cx-sn">
       <PageHeader
         title="Sick notes"
-        subtitle={`${branch} · Requests from your website, reviewed by Healthya doctors`}
+        subtitle="Requests from your website, reviewed by Healthya doctors"
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={[]} />}
         actions={
           <MoreMenu
@@ -213,11 +211,11 @@ export function SickNotesPage() {
           </div>
           <p className="cx-pt__tilelink">
             {recallActive() ? (
-              <button type="button" className="cx-link" onClick={() => openInvite({ source: 'sick-notes' })}>
+              <button type="button" className="cx-link" onClick={() => startCampaign({ source: 'sick-notes' })}>
                 Tell patients about sick notes <Icon name="arrow-right" size={12} />
               </button>
             ) : (
-              <Link to="/pm/recall" className="cx-link">
+              <Link to="/pm/campaigns" className="cx-link">
                 Tell patients about sick notes <Icon name="arrow-right" size={12} />
               </Link>
             )}
@@ -235,12 +233,9 @@ export function SickNotesPage() {
                     <Link to="/pm/help/articles/how-sick-notes-work" className="cx-link">
                       How sick notes work
                     </Link>
-                  ) : types.length > 0 && settings.value && types.some((t) => !offered.includes(t as never)) ? (
-                    <SettingsLink to="services/sick-notes#sn-types" reason="Why patients can’t ask for some types">
-                      Note types
-                    </SettingsLink>
                   ) : null}
                 </p>
+                {view !== 'declined' && types.length > 0 && settings.value && types.some((t) => !offered.includes(t as never)) && <SettingsCog to="services/sick-notes#sn-types" name="Note types" reason="Why patients can’t ask for some types" />}
                 {!loading && rows.length > 0 && (
                   <ExportCsv
                     list="Sick notes"

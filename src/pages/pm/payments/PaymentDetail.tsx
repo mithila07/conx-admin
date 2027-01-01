@@ -8,7 +8,7 @@ import { Modal } from '../../../components/astryx/Modal';
 import { MoneyInput } from '../../../components/astryx/MoneyInput';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { Icon } from '../../../components/ui/Icon';
-import { SettingsLink } from '../../../components/ui/SettingsLink';
+import { SettingsCog, SettingsLink } from '../../../components/ui/SettingsLink';
 import { formatMoney } from '../../../lib/format';
 import { fmtDateTime } from '../../../lib/patients';
 import { changeAppointment, serviceSetting } from '../../../lib/appointments';
@@ -35,27 +35,19 @@ function PriceLink({ r }: { r: LedgerRow }) {
   switch (r.for.kind) {
     case 'appointment':
       return r.serviceId ? (
-        <SettingsLink to={serviceSetting(r.serviceId, 'price')} reason="Where this price comes from">
-          Price and payment
-        </SettingsLink>
+        <SettingsCog to={serviceSetting(r.serviceId, 'price')} name="Price and payment" reason="Where this price comes from" corner />
       ) : null;
     case 'order':
       return (
-        <SettingsLink to="medicine-pricing" reason="Why this price">
-          Medicine pricing
-        </SettingsLink>
+        <SettingsCog to="medicine-pricing" name="Medicine pricing" reason="Why this price" corner />
       );
     case 'document-fee':
       return (
-        <SettingsLink to="document-fees" reason="Why this fee">
-          Document fees
-        </SettingsLink>
+        <SettingsCog to="document-fees" name="Document fees" reason="Why this fee" corner />
       );
     case 'sick-note':
       return (
-        <SettingsLink to="services/sick-notes" reason="Where this price comes from">
-          Sick note settings
-        </SettingsLink>
+        <SettingsCog to="services/sick-notes" name="Sick notes" reason="Where this price comes from" corner />
       );
   }
 }
@@ -161,6 +153,7 @@ export function PaymentDetail({ row: r, all, action, rules, now, onAction, onClo
             <h3 id="pd-for" className="cx-od__h">
               What it was for
             </h3>
+            {!original && (r.discount ? <SettingsCog to="discount-codes" name="Discount codes" reason="Which codes are live" corner /> : <PriceLink r={r} />)}
             {original ? (
               <p className="cx-pd__text">
                 Refund of{' '}
@@ -189,13 +182,6 @@ export function PaymentDetail({ row: r, all, action, rules, now, onAction, onClo
                     <dd>{r.flagged ? 'Check this amount' : formatMoney(r.status === 'unpaid' ? r.amountGbp : r.items ? itemsTotal - (r.discount?.offGbp ?? 0) : r.amountGbp)}</dd>
                   </div>
                 </dl>
-                {r.discount ? (
-                  <SettingsLink to="discount-codes" reason="Which codes are live">
-                    Discount codes
-                  </SettingsLink>
-                ) : (
-                  <PriceLink r={r} />
-                )}
               </div>
             )}
           </section>

@@ -5,36 +5,7 @@
   font-weight: var(--conx-weight-semibold);
   color: var(--conx-text-secondary);
 }
-.cx-ap__tilelinks {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--conx-space-100) var(--conx-space-200);
-}
 
-.cx-ap__book {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--conx-space-100);
-  min-height: 2.25rem;
-  padding: 0 var(--conx-space-300);
-  border-radius: var(--conx-radius-md);
-  background: var(--conx-primary);
-  color: var(--conx-on-primary);
-  font-weight: var(--conx-weight-semibold);
-  font-size: var(--conx-text-sm);
-  text-decoration: none;
-}
-.cx-ap__book:hover {
-  background: var(--conx-primary-hover);
-}
-.cx-ap__book:active {
-  background: var(--conx-primary-pressed);
-}
-.cx-ap__book:focus-visible {
-  outline: 2px solid var(--conx-focus-ring);
-  outline-offset: 2px;
-}
 
 .cx-ap__card {
   padding: 0;
@@ -78,7 +49,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--conx-space-150);
+  gap: var(--conx-space-200);
 }
 .cx-ap__range {
   margin: 0 0 0 var(--conx-space-100);
@@ -183,10 +154,9 @@
 }
 
 .cx-ap__train {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--conx-space-100);
   font-size: var(--conx-text-xs);
 }
 
@@ -211,7 +181,7 @@
 .cx-ad__more {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--conx-space-300);
+  gap: var(--conx-space-200);
   margin-right: auto;
 }
 .cx-ad__kind {
@@ -272,8 +242,7 @@
 
 @media (pointer: coarse) {
   .cx-ap .astryx-button,
-  .cx-ap__count,
-  .cx-ap__book {
+  .cx-ap__count {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }

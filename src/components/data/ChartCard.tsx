@@ -24,13 +24,15 @@ type Props = {
   table: { columns: string[]; rows: (string | number)[][] };
   source?: string;
   footer?: ReactNode;
+  /** A SettingsCog for the setting behind the chart, at the end of the header. */
+  settings?: ReactNode;
   /** Soft-palette ink for the legend key; match the chart's `ink`. */
   ink?: 'violet' | 'sky' | 'lime' | 'rose' | 'sun';
   className?: string;
   children: ReactNode;
 };
 
-export function ChartCard({ title, subtitle, state = 'ready', onRetry, emptyNote, legend, table, source, footer, ink, className = '', children }: Props) {
+export function ChartCard({ title, subtitle, state = 'ready', onRetry, emptyNote, legend, table, source, footer, settings, ink, className = '', children }: Props) {
   const [view, setView] = useState<'chart' | 'table'>('chart');
 
   let body: ReactNode;
@@ -124,6 +126,7 @@ export function ChartCard({ title, subtitle, state = 'ready', onRetry, emptyNote
               <SegmentedControlItem value="chart" label="Chart" icon={<Icon name="chart-histogram" size={12} />} />
               <SegmentedControlItem value="table" label="Table" icon={<Icon name="table-list" size={12} />} />
             </SegmentedControl>
+            {settings}
           </div>
         )}
       </div>

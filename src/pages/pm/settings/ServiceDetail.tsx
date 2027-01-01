@@ -340,7 +340,7 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
               {x.types.length > 0 && (
                 <NumberInput
                   label="Appointment length"
-                  description="The same for every appointment type. It sets the slot in the calendar."
+                  description="The same for every appointment type. It sets the appointment times in the calendar."
                   units="minutes"
                   width={180}
                   min={5}
@@ -674,15 +674,15 @@ export function ServiceDetail({ def, branchId, branch, serviceId }: Props) {
                   <span>
                     {recallActive() ? (
                       <>
-                        To invite them as soon as they're due, by email or text:{' '}
-                        <Link className="cx-link" to={`/pm/recall/invites/new?service=${x.id}`}>
+                        To message them as soon as they're due:{' '}
+                        <Link className="cx-link" to={`/pm/campaigns/new?service=${x.id}`}>
                           Set up an automatic campaign
                         </Link>
                       </>
                     ) : (
                       <>
-                        Recall can invite them as soon as they're due.{' '}
-                        <Link className="cx-link" to="/pm/recall">
+                        Campaigns can message them as soon as they're due.{' '}
+                        <Link className="cx-link" to="/pm/campaigns">
                           See what it would bring in
                         </Link>
                       </>

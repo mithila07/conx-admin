@@ -47,7 +47,7 @@ export const QUESTIONS: QuestionDef[] = [
   { key: 'birthday', group: 'Timing', name: 'Birthday month', parts: ['have a birthday in', pick('month', 'Month', MONTHS.map((m, i) => [String(i + 1), m]))] },
   { key: 'due', group: 'Timing', name: 'Needs a service in a season', health: true, parts: ['need', service, 'in', pick('season', 'Season', [['winter', 'winter'], ['spring', 'spring'], ['summer', 'summer'], ['autumn', 'autumn']], 130)] },
   { key: 'reach', group: 'Contact', name: 'Can be reached by', parts: ['can be reached by', pick('channel', 'How', [['sms', 'text'], ['email', 'email'], ['whatsapp', 'WhatsApp']], 120)] },
-  { key: 'not-invited', group: 'Contact', name: 'Not invited lately', parts: ['haven’t been invited in the last', num('days', 'Days', 30, 14, 365), 'days'] },
+  { key: 'not-invited', group: 'Contact', name: 'Not messaged lately', parts: ['haven’t been messaged in the last', num('days', 'Days', 30, 14, 365), 'days'] },
 ];
 export const questionDef = (key: string) => QUESTIONS.find((q) => q.key === key);
 export const blanks = (d: QuestionDef) => d.parts.filter((p): p is Blank => typeof p !== 'string');
@@ -161,7 +161,7 @@ export function countList(qs: ListQuestion[], purpose: RecallPurpose, data: Reca
 }
 
 export const READY_MADE: { id: string; name: string; why: string; purpose: RecallPurpose; questions: ListQuestion[] }[] = [
-  { id: 'no-shows', name: 'No-shows, last 30 days', why: 'Invite them to book again', purpose: 'care', questions: [{ key: 'missed', values: { days: 30 } }] },
+  { id: 'no-shows', name: 'No-shows, last 30 days', why: 'Ask them to book again', purpose: 'care', questions: [{ key: 'missed', values: { days: 30 } }] },
   { id: 'year', name: 'Not seen for a year', why: 'Bring back patients who stopped coming', purpose: 'offer', questions: [{ key: 'last-visit', values: { dir: 'more', months: 12 } }] },
   { id: 'new', name: 'New patients, first 30 days', why: 'Show them what else you offer', purpose: 'offer', questions: [{ key: 'first-visit', values: { days: 30 } }] },
   { id: 'flu-pneumo', name: 'Had NHS flu, no pneumonia jab', why: 'Aged 65 or over', purpose: 'offer', questions: [{ key: 'age', values: { from: 65, to: 110 } }, { key: 'had', values: { service: 'flu-nhs', months: 6 } }, { key: 'never', values: { service: 'pneumonia-vaccination-private' } }] },

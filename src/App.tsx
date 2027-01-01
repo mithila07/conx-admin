@@ -13,10 +13,12 @@ import { PaymentsPage } from './pages/pm/payments/PaymentsPage';
 import { SickNotesPage } from './pages/pm/sicknotes/SickNotesPage';
 import { CommunicationsPage } from './pages/pm/communications/CommunicationsPage';
 import { ThisWeek } from './pages/pm/recall/ThisWeek';
-import { WhosDue } from './pages/pm/recall/WhosDue';
+import { AudiencesPage } from './pages/pm/recall/AudiencesPage';
+import { AudiencePage } from './pages/pm/recall/AudiencePage';
 import { InvitesPage } from './pages/pm/recall/InvitesPage';
-import { InviteResults } from './pages/pm/recall/InviteResults';
-import { ListsPage } from './pages/pm/recall/ListsPage';
+import { CampaignPage } from './pages/pm/recall/CampaignPage';
+import { NewCampaign } from './pages/pm/recall/NewCampaign';
+import { TemplatesPage } from './pages/pm/recall/TemplatesPage';
 import { ListBuilder } from './pages/pm/recall/ListBuilder';
 import { ContactsPage } from './pages/pm/recall/ContactsPage';
 import { ReportsPage } from './pages/pm/reports/ReportsPage';
@@ -32,11 +34,17 @@ import { AstryxProvider } from './components/astryx/AstryxProvider';
 // Review-only trial, loaded on its own so it adds nothing to the app's own pages
 const AstryxTrialPage = lazy(() => import('./pages/dev/AstryxTrialPage'));
 
-/** Old Recall addresses (campaigns, audiences) land on the page that replaced them, with their query. */
-function OldRecall({ to }: { to: string }) {
-  const { id } = useParams();
+/** Every old /pm/recall address lands on the page that replaced it, with its query. */
+function OldRecall() {
+  const [page = '', id] = (useParams()['*'] ?? '').split('/');
   const { search } = useLocation();
-  return <Navigate to={`/pm/recall/${to}${id ? `/${id}` : ''}${search.replace('audience=', 'list=')}`} replace />;
+  const to =
+    page === 'invites' || page === 'campaigns' ? (id === 'new' ? '/pm/campaigns/new' : `/pm/campaigns/all${id ? `/${id}` : ''}`)
+    : page === 'due' ? '/pm/campaigns/audiences'
+    : page === 'lists' || page === 'audiences' ? `/pm/campaigns/audiences${id ? `/${id}` : ''}`
+    : page === 'contacts' ? '/pm/patients/contacts'
+    : '/pm/campaigns';
+  return <Navigate to={to + search.replace('audience=', 'list=')} replace />;
 }
 
 // A data router, so Settings can ask before leaving with unsaved changes (useBlocker).
@@ -56,6 +64,7 @@ const router = createBrowserRouter(
       <Route index element={<Navigate to="home" replace />} />
       <Route path="home" element={<PmHomePage />} />
       <Route path="patients" element={<PatientsPage />} />
+      <Route path="patients/contacts" element={<ContactsPage />} />
       <Route path="patients/:id" element={<PatientRecordPage />} />
       <Route path="appointments" element={<AppointmentsPage />} />
       <Route path="appointments/:id" element={<AppointmentsPage />} />
@@ -63,19 +72,16 @@ const router = createBrowserRouter(
       <Route path="orders/:id" element={<OrdersPage />} />
       <Route path="sick-notes" element={<SickNotesPage />} />
       <Route path="sick-notes/:id" element={<SickNotesPage />} />
-      <Route path="recall" element={<ThisWeek />} />
-      <Route path="recall/due" element={<WhosDue />} />
-      <Route path="recall/invites" element={<InvitesPage />} />
-      <Route path="recall/invites/new" element={<InvitesPage create />} />
-      <Route path="recall/invites/:id" element={<InviteResults />} />
-      <Route path="recall/lists" element={<ListsPage />} />
-      <Route path="recall/lists/new" element={<ListBuilder />} />
-      <Route path="recall/lists/:id" element={<ListBuilder />} />
-      <Route path="recall/contacts" element={<ContactsPage />} />
-      <Route path="recall/campaigns" element={<OldRecall to="invites" />} />
-      <Route path="recall/campaigns/new" element={<OldRecall to="invites/new" />} />
-      <Route path="recall/campaigns/:id" element={<OldRecall to="invites" />} />
-      <Route path="recall/audiences" element={<OldRecall to="lists" />} />
+      <Route path="campaigns" element={<ThisWeek />} />
+      <Route path="campaigns/all" element={<InvitesPage />} />
+      <Route path="campaigns/all/:id" element={<CampaignPage />} />
+      <Route path="campaigns/new" element={<NewCampaign />} />
+      <Route path="campaigns/audiences" element={<AudiencesPage />} />
+      <Route path="campaigns/audiences/new" element={<ListBuilder />} />
+      <Route path="campaigns/audiences/:id" element={<AudiencePage />} />
+      <Route path="campaigns/audiences/:id/edit" element={<ListBuilder />} />
+      <Route path="campaigns/templates" element={<TemplatesPage />} />
+      <Route path="recall/*" element={<OldRecall />} />
       <Route path="communications" element={<CommunicationsPage />} />
       <Route path="payments" element={<PaymentsPage />} />
       <Route path="payments/:id" element={<PaymentsPage />} />
@@ -90,6 +96,7 @@ const router = createBrowserRouter(
       <Route path="help/request" element={<RequestPage />} />
       <Route path="help/issues" element={<IssuesPage />} />
       <Route path="settings" element={<SettingsPage />} />
+      <Route path="settings/recall" element={<Navigate to="/pm/settings/campaigns" replace />} />
       <Route path="settings/:id" element={<SettingsPage />} />
       <Route path="settings/:id/:sub" element={<SettingsPage />} />
       <Route path=":section" element={<LaterPhasePage />} />

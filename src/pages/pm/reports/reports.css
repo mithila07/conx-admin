@@ -125,11 +125,6 @@ a.cx-rp__card:focus-visible {
   /* Cards in a row share one height. */
   align-items: stretch;
 }
-.cx-rp__links {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--conx-space-200) var(--conx-space-400);
-}
 @media (max-width: 1100px) {
   .cx-rp__cards > li,
   .cx-rp__cards > li:nth-child(n) {
@@ -279,6 +274,9 @@ a.cx-rp__card:focus-visible {
     grid-column: 1 / -1;
     order: 3;
   }
+}
+@media not print {
+  .cx-rp__printname { display: none; }
 }
 @media print {
   .cx-sidenav,

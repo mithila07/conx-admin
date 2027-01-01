@@ -32,7 +32,7 @@ export const THROUGH: Record<BookedThrough, string> = {
   'in-pharmacy': 'In pharmacy',
   phone: 'Phone',
   'ad-hoc': 'The pharmacist',
-  recall: 'Recall campaign',
+  recall: 'Campaign',
 };
 
 export const REASON: Record<UnavailabilityReason, string> = {

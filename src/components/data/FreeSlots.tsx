@@ -5,7 +5,7 @@ import type { LoadState } from '../../types/contract';
 import { formatGbp } from '../../lib/format';
 import { fillInvite, freeSlotsBasis, freeSlotsValue, type Available } from '../../lib/freeSlots';
 import { AUTO_AT, readyFor } from '../../lib/recall';
-import { openInvite } from '../../lib/inviteSheet';
+import { startCampaign } from '../../lib/campaignNav';
 import { fade, springFill } from '../../lib/motion';
 import { Basis } from '../ui/Money';
 import { ErrorView, LoadingRegion, Skeleton } from '../ui/States';
@@ -18,9 +18,9 @@ const at = (iso: string) => new Date(`${iso}T12:00:00`);
 type Props = {
   data?: Available;
   state?: LoadState | 'error';
-  /** Recall add-on in use: the fill button opens an invite; otherwise it goes to Patients › Due back. */
+  /** Campaigns add-on in use: the fill button starts a campaign; otherwise it goes to Patients › Due back. */
   recallOn: boolean;
-  /** Recall fills quiet times on its own, so there is nothing to press. */
+  /** A campaign fills quiet times on its own, so there is nothing to press. */
   autoFill?: boolean;
   onRetry?: () => void;
 };
@@ -158,19 +158,19 @@ export function FreeSlots({ data, state = 'ready', recallOn, autoFill = false, o
             <strong>{data.quietest.label} is wide open.</strong> <span className="cx-num">{data.quietest.free}</span> available appointments ·{' '}
             {data.fill ? (
               <>
-                <span className="cx-num">{data.fill.due}</span> patients are {readyFor(data.fill.kind, data.fill.service)} and haven't booked
+                <span className="cx-num">{data.fill.due}</span> patients are {readyFor(data.fill.service)} and haven't booked
               </>
             ) : (
-              'Nobody to invite right now'
+              'Nobody is eligible right now'
             )}
           </p>
           {data.fill ? (
             recallOn && autoFill ? (
-              <span>Recall will invite them at the next {AUTO_AT} send</span>
+              <span>A campaign goes to them at {AUTO_AT}</span>
             ) : recallOn ? (
-              <Button variant="secondary" size="sm" label="SMS them these times" onClick={() => openInvite(fillInvite(data)!)} />
+              <Button variant="secondary" size="sm" label="Fill these times" onClick={() => startCampaign(fillInvite(data)!)} />
             ) : (
-              <Button variant="secondary" size="sm" label="See who to invite" onClick={() => navigate('/pm/patients?view=due-back')} />
+              <Button variant="secondary" size="sm" label="See who is eligible" onClick={() => navigate('/pm/patients?view=due-back')} />
             )
           ) : (
             <Button variant="secondary" size="sm" label="Open these times to walk-ins" onClick={() => navigate(`/pm/appointments?view=calendar&cal=day&date=${data.quietest!.dates[0]}&free=1`)} />

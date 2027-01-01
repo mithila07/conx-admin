@@ -19,7 +19,6 @@ import { formatMoney, plural } from '../../../lib/format';
 import { fmtDate } from '../../../lib/patients';
 import { PRESET_LABELS, formatRange, inSentence, previousLabel } from '../../../lib/period';
 import { STAGE, STAGE_VIEWS, STEP_LABEL, applyOrderChanges, inStage, itemsText, nextStep, overdueDays, owes, paymentText, sortForStage, useOrderChanges, type StageView } from '../../../lib/orders';
-import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { usePagePeriod } from '../../../lib/usePagePeriod';
@@ -49,7 +48,6 @@ export function OrdersPage() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const toastDone = useCallback(() => setToast(null), []);
 
-  const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   const loading = state === 'loading';
   const now = useMemo(() => new Date(data?.now ?? '2026-12-03T11:20:00'), [data]);
   const after = data?.overdueAfterDays ?? 14;
@@ -168,7 +166,7 @@ export function OrdersPage() {
     <div className="cx-pt cx-or">
       <PageHeader
         title="Orders"
-        subtitle={`${branch} · Medicines and products patients buy after a consultation or from the shop`}
+        subtitle="Medicines and products patients buy after a consultation or from the shop"
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={['previous-period']} />}
         actions={
           <MoreMenu label="More for orders" variant="secondary" items={[{ label: 'Order settings', href: ORDER_SETTINGS, icon: <Icon name="settings" size={14} /> }]} />

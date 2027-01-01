@@ -12,7 +12,7 @@ import { SummaryTile, Toast, type ToastData } from '../../../components/patients
 import { PageHeader } from '../../../components/shell/PageHeader';
 import { PeriodControl } from '../../../components/shell/PeriodControl';
 import { Icon } from '../../../components/ui/Icon';
-import { SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
+import { SettingsCog, SettingsLink, restoreSettingsReturn } from '../../../components/ui/SettingsLink';
 import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { formatMoney, plural } from '../../../lib/format';
 import { fmtDate, fmtDateTime, usePatientStore } from '../../../lib/patients';
@@ -20,7 +20,6 @@ import { PRESET_LABELS, formatRange, inSentence } from '../../../lib/period';
 import { applyChanges, inRange, useAppointmentChanges } from '../../../lib/appointments';
 import { applyOrderChanges, useOrderChanges } from '../../../lib/orders';
 import { CALL_KIND, CHANNEL_LABEL, ENQUIRY_STATUS, KIND_LABEL, MSG_STATUS, buildMessages, fixFor, useCommStore, type CommView } from '../../../lib/communications';
-import { sampleBranches } from '../../../lib/sample';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { usePagePeriod } from '../../../lib/usePagePeriod';
@@ -34,7 +33,7 @@ const MESSAGE_SETTINGS = '/pm/settings?only=notifications,message-templates,serv
 const FILTER_KEYS = ['channel', 'kind', 'status', 'q'];
 
 const VIEWS: { id: CommView; label: string; note: string; warn?: boolean }[] = [
-  { id: 'messages', label: 'Messages', note: 'Every email and SMS sent to patients in the period, automatic and from your team, newest first. Campaigns are in Recall.' },
+  { id: 'messages', label: 'Messages', note: 'Every email and SMS sent to patients in the period, automatic and from your team, newest first. Campaign messages are on each campaign’s page.' },
   { id: 'failed', label: 'Failed', note: 'Messages that didn’t reach the patient in the period, with why and what to do next.', warn: true },
   { id: 'calls', label: 'Calls and notes', note: 'Calls and notes logged by your team in the period. Log a call is the only way to add one; opening a record never does.' },
   { id: 'enquiries', label: 'Website enquiries', note: 'Messages from the contact form on your website, newest first. New ones show whatever the date.', warn: true },
@@ -64,7 +63,6 @@ export function CommunicationsPage() {
   const state = sources.some((s) => s.state === 'error') ? 'error' : sources.some((s) => s.state === 'loading') ? 'loading' : sources.some((s) => s.state === 'empty') ? 'empty' : 'ready';
   const retry = () => sources.forEach((s) => s.state === 'error' && s.retry());
   const loading = state === 'loading';
-  const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   const now = useMemo(() => new Date(comm.data?.now ?? '2026-12-03T11:20:00'), [comm.data]);
   const smsGbp = (notify.value?.smsPricePence ?? 4) / 100;
   const periodLabel = period.period.preset === 'custom' ? formatRange(period.period) : PRESET_LABELS[period.period.preset];
@@ -149,7 +147,7 @@ export function CommunicationsPage() {
     <div className="cx-pt cx-cm">
       <PageHeader
         title="Messages"
-        subtitle={`${branch} · Every message to patients, calls and notes, and enquiries from your website`}
+        subtitle="Every message to patients, calls and notes, and enquiries from your website"
         period={<PeriodControl value={period} onChange={setPeriod} presets={['this-week', 'last-30', 'this-month']} compareOptions={[]} />}
         actions={
           <>
@@ -159,7 +157,7 @@ export function CommunicationsPage() {
               variant="secondary"
               items={[
                 { label: 'Message settings', href: MESSAGE_SETTINGS, icon: <Icon name="settings" size={14} /> },
-                { label: 'Campaigns in Recall', href: '/pm/recall/invites', icon: <Icon name="megaphone" size={14} /> },
+                { label: 'All campaigns', href: '/pm/campaigns/all', icon: <Icon name="megaphone" size={14} /> },
               ]}
             />
           </>
@@ -200,11 +198,8 @@ export function CommunicationsPage() {
               loading={loading}
               value={formatMoney(sms.length * smsGbp)}
               basis={`${sms.length} SMS at ${Math.round(smsGbp * 100)}p each, billed to your account. Email is free.`}
-              sub={
-                <SettingsLink to="plan-and-billing" reason={`${Math.round(smsGbp * 100)}p a message`}>
-                  Plan and billing
-                </SettingsLink>
-              }
+              sub={<span className="cx-num">{`${Math.round(smsGbp * 100)}p a message`}</span>}
+              settings={<SettingsCog to="plan-and-billing" name="Plan and billing" corner />}
             />
             <SummaryTile
               label="Enquiries waiting"

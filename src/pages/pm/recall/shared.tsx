@@ -1,6 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { useLocation, useOutletContext } from 'react-router-dom';
-import { Tab, TabList } from '@astryxdesign/core';
+import { useOutletContext } from 'react-router-dom';
 import { Badge } from '@astryxdesign/core/Badge';
 import { PageHeader } from '../../../components/shell/PageHeader';
 import { Icon } from '../../../components/ui/Icon';
@@ -9,7 +8,7 @@ import { EmptyView, ErrorView, SampleDataNote, Skeleton } from '../../../compone
 import { SettingsLink } from '../../../components/ui/SettingsLink';
 import type { RecallData, RecallPurpose, RecallSettings, ServiceSetting } from '../../../types/contract';
 import { recallActive } from '../../../lib/addons';
-import { PURPOSE, asOfText, inToday, opportunityRows, useRecallChanges, waiting, whatsappOn, withChanges } from '../../../lib/recall';
+import { PURPOSE, asOfText, opportunityRows, useRecallChanges, whatsappOn, withChanges } from '../../../lib/recall';
 import { useSetting } from '../../../lib/settings';
 import { useMock } from '../../../lib/useMock';
 import { sampleBranches } from '../../../lib/sample';
@@ -18,11 +17,11 @@ import { RecallOff } from './RecallOff';
 import '../patients.css';
 import './recall.css';
 
-/** Recall data with this session's changes, the services (for prices) and Recall settings. */
+/** Recall data with this session's changes, the services (for prices) and the Campaigns setting. */
 export function useRecallFor(branchId: string) {
   const mock = useMock<RecallData>('recall', branchId);
   const services = useSetting<ServiceSetting[]>('services', branchId);
-  const settings = useSetting<RecallSettings>('recall', branchId);
+  const settings = useSetting<RecallSettings>('campaigns', branchId);
   const changes = useRecallChanges();
   const saved = settings.saved ?? null;
   const wa = whatsappOn(saved);
@@ -31,7 +30,7 @@ export function useRecallFor(branchId: string) {
     return d && !wa ? { ...d, reach: d.reach.filter((x) => x.channel !== 'whatsapp') } : d;
   }, [mock.state, mock.data, changes, wa]);
   const svc = services.saved ?? undefined;
-  const rows = useMemo(() => (data ? opportunityRows(data.opportunities, svc, saved?.coolOffDays) : []), [data, svc, saved?.coolOffDays]);
+  const rows = useMemo(() => (data ? opportunityRows(data.opportunities, svc) : []), [data, svc]);
   const now = useMemo(() => new Date(data?.now ?? '2026-12-03T11:20:00'), [data]);
   const branch = sampleBranches.find((b) => b.id === branchId)?.name ?? 'This branch';
   return {
@@ -49,35 +48,21 @@ export function useRecallFor(branchId: string) {
 export const useRecall = () => useRecallFor(useOutletContext<PmContext>().branchId);
 export type Recall = ReturnType<typeof useRecall>;
 
-const TABS = [
-  { to: '/pm/recall', label: 'This week' },
-  { to: '/pm/recall/due', label: 'Who’s due' },
-  { to: '/pm/recall/invites', label: 'Campaigns' },
-  { to: '/pm/recall/lists', label: 'Patient lists' },
-  { to: '/pm/recall/contacts', label: 'Contacts to fix' },
-];
-
-/** The five Recall pages: one header, one set of link tabs, and the same loading, empty and error handling. */
-export function RecallPage({ r, title, actions, children, empty }: { r: Recall; title: string; actions?: ReactNode; children: ReactNode; empty?: ReactNode }) {
-  const { pathname } = useLocation();
-  if (!recallActive()) return <RecallOff />;
-  const current = TABS.slice(1).find((t) => pathname.startsWith(t.to))?.to ?? TABS[0].to;
-  const counts: Record<string, number> = { '/pm/recall/invites': waiting(r.data).length, '/pm/recall/contacts': inToday(r.data) };
+/** A page in the Campaigns section: its own title, and the same loading, empty and error handling. */
+export function RecallPage({ r, title, subtitle, actions, children, empty, back, always = false }: { r: Recall; title: string; subtitle?: string; actions?: ReactNode; children: ReactNode; empty?: ReactNode; back?: ReactNode; always?: boolean }) {
+  // Contacts to fix is about patient records, so it stays without the add-on
+  if (!always && !recallActive()) return <RecallOff />;
   return (
     <div className="cx-pt cx-rv">
-      <title>{`${title} · Recall · ConX admin`}</title>
-      <PageHeader title="Recall" subtitle={`${r.branch}${r.data ? ` · ${asOfText(r.data.asOf)}` : ''}`} actions={actions ?? null} />
-      <TabList aria-label="Recall" value={current} onChange={() => {}} hasDivider className="cx-tablist cx-rv__tabs">
-        {TABS.map((t) => (
-          <Tab key={t.to} value={t.to} label={counts[t.to] ? `${t.label} (${counts[t.to]})` : t.label} href={t.to} />
-        ))}
-      </TabList>
+      <title>{`${title} · ConX admin`}</title>
+      {back}
+      <PageHeader title={title} subtitle={subtitle ?? (r.data ? asOfText(r.data.asOf).replace(/^./, (c) => c.toUpperCase()) : 'Loading patient data')} actions={actions ?? null} />
       {r.state === 'error' ? (
         <div className="cx-pt__card">
-          <ErrorView what="Recall" onRetry={r.retry} />
+          <ErrorView what="this page" onRetry={r.retry} />
         </div>
       ) : r.state === 'empty' ? (
-        <div className="cx-pt__card">{empty ?? <EmptyView icon="calendar-clock" title="No one to invite right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />}</div>
+        <div className="cx-pt__card">{empty ?? <EmptyView icon="calendar-clock" title="No one is eligible right now" body="Due-back times are set on each service." action={<SettingsLink to="services">Open services</SettingsLink>} />}</div>
       ) : (
         children
       )}
@@ -104,7 +89,7 @@ export function ActionRow({ children, actions }: { children: ReactNode; actions:
   );
 }
 
-/** The share of patients Recall can message, then who it can't and why. On Contacts to fix and on Patients. */
+/** The share of patients a campaign can reach, then who it can't and why. On Contacts to fix and on Patients. */
 export function ReachList({ r }: { r: Recall }) {
   const c = r.data?.contacts;
   if (!c)

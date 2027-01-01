@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
@@ -9,13 +8,14 @@ import { MoneyInput } from '../../../components/astryx/MoneyInput';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { Icon } from '../../../components/ui/Icon';
 import { formatCount, formatMoney } from '../../../lib/format';
-import { openInvite, recallToast } from '../../../lib/inviteSheet';
-import { CAMPAIGN_STATUS, campaignMoney, logRecall, patchCampaign } from '../../../lib/recall';
-import { Fact, fmtDayTime, type Recall } from './shared';
+import { startCampaign, campaignToast } from '../../../lib/campaignNav';
+import { csvText, downloadText } from '../../../lib/payments';
+import { CAMPAIGN_STATUS, CHANNEL, logRecall, patchCampaign } from '../../../lib/recall';
+import { fmtDayTime, type Recall } from './shared';
 
 export const resumeStatus = (c: RecallCampaign): RecallCampaign['status'] => (c.when.kind === 'always-on' ? 'always-on' : c.sent ? 'sending' : 'scheduled');
 
-/** Why an invite is where it is: "Paused: budget used", "Sending automatically". */
+/** Why a campaign is where it is: "Paused: budget used", "Sending automatically". */
 export function InviteStatus({ c }: { c: RecallCampaign }) {
   const s = CAMPAIGN_STATUS[c.status];
   return <StatusBadge tone={s.tone} label={c.status === 'paused' ? (c.pausedBy === 'budget' ? 'Paused: budget used' : 'Paused by you') : c.status === 'draft' && c.approval?.note ? 'Sent back' : s.label} />;
@@ -24,12 +24,12 @@ export function InviteStatus({ c }: { c: RecallCampaign }) {
 export function pause(r: Recall, c: RecallCampaign) {
   patchCampaign(c.id, { status: 'paused', pausedBy: 'you' });
   logRecall({ at: r.now.toISOString(), campaignId: c.id, text: 'Paused by Aisha' });
-  recallToast(`${c.name} is paused. Nothing more goes out until you restart it.`);
+  campaignToast(`${c.name} is paused. Nothing more goes out until you restart it.`);
 }
 export function restart(r: Recall, c: RecallCampaign, patch: Partial<RecallCampaign> = {}, what = 'Restarted by Aisha') {
   patchCampaign(c.id, { status: resumeStatus(c), pausedBy: undefined, ...patch });
   logRecall({ at: r.now.toISOString(), campaignId: c.id, text: what });
-  recallToast(`${c.name} is sending again.`);
+  campaignToast(`${c.name} is sending again.`);
 }
 
 /** The two ways out of a used-up budget. */
@@ -62,36 +62,23 @@ export function BudgetActions({ r, c }: { r: Recall; c: RecallCampaign }) {
   );
 }
 
-/** The one follow-up an invite may have: the other way of reaching them, to everyone who didn't book. */
+/** The one follow-up a campaign may have: the other way of reaching them, to everyone who didn't book. */
 export function followUpFor(c: RecallCampaign) {
   const n = c.sent - c.booked;
   const can = ['finished', 'paused'].includes(c.status) && c.reminderIfNotBookedDays === null && !c.followedUp && n > 0;
   const verb = !c.channels.includes('email') ? 'Email' : 'Text';
-  return { can, n, label: `${verb} the ${formatCount(n)} who didn’t book`, open: () => openInvite({ from: c.id }) };
+  return { can, n, label: `${verb} the ${formatCount(n)} who didn’t book`, open: () => startCampaign({ from: c.id }) };
 }
 
-export function Numbers({ c, large }: { c: RecallCampaign; large?: boolean }) {
-  const m = campaignMoney(c);
-  return (
-    <div className={`cx-rv__facts ${large ? 'is-large' : ''}`}>
-      <Fact label="Invited">{formatCount(c.sent)}</Fact>
-      <Fact label="Booked">{formatCount(c.booked)}</Fact>
-      <Fact label="Came in">{formatCount(c.attended)}</Fact>
-      <Fact label="Cost">{formatMoney(m.spentGbp)}</Fact>
-      <Fact label="Brought in">{formatMoney(m.earnedGbp)}</Fact>
-    </div>
-  );
-}
-
-/** "What Recall did": a plain history, for one invite or for all of them. */
+/** A plain history of every send, pause and restart, for one campaign or for all of them. */
 export function HistoryModal({ data, c, onClose }: { data: RecallData; c?: RecallCampaign; onClose: () => void }) {
   const rows = data.history.filter((h) => !c || h.campaignId === c.id);
   return (
-    <Modal isOpen onClose={onClose} title="What Recall did" subtitle={c?.name} footer={<Button label="Close" variant="secondary" onClick={onClose} />}>
+    <Modal isOpen onClose={onClose} title="Campaign history" subtitle={c?.name} footer={<Button label="Close" variant="secondary" onClick={onClose} />}>
       {rows.length === 0 ? (
         <p className="cx-rv__muted">Nothing yet. Every send, pause and restart is listed here.</p>
       ) : (
-        <List density="balanced" hasDividers aria-label="What Recall did, newest first">
+        <List density="balanced" hasDividers aria-label="Campaign history, newest first">
           {rows.map((h, i) => {
             const of = !c && h.campaignId ? data.campaigns.find((x) => x.id === h.campaignId)?.name : undefined;
             return <ListItem key={`${h.at}-${i}`} label={h.text} description={<span className="cx-num">{fmtDayTime(h.at)}{of ? ` · ${of}` : ''}</span>} />;
@@ -102,23 +89,21 @@ export function HistoryModal({ data, c, onClose }: { data: RecallData; c?: Recal
   );
 }
 
-export function InviteMenu({ r, c, onHistory }: { r: Recall; c: RecallCampaign; onHistory: () => void }) {
+export function InviteMenu({ r, c, onHistory, withExport = false }: { r: Recall; c: RecallCampaign; onHistory: () => void; withExport?: boolean }) {
   const live = ['always-on', 'sending', 'scheduled'].includes(c.status);
   return (
     <MoreMenu
+      size={withExport ? 'md' : 'sm'}
       label={`More for ${c.name}`}
       variant="ghost"
       items={[
         ...(live ? [{ label: 'Pause', icon: <Icon name="pause" size={14} />, onClick: () => pause(r, c) }] : []),
         ...(c.status === 'paused' && c.pausedBy !== 'budget' ? [{ label: 'Start again', icon: <Icon name="play" size={14} />, onClick: () => restart(r, c) }] : []),
-        { label: 'What Recall did', icon: <Icon name="time-past" size={14} />, onClick: onHistory },
+        { label: 'Campaign history', icon: <Icon name="time-past" size={14} />, onClick: onHistory },
+        ...(withExport && c.sent > 0
+          ? [{ label: 'Export results (CSV)', icon: <Icon name="download" size={14} />, onClick: () => downloadText(`${c.id}-results.csv`, csvText(['Channel', 'Sent', 'Delivered', 'Clicked', 'Booked', 'Cost (GBP)'], c.byChannel.map((b) => [CHANNEL[b.channel].label, b.sent, b.delivered, b.tapped, b.booked, b.spentGbp.toFixed(2)]))) }]
+          : []),
       ]}
     />
   );
 }
-
-export const RowLink = ({ to, children }: { to: string; children: string }) => (
-  <Link to={to} className="cx-link">
-    {children}
-  </Link>
-);

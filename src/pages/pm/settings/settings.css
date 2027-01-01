@@ -620,6 +620,10 @@ button.cx-set__strong {
   display: grid;
   padding-top: var(--conx-space-150);
 }
+/* The switch sits level with the first time box, which is 32px high */
+.cx-hours > .astryx-switch-field {
+  padding-top: var(--conx-space-100);
+}
 .cx-hours__name {
   font-weight: var(--conx-weight-semibold);
 }
@@ -850,7 +854,7 @@ button.cx-set__strong {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--conx-space-300);
+  gap: var(--conx-space-200);
 }
 .cx-svc__page {
   display: grid;

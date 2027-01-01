@@ -10,11 +10,15 @@ export type NavItem = {
   icon: string; // Flaticon fi-rs-* name
   href: string;
   badge?: NavBadge;
+  /** Other addresses that keep this item selected, when they aren't under its own. */
+  match?: string[];
 };
 
 export type NavGroup = {
   id: string;
   label?: string;
+  /** Starts folded when the whole menu doesn't fit on the screen. */
+  foldFirst?: boolean;
   items: NavItem[];
 };
 
@@ -61,12 +65,19 @@ export const pmNav: NavConfig = {
       label: 'Patients',
       items: [
         { id: 'patients', label: 'Patients', icon: 'users', href: pm('patients') },
-        {
-          id: 'recall',
-          label: 'Recall',
-          icon: 'megaphone',
-          href: pm('recall'),
-        },
+        { id: 'contacts', label: 'Contacts to fix', icon: 'address-book', href: pm('patients/contacts') },
+      ],
+    },
+    {
+      // campaigns-rework-plan.md 3.2. Without the add-on PmLayout leaves one item that explains it, and Messages
+      id: 'campaigns',
+      label: 'Campaigns',
+      foldFirst: true,
+      items: [
+        { id: 'campaigns', label: 'Overview', icon: 'dashboard', href: pm('campaigns') },
+        { id: 'campaigns-all', label: 'All campaigns', icon: 'megaphone', href: pm('campaigns/all'), match: [pm('campaigns/new')] },
+        { id: 'campaigns-audiences', label: 'Audiences', icon: 'users-alt', href: pm('campaigns/audiences') },
+        { id: 'campaigns-templates', label: 'Templates', icon: 'template', href: pm('campaigns/templates') },
         { id: 'communications', label: 'Messages', icon: 'comments', href: pm('communications') },
       ],
     },
@@ -84,6 +95,15 @@ export const pmNav: NavConfig = {
     { id: 'help', label: 'Help', icon: 'interrogation', href: pm('help') },
   ],
 };
+
+/** The menu item for an address: the longest href it sits under, so a campaign's page keeps All campaigns selected. */
+export function activeItem(nav: NavConfig, pathname: string): string {
+  const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  let best = { id: '', len: 0 };
+  for (const i of [...nav.groups.flatMap((g) => g.items), ...nav.footer])
+    for (const href of [i.href, ...(i.match ?? [])]) if (under(href) && href.length > best.len) best = { id: i.id, len: href.length };
+  return best.id;
+}
 
 export const adminNav: NavConfig = {
   groups: [
@@ -134,7 +154,7 @@ export const adminNav: NavConfig = {
       items: [
         { id: 'client-operations', label: 'Client operations', icon: 'briefcase', href: sa('client-operations') },
         { id: 'communications', label: 'Communications', icon: 'comments', href: sa('communications') },
-        { id: 'recall-controls', label: 'Recall controls', icon: 'megaphone', href: sa('recall-controls') },
+        { id: 'recall-controls', label: 'Campaign controls', icon: 'megaphone', href: sa('recall-controls') },
         { id: 'directories', label: 'Directories', icon: 'folder', href: sa('directories') },
         { id: 'reports', label: 'Reports', icon: 'chart-histogram', href: sa('reports') },
       ],

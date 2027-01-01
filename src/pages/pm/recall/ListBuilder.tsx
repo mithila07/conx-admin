@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Drawer, DrawerHeader } from '@astryxdesign/core/Drawer';
 import { FieldStatus } from '@astryxdesign/core/FieldStatus';
 import { List, ListItem } from '@astryxdesign/core/List';
@@ -10,40 +11,43 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { Selector } from '@astryxdesign/core/Selector';
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import type { ListQuestion, PatientsPage, RecallPurpose, ServiceSetting } from '../../../types/contract';
+import type { ListQuestion, RecallPurpose, ServiceSetting } from '../../../types/contract';
 import { Modal } from '../../../components/astryx/Modal';
 import { SearchInput } from '../../../components/astryx/SearchInput';
 import { Icon } from '../../../components/ui/Icon';
 import { ErrorView, SampleDataNote, Skeleton } from '../../../components/ui/States';
 import { recallActive } from '../../../lib/addons';
 import { formatCount } from '../../../lib/format';
-import { openInvite, recallToast } from '../../../lib/inviteSheet';
+import { campaignToast, startCampaign } from '../../../lib/campaignNav';
 import { logRecall, plainService, saveList } from '../../../lib/recall';
 import { GROUPS, MAX_QUESTIONS, QUESTIONS, READY_MADE, allowedFor, autoName, countList, questionDef, questionError, serviceOf, startQuestion, whyNot, type Blank, type ListCount } from '../../../lib/recallLists';
 import { num } from '../../../lib/settings';
-import { useMock } from '../../../lib/useMock';
+import { listLines, outReason } from '../../../lib/campaignPatients';
+import { useMedia } from '../../../lib/useMedia';
 import { RecallOff } from './RecallOff';
-import { ReadyMade } from './ListsPage';
-import { fmtDay, fmtTime, useRecall } from './shared';
+import { PatientTable } from './PatientTable';
+import { fmtTime, useRecall } from './shared';
 
-const LEFT_OUT = 'Died · Opted out · Said “not for me” · Invited too recently · Safeguarding flag';
+const LEFT_OUT = 'Died · Opted out · Said “not for me” · Contacted too recently · Safeguarding flag';
 
-function useWide(q: string) {
-  const [on, setOn] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const m = window.matchMedia(q);
-    const f = () => setOn(m.matches);
-    m.addEventListener('change', f);
-    return () => {
-      m.removeEventListener('change', f);
-    };
-  }, [q]);
-  return on;
+/** Ready-made audiences to start from. */
+function ReadyMade({ onPick }: { onPick: (id: string) => void }) {
+  return (
+    <ul className="cx-rv__ready">
+      {READY_MADE.map((t) => (
+        <li key={t.id}>
+          <ClickableCard label={`${t.name}. ${t.why}`} height="100%" onClick={() => onPick(t.id)}>
+            <span className="cx-rv__readyname">{t.name}</span>
+            <span className="cx-rv__muted">{t.why}</span>
+          </ClickableCard>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
-/** Make a patient list: what to ask, your list as sentences, and who matches (recall-v2-design.md 6). */
+/** Build a custom audience: what to ask, the answers as sentences, and who matches. Saving lands on the audience's page. */
 export function ListBuilder() {
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -52,7 +56,7 @@ export function ListBuilder() {
   if (r.state === 'error')
     return (
       <div className="cx-pt cx-rv">
-        <div className="cx-pt__card"><ErrorView what="this list" onRetry={r.retry} /></div>
+        <div className="cx-pt__card"><ErrorView what="this audience" onRetry={r.retry} /></div>
       </div>
     );
   if (!r.data || !r.services)
@@ -67,7 +71,7 @@ export function ListBuilder() {
 function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: string; start: string | null }) {
   const navigate = useNavigate();
   const data = r.data!;
-  const wide = useWide('(min-width: 1200px)');
+  const wide = useMedia('(min-width: 1200px)');
   const saved = data.lists.find((l) => l.id === id);
   const ready = READY_MADE.find((t) => t.id === start);
   const [purpose, setPurpose] = useState<RecallPurpose | null>(saved?.purpose ?? ready?.purpose ?? null);
@@ -75,8 +79,9 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
   const [typed, setTyped] = useState<string | null>(saved?.name ?? ready?.name ?? null);
   const [removed, setRemoved] = useState<string | null>(null);
   const [library, setLibrary] = useState(false);
-  const [see, setSee] = useState(false);
   const [touched, setTouched] = useState(false);
+  // One id from the start, so the patients shown while building are the ones on the saved page
+  const [listId] = useState(saved?.id ?? `l-${Date.now()}`);
   const leaving = useRef(false);
   const name = typed ?? autoName(qs, r.services);
   const errors = qs.map(questionError);
@@ -117,13 +122,14 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
   };
   const save = (invite: boolean) => {
     if (!purpose) return;
-    const listId = saved?.id ?? `l-${Date.now()}`;
     leaving.current = true;
-    saveList({ id: listId, name: name.trim() || 'Untitled list', purpose, questions: qs, usedBy: saved?.usedBy ?? [], archived: false, createdBy: saved?.createdBy ?? 'Aisha Patel', createdAt: saved?.createdAt ?? r.now.toISOString() });
-    if (usesMedicines) logRecall({ at: r.now.toISOString(), campaignId: null, text: `Aisha Patel saved a list using medicines data: ${name}` });
-    navigate('/pm/recall/lists');
-    if (invite) openInvite({ list: listId });
-    else recallToast('List saved.');
+    saveList({ id: listId, name: name.trim() || 'Untitled audience', purpose, questions: qs, usedBy: saved?.usedBy ?? [], archived: false, createdBy: saved?.createdBy ?? 'Aisha Patel', createdAt: saved?.createdAt ?? r.now.toISOString() });
+    if (usesMedicines) logRecall({ at: r.now.toISOString(), campaignId: null, text: `Aisha Patel saved an audience using medicines data: ${name}` });
+    if (invite) startCampaign({ list: listId });
+    else {
+      navigate(`/pm/campaigns/audiences/${listId}`);
+      campaignToast('Audience saved.');
+    }
   };
   const canInvite = !!purpose && qs.length > 0 && !bad && !!n && n.reachable > 0;
 
@@ -131,9 +137,9 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
     return (
       <div className="cx-pt cx-rv">
         <Back />
-        <h1 className="cx-page-header__title">New patient list</h1>
-        <section className="cx-pt__card"><h2 className="cx-rv__h">Start from a ready-made list</h2><ReadyMade onPick={(t) => navigate(`/pm/recall/lists/new?start=${t}`)} /></section>
-        <div><Button label="Start blank" variant="secondary" onClick={() => navigate('/pm/recall/lists/new?start=blank')} /></div>
+        <h1 className="cx-page-header__title">New audience</h1>
+        <section className="cx-pt__card"><h2 className="cx-rv__h">Start from a ready-made audience</h2><ReadyMade onPick={(t) => navigate(`/pm/campaigns/audiences/new?start=${t}`)} /></section>
+        <div><Button label="Start blank" variant="secondary" onClick={() => navigate('/pm/campaigns/audiences/new?start=blank')} /></div>
       </div>
     );
 
@@ -141,19 +147,19 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
   const fit = r.rows.find((o) => o.serviceId === serviceOf(qs));
   return (
     <div className="cx-pt cx-rv cx-lb">
-      <title>{`${id ? 'Edit list' : 'New patient list'} · Recall · ConX admin`}</title>
+      <title>{`${id ? 'Edit audience' : 'New audience'} · Campaigns · ConX admin`}</title>
       <Back />
       <header className="cx-lb__head">
-        <h1 className="cx-page-header__title">{id ? 'Edit patient list' : 'New patient list'}</h1>
+        <h1 className="cx-page-header__title">{id ? 'Edit audience' : 'New audience'}</h1>
         <div>
-          <Button label={saved ? 'Save' : 'Save draft'} variant="secondary" isDisabled={!purpose || bad} onClick={() => save(false)} />
-          <Button label="Save and invite" variant="primary" isDisabled={!canInvite} onClick={() => save(true)} />
+          <Button label="Save" variant="secondary" isDisabled={!purpose || bad} onClick={() => save(false)} />
+          <Button label="Save and start a campaign" variant="primary" isDisabled={!canInvite} onClick={() => save(true)} />
         </div>
       </header>
       <div className="cx-lb__grid">
         {wide && <aside className="cx-pt__card cx-lb__lib" aria-label="Questions you can ask">{lib}</aside>}
 
-        <section className="cx-pt__card cx-lb__list" aria-label="Your list">
+        <section className="cx-pt__card cx-lb__list" aria-label="Your audience">
           <RadioList label="Is this for a health reminder or a special offer?" value={purpose ?? ''} onChange={(v) => pickPurpose(v as RecallPurpose)}>
             <RadioListItem value="care" label="A health reminder" description="For NHS and clinical care" />
             <RadioListItem value="offer" label="A special offer" description="Goes only to patients who said yes to offers" />
@@ -171,7 +177,7 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
                   ))}
                 </ul>
                 {!wide && <Button label="Add a question" variant="secondary" icon={<Icon name="plus" size={13} />} isDisabled={full} onClick={() => setLibrary(true)} />}
-                <p className="cx-rv__muted">{full ? 'Lists work best with 6 or fewer questions.' : 'Patients must match every question.'}</p>
+                <p className="cx-rv__muted">{full ? 'Audiences work best with 6 or fewer questions.' : 'Patients must match every question.'}</p>
               </div>
               <div className="cx-lb__locked">
                 <h3><Icon name="lock" size={13} /> Always left out</h3>
@@ -200,7 +206,7 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
                 <MetadataListItem label="By text"><span className="cx-num">{formatCount(n.sms)}</span></MetadataListItem>
                 <MetadataListItem label={purpose === 'offer' ? 'No contact, or no yes to offers' : 'Can’t be reached'}><span className="cx-num">{formatCount(n.none)}</span></MetadataListItem>
               </MetadataList>
-              {n.none > 0 && <Link className="cx-link cx-lb__extra" to="/pm/recall/contacts?show=all">Fix contacts</Link>}
+              {n.none > 0 && <Link className="cx-link cx-lb__extra" to="/pm/patients/contacts?show=all">Fix contacts</Link>}
               <ul className="cx-lb__ages" aria-label="Ages">
                 {n.ages.map((a) => (
                   <li key={a.label}><span>{a.label}</span><ProgressBar label={`Aged ${a.label}`} isLabelHidden value={a.n} max={Math.max(1, ...n.ages.map((x) => x.n))} /><span className="cx-num">{formatCount(a.n)}</span></li>
@@ -210,11 +216,17 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
                 {fit && !fit.offered ? `${fit.name} isn’t offered here yet` : <>Available appointments{fit ? ` for ${plainService(fit.name)}` : ''}, next 14 days: <strong>{fit?.freeSlots.fortnight ?? data.freeSlots.fortnight}</strong></>}
               </p>
               <p className="cx-rv__muted cx-lb__extra">Patient data from {fmtTime(data.asOf)} today</p>
-              <Button label={`See the ${formatCount(n.count)}`} variant="secondary" isDisabled={n.count === 0} onClick={() => { setSee(true); if (usesMedicines) logRecall({ at: r.now.toISOString(), campaignId: null, text: `Aisha Patel opened a list using medicines data: ${name}` }); }} />
             </>
           )}
         </aside>
       </div>
+      {purpose && qs.length > 0 && !bad && (
+        <section className="cx-pt__card" aria-labelledby="lb-see">
+          <h2 id="lb-see" className="cx-rv__h">Who can be reached</h2>
+          <p className="cx-rv__muted">Everyone who matches now and can get a campaign. Untick anyone when you make the campaign.</p>
+          <PatientTable label={name} loading={!n} lines={n ? listLines(r, { id: listId, questions: qs }).filter((l) => !outReason(l, purpose)) : []} empty={{ title: 'No one matches yet', body: 'Change or remove a question.' }} />
+        </section>
+      )}
       <footer className="cx-pt__footer"><SampleDataNote><span>Sample data for design review. Counts are worked out from sample shares, not real patients.</span></SampleDataNote></footer>
 
       {!wide && library && (
@@ -225,7 +237,6 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
           </div>
         </Drawer>
       )}
-      {see && n && <SeeList branchId={r.branchId} qs={qs} n={n} onClose={() => setSee(false)} />}
       <Modal
         isOpen={blocker.state === 'blocked'}
         onClose={() => blocker.reset?.()}
@@ -244,7 +255,7 @@ function Builder({ r, id, start }: { r: ReturnType<typeof useRecall>; id?: strin
   );
 }
 
-const Back = () => <Link to="/pm/recall/lists" className="cx-link cx-rv__back"><Icon name="angle-small-left" size={14} /> Patient lists</Link>;
+const Back = () => <Link to="/pm/campaigns/audiences" className="cx-link cx-rv__back"><Icon name="angle-small-left" size={14} /> Audiences</Link>;
 
 function Library({ purpose, qs, full, onAdd }: { purpose: RecallPurpose | null; qs: ListQuestion[]; full: boolean; onAdd: (key: string) => void }) {
   const [q, setQ] = useState('');
@@ -290,36 +301,5 @@ function Sentence({ q, error, services, onChange, onRemove }: { q: ListQuestion;
       <Button label={`Remove ${d.name.toLowerCase()}`} isIconOnly variant="ghost" size="sm" icon={<Icon name="cross-small" size={16} />} onClick={onRemove} />
       {error && <FieldStatus type="error" message={error} />}
     </li>
-  );
-}
-
-/** Names, ages, last visits and how we'd reach them. No clinical detail. */
-function SeeList({ branchId, qs, n, onClose }: { branchId: string; qs: ListQuestion[]; n: ListCount; onClose: () => void }) {
-  const patients = useMock<PatientsPage>('patients', branchId);
-  const ages = qs.filter((q) => q.key === 'age');
-  const rows = (patients.data?.rows ?? []).filter((p) => !p.isTest && ages.every((a) => p.age >= Number(a.values.from) && p.age <= Number(a.values.to))).slice(0, Math.min(20, n.count));
-  return (
-    <Modal isOpen onClose={onClose} title={`${formatCount(n.count)} patients`} subtitle={`Showing the first ${rows.length}`} footer={<Button label="Close" variant="secondary" onClick={onClose} />}>
-      <Table aria-label="Patients who match">
-        <TableHeader>
-          <TableRow isHeaderRow>
-            <TableHeaderCell scope="col">Patient</TableHeaderCell>
-            <TableHeaderCell scope="col" className="cx-table__num">Age</TableHeaderCell>
-            <TableHeaderCell scope="col">Last visit</TableHeaderCell>
-            <TableHeaderCell scope="col">Reached by</TableHeaderCell>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((p) => (
-            <TableRow key={p.id}>
-              <TableCell><strong>{p.name}</strong></TableCell>
-              <TableCell className="cx-table__num"><span className="cx-num">{p.age}</span></TableCell>
-              <TableCell className="cx-num">{p.lastVisit ? fmtDay(p.lastVisit.date) : 'No visit yet'}</TableCell>
-              <TableCell>{p.email ? 'Email' : p.mobile ? 'Text' : 'Can’t be reached'}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </Modal>
   );
 }

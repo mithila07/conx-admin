@@ -289,12 +289,25 @@ export type PatientRow = {
   source?: RecordSource; // set by Add patient (9 Dec 2026 brief); the record badge and list filter are still to build
 };
 
+export type PatientHealthData = {
+  registered: number;
+  activeIn12Months: number;
+  /** Checked against NHS records (PDS). */
+  pds: { checked: number; lastCheckedAt: string };
+  sex: { female: number; male: number; other: number };
+  ages: { label: string; n: number }[];
+  /** A patient can be in more than one. */
+  gaps: { mobile: number; email: number; consent: number };
+};
+
 export type PatientsPage = {
   branch: { id: string; name: string };
   /** When the pharmacy's own system (PMR) last sent its patients to ConX. */
   pmrLastSyncedAt: string;
   total: number;
   summary: Metric[];
+  /** Every patient at the branch, not only the rows on this page (campaigns-rework-plan.md 4). Counts only. */
+  health: PatientHealthData;
   dueBackValueGbp: number; // EXTENSION: £ if everyone due back rebooks
   views: { id: PatientViewId; count: number }[];
   rows: PatientRow[];
@@ -846,7 +859,7 @@ export type FeatureRequest = { id: string; at: string; what: string; why: string
 
 export type AccountData = { profile: Profile; billing: Billing; issues: IssueReport[]; requests: FeatureRequest[] };
 
-/* ---------------- Recall (recall-v2-design.md) ---------------- */
+/* ---------------- Campaigns (campaigns-rework-plan.md). The code still calls it recall ---------------- */
 
 /** Care reminder: patients due NHS or clinical care. Offer: private services, only to patients who agreed to offers. */
 export type RecallPurpose = 'care' | 'offer';
@@ -902,6 +915,20 @@ export type RecallCampaign = {
   approval?: { by: string; at: string; patients: number; reason: string; note?: string };
   /** Its one follow-up has gone. */
   followedUp?: boolean;
+  /** How the audience was chosen, as the New campaign address was filled in. */
+  audienceQuery?: string;
+  /** Patients it was for, after everyone left out. */
+  audienceSize?: number;
+  /** Patients unticked by hand. */
+  excludedIds?: string[];
+  /** Patients who get nothing more from this campaign. */
+  stoppedIds?: string[];
+  /** The wording it started from, by id in lib/campaignTemplates.ts. */
+  templateId?: string;
+  /** Sent as appointments are available, not all at once. */
+  paced?: boolean;
+  /** Which way to try first. Cheapest first when not set. */
+  order?: RecallChannel[];
   /** The words sent, when changed from the standard ones. */
   words?: { sms: string; whatsapp?: string; email: { subject: string; preview: string; heading: string; body: string; button: string } };
   purpose: RecallPurpose;

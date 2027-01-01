@@ -1,4 +1,4 @@
-/* Recall (recall-v2-design.md). Flat like every page but Home: white cards, hairline borders.
+/* Campaigns (campaigns-rework-plan.md). Flat like every page but Home: white cards, hairline borders.
    Text uses the shared --conx-text-* sizes, the same as every other page. */
 
 .cx-rv {
@@ -15,9 +15,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.cx-tablist.cx-rv__tabs {
-  padding-inline: 0;
 }
 .cx-rv__h {
   font-size: var(--conx-text-lg);
@@ -105,11 +102,7 @@
   gap: var(--conx-space-200);
 }
 
-/* ---------- Going out ---------- */
-
-/* ---------- Filters ---------- */
-
-/* ---------- Invite cards and results ---------- */
+/* ---------- Campaign cards and results ---------- */
 .cx-rv__card {
   display: grid;
   gap: var(--conx-space-300);
@@ -173,7 +166,7 @@
   padding-top: var(--conx-space-300);
 }
 
-/* ---------- Who's due ---------- */
+/* ---------- Audiences ---------- */
 
 /* Data rows read like every table in the app: 14 for the line, 13 for the one under it */
 .cx-rv__row { font-size: var(--conx-text-lg); }
@@ -236,79 +229,6 @@
   align-items: center;
   gap: var(--conx-space-200);
 }
-/* Beside the services on Patients: the counts line up on the right, the button sits at the foot */
-.cx-pt__recall {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: var(--conx-space-400);
-}
-.cx-pt__recall > .cx-rv {
-  display: flex;
-  flex-direction: column;
-}
-.cx-pt__recall .cx-rv__reach ul { display: grid; gap: 0; }
-.cx-pt__recall .cx-rv__reach li { padding-block: var(--conx-space-200); }
-.cx-pt__recall .cx-rv__reach li + li { border-top: 1px solid var(--conx-border-secondary); }
-.cx-rv .cx-pt__reachnote {
-  margin-block: var(--conx-space-200) var(--conx-space-400);
-  font-size: var(--conx-text-lg);
-}
-.cx-rv .cx-rv__top { margin-top: var(--conx-space-400); }
-.cx-pt__recall .cx-rv__reach li strong { margin-inline-start: auto; }
-.cx-rv .cx-pt__reachdo.astryx-button {
-  align-self: flex-start;
-  margin-top: auto;
-}
-
-.cx-rv__top > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 10.5rem;
-  align-items: center;
-  gap: var(--conx-space-500);
-  padding-block: var(--conx-space-300);
-}
-.cx-rv__top > li + li { border-top: 1px solid var(--conx-border-secondary); }
-.cx-rv__top > li:last-child { padding-bottom: 0; }
-.cx-rv__top > li:first-child { padding-top: 0; }
-.cx-rv__top > .cx-skeleton + .cx-skeleton { margin-top: var(--conx-space-300); }
-.cx-rv__topmain {
-  display: grid;
-  justify-items: start;
-}
-.cx-rv__topfact {
-  font-size: var(--conx-text-lg);
-  color: var(--conx-text-secondary);
-}
-.cx-rv__topfact strong { color: var(--conx-text); }
-.cx-rv__topbar {
-  width: 100%;
-  height: 0.375rem;
-  margin-top: var(--conx-space-200);
-  border-radius: var(--conx-radius-full);
-  background: var(--conx-surface-tertiary);
-}
-.cx-rv__topbar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--conx-chart-2);
-}
-.cx-rv__topgbp {
-  display: grid;
-  justify-items: end;
-  min-width: 4.5rem;
-  color: var(--conx-text-secondary);
-}
-.cx-rv__topgbp .cx-num {
-  font-size: var(--conx-text-xl);
-  font-weight: var(--conx-weight-semibold);
-  line-height: 1.3;
-  color: var(--conx-text);
-}
-@media (max-width: 1100px) {
-  .cx-pt__recall { grid-template-columns: minmax(0, 1fr); }
-  .cx-rv .cx-pt__reachdo.astryx-button { margin-top: var(--conx-space-400); }
-}
 .cx-rv__reach .is-ready > .cx-icon { color: var(--conx-success-text); }
 .cx-rv__reach .is-missing > .cx-icon { color: var(--conx-warning-text); }
 .cx-rv__reach .is-check > .cx-icon { color: var(--conx-critical-text); }
@@ -352,7 +272,7 @@
   border-top: 1px solid var(--conx-border-secondary);
 }
 
-/* ---------- Drawers: the invite sheet, a service, the question library ---------- */
+/* ---------- Message fields, and the question library drawer ---------- */
 
 .cx-inv {
   display: flex;
@@ -589,3 +509,128 @@
 .cx-lb__why { white-space: normal; }
 .cx-rv .astryx-collapsible-trigger,
 .cx-inv__body .astryx-collapsible-trigger { font-size: var(--conx-text-md); font-weight: var(--conx-weight-medium); }
+
+/* ---------- The patient table: the same one in an audience, a new campaign and a sent campaign ---------- */
+.cx-plt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--conx-space-300); font-size: var(--conx-text-lg); }
+.cx-plt .cx-fbar { padding: 0 0 var(--conx-space-400); }
+.cx-plt__scroll .cx-ptable__sort { text-align: start; }
+.cx-plt .cx-ptable__name, .cx-plt .cx-plt__name { white-space: nowrap; }
+.cx-plt__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+  min-height: 2.75rem;
+  padding: var(--conx-space-150) var(--conx-space-300);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface-secondary);
+}
+.cx-plt__bar.is-plain { min-height: 0; padding: 0; background: none; }
+.cx-plt__more { margin-inline-start: auto; }
+/* A wide table scrolls inside its card, never the page */
+.cx-plt__scroll { overflow-x: auto; }
+.cx-plt__tick { width: 3rem; }
+.cx-plt__name { font-weight: var(--conx-weight-semibold); }
+.cx-plt__nhs { white-space: nowrap; }
+.cx-plt__why { display: block; min-width: 10rem; max-width: 22rem; white-space: normal; }
+.cx-plt__reach { display: inline-flex; gap: var(--conx-space-200); color: var(--conx-text-secondary); }
+.cx-plt tr.is-out > td { color: var(--conx-text-secondary); }
+.cx-plt__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--conx-space-300);
+  padding-top: var(--conx-space-300);
+}
+.cx-plt__out { border-top: 1px solid var(--conx-border-secondary); padding-top: var(--conx-space-200); }
+.cx-plt__outbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--conx-space-300); padding-top: var(--conx-space-300); font-size: var(--conx-text-lg); }
+
+/* ---------- New campaign: steps, the step, and the summary that never scrolls away ---------- */
+.cx-nc__grid { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr) 17.5rem; align-items: start; gap: var(--conx-space-500); }
+.cx-nc__steps,
+.cx-nc__sum { position: sticky; top: calc(var(--conx-topbar-height, 3.5rem) + var(--conx-space-400)); }
+.cx-nc__main { min-width: 0; }
+.cx-nc__step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--conx-space-500); }
+.cx-nc__h { font-size: var(--conx-text-xl); font-weight: var(--conx-weight-semibold); outline: none; }
+.cx-nc__note { display: flex; align-items: center; gap: var(--conx-space-200); font-size: var(--conx-text-lg); }
+.cx-nc__pick { display: grid; grid-template-columns: minmax(0, 30rem) auto; align-items: end; justify-content: start; gap: var(--conx-space-200) var(--conx-space-300); }
+.cx-nc__who { display: grid; font-size: var(--conx-text-lg); }
+.cx-nc__who,
+.cx-nc__why { grid-column: 1 / -1; }
+.cx-nc__msg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); align-items: start; gap: var(--conx-space-800); }
+.cx-nc__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--conx-space-600); }
+.cx-nc__words { display: grid; gap: var(--conx-space-300); justify-items: stretch; }
+.cx-nc__words > .astryx-segmented-control { justify-self: start; }
+.cx-nc__preview { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--conx-space-400); }
+.cx-nc__preview .cx-pv { width: 100%; }
+.cx-nc__set { margin: 0; padding: 0; border: 0; }
+.cx-nc__set legend { padding: 0; font-weight: var(--conx-weight-semibold); }
+.cx-nc .cx-nc__order { max-width: 40rem; margin-top: var(--conx-space-200); }
+.cx-nc__order li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; align-items: center; gap: var(--conx-space-200); min-height: 3.5rem; padding-block: var(--conx-space-200); }
+.cx-nc__order li + li { border-top: 1px solid var(--conx-border-secondary); }
+.cx-nc__place { color: var(--conx-text-secondary); font-weight: var(--conx-weight-semibold); }
+.cx-nc__moves { display: flex; gap: var(--conx-space-100); }
+.cx-nc__budget { display: flex; flex-wrap: wrap; align-items: center; gap: var(--conx-space-200) var(--conx-space-300); }
+.cx-nc__checks li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--conx-space-300); padding-block: var(--conx-space-300); }
+.cx-nc__checks li + li { border-top: 1px solid var(--conx-border-secondary); }
+.cx-nc__checks p { display: grid; font-size: var(--conx-text-lg); }
+.cx-nc__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--conx-space-200);
+  margin-top: var(--conx-space-300);
+  padding: var(--conx-space-300) var(--conx-space-400) calc(var(--conx-space-300) + env(safe-area-inset-bottom));
+  border: 1px solid var(--conx-border);
+  border-radius: var(--conx-radius-md);
+  background: var(--conx-surface);
+}
+.cx-nc__foot > span:empty { flex: 1; }
+.cx-nc__sum { display: grid; gap: var(--conx-space-400); }
+.cx-nc__total { display: grid; color: var(--conx-text-secondary); }
+.cx-nc__total strong { color: var(--conx-text); font-size: var(--conx-text-3xl); letter-spacing: -0.02em; line-height: 1.2; }
+@media (max-width: 1399px) {
+  .cx-nc__grid { grid-template-columns: minmax(0, 1fr) 16rem; }
+  .cx-nc__steps { position: static; grid-column: 1 / -1; }
+  .cx-nc__msg { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1099px) {
+  .cx-nc__grid { grid-template-columns: minmax(0, 1fr); }
+  /* One short band above the step, so the patients still show on the first screen */
+  .cx-nc__sum { position: static; grid-row: 2; grid-template-columns: 13rem minmax(0, 1fr); align-items: start; }
+  .cx-nc .cx-nc__sum dl { grid-template-columns: 5.5rem minmax(0, 1fr) 5.5rem minmax(0, 1fr); }
+  .cx-nc__sum > p:last-child { display: none; }
+}
+@media (max-width: 767px) {
+  .cx-nc__pick { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .cx-nc__checks li { grid-template-columns: auto minmax(0, 1fr); }
+}
+
+/* ---------- One campaign ---------- */
+.cx-cp__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--conx-space-300); }
+.cx-cp__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--conx-space-300); }
+.cx-cp__do { display: flex; align-items: center; gap: var(--conx-space-200); }
+.cx-cp__panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--conx-space-400); }
+.cx-cp__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--conx-space-500) var(--conx-space-300); }
+.cx-cp__next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--conx-space-300); padding-top: var(--conx-space-400); border-top: 1px solid var(--conx-border-secondary); font-size: var(--conx-text-lg); }
+.cx-cp__next p { display: grid; }
+.cx-rv .cx-cp__note { margin-block: var(--conx-space-300); }
+.cx-cp__msg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); align-items: start; gap: var(--conx-space-800); }
+.cx-cp__msg > div:first-child { display: grid; justify-items: start; gap: var(--conx-space-200); }
+
+/* ---------- An audience, and the template preview ---------- */
+.cx-aud__count { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--conx-space-100) var(--conx-space-200); font-size: var(--conx-text-lg); }
+.cx-aud__count strong { font-size: var(--conx-text-2xl); }
+.cx-aud__used { display: flex; flex-wrap: wrap; gap: var(--conx-space-200) var(--conx-space-500); }
+.cx-rv .cx-aud__used { margin-top: var(--conx-space-300); }
+.cx-aud__used li { display: flex; align-items: center; gap: var(--conx-space-200); }
+.cx-tp__pick { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--conx-space-300); width: 100%; }
+.cx-tp__pick > :first-child:not(:last-child) { flex: 0 1 16rem; }
+@media (max-width: 1099px) { .cx-cp__msg { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .cx-cp__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The button starts the column and the menu ends it, so both line up down the rows */
+.cx-rv__do .cx-rv__rowact { justify-content: space-between; }

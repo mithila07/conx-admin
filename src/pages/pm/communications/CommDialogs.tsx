@@ -11,7 +11,7 @@ import { Modal } from '../../../components/astryx/Modal';
 import { errorStatus } from '../../../components/astryx/status';
 import { StatusBadge } from '../../../components/data/StatusBadge';
 import { Icon } from '../../../components/ui/Icon';
-import { SettingsLink } from '../../../components/ui/SettingsLink';
+import { SettingsCog } from '../../../components/ui/SettingsLink';
 import { formatMoney } from '../../../lib/format';
 import { fmtDateTime, logActivity } from '../../../lib/patients';
 import { isoLocal, recordMessage, serviceSetting } from '../../../lib/appointments';
@@ -25,22 +25,16 @@ function WhyLink({ m }: { m: MessageRow }) {
   if (m.kind === 'staff') return null;
   if (m.kind === 'sick-note')
     return (
-      <SettingsLink to="services/sick-notes" reason="Sent by Healthya on your behalf">
-        Sick note settings
-      </SettingsLink>
+      <SettingsCog to="services/sick-notes" name="Sick notes" reason="Sent by Healthya on your behalf" corner />
     );
   if (m.kind === 'order-ready')
     return (
-      <SettingsLink to="notifications" reason="Which channels are used">
-        Notifications
-      </SettingsLink>
+      <SettingsCog to="notifications" name="Notifications" reason="Which channels are used" corner />
     );
   return m.serviceId ? (
-    <SettingsLink to={serviceSetting(m.serviceId, 'messages')} reason="Why they got this, or didn’t">
-      Patient messages for this service
-    </SettingsLink>
+    <SettingsCog to={serviceSetting(m.serviceId, 'messages')} name="Patient messages for this service" reason="Why they got this, or didn’t" corner />
   ) : (
-    <SettingsLink to="notifications">Notifications</SettingsLink>
+    <SettingsCog to="notifications" name="Notifications" corner />
   );
 }
 
@@ -149,6 +143,7 @@ export function MessageDetail({ m, resentAt, now, onClose, toast }: { m: Message
             <h3 id="md-why" className="cx-od__h">
               Details
             </h3>
+            <WhyLink m={m} />
             <div className="cx-ad__pay">
               <dl className="cx-ad__sums">
                 <dt>Channel</dt>
@@ -156,7 +151,6 @@ export function MessageDetail({ m, resentAt, now, onClose, toast }: { m: Message
                 <dt>Cost</dt>
                 <dd className="cx-num">{m.costGbp ? formatMoney(m.costGbp) : 'Free'}</dd>
               </dl>
-              <WhyLink m={m} />
             </div>
           </section>
         </div>
